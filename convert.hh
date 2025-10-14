@@ -21,10 +21,15 @@ constexpr float64 scale64 = 0x1.0p-64;
 
 // Inline declarations
 
-float32 uint_to_float_down (uint32 x);
-float64 uint_to_float_up   (uint64 x);
-float32 fixed_to_float_down(fixed32 x);
-float64 fixed_to_float_up  (fixed64 x);
+float32 uint_to_float_down   (uint32 x);
+float64 uint_to_float_down   (uint64 x);
+float32 fixed_to_float_down  (fixed32 x);
+float64 fixed_to_float_down  (fixed64 x);
+
+float32 uint_to_float_up     (uint32 x);
+float64 uint_to_float_up     (uint64 x);
+float32 fixed_to_float_up    (fixed32 x);
+float64 fixed_to_float_up    (fixed64 x);
 
 // Inline definitions
 
@@ -41,8 +46,35 @@ inline Float convert_round_down(uint32 value)
   // after the mantissa.
   auto mask = value >> precision;
 
-  // Clear the guard bit to ensure the value will round down.
+  // Clear the guard bit to ensure the value is strictly
+  // beloe the rounding interval midpoint and will therefore
+  // round down during round to nearest.
   value &= ~mask;
+
+  // Convert to float via default rounding mode (nearest even).
+  return static_cast<Float>(value) * Scale;
+}
+
+template<typename Float, float Scale>
+inline Float convert_round_up(uint32 value)
+{
+  // Number of bits of precision in mantissa,
+  // including the implicit leading one.
+  constexpr unsigned precision = 
+      std::numeric_limits<Float>::digits();
+
+  // Shift the leading one of the integer right by the float
+  // precision so that it is aligned with the guard
+  // and round bits after the mantissa.
+  auto guard = value >> precision;
+  auto round = value >> (precision + 1);
+  
+  // Set the guard bit and round bit to ensure that the 
+  // value is strictly greater than the rounding interval
+  // midpoint and will therefore round up during round
+  // to nearest.
+  value |= guard;
+  value |= round;
 
   // Convert to float via default rounding mode (nearest even).
   return static_cast<Float>(value) * Scale;
