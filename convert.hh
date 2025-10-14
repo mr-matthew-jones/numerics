@@ -49,6 +49,8 @@ inline Float convert_round_down(uint32 value)
   // Clear the guard bit to ensure the value is strictly
   // beloe the rounding interval midpoint and will therefore
   // round down during round to nearest.
+  // Note: unused bits to the right of the guard may also
+  // be cleared, without affecting the result.
   value &= ~mask;
 
   // Convert to float via default rounding mode (nearest even).
@@ -73,6 +75,8 @@ inline Float convert_round_up(uint32 value)
   // value is strictly greater than the rounding interval
   // midpoint and will therefore round up during round
   // to nearest.
+  // Note: unused bits to the right of the guard may also
+  // be cleared, without affecting the result.
   value |= guard;
   value |= round;
 
@@ -100,4 +104,23 @@ float64 fixed_to_float_down(fixed64 value)
     return convert_round_down<float64, scale64>(value);
 }
 
+inline float32 uint_to_float_up(uint32 value)
+{
+    return convert_round_up<float32, 1.0f>(value);
+}
+
+inline float64 uint_to_float_up(uint64 value)
+{
+    return convert_round_up<float64, 1.0>(value);
+}
+  
+float32 fixed_to_float_up(fixed32 value)
+{
+    return convert_round_up<float32, scale32>(value);
+}
+
+float64 fixed_to_float_up(fixed64 value)
+{
+    return convert_round_up<float64, scale64>(value);
+}
 } // namespace mmj
