@@ -14,7 +14,7 @@ using float64 = std::float64_t;
 using fixed32 = std::uint32_t;
 
 /// Number in range [0,1) in fixed-point 0.64 format
-using fixed64 = std::uint32_t;
+using fixed64 = std::uint64_t;
 
 constexpr float32 scale32 = 0x1.0p-32;
 constexpr float64 scale64 = 0x1.0p-64;
@@ -25,7 +25,6 @@ float32 uint_to_float_down   (uint32 x);
 float64 uint_to_float_down   (uint64 x);
 float32 fixed_to_float_down  (fixed32 x);
 float64 fixed_to_float_down  (fixed64 x);
-
 float32 uint_to_float_up     (uint32 x);
 float64 uint_to_float_up     (uint64 x);
 float32 fixed_to_float_up    (fixed32 x);
@@ -33,13 +32,13 @@ float64 fixed_to_float_up    (fixed64 x);
 
 // Inline definitions
 
-template<typename Float, float Scale>
-inline Float convert_round_down(uint32 value)
+template<typename Float, Float Scale, typename Input>
+Float convert_round_down(Input value)
 {
   // Number of bits of precision in mantissa,
   // including the implicit leading one.
   constexpr unsigned precision = 
-      std::numeric_limits<Float>::digits();
+      std::numeric_limits<Float>::digits;
 
   // Shift the leading one of the integer right by the float
   // precision so that it is aligned with the guard bit
@@ -57,13 +56,13 @@ inline Float convert_round_down(uint32 value)
   return static_cast<Float>(value) * Scale;
 }
 
-template<typename Float, float Scale>
-inline Float convert_round_up(uint32 value)
+template<typename Float, Float Scale, typename Input>
+Float convert_round_up(Input value)
 {
   // Number of bits of precision in mantissa,
   // including the implicit leading one.
   constexpr unsigned precision = 
-      std::numeric_limits<Float>::digits();
+      std::numeric_limits<Float>::digits;
 
   // Shift the leading one of the integer right by the float
   // precision so that it is aligned with the guard
@@ -94,12 +93,12 @@ inline float64 uint_to_float_down(uint64 value)
     return convert_round_down<float64, 1.0>(value);
 }
   
-float32 fixed_to_float_down(fixed32 value)
+inline float32 fixed_to_float_down(fixed32 value)
 {
     return convert_round_down<float32, scale32>(value);
 }
 
-float64 fixed_to_float_down(fixed64 value)
+inline float64 fixed_to_float_down(fixed64 value)
 {
     return convert_round_down<float64, scale64>(value);
 }
@@ -114,13 +113,14 @@ inline float64 uint_to_float_up(uint64 value)
     return convert_round_up<float64, 1.0>(value);
 }
   
-float32 fixed_to_float_up(fixed32 value)
+inline float32 fixed_to_float_up(fixed32 value)
 {
     return convert_round_up<float32, scale32>(value);
 }
 
-float64 fixed_to_float_up(fixed64 value)
+inline float64 fixed_to_float_up(fixed64 value)
 {
     return convert_round_up<float64, scale64>(value);
 }
+
 } // namespace mmj
