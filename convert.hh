@@ -35,6 +35,28 @@ float64 fixed_to_float_up    (fixed64 x);
 template<typename Float, Float Scale, typename Input>
 Float convert_round_down(Input value)
 {
+   // This algorithm clears the guard bit
+   // by shifting the leading one by the precision, without requiring
+   // direct knowledge of the position of either.
+   //
+   // For example, if the integer has three zeroes
+   // before the leading one, the following bit patterns 
+   // are used:
+   //
+   // Leading zeros: 3
+   // Input : 0001mmmm mmmmmmmm mmmmmmmm mmmgrs??
+   // Mask  : 00000000 00000000 00000000 0001mmmm  mask = input >> 24
+   // Output: 0001mmmm mmmmmmmm mmmmmmmm mmm0????  value &= ~mask
+   //                                       ^
+   //                              guard bit cleared
+   //
+   // If the leading zeroes exceeds 8 then the mantissa extends
+   // to bit zero, and the conversion to float is exact. In this case
+   // there is no guard bit and the mask is zero, ensuring that the
+   // input is not modified.
+
+
+  
   // Number of bits of precision in mantissa,
   // including the implicit leading one.
   constexpr unsigned precision = 
@@ -68,7 +90,7 @@ Float convert_round_up(Input value)
   // precision so that it is aligned with the guard
   // and round bits after the mantissa.
   auto guard = value >> precision;
-  auto round = value >> (precision + 1);
+  auto round = value >> precision + 1;
   
   // Set the guard bit and round bit to ensure that the 
   // value is strictly greater than the rounding interval
