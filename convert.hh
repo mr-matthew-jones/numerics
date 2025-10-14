@@ -1,0 +1,71 @@
+#pragma once
+
+#include <stdfloat>
+
+namespace mmj
+{
+
+using uint32 = std::uint32_t;
+using uint64 = std::uint64_t;
+using float32 = std::float32_t;
+using float64 = std::float64_t;
+
+/// Number in range [0,1) in fixed-point 0.32 format
+using fixed32 = std::uint32_t;
+
+/// Number in range [0,1) in fixed-point 0.64 format
+using fixed64 = std::uint32_t;
+
+constexpr float32 scale32 = 0x1.0p-32;
+constexpr float64 scale64 = 0x1.0p-64;
+
+// Inline declarations
+
+float32 uint_to_float_down (uint32 x);
+float64 uint_to_float_up   (uint64 x);
+float32 fixed_to_float_down(fixed32 x);
+float64 fixed_to_float_up  (fixed64 x);
+
+// Inline definitions
+
+template<typename Float, float Scale>
+inline Float convert_round_down(uint32 value)
+{
+  // Number of bits of precision in mantissa,
+  // including the implicit leading one.
+  constexpr unsigned precision = 
+      std::numeric_limits<Float>::digits();
+
+  // Shift the leading one of the integer right by the float
+  // precision so that it is aligned with the guard bit
+  // after the mantissa.
+  auto mask = value >> precision;
+
+  // Clear the guard bit to ensure the value will round down.
+  value &= ~mask;
+
+  // Convert to float via default rounding mode (nearest even).
+  return static_cast<Float>(value) * Scale;
+}
+
+inline float32 uint_to_float_down(uint32 value)
+{
+    return convert_round_down<float32, 1.0f>(value);
+}
+
+inline float64 uint_to_float_down(uint64 value)
+{
+    return convert_round_down<float64, 1.0>(value);
+}
+  
+float32 fixed_to_float_down(fixed32 value)
+{
+    return convert_round_down<float32, scale32>(value);
+}
+
+float64 fixed_to_float_down(fixed64 value)
+{
+    return convert_round_down<float64, scale64>(value);
+}
+
+} // namespace mmj
