@@ -121,10 +121,17 @@ Float convert_round_up(Input value)
   return static_cast<Float>(value) * Scale;
 }
 
+// Syntax explorations
 // auto x = round_down_cast<float32>(i)
 // auto x = round_up_cast<float16>(i);
-// auto x = lower_cast<float32>(i)
-// auto x = upper_cast<float16>(i);
+// auto x = convert<float16, round_down>(i);
+// auto x = rounding_cast<float16, down>(i);
+template<typename Float, Direction direction, typename Input>
+Float rounding_cast(Input value)
+{
+    convert_round_down<Input, 1.0f>(value);
+}
+
 template<typename Float, typename Input>
 Float round_down(Input value)
 {
