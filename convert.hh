@@ -35,6 +35,9 @@ constexpr float32 scale32 = 0x1.0p-32f;
 constexpr float64 scale64 = 0x1.0p-64;
 constexpr float32 oneMinusEpsilon = 0x0.ffffffp-0f;
 
+    constexpr float32 infinity = std::numeric_limits<float32>::infinity();
+
+
     struct Scale1 {
         static constexpr float32 Value = 1.0f;
     };

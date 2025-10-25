@@ -5,6 +5,46 @@
 
 using namespace mmj;
 
+TEST(FloatTest, RoundDownUp)
+{
+	// Test following structure
+	// 0xhi00pplo
+
+	const float large = 0x1.0p100;
+
+	for (uint32 shift = 0; shift < 32; ++shift)
+	for (uint32 hi = 0x80; hi <= 0xff; ++hi)
+	for (uint32 page = 0; page < 2; ++page)
+	for (uint32 lo = 0x00; lo <= 0xff; ++lo)
+	{
+		uint32 input = (hi << 24) | (page << 8) | lo;
+		input >>= shift;
+
+		input = 0x01000001;
+
+		// Verify that round down output is less or equal to input
+		float outputDown = uint_to_float_down(input);
+		uint32 outputDownI = static_cast<uint32>(outputDown);
+		EXPECT_LE(outputDownI, input) << std::hex << outputDownI << " " << input;
+
+		// Verify that round down output is largest value less or equal to input
+		EXPECT_GT(uint32(std::nextafter(outputDown, +large)), input);
+
+		// Verify that round up output is greater or equal to input
+		float outputUp = uint_to_float_up(input);
+		uint32 outputUpI = static_cast<uint32>(outputUp);
+		EXPECT_GE(outputUpI, input) << std::hex << outputUpI << " " << input;
+
+		// Verify that round up output is smallest value greater or equal to input
+		EXPECT_LT(uint32(std::nextafter(outputUp, -large)), input);
+
+		// The round down output should be less-equal to the round up output in
+		// both integer and float domains.
+		EXPECT_LE(outputDown, outputUp);
+		EXPECT_LE(outputDownI, outputUpI);
+}
+}
+
 TEST(FloatTest, OneMinusEpsilon)
 {
 	EXPECT_EQ(oneMinusEpsilon, std::nextafter(1.0f, 0.0f));
