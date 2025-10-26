@@ -12,13 +12,21 @@ void TestRoundDownUp() {
   constexpr unsigned precision = std::numeric_limits<Float>::digits;
 	constexpr unsigned bits = sizeof(Float) * 8;
 
+	constexpr unsigned exponentBits = bits - precision;
+  constexpr unsigned exponentMax = std::numeric_limits<Float>::max_exponent;
+
+	// For Float32 with 8-bit exponent, prefix ranges [0x80, 0xff]
+	// For Float64 with 11-bit exponent, prefix ranges [0x400, 0x7ff]
+	constexpr unsigned prefixMin = exponentMax;
+	constexpr unsigned prefixMax = exponentMax * 2 - 1;
+
 #if 1
 	for (Int shift = 0; shift < bits; ++shift)
-		for (Int hi = 0x80; hi <= 0xff; ++hi)
+		for (Int hi = prefixMin; hi <= prefixMax; ++hi)
 			for (Int page : {0,1,2,0x80,0xfe,0xff,0xffff})
-				for (Int lo = 0x00; lo <= 0xff; ++lo)
+				for (Int lo : {0x00u, 0x01u, prefixMin - 1, prefixMin, prefixMin + 1, prefixMax - 1, prefixMax})
 				{
-					Int input = (hi << precision) | (page << 8) | lo;
+					Int input = (hi << precision) | (page << exponentBits) | lo;
 					input >>= shift;
 #else
 	for (uint64 input64 = 0xffffff00; input64 <= 0xffffffff; input64++)
@@ -116,74 +124,74 @@ TEST(FloatTest, High)
 
 TEST(FloatTest, High64)
 {
-	EXPECT_LT(fixed_to_float_down64(0xffffffff'fffff7fful), oneMinusEpsilon64);
-	EXPECT_EQ(fixed_to_float_down64(0xffffffff'fffff800ul), oneMinusEpsilon64);
-	EXPECT_EQ(fixed_to_float_down64(0xffffffff'fffff801ul), oneMinusEpsilon64);
-	EXPECT_EQ(fixed_to_float_down64(0xffffffff'fffffffful), oneMinusEpsilon64);
+	EXPECT_LT(fixed_to_float_down(0xffffffff'fffff7fful), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_down(0xffffffff'fffff800ul), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_down(0xffffffff'fffff801ul), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_down(0xffffffff'fffffffful), oneMinusEpsilon64);
 
-	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffff7fful), oneMinusEpsilon64);
-	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffff800ul), oneMinusEpsilon64);
-	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffff801ul), 1.0);
-	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffffffful), 1.0);
+	EXPECT_EQ(fixed_to_float_up(0xffffffff'fffff7fful), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_up(0xffffffff'fffff800ul), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_up(0xffffffff'fffff801ul), 1.0);
+	EXPECT_EQ(fixed_to_float_up(0xffffffff'fffffffful), 1.0);
 }
 
 TEST(FloatTest, Half)
 {
 	// Exactly 256 input values [0x80000000, 0x800000ff]
 	// correspond to the 0.5 output value.
-	EXPECT_LT(fixed_to_float_down(0x7fffffff), 0.5f);
-	EXPECT_EQ(fixed_to_float_down(0x80000000), 0.5f);
-	EXPECT_EQ(fixed_to_float_down(0x80000001), 0.5f);
-	EXPECT_EQ(fixed_to_float_down(0x800000ff), 0.5f);
-	EXPECT_GT(fixed_to_float_down(0x80000100), 0.5f);
+	EXPECT_LT(fixed_to_float_down(0x7fffffffu), 0.5f);
+	EXPECT_EQ(fixed_to_float_down(0x80000000u), 0.5f);
+	EXPECT_EQ(fixed_to_float_down(0x80000001u), 0.5f);
+	EXPECT_EQ(fixed_to_float_down(0x800000ffu), 0.5f);
+	EXPECT_GT(fixed_to_float_down(0x80000100u), 0.5f);
 }
 
 TEST(FloatTest, Quarter)
 {
 	// Exactly 128 input values [0x40000000, 0x4000007f]
 	// correspond to the 0.25 output value.
-	EXPECT_LT(fixed_to_float_down(0x3fffffff), 0.25f);
-	EXPECT_EQ(fixed_to_float_down(0x40000000), 0.25f);
-	EXPECT_EQ(fixed_to_float_down(0x40000001), 0.25f);
-	EXPECT_EQ(fixed_to_float_down(0x4000007f), 0.25f);
-	EXPECT_GT(fixed_to_float_down(0x40000080), 0.25f);
+	EXPECT_LT(fixed_to_float_down(0x3fffffffu), 0.25f);
+	EXPECT_EQ(fixed_to_float_down(0x40000000u), 0.25f);
+	EXPECT_EQ(fixed_to_float_down(0x40000001u), 0.25f);
+	EXPECT_EQ(fixed_to_float_down(0x4000007fu), 0.25f);
+	EXPECT_GT(fixed_to_float_down(0x40000080u), 0.25f);
 }
 
 TEST(FloatTest, Reciprocal16)
 {
 	// Exactly 32 input values [0x10000000, 0x1000001f]
 	// correspond to the 1/16 output value.
-	EXPECT_LT(fixed_to_float_down(0x0fffffff), 1.0 / 16.0f);
-	EXPECT_EQ(fixed_to_float_down(0x10000000), 1.0 / 16.0f);
-	EXPECT_EQ(fixed_to_float_down(0x10000001), 1.0 / 16.0f);
-	EXPECT_EQ(fixed_to_float_down(0x1000001f), 1.0 / 16.0f);
-	EXPECT_GT(fixed_to_float_down(0x10000020), 1.0 / 16.0f);
+	EXPECT_LT(fixed_to_float_down(0x0fffffffu), 1.0 / 16.0f);
+	EXPECT_EQ(fixed_to_float_down(0x10000000u), 1.0 / 16.0f);
+	EXPECT_EQ(fixed_to_float_down(0x10000001u), 1.0 / 16.0f);
+	EXPECT_EQ(fixed_to_float_down(0x1000001fu), 1.0 / 16.0f);
+	EXPECT_GT(fixed_to_float_down(0x10000020u), 1.0 / 16.0f);
 }
 
 TEST(FloatTest, Reciprocal256)
 {
 	// Exactly 2 input values [0x01000000,0x01000001]
 	// corresponds to the 1/256 output value.
-	EXPECT_LT(fixed_to_float_down(0x00ffffff), 1.0 / 256.0f);
-	EXPECT_EQ(fixed_to_float_down(0x01000000), 1.0 / 256.0f);
-	EXPECT_EQ(fixed_to_float_down(0x01000001), 1.0 / 256.0f);
-	EXPECT_GT(fixed_to_float_down(0x01000002), 1.0 / 256.0f);
+	EXPECT_LT(fixed_to_float_down(0x00ffffffu), 1.0 / 256.0f);
+	EXPECT_EQ(fixed_to_float_down(0x01000000u), 1.0 / 256.0f);
+	EXPECT_EQ(fixed_to_float_down(0x01000001u), 1.0 / 256.0f);
+	EXPECT_GT(fixed_to_float_down(0x01000002u), 1.0 / 256.0f);
 
 	// Note: because 0x00ffffff/2^32 is exactly representable as a float
 	// this value does not round up to 1/256.
-	EXPECT_LT(fixed_to_float_up(0x00ffffff), 1.0 / 256.0f);
-	EXPECT_EQ(fixed_to_float_up(0x01000000), 1.0 / 256.0f);
-	EXPECT_GT(fixed_to_float_up(0x01000001), 1.0 / 256.0f);
-	EXPECT_GT(fixed_to_float_up(0x01000002), 1.0 / 256.0f);
+	EXPECT_LT(fixed_to_float_up(0x00ffffffu), 1.0 / 256.0f);
+	EXPECT_EQ(fixed_to_float_up(0x01000000u), 1.0 / 256.0f);
+	EXPECT_GT(fixed_to_float_up(0x01000001u), 1.0 / 256.0f);
+	EXPECT_GT(fixed_to_float_up(0x01000002u), 1.0 / 256.0f);
 }
 
 TEST(FloatTest, Reciprocal512)
 {
 	// Exactly 1 input value [0x00800000]
 	// corresponds to the 1/512 output value.
-	EXPECT_LT(fixed_to_float_down(0x007fffff), 1.0 / 512.0f);
-	EXPECT_EQ(fixed_to_float_down(0x00800000), 1.0 / 512.0f);
-	EXPECT_GT(fixed_to_float_down(0x00800001), 1.0 / 512.0f);
+	EXPECT_LT(fixed_to_float_down(0x007fffffu), 1.0 / 512.0f);
+	EXPECT_EQ(fixed_to_float_down(0x00800000u), 1.0 / 512.0f);
+	EXPECT_GT(fixed_to_float_down(0x00800001u), 1.0 / 512.0f);
 }
 
 TEST(FloatTest, UniformDensity)

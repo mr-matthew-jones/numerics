@@ -153,26 +153,25 @@ Float convert_round_up(Input value)
 
 
     // Test the default rounding (nearest even) for the input,
-    // and convert back to wide integer to determine whether the result
-    // was rounded down. The integer type must be larger than the input type
-    // to handle very large values that round up to MaxInt+1.
-    Float test = static_cast<Float>(value);
+    // and convert back to integer to determine whether the result
+    // was rounded down.
+    Float nearest = static_cast<Float>(value);
 
 #ifdef USE_SIGNED_COMPARISON
     // Option 1: use signed comparison to support overflow
-    Input home = static_cast<Input>(test);
-    bool down = InputSigned(value - home) > 0;
+    Input rounded = static_cast<Input>(nearest);
+    bool down = InputSigned(value - rounded) > 0;
 #else
     // Option 2: use wider integer to support overflow
     // TODO: should only be active on architectures that prefer this (ARM?)
     // and for input types that are less than 64-bit.
-    uint64 home = static_cast<uint64>(test);
-    bool down = home < value;
+    uint64 rounded = static_cast<uint64>(nearest);
+    bool down = rounded < value;
 #endif
 
 #ifdef USE_BITWISE_CAST
-    test = float_conditional_step(test, down);
-    return test * Scale::Value;
+    auto roundedUp = float_conditional_step(nearest, down);
+    return roundedUp * Scale::Value;
 #else
 
       // Shift the leading bits of the integer right by the float
@@ -245,7 +244,7 @@ inline float32 fixed_to_float_down(fixed32 value)
     return convert_round_down<float32, Scale32>(value);
 }
 
-inline float64 fixed_to_float_down64(fixed64 value)
+inline float64 fixed_to_float_down(fixed64 value)
 {
     return convert_round_down<float64, Scale64>(value);
 }
@@ -265,7 +264,7 @@ inline float32 fixed_to_float_up(fixed32 value)
     return convert_round_up<float32, Scale32>(value);
 }
 
-inline float64 fixed_to_float_up64(fixed64 value)
+inline float64 fixed_to_float_up(fixed64 value)
 {
     return convert_round_up<float64, Scale64>(value);
 }
