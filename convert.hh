@@ -151,10 +151,9 @@ Float convert_round_up(Input value)
   constexpr unsigned precision = std::numeric_limits<Float>::digits;
     using InputSigned = std::make_signed_t<Input>;
 
-
     // Test the default rounding (nearest even) for the input,
-    // and convert back to integer to determine whether the result
-    // was rounded down.
+    // and convert back to integer to determine which way the
+    // the result was rounded.
     Float nearest = static_cast<Float>(value);
 
 #ifdef USE_SIGNED_COMPARISON
@@ -170,8 +169,10 @@ Float convert_round_up(Input value)
 #endif
 
 #ifdef USE_BITWISE_CAST
-    auto roundedUp = float_conditional_step(nearest, down);
-    return roundedUp * Scale::Value;
+    // If the result was rounded down then it is the lower value.
+    // Increment it by one representation step to give the upper value.
+    auto upper = float_conditional_step(nearest, down);
+    return upper * Scale::Value;
 #else
 
       // Shift the leading bits of the integer right by the float

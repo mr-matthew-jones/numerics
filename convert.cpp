@@ -35,26 +35,40 @@ void TestRoundDownUp() {
 #endif
 
 		// Verify that round down output is less or equal to input
-		Float below = uint_to_float_down(input);
-		uint64 belowI = below;
-		EXPECT_LE(belowI, input) << std::hex << belowI << " " << input;
+		Float lower = uint_to_float_down(input);
+		uint64 lowerI = lower;
+		EXPECT_LE(lowerI, input) << std::hex << lowerI << " " << input;
 
 		// Verify that round up output is greater or equal to input
-		Float above = uint_to_float_up(input);
-		uint64 aboveI = above;
-		EXPECT_GE(aboveI, input) << std::hex << aboveI << " " << input;
+		Float upper = uint_to_float_up(input);
+		uint64 upperI = upper;
+		EXPECT_GE(upperI, input) << std::hex << upperI << " " << input;
 
 		// The round down output should be less-equal to the round up output in
 		// both integer and float domains.
-		EXPECT_LE(below, above);
-		EXPECT_LE(belowI, aboveI);
+		EXPECT_LE(lower, upper);
+		EXPECT_LE(lowerI, upperI);
 
 		// Verify that the round down and round up results are either equal,
 		// or are neighbouring floats.
-		bool equal = below == above;
-		auto next = std::nexttoward(below, +large);
-		bool neighbour = next == above;
+		bool equal = lower == upper;
+		auto next = std::nexttoward(lower, +large);
+		bool neighbour = next == upper;
 		EXPECT_TRUE(equal || neighbour);
+
+		// There are two possibilities:
+		//
+		// 1) The input is exactly representable as a float, therefore
+		//    the lower and upper values both equal the input value:
+		//    lower = value = upper
+		// 2) The input is not exactly representable as a float, therefore
+		//    the lower and upper values both differ from the input value:
+		//    lower < value < upper
+
+		bool exact = (lowerI == input) && (input == upperI);
+		bool inexact = (lowerI < input) && (input < upperI);
+		EXPECT_TRUE(exact || inexact);
+		EXPECT_FALSE(exact && inexact);
 	}
 }
 
