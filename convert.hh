@@ -8,9 +8,13 @@
 namespace mmj
 {
 
-using uint16 = std::uint16_t;
-using uint32 = std::uint32_t;
-using uint64 = std::uint64_t;
+    using int16 = std::int16_t;
+    using int32 = std::int32_t;
+    using int64 = std::int64_t;
+
+    using uint16 = std::uint16_t;
+    using uint32 = std::uint32_t;
+    using uint64 = std::uint64_t;
 
 #ifdef __STDCPP_FLOAT32_T__
 using float16 = std::float16_t;
@@ -34,7 +38,9 @@ using fixed64 = std::uint64_t;
 constexpr float32 scale16 = 0x1.0p-16f;
 constexpr float32 scale32 = 0x1.0p-32f;
 constexpr float64 scale64 = 0x1.0p-64;
-constexpr float32 oneMinusEpsilon = 0x0.ffffffp-0f;
+    constexpr float32 oneMinusEpsilon = 0x0.ffffffp-0f;
+
+constexpr float64 oneMinusEpsilon64 = 0x0.fffffffffffff8p-0;
 
     constexpr float32 infinity = std::numeric_limits<float32>::infinity();
 
@@ -143,6 +149,8 @@ Float convert_round_up(Input value)
   // Number of bits of precision in mantissa,
   // including the implicit leading one.
   constexpr unsigned precision = std::numeric_limits<Float>::digits;
+    using InputSigned = std::make_signed_t<Input>;
+
 
     // Test the default rounding (nearest even) for the input,
     // and convert back to wide integer to determine whether the result
@@ -153,9 +161,11 @@ Float convert_round_up(Input value)
 #ifdef USE_SIGNED_COMPARISON
     // Option 1: use signed comparison to support overflow
     Input home = static_cast<Input>(test);
-    bool down = int32_t(value - home) > 0;
+    bool down = InputSigned(value - home) > 0;
 #else
     // Option 2: use wider integer to support overflow
+    // TODO: should only be active on architectures that prefer this (ARM?)
+    // and for input types that are less than 64-bit.
     uint64 home = static_cast<uint64>(test);
     bool down = home < value;
 #endif
@@ -225,20 +235,20 @@ inline float32 uint_to_float_down(uint32 value)
     return convert_round_down<float32, Scale1>(value);
 }
 
-// inline float64 uint_to_float_down(uint64 value)
-// {
-//     return convert_round_down<float64, Scale1>(value);
-// }
+inline float64 uint_to_float_down(uint64 value)
+{
+    return convert_round_down<float64, Scale1>(value);
+}
   
 inline float32 fixed_to_float_down(fixed32 value)
 {
     return convert_round_down<float32, Scale32>(value);
 }
 
-// inline float64 fixed_to_float_down(fixed64 value)
-// {
-//     return convert_round_down<float64, Scale32>(value);
-// }
+inline float64 fixed_to_float_down64(fixed64 value)
+{
+    return convert_round_down<float64, Scale64>(value);
+}
 
 inline float32 uint_to_float_up(uint32 value)
 {
@@ -255,9 +265,9 @@ inline float32 fixed_to_float_up(fixed32 value)
     return convert_round_up<float32, Scale32>(value);
 }
 
-// inline float64 fixed_to_float_up(fixed64 value)
-// {
-//     return convert_round_up<float64, Scale64>(value);
-// }
+inline float64 fixed_to_float_up64(fixed64 value)
+{
+    return convert_round_up<float64, Scale64>(value);
+}
 
 } // namespace mmj

@@ -5,21 +5,21 @@
 
 using namespace mmj;
 
-TEST(FloatTest, RoundDownUp)
-{
-	// Test following structure
-	// 0xhi00pplo
+template<typename Float, typename Int>
+void TestRoundDownUp() {
+	const Float large = std::numeric_limits<Float>::infinity();
 
-	const float large = 0x1.0p100;
+  constexpr unsigned precision = std::numeric_limits<Float>::digits;
+	constexpr unsigned bits = sizeof(Float) * 8;
 
 #if 1
-	for (uint32 shift = 0; shift < 32; ++shift)
-	for (uint32 hi = 0x80; hi <= 0xff; ++hi)
-	for (uint32 page : {0,1,2,0x80,0xfe,0xff,0xffff})
-	for (uint32 lo = 0x00; lo <= 0xff; ++lo)
-	{
-		uint32 input = (hi << 24) | (page << 8) | lo;
-		input >>= shift;
+	for (Int shift = 0; shift < bits; ++shift)
+		for (Int hi = 0x80; hi <= 0xff; ++hi)
+			for (Int page : {0,1,2,0x80,0xfe,0xff,0xffff})
+				for (Int lo = 0x00; lo <= 0xff; ++lo)
+				{
+					Int input = (hi << precision) | (page << 8) | lo;
+					input >>= shift;
 #else
 	for (uint64 input64 = 0xffffff00; input64 <= 0xffffffff; input64++)
 	{
@@ -27,12 +27,12 @@ TEST(FloatTest, RoundDownUp)
 #endif
 
 		// Verify that round down output is less or equal to input
-		float below = uint_to_float_down(input);
+		Float below = uint_to_float_down(input);
 		uint64 belowI = below;
 		EXPECT_LE(belowI, input) << std::hex << belowI << " " << input;
 
 		// Verify that round up output is greater or equal to input
-		float above = uint_to_float_up(input);
+		Float above = uint_to_float_up(input);
 		uint64 aboveI = above;
 		EXPECT_GE(aboveI, input) << std::hex << aboveI << " " << input;
 
@@ -44,10 +44,20 @@ TEST(FloatTest, RoundDownUp)
 		// Verify that the round down and round up results are either equal,
 		// or are neighbouring floats.
 		bool equal = below == above;
-		auto next = std::nextafter(below, +large);
+		auto next = std::nexttoward(below, +large);
 		bool neighbour = next == above;
 		EXPECT_TRUE(equal || neighbour);
 	}
+}
+
+TEST(FloatTest, RoundDownUp32)
+{
+	TestRoundDownUp<float32, uint32>();
+}
+
+TEST(FloatTest, RoundDownUp64)
+{
+	TestRoundDownUp<float64, uint64>();
 }
 
 TEST(FloatTest, RoundUpOverflow)
@@ -102,6 +112,19 @@ TEST(FloatTest, High)
 	EXPECT_EQ(fixed_to_float_up(0xffffff00), oneMinusEpsilon);
 	EXPECT_EQ(fixed_to_float_up(0xffffff01), 1.0f);
 	EXPECT_EQ(fixed_to_float_up(0xffffffff), 1.0f);
+}
+
+TEST(FloatTest, High64)
+{
+	EXPECT_LT(fixed_to_float_down64(0xffffffff'fffff7fful), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_down64(0xffffffff'fffff800ul), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_down64(0xffffffff'fffff801ul), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_down64(0xffffffff'fffffffful), oneMinusEpsilon64);
+
+	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffff7fful), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffff800ul), oneMinusEpsilon64);
+	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffff801ul), 1.0);
+	EXPECT_EQ(fixed_to_float_up64(0xffffffff'fffffffful), 1.0);
 }
 
 TEST(FloatTest, Half)
