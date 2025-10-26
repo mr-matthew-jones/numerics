@@ -12,37 +12,64 @@ TEST(FloatTest, RoundDownUp)
 
 	const float large = 0x1.0p100;
 
+#if 1
 	for (uint32 shift = 0; shift < 32; ++shift)
 	for (uint32 hi = 0x80; hi <= 0xff; ++hi)
-	for (uint32 page = 0; page < 2; ++page)
+	for (uint32 page : {0,1,2,0x80,0xfe,0xff,0xffff})
 	for (uint32 lo = 0x00; lo <= 0xff; ++lo)
 	{
 		uint32 input = (hi << 24) | (page << 8) | lo;
 		input >>= shift;
-
-		input = 0x01000001;
+#else
+	for (uint64 input64 = 0xffffff00; input64 <= 0xffffffff; input64++)
+	{
+		uint32 input = input64;
+#endif
 
 		// Verify that round down output is less or equal to input
-		float outputDown = uint_to_float_down(input);
-		uint32 outputDownI = static_cast<uint32>(outputDown);
-		EXPECT_LE(outputDownI, input) << std::hex << outputDownI << " " << input;
-
-		// Verify that round down output is largest value less or equal to input
-		EXPECT_GT(uint32(std::nextafter(outputDown, +large)), input);
+		float below = uint_to_float_down(input);
+		uint64 belowI = below;
+		EXPECT_LE(belowI, input) << std::hex << belowI << " " << input;
 
 		// Verify that round up output is greater or equal to input
-		float outputUp = uint_to_float_up(input);
-		uint32 outputUpI = static_cast<uint32>(outputUp);
-		EXPECT_GE(outputUpI, input) << std::hex << outputUpI << " " << input;
-
-		// Verify that round up output is smallest value greater or equal to input
-		EXPECT_LT(uint32(std::nextafter(outputUp, -large)), input);
+		float above = uint_to_float_up(input);
+		uint64 aboveI = above;
+		EXPECT_GE(aboveI, input) << std::hex << aboveI << " " << input;
 
 		// The round down output should be less-equal to the round up output in
 		// both integer and float domains.
-		EXPECT_LE(outputDown, outputUp);
-		EXPECT_LE(outputDownI, outputUpI);
+		EXPECT_LE(below, above);
+		EXPECT_LE(belowI, aboveI);
+
+		// Verify that the round down and round up results are either equal,
+		// or are neighbouring floats.
+		bool equal = below == above;
+		auto next = std::nextafter(below, +large);
+		bool neighbour = next == above;
+		EXPECT_TRUE(equal || neighbour);
+	}
 }
+
+TEST(FloatTest, RoundUpOverflow)
+{
+	constexpr float TwoPower32 = 0x1.0p32;
+	EXPECT_LT(uint_to_float_up(0xffffff00), TwoPower32);
+	EXPECT_EQ(uint_to_float_up(0xffffff01), TwoPower32);
+	EXPECT_EQ(uint_to_float_up(0xffffff7f), TwoPower32);
+	EXPECT_EQ(uint_to_float_up(0xffffff80), TwoPower32);
+	EXPECT_EQ(uint_to_float_up(0xffffff81), TwoPower32);
+	EXPECT_EQ(uint_to_float_up(0xffffffff), TwoPower32);
+}
+
+TEST(FloatTest, RoundUpLarge)
+{
+	constexpr float TwoPower32 = 0x1.0p32;
+	EXPECT_LT(uint_to_float_up(0xfeffff00), TwoPower32);
+	EXPECT_LT(uint_to_float_up(0xfeffff01), TwoPower32);
+	EXPECT_LT(uint_to_float_up(0xfeffff7f), TwoPower32);
+	EXPECT_LT(uint_to_float_up(0xfeffff80), TwoPower32);
+	EXPECT_LT(uint_to_float_up(0xfeffff81), TwoPower32);
+	EXPECT_LT(uint_to_float_up(0xfeffffff), TwoPower32);
 }
 
 TEST(FloatTest, OneMinusEpsilon)
@@ -59,6 +86,7 @@ TEST(FloatTest, Minimum)
 TEST(FloatTest, Maximum)
 {
 	EXPECT_EQ(fixed_to_float_down(UINT32_MAX), oneMinusEpsilon);
+	EXPECT_EQ(fixed_to_float_up(UINT32_MAX), 1.0f);
 }
 
 TEST(FloatTest, High)
@@ -69,6 +97,11 @@ TEST(FloatTest, High)
 	EXPECT_EQ(fixed_to_float_down(0xffffff00), oneMinusEpsilon);
 	EXPECT_EQ(fixed_to_float_down(0xffffff01), oneMinusEpsilon);
 	EXPECT_EQ(fixed_to_float_down(0xffffffff), oneMinusEpsilon);
+
+	EXPECT_EQ(fixed_to_float_up(0xfffffeff), oneMinusEpsilon);
+	EXPECT_EQ(fixed_to_float_up(0xffffff00), oneMinusEpsilon);
+	EXPECT_EQ(fixed_to_float_up(0xffffff01), 1.0f);
+	EXPECT_EQ(fixed_to_float_up(0xffffffff), 1.0f);
 }
 
 TEST(FloatTest, Half)
@@ -112,6 +145,13 @@ TEST(FloatTest, Reciprocal256)
 	EXPECT_EQ(fixed_to_float_down(0x01000000), 1.0 / 256.0f);
 	EXPECT_EQ(fixed_to_float_down(0x01000001), 1.0 / 256.0f);
 	EXPECT_GT(fixed_to_float_down(0x01000002), 1.0 / 256.0f);
+
+	// Note: because 0x00ffffff/2^32 is exactly representable as a float
+	// this value does not round up to 1/256.
+	EXPECT_LT(fixed_to_float_up(0x00ffffff), 1.0 / 256.0f);
+	EXPECT_EQ(fixed_to_float_up(0x01000000), 1.0 / 256.0f);
+	EXPECT_GT(fixed_to_float_up(0x01000001), 1.0 / 256.0f);
+	EXPECT_GT(fixed_to_float_up(0x01000002), 1.0 / 256.0f);
 }
 
 TEST(FloatTest, Reciprocal512)

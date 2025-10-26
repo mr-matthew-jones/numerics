@@ -64,9 +64,9 @@ float16 uint_to_float_up     (uint16 x);
 float32 uint_to_float_up     (uint32 x);
 float64 uint_to_float_up     (uint64 x);
 
-float16 fixed_to_float_up    (fixed16 x);
+//float16 fixed_to_float_up    (fixed16 x);
 float32 fixed_to_float_up    (fixed32 x);
-float64 fixed_to_float_up    (fixed64 x);
+//float64 fixed_to_float_up    (fixed64 x);
 
     enum class Direction { Down, Up};
 
@@ -118,32 +118,64 @@ Float convert_round_down(Input value)
   return static_cast<Float>(value) * Scale::Value;
 }
 
+inline float32 float_conditional_step(float32 x, bool step)
+{
+    uint32_t bits = reinterpret_cast<uint32_t&>(x);
+    bits += int(step);
+    return reinterpret_cast<float32&>(bits);
+}
+
 template<typename Float, typename Scale, typename Input>
 Float convert_round_up(Input value)
 {
   // Number of bits of precision in mantissa,
   // including the implicit leading one.
-  constexpr unsigned precision = 
-      std::numeric_limits<Float>::digits;
+  constexpr unsigned precision = std::numeric_limits<Float>::digits;
 
-  // Shift the leading one of the integer right by the float
-  // precision so that it is aligned with the guard
-  // and round bits after the mantissa.
-  auto guard = value >> precision;
-  auto round = guard >> 1;
-  
-  // Set the guard bit and round bit to ensure that the 
-  // value is strictly greater than the rounding interval
-  // midpoint and will therefore round up during round
-  // to nearest.
-  // Note: unused bits to the right of the guard may also
-  // be cleared, without affecting the result.
-  value |= guard;
-  value |= round;
+    // Test the default rounding (nearest even) for the input,
+    // and convert back to wide integer to determine whether the result
+    // was rounded down. The integer type must be larger than the input type
+    // to handle very large values that round up to MaxInt+1.
+    Float test = static_cast<Float>(value);
+
+#if 1
+    // Option 1: use signed comparison to support overflow
+    Input home = static_cast<Input>(test);
+    bool down = int32_t(value - home) > 0;
+#else
+    // Option 2: use wider integer to support overflow
+    uint64 home = static_cast<uint64>(test);
+    bool down = home < value;
+#endif
+
+#if 1
+    test = float_conditional_step(test, down);
+    return test * Scale::Value;
+#endif
+
+      // Shift the leading bits of the integer right by the float
+      // precision so that the leading one bit is aligned
+      // with the guard. This provides a value in range [0.5, 1.0) ulp.
+      auto offset = value >> precision;
+
+    // Clear the bit below the guard in the offset,
+    // to avoid overflow for inputs greater than 0xffffff01 in the
+    // following addition. This provides a value in range [0.5, 0.75) ulp.
+    offset &= ~(offset >> 1);
+
+    /// Calculate a new input above the original that is offset
+    /// such that the result will round up, *if* the original rounded
+    /// down. If the original was not rounded down then this
+    /// value is unused.
+    auto above = value + offset;
+
+    // Determine the final value to convert, either the original
+    // or the adjusted value above.
+    auto final = down ? above : value;
 
   // Convert to float via default rounding mode (nearest even).
-  return static_cast<Float>(value) * Scale::Value;
-}
+  return static_cast<Float>(final) * Scale::Value;
+    }
 
 // Syntax explorations
 // auto x = round_down_cast<float32>(i)
@@ -210,9 +242,9 @@ inline float32 fixed_to_float_up(fixed32 value)
     return convert_round_up<float32, Scale32>(value);
 }
 
-inline float64 fixed_to_float_up(fixed64 value)
-{
-    return convert_round_up<float64, Scale64>(value);
-}
+// inline float64 fixed_to_float_up(fixed64 value)
+// {
+//     return convert_round_up<float64, Scale64>(value);
+// }
 
 } // namespace mmj
