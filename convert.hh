@@ -3,6 +3,7 @@
 #include <stdfloat>
 #include <cstdint>
 #include <limits>
+#include <bit>
 
 namespace mmj
 {
@@ -120,10 +121,21 @@ Float convert_round_down(Input value)
 
 inline float32 float_conditional_step(float32 x, bool step)
 {
-    uint32_t bits = reinterpret_cast<uint32_t&>(x);
-    bits += int(step);
-    return reinterpret_cast<float32&>(bits);
+    uint32_t bits = std::bit_cast<uint32_t>(x);
+    bits += uint32_t(step);
+    return std::bit_cast<float32>(bits);
 }
+
+inline float64 float_conditional_step(float64 x, bool step)
+{
+    uint64_t bits = std::bit_cast<uint64_t>(x);
+    bits += uint64_t(step);
+    return std::bit_cast<float64>(bits);
+}
+
+
+#define USE_SIGNED_COMPARISON
+#define USE_BITWISE_CAST
 
 template<typename Float, typename Scale, typename Input>
 Float convert_round_up(Input value)
@@ -138,7 +150,7 @@ Float convert_round_up(Input value)
     // to handle very large values that round up to MaxInt+1.
     Float test = static_cast<Float>(value);
 
-#if 1
+#ifdef USE_SIGNED_COMPARISON
     // Option 1: use signed comparison to support overflow
     Input home = static_cast<Input>(test);
     bool down = int32_t(value - home) > 0;
@@ -148,10 +160,10 @@ Float convert_round_up(Input value)
     bool down = home < value;
 #endif
 
-#if 1
+#ifdef USE_BITWISE_CAST
     test = float_conditional_step(test, down);
     return test * Scale::Value;
-#endif
+#else
 
       // Shift the leading bits of the integer right by the float
       // precision so that the leading one bit is aligned
@@ -175,6 +187,7 @@ Float convert_round_up(Input value)
 
   // Convert to float via default rounding mode (nearest even).
   return static_cast<Float>(final) * Scale::Value;
+#endif
     }
 
 // Syntax explorations
