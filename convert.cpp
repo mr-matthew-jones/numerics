@@ -3,6 +3,8 @@
 
 #include "convert.hh"
 
+#include "round_cast.hpp"
+
 using namespace mmj;
 
 template<typename Float, typename Int>
@@ -310,6 +312,40 @@ TEST(FloatTest, Monotonic)
 		lastValue = stepFloat;
 	}
 }
+
+TEST(RoundCast, RoundDown)
+{
+//	signed i = -0x01000001;
+	unsigned i = 0xffffff80;
+	float f;
+	uint64_t i64;
+
+	std::stringstream ss;
+	ss << std::hexfloat; // << std::setprecision(6);
+
+	i64 = f = round_down<float>(i);
+	i64 = f = round_up<float>(i);
+	i64 = f = round_nearest<float>(i);
+	i64 = f = round_truncate<float>(i);
+
+	f = round_cast<float, RoundDirection::Down>(i);
+}
+
+TEST(RoundCast, Reference)
+{
+	// Brute force: check all four billion outputs match the reference.
+	for(long i = 0; i <= 0x7fffffff; ++i)
+	//for(long i = -100000000; i <= +100000000; ++i)
+	{
+		std::uint32_t value = i;
+
+		EXPECT_EQ(round_up<float>(i), round_up_ref<float>(i));
+		EXPECT_EQ(round_down<float>(i), round_down_ref<float>(i));
+		EXPECT_EQ(round_nearest<float>(i), round_nearest_ref<float>(i));
+		EXPECT_EQ(round_truncate<float>(i), round_truncate_ref<float>(i));
+	}
+}
+
 
 #if 0
 TEST(FloatTest, Reference)

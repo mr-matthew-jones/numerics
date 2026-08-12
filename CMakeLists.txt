@@ -18,6 +18,7 @@ enable_testing()
 add_executable(
   TestLibrary
   convert.cpp
+        round_cast.hpp
 )
 target_link_libraries(
   TestLibrary
