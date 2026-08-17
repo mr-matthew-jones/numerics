@@ -398,7 +398,7 @@ namespace NormalDistribution
 	}
 }
 
-TEST(Benchmark, RoundDown)
+TEST(Benchmark, Marsaglia)
 {
 	uint32_t rangeStart = 0x0000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
@@ -410,6 +410,47 @@ TEST(Benchmark, RoundDown)
 
 	analyse_parallel("Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
 	analyse_parallel("Marsaglia Fast", fast, reference, rangeStart, rangeEnd);
+}
+
+
+float RoundDown(float x)
+{
+	return std::trunc(x);
+}
+
+float RoundNearest(float x)
+{
+	return std::round(x);
+}
+
+TEST(Benchmark, RoundFloat)
+{
+	analyse_parallel_float("Round Float", RoundDown, RoundNearest);
+}
+
+float CircleStandard(float x)
+{
+	return std::sqrt(1.0f - x * x);
+}
+
+float CircleAccurate(float x)
+{
+	return std::sqrt((1.0f + x) * (1.0f - x));
+}
+
+float CircleReference(float x)
+{
+	double f = x;
+	return std::sqrt(1.0 - f * f);
+}
+
+TEST(Benchmark, CircleFast)
+{
+	for (int i = 0; i < 4; ++i)
+	{
+		analyse_parallel_float("Circle Standard", CircleStandard, CircleReference);
+		analyse_parallel_float("Circle Accurate", CircleAccurate, CircleReference);
+	}
 }
 
 #if 0

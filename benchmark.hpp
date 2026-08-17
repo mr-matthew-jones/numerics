@@ -27,6 +27,7 @@ static inline double ulp_distance(float a, float b)
 #include <algorithm>
 
 using Function = float (*)(uint32_t);
+using FunctionFloat = float (*)(float);
 
 struct ErrorStats {
     double mean = 0.0;
@@ -80,9 +81,10 @@ struct Accumulator {
 };
 
 // ---- worker ----
+template<typename Function1, typename Function2>
 static void worker(
-    Function candidate,
-    Function reference,
+    Function1 candidate,
+    Function2 reference,
     uint32_t begin,
     uint32_t end,
     Accumulator& acc
@@ -234,10 +236,11 @@ double parallel_benchmark(uint64_t begin, uint64_t end, Func candidate, size_t c
 }
 
 // ---- main parallel analyse ----
+template<typename Function1, typename Function2>
 AnalyseResult analyse_parallel(
     std::string name,
-    Function candidate,
-    Function reference,
+    Function1 candidate,
+    Function2 reference,
     uint32_t begin = 0,
     uint32_t end   = std::numeric_limits<uint32_t>::max())
 {
@@ -263,7 +266,14 @@ AnalyseResult analyse_parallel(
 
         if (size > 0)
         {
-            threads.emplace_back(worker, candidate, reference, s, e - 1, std::ref(accs[t]));
+            threads.emplace_back(
+                worker<Function1, Function2>,
+                candidate,
+                reference,
+                s,
+                e - 1,
+                std::ref(accs[t])
+            );
         }
     }
 
@@ -398,4 +408,28 @@ AnalyseResult analyse_parallel(
     printf("------------------------------------------------------------------\n");
 
     return result;
+}
+
+AnalyseResult analyse_parallel_float(
+    std::string name,
+    FunctionFloat candidate,
+    FunctionFloat reference)
+{
+    auto floatZeroBits = std::bit_cast<uint32_t>(+0.0f);
+    auto smallZeroBits = std::bit_cast<uint32_t>(+1.0e-24f);
+    auto floatOneBits = std::bit_cast<uint32_t>(+1.0f);
+
+    auto candidateWrapped = [candidate](uint32_t i)
+    {
+        auto f = std::bit_cast<float>(i);
+        return candidate(f);
+    };
+
+    auto referenceWrapped = [reference](uint32_t i)
+    {
+        auto f = std::bit_cast<float>(i);
+        return reference(f);
+    };
+
+    return analyse_parallel(name, candidateWrapped, referenceWrapped, smallZeroBits, floatOneBits);
 }
