@@ -378,21 +378,21 @@ namespace NormalDistribution
 			auto f = fixedToFloatSigned(int32_t(input));
 
 			if (f >= 0.0)
-				return std::sqrt(-2.0 * std::log(f));
+				return std::sqrt(-2.0 * std::log(f) / f);
 			else
-				return std::sqrt(-2.0 * std::log1p(f));
+				return std::sqrt(-2.0 * std::log1p(f) / f);
 		}
 
 		float fast(uint32_t input)
 		{
 			auto f = fixedToFloat(input);
-			return std::sqrt(-2.0 * std::log(f));
+			return std::sqrt(-2.0 * std::log(f) / f);
 		}
 
 		float reference(uint32_t input)
 		{
 			auto f = fixedToDouble(input);
-			return std::sqrt(-2.0 * std::log(f));
+			return std::sqrt(-2.0 * std::log(f) / f);
 		}
 
 	}
