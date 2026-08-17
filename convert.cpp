@@ -3,6 +3,7 @@
 
 #include "convert.hh"
 
+#include "benchmark.hpp"
 #include "round_cast.hpp"
 
 using namespace mmj;
@@ -346,6 +347,70 @@ TEST(RoundCast, Reference)
 	}
 }
 
+template<typename Float, typename Scale, typename Input>
+Float convert_round_down_new(Input value)
+{
+	return round_down<Float>(value) * Scale::Value;
+}
+
+double fixedToDouble(uint32_t i)
+{
+	return convert_round_down_new<float64, Scale32>(i);
+}
+
+float fixedToFloat(uint32_t i)
+{
+	return convert_round_down_new<float32, Scale32>(i);
+}
+
+float fixedToFloatSigned(uint32_t i)
+{
+	auto s = static_cast<int32_t>(i);
+	return convert_round_down_new<float32, Scale32>(s);
+}
+
+namespace NormalDistribution
+{
+	namespace Marsaglia
+	{
+		float accurate(uint32_t input)
+		{
+			auto f = fixedToFloatSigned(int32_t(input));
+
+			if (f >= 0.0)
+				return std::sqrt(-2.0 * std::log(f));
+			else
+				return std::sqrt(-2.0 * std::log1p(f));
+		}
+
+		float fast(uint32_t input)
+		{
+			auto f = fixedToFloat(input);
+			return std::sqrt(-2.0 * std::log(f));
+		}
+
+		float reference(uint32_t input)
+		{
+			auto f = fixedToDouble(input);
+			return std::sqrt(-2.0 * std::log(f));
+		}
+
+	}
+}
+
+TEST(Benchmark, RoundDown)
+{
+	uint32_t rangeStart = 0x0000'0001;
+	uint32_t rangeEnd = 0xffff'ffff;
+
+	//rangeStart = 0xf000'0000;
+	//rangeEnd = 0xffff'ffff;
+
+	using namespace NormalDistribution::Marsaglia;
+
+	analyse_parallel("Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
+	analyse_parallel("Marsaglia Fast", fast, reference, rangeStart, rangeEnd);
+}
 
 #if 0
 TEST(FloatTest, Reference)
