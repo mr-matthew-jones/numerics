@@ -444,13 +444,41 @@ float CircleReference(float x)
 	return std::sqrt(1.0 - f * f);
 }
 
-TEST(Benchmark, CircleFast)
+TEST(Benchmark, CircleStandard)
 {
-	for (int i = 0; i < 4; ++i)
-	{
-		analyse_parallel_float("Circle Standard", CircleStandard, CircleReference);
-		analyse_parallel_float("Circle Accurate", CircleAccurate, CircleReference);
-	}
+	analyse_parallel_float("Circle Standard", CircleStandard, CircleReference);
+}
+
+TEST(Benchmark, CircleAccurate)
+{
+	analyse_parallel_float("Circle Accurate", CircleAccurate, CircleReference);
+}
+
+float ReversedCircleStandard(float x)
+{
+	float f = 1.0f - x;
+	return std::sqrt(1.0f - f * f);
+}
+
+float ReversedCircleAccurate(float x)
+{
+	return std::sqrt(x * (2.0f - x));
+}
+
+float ReversedCircleReference(float x)
+{
+	double f = x;
+	return std::sqrt(f * (2.0 - f));
+}
+
+TEST(Benchmark, CircleReversedStandard)
+{
+	analyse_parallel_float("Reversed Circle Standard", ReversedCircleStandard, ReversedCircleReference);
+}
+
+TEST(Benchmark, CircleReversedAccurate)
+{
+	analyse_parallel_float("Reversed Circle Accurate", ReversedCircleAccurate, ReversedCircleReference);
 }
 
 #if 0
