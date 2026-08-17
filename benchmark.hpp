@@ -8,6 +8,9 @@
 
 using Function = float (*)(uint32_t);
 
+// Broken: attempt to skip inputs for faster preview statistics
+constexpr size_t Speedup = 1;
+
 static inline double ulp_distance(float a, float b)
 {
     double difference = double(a) - double(b);
@@ -92,7 +95,7 @@ static void worker(
     float prev = 0.0f;
     bool first = true;
 
-    for (uint64_t i = begin; i <= end; ++i) {
+    for (uint64_t i = begin; i <= end; i += Speedup) {
         uint32_t x = static_cast<uint32_t>(i);
 
         float ref = reference(x);
@@ -165,7 +168,7 @@ static void worker(
         acc.sum_ulp2 += ulp_d * ulp_d;
         acc.max_ulp = std::max(acc.max_ulp, ulp_d);
 
-        if (i == end) break; // prevent overflow
+        if (end - i <= Speedup) break; // prevent overflow
     }
 
     if (acc.has_run) {

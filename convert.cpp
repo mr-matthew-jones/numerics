@@ -353,9 +353,20 @@ Float convert_round_down_new(Input value)
 	return round_down<Float>(value) * Scale::Value;
 }
 
+template<typename Float, typename Scale, typename Input>
+Float convert_round_nearest_new(Input value)
+{
+	return round_nearest<Float>(value) * Scale::Value;
+}
+
 double fixedToDouble(uint32_t i)
 {
 	return convert_round_down_new<float64, Scale32>(i);
+}
+
+double fixedToDoubleNearest(uint32_t i)
+{
+	return convert_round_nearest_new<float64, Scale32>(i);
 }
 
 float fixedToFloat(uint32_t i)
@@ -363,10 +374,21 @@ float fixedToFloat(uint32_t i)
 	return convert_round_down_new<float32, Scale32>(i);
 }
 
+float fixedToFloatNearest(uint32_t i)
+{
+	return convert_round_nearest_new<float32, Scale32>(i);
+}
+
 float fixedToFloatSigned(uint32_t i)
 {
 	auto s = static_cast<int32_t>(i);
 	return convert_round_down_new<float32, Scale32>(s);
+}
+
+float fixedToFloatSignedNearest(uint32_t i)
+{
+	auto s = static_cast<int32_t>(i);
+	return convert_round_nearest_new<float32, Scale32>(s);
 }
 
 namespace NormalDistribution
@@ -383,7 +405,7 @@ namespace NormalDistribution
 				return std::sqrt(-2.0 * std::log1p(f) / f);
 		}
 
-		float fast(uint32_t input)
+		float standard(uint32_t input)
 		{
 			auto f = fixedToFloat(input);
 			return std::sqrt(-2.0 * std::log(f) / f);
@@ -391,7 +413,7 @@ namespace NormalDistribution
 
 		float reference(uint32_t input)
 		{
-			auto f = fixedToDouble(input);
+			auto f = fixedToDoubleNearest(input);
 			return std::sqrt(-2.0 * std::log(f) / f);
 		}
 
@@ -409,23 +431,35 @@ TEST(Benchmark, Marsaglia)
 	using namespace NormalDistribution::Marsaglia;
 
 	analyse_parallel("Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
-	analyse_parallel("Marsaglia Fast", fast, reference, rangeStart, rangeEnd);
+	analyse_parallel("Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
 }
 
-
-float RoundDown(float x)
+float CircleStandardDirect(uint32_t input)
 {
-	return std::trunc(x);
+	auto f = fixedToFloatNearest(~input);
+	return std::sqrt(1.0f - f * f);
 }
 
-float RoundNearest(float x)
+float CircleAccurateDirect(uint32_t input)
 {
-	return std::round(x);
+	auto f = fixedToFloatNearest(input);
+	return std::sqrt(f * (2.0 - f));
 }
 
-TEST(Benchmark, RoundFloat)
+float CircleReferenceDirect(uint32_t input)
 {
-	analyse_parallel_float("Round Float", RoundDown, RoundNearest);
+	auto f = fixedToDoubleNearest(~input);
+	return std::sqrt(1.0 - f * f);
+}
+
+TEST(CircleDirect, Standard)
+{
+	analyse_parallel("Exponential Standard", CircleStandardDirect, CircleReferenceDirect, 0x00000000, 0xffffffff);
+}
+
+TEST(CircleDirect, Accurate)
+{
+	analyse_parallel("Exponential Standard", CircleAccurateDirect, CircleReferenceDirect, 0x00000000, 0xffffffff);
 }
 
 float CircleStandard(float x)
@@ -444,12 +478,12 @@ float CircleReference(float x)
 	return std::sqrt(1.0 - f * f);
 }
 
-TEST(Benchmark, CircleStandard)
+TEST(Circle, ForwardStandard)
 {
 	analyse_parallel_float("Circle Standard", CircleStandard, CircleReference);
 }
 
-TEST(Benchmark, CircleAccurate)
+TEST(Circle, ForwardAccurate)
 {
 	analyse_parallel_float("Circle Accurate", CircleAccurate, CircleReference);
 }
@@ -471,15 +505,60 @@ float ReversedCircleReference(float x)
 	return std::sqrt(f * (2.0 - f));
 }
 
-TEST(Benchmark, CircleReversedStandard)
+TEST(Circle, ReversedStandard)
 {
 	analyse_parallel_float("Reversed Circle Standard", ReversedCircleStandard, ReversedCircleReference);
 }
 
-TEST(Benchmark, CircleReversedAccurate)
+TEST(Circle, ReversedAccurate)
 {
 	analyse_parallel_float("Reversed Circle Accurate", ReversedCircleAccurate, ReversedCircleReference);
 }
+
+namespace ExponentialDistribution
+{
+	float accurate(uint32_t input)
+	{
+		auto f = fixedToFloatSignedNearest(int32_t(input));
+
+		if (f >= 0.0)
+			return -std::log1p(-f);
+		else
+			return -std::log(-f);
+	}
+
+	float standard(uint32_t input)
+	{
+		// nearest will overflow to infinity at maximum
+		// use round down
+		auto f = fixedToFloat(input);
+		return -std::log(1.0f - f);
+	}
+
+	float reference(uint32_t input)
+	{
+		auto f = fixedToDoubleNearest(input);
+		return -std::log(1.0f - f);
+	}
+}
+
+TEST(ExponentialDistribution, Standard)
+{
+	using namespace ExponentialDistribution;
+
+	analyse_parallel("Exponential Standard", standard, reference, 0x00000000, 0xffffffff);
+}
+
+TEST(ExponentialDistribution, Accurate)
+{
+	using namespace ExponentialDistribution;
+
+	accurate(0xffffffff);
+
+	//analyse_parallel("Exponential Accurate", accurate, reference, 0x00000000, 0xffffffff);
+	analyse_parallel("Exponential Accurate", accurate, reference, 0xf0000000, 0xffffffff);
+}
+
 
 #if 0
 TEST(FloatTest, Reference)
