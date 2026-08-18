@@ -420,7 +420,17 @@ namespace NormalDistribution
 	}
 }
 
-TEST(NormalDistribution, DirectMarsaglia)
+TEST(NormalDistribution, DirectMarsagliaStandard)
+{
+	using namespace NormalDistribution::Marsaglia;
+
+	uint32_t rangeStart = 0x0000'0001;
+	uint32_t rangeEnd = 0xffff'ffff;
+
+	analyse_parallel("Normal Distribution Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
+}
+
+TEST(NormalDistribution, DirectMarsagliaAccurate)
 {
 	using namespace NormalDistribution::Marsaglia;
 
@@ -428,7 +438,6 @@ TEST(NormalDistribution, DirectMarsaglia)
 	uint32_t rangeEnd = 0xffff'ffff;
 
 	analyse_parallel("Normal Distribution Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
-	analyse_parallel("Normal Distribution Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
 }
 
 float CircleForwardStandardDirect(uint32_t input)

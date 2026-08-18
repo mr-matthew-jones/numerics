@@ -419,7 +419,10 @@ AnalyseResult analyse_parallel_float(
     FunctionFloat reference)
 {
     auto floatZeroBits = std::bit_cast<uint32_t>(+0.0f);
-    auto smallZeroBits = std::bit_cast<uint32_t>(+1.0e-24f);
+
+    float denorm = std::numeric_limits<float>::denorm_min();
+    auto floatDenomMinBits = std::bit_cast<uint32_t>(denorm);
+    auto smallZeroBits = std::bit_cast<uint32_t>(+0x1.0p-24f);
     auto floatOneBits = std::bit_cast<uint32_t>(+1.0f);
 
     auto candidateWrapped = [candidate](uint32_t i)
@@ -434,5 +437,5 @@ AnalyseResult analyse_parallel_float(
         return reference(f);
     };
 
-    return analyse_parallel(name, candidateWrapped, referenceWrapped, smallZeroBits, floatOneBits);
+    return analyse_parallel(name, candidateWrapped, referenceWrapped, floatDenomMinBits, floatOneBits);
 }
