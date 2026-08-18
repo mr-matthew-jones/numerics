@@ -420,46 +420,73 @@ namespace NormalDistribution
 	}
 }
 
-TEST(Benchmark, Marsaglia)
+TEST(NormalDistribution, DirectMarsaglia)
 {
+	using namespace NormalDistribution::Marsaglia;
+
 	uint32_t rangeStart = 0x0000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	//rangeStart = 0xf000'0000;
-	//rangeEnd = 0xffff'ffff;
-
-	using namespace NormalDistribution::Marsaglia;
-
-	analyse_parallel("Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
-	analyse_parallel("Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
+	analyse_parallel("Normal Distribution Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
+	analyse_parallel("Normal Distribution Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
 }
 
-float CircleStandardDirect(uint32_t input)
+float CircleForwardStandardDirect(uint32_t input)
+{
+	auto f = fixedToFloatNearest(input);
+	return std::sqrt(1.0f - f * f);
+}
+
+float CircleForwardAccurateDirect(uint32_t input)
+{
+	auto f = fixedToFloatNearest(~input);
+	return std::sqrt(f * (2.0 - f));
+}
+
+float CircleForwardReferenceDirect(uint32_t input)
+{
+	auto f = fixedToDoubleNearest(input);
+	return std::sqrt(1.0 - f * f);
+}
+
+TEST(Circle, DirectForwardStandard)
+{
+	analyse_parallel("Circle Direct Forward Standard", CircleForwardStandardDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+}
+
+TEST(Circle, DirectForwardAccurate)
+{
+	analyse_parallel("Circle Direct Forward Accurate", CircleForwardAccurateDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+}
+
+
+
+float CircleReverseStandardDirect(uint32_t input)
 {
 	auto f = fixedToFloatNearest(~input);
 	return std::sqrt(1.0f - f * f);
 }
 
-float CircleAccurateDirect(uint32_t input)
+float CircleReverseAccurateDirect(uint32_t input)
 {
 	auto f = fixedToFloatNearest(input);
 	return std::sqrt(f * (2.0 - f));
 }
 
-float CircleReferenceDirect(uint32_t input)
+float CircleReverseReferenceDirect(uint32_t input)
 {
 	auto f = fixedToDoubleNearest(~input);
 	return std::sqrt(1.0 - f * f);
 }
 
-TEST(CircleDirect, Standard)
+TEST(Circle, DirectReverseStandard)
 {
-	analyse_parallel("Exponential Standard", CircleStandardDirect, CircleReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Circle Direct Reverse Standard", CircleReverseStandardDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
 }
 
-TEST(CircleDirect, Accurate)
+TEST(Circle, DirectReverseAccurate)
 {
-	analyse_parallel("Exponential Standard", CircleAccurateDirect, CircleReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Circle Direct Reverse Accurate", CircleReverseAccurateDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
 }
 
 float CircleStandard(float x)
@@ -542,21 +569,21 @@ namespace ExponentialDistribution
 	}
 }
 
-TEST(ExponentialDistribution, Standard)
+TEST(ExponentialDistribution, DirectStandard)
 {
 	using namespace ExponentialDistribution;
 
-	analyse_parallel("Exponential Standard", standard, reference, 0x00000000, 0xffffffff);
+	analyse_parallel("Exponential Direct Standard", standard, reference, 0x00000000, 0xffffffff);
 }
 
-TEST(ExponentialDistribution, Accurate)
+TEST(ExponentialDistribution, DirectAccurate)
 {
 	using namespace ExponentialDistribution;
 
 	accurate(0xffffffff);
 
 	//analyse_parallel("Exponential Accurate", accurate, reference, 0x00000000, 0xffffffff);
-	analyse_parallel("Exponential Accurate", accurate, reference, 0xf0000000, 0xffffffff);
+	analyse_parallel("Exponential Direct Accurate", accurate, reference, 0xf0000000, 0xffffffff);
 }
 
 
