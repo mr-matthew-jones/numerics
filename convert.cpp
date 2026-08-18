@@ -8,6 +8,9 @@
 
 using namespace mmj;
 
+float sqr(float x) { return x * x; }
+double sqr(double x) { return x * x; }
+
 template<typename Float, typename Int>
 void TestRoundDownUp() {
 	const Float large = std::numeric_limits<Float>::infinity();
@@ -575,18 +578,6 @@ float CosineHemisphereAccurateDirect(uint32_t input)
 	return std::sqrt(f);
 }
 
-float CosineHemisphereAccurateDirectUp(uint32_t input)
-{
-	auto f = fixedToFloatUp(~input);
-	return std::sqrt(f);
-}
-
-float CosineHemisphereAccurateDirectDown(uint32_t input)
-{
-	auto f = fixedToFloat(~input);
-	return std::sqrt(f);
-}
-
 float CosineHemisphereReferenceDirect(uint32_t input)
 {
 	auto f = fixedToDouble(input);
@@ -603,16 +594,57 @@ TEST(CosineHemisphere, ForwardAccurate)
 	analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphereAccurateDirect, CosineHemisphereReferenceDirect);
 }
 
-TEST(CosineHemisphere, ForwardAccurateUp)
+float UniformSphereStandard(uint32_t input)
 {
-	analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphereAccurateDirectUp, CosineHemisphereReferenceDirect);
+	auto f = fixedToFloat(input);
+	auto cosTheta = 1.0f - 2.0f * f;
+	auto sinTheta = std::sqrt(1.0f - sqr(cosTheta));
+	return sinTheta;
 }
 
-TEST(CosineHemisphere, ForwardAccurateDown)
+float UniformSphereAccurate(uint32_t input)
 {
-	analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphereAccurateDirectDown, CosineHemisphereReferenceDirect);
+	// Transform to range with high precision at boundaries
+	// in the bad conditioned function areas.
+
+	// f in [-0.5, 0.5)
+	// [+0.0, 0.5) represents head
+	// [-0.5, 0.0) represents tail, originally [0.5, 1.0))
+
+	auto f = fixedToFloatSigned(int32_t(input));
+
+	f = std::abs(f);
+	float sinTheta = 2.0f * std::sqrt(f * (1.0f - f));
+	return sinTheta;
 }
 
+float UniformSphereReference(uint32_t input)
+{
+	auto f = fixedToDouble(input);
+	auto cosTheta = 1.0 - 2.0 * f;
+	auto sinTheta = std::sqrt(1.0 - sqr(cosTheta));
+	return sinTheta;
+}
+
+TEST(UniformSphere, Standard)
+{
+	uint32_t rangeStart = 0x0000'0000;
+	uint32_t rangeEnd = 0xffff'ffff;
+
+	analyse_parallel("Uniform Sphere Standard", UniformSphereStandard, UniformSphereReference, rangeStart, rangeEnd);
+}
+
+TEST(UniformSphere, Accurate)
+{
+	uint32_t rangeStart = 0x0000'0000;
+	uint32_t rangeEnd = 0xffff'ffff;
+
+	auto value = 0;
+	auto ref = UniformSphereReference(value);
+	auto acc = UniformSphereAccurate(value);
+
+	analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+}
 
 namespace ExponentialDistribution
 {
