@@ -405,7 +405,7 @@ float fixedToFloatSignedNearest(uint32_t i)
 	return convert_round_nearest_new<float32, Scale32>(s);
 }
 
-namespace NormalDistribution
+namespace Gaussian
 {
 	namespace Marsaglia
 	{
@@ -434,24 +434,24 @@ namespace NormalDistribution
 	}
 }
 
-TEST(NormalDistribution, DirectMarsagliaStandard)
+TEST(Gaussian, DirectMarsagliaStandard)
 {
-	using namespace NormalDistribution::Marsaglia;
+	using namespace Gaussian::Marsaglia;
 
 	uint32_t rangeStart = 0x0000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	analyse_parallel("Normal Distribution Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
+	analyse_parallel("Gaussian Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
 }
 
-TEST(NormalDistribution, DirectMarsagliaAccurate)
+TEST(Gaussian, DirectMarsagliaAccurate)
 {
-	using namespace NormalDistribution::Marsaglia;
+	using namespace Gaussian::Marsaglia;
 
 	uint32_t rangeStart = 0x0000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	analyse_parallel("Normal Distribution Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
+	analyse_parallel("Gaussian Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
 }
 
 float CircleForwardStandardDirect(uint32_t input)
