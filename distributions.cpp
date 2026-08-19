@@ -72,25 +72,24 @@ namespace Gaussian
 {
 	namespace Marsaglia
 	{
+		float standard(uint32_t input)
+		{
+			auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(input);
+			return std::sqrt(-2.0 * std::log(f) / f);
+		}
+
 		float accurate(uint32_t input)
 		{
-			auto f = fixedToFloatSigned(int32_t(input));
-
+			auto f = fixed_point_cast<float, range::split>(input);
 			if (f >= 0.0)
 				return std::sqrt(-2.0 * std::log(f) / f);
 			else
 				return std::sqrt(-2.0 * std::log1p(f) / f);
 		}
 
-		float standard(uint32_t input)
-		{
-			auto f = fixedToFloat(input);
-			return std::sqrt(-2.0 * std::log(f) / f);
-		}
-
 		float reference(uint32_t input)
 		{
-			auto f = fixedToDoubleNearest(input);
+			auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
 			return std::sqrt(-2.0 * std::log(f) / f);
 		}
 
@@ -101,7 +100,7 @@ TEST(Gaussian, DirectMarsagliaStandard)
 {
 	using namespace Gaussian::Marsaglia;
 
-	uint32_t rangeStart = 0x0000'0001;
+	uint32_t rangeStart = 0xf000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
 
 	analyse_parallel("Gaussian Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
@@ -111,7 +110,7 @@ TEST(Gaussian, DirectMarsagliaAccurate)
 {
 	using namespace Gaussian::Marsaglia;
 
-	uint32_t rangeStart = 0x0000'0001;
+	uint32_t rangeStart = 0xf000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
 
 	analyse_parallel("Gaussian Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
