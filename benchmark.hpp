@@ -413,7 +413,7 @@ AnalyseResult analyse_parallel(
     return result;
 }
 
-AnalyseResult analyse_parallel_float(
+inline AnalyseResult analyse_parallel_float(
     std::string name,
     FunctionFloat candidate,
     FunctionFloat reference)

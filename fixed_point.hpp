@@ -73,8 +73,8 @@ Float fixed_point_cast(Input value)
         // cancelled by a float subtraction. This preserves full resolution
         // and entropy at the centre of the range.
         using SignedInput = std::make_signed_t<Input>;
+        value += Input(1) << (Digits<Input> - 1);
         SignedInput inputSigned(value);
-        inputSigned += static_cast<SignedInput>(1 << Digits<Input> - 1);
         return round_cast<Float, RoundDirectionMode>(inputSigned) * (Scale::Value * 2);
     }
     else if constexpr (Range == range::half)
@@ -82,8 +82,8 @@ Float fixed_point_cast(Input value)
         // f' = f - 0.5,  f' in [-0.5, 0.5). Pure translation: preserves
         // local neighbourhoods of the original [0,1) domain.
         using SignedInput = std::make_signed_t<Input>;
+        value += Input(1) << (Digits<Input> - 1);
         SignedInput inputSigned(value);
-        inputSigned += static_cast<SignedInput>(1 << Digits<Input> - 1);
         return round_cast<Float, RoundDirectionMode>(inputSigned) * Scale::Value;
     }
     else // Range == range::split
