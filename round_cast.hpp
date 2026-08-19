@@ -67,6 +67,7 @@
 //    Float round_cast(Int input);
 //
 // ═════════════════════════════════════════════════════════════════════════════
+#pragma once
 
 #include <cstdint>
 #include <concepts>

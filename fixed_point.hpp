@@ -4,6 +4,10 @@
 #include <type_traits>
 #include "round_cast.hpp"
 
+namespace mmj
+{
+
+
 // ============================================================================
 // fixed_point_cast<Float, Range, RoundDirectionMode>(Input)
 //
@@ -28,16 +32,6 @@ enum class range
     full,
     half,
     split
-};
-
-// ----------------------------------------------------------------------
-// Scale32<Float>::Value == 1 / 2^32
-// ----------------------------------------------------------------------
-
-template<typename Float>
-struct Scale32
-{
-    static constexpr Float Value = Float(1) / (Float(1) * (Float(1 << 16)) * (Float(1 << 16)));
 };
 
 template<typename Float, typename UnsignedInteger>
@@ -97,4 +91,6 @@ Float fixed_point_cast(Input value)
         auto signedValue = static_cast<SignedInput>(value);
         return round_cast<Float, RoundDirectionMode>(signedValue) * Scale::Value;
     }
+}
+
 }

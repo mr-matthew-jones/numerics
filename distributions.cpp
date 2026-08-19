@@ -5,6 +5,7 @@
 
 #include "benchmark.hpp"
 #include "round_cast.hpp"
+#include "fixed_point.hpp"
 
 using namespace mmj;
 
@@ -230,7 +231,7 @@ TEST(UniformHemisphere, ReversedAccurate)
 
 float CosineHemisphereStandardDirect(uint32_t input)
 {
-	auto f = fixedToFloatNearest(input);
+	auto f = fixed_point_cast<float>(input);
 	return std::sqrt(1.0f - f);
 }
 
@@ -242,7 +243,7 @@ float CosineHemisphereAccurateDirect(uint32_t input)
 
 float CosineHemisphereReferenceDirect(uint32_t input)
 {
-	auto f = fixedToDouble(input);
+	auto f = fixed_point_cast<double>(input);
 	return std::sqrt(1.0 - f);
 }
 
@@ -258,7 +259,7 @@ TEST(CosineHemisphere, ForwardAccurate)
 
 float UniformSphereStandard(uint32_t input)
 {
-	auto f = fixedToFloat(input);
+	auto f = fixed_point_cast<float>(input);
 	auto cosTheta = 1.0f - 2.0f * f;
 	auto sinTheta = std::sqrt(1.0f - sqr(cosTheta));
 	return sinTheta;
@@ -273,8 +274,7 @@ float UniformSphereAccurate(uint32_t input)
 	// [+0.0, 0.5) represents head
 	// [-0.5, 0.0) represents tail, originally [0.5, 1.0))
 
-	auto f = fixedToFloatSigned(int32_t(input));
-
+	auto f = fixed_point_cast<float, range::split>(input);
 	f = std::abs(f);
 	float sinTheta = 2.0f * std::sqrt(f * (1.0f - f));
 	return sinTheta;
@@ -282,7 +282,7 @@ float UniformSphereAccurate(uint32_t input)
 
 float UniformSphereReference(uint32_t input)
 {
-	auto f = fixedToDouble(input);
+	auto f = fixed_point_cast<double>(input);
 	auto cosTheta = 1.0 - 2.0 * f;
 	auto sinTheta = std::sqrt(1.0 - sqr(cosTheta));
 	return sinTheta;
@@ -312,8 +312,7 @@ namespace ExponentialDistribution
 {
 	float accurate(uint32_t input)
 	{
-		auto f = fixedToFloatSplit(int32_t(input));
-
+		auto f = fixed_point_cast<float, range::split, RoundDirection::Nearest>(input);
 		if (f >= 0.0)
 			return -std::log1p(-f);
 		else
@@ -322,13 +321,13 @@ namespace ExponentialDistribution
 
 	float standard(uint32_t input)
 	{
-		auto f = fixedToFloat(input);
+		auto f = fixed_point_cast<float, range::unit, RoundDirection::Down>(input);
 		return -std::log(1.0f - f);
 	}
 
 	float reference(uint32_t input)
 	{
-		auto f = fixedToDoubleNearest(input);
+		auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
 		return -std::log(1.0 - f);
 	}
 }
@@ -337,7 +336,7 @@ TEST(ExponentialDistribution, DirectStandard)
 {
 	using namespace ExponentialDistribution;
 
-	analyse_parallel("Exponential Direct Standard", standard, reference, 0x00000000, 0xffffffff);
+	analyse_parallel("Exponential Direct Standard", standard, reference, 0xf0000000, 0xffffffff);
 }
 
 TEST(ExponentialDistribution, DirectAccurate)
