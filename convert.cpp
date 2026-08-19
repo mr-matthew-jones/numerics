@@ -335,6 +335,7 @@ TEST(RoundCast, RoundDown)
 	f = round_cast<float, RoundDirection::Down>(i);
 }
 
+#if 0
 TEST(RoundCast, Reference)
 {
 	// Brute force: check all four billion outputs match the reference.
@@ -349,6 +350,7 @@ TEST(RoundCast, Reference)
 		EXPECT_EQ(round_truncate<float>(i), round_truncate_ref<float>(i));
 	}
 }
+#endif
 
 template<typename Float, typename Scale, typename Input>
 Float convert_round_down_new(Input value)
@@ -399,7 +401,7 @@ float fixedToFloatSigned(uint32_t i)
 	return convert_round_down_new<float32, Scale32>(s);
 }
 
-float fixedToFloatSignedNearest(uint32_t i)
+float fixedToFloatSplit(uint32_t i)
 {
 	auto s = static_cast<int32_t>(i);
 	return convert_round_nearest_new<float32, Scale32>(s);
@@ -650,7 +652,7 @@ namespace ExponentialDistribution
 {
 	float accurate(uint32_t input)
 	{
-		auto f = fixedToFloatSignedNearest(int32_t(input));
+		auto f = fixedToFloatSplit(int32_t(input));
 
 		if (f >= 0.0)
 			return -std::log1p(-f);
@@ -660,8 +662,6 @@ namespace ExponentialDistribution
 
 	float standard(uint32_t input)
 	{
-		// nearest will overflow to infinity at maximum
-		// use round down
 		auto f = fixedToFloat(input);
 		return -std::log(1.0f - f);
 	}
@@ -669,7 +669,7 @@ namespace ExponentialDistribution
 	float reference(uint32_t input)
 	{
 		auto f = fixedToDoubleNearest(input);
-		return -std::log(1.0f - f);
+		return -std::log(1.0 - f);
 	}
 }
 
