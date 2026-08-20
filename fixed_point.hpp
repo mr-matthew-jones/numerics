@@ -26,12 +26,101 @@ namespace mmj
 // when the source integer is converted to the float mantissa.
 // ============================================================================
 
+// Fixed-point to float range mappings.
+//
+// These mappings provide different representations of the same [0, 1) QMC sample
+// domain. The names describe the resulting range and, where relevant, how the
+// original domain is remapped and where floating-point precision is concentrated.
+//
+//   Unit  - [0, 1)
+//     The conventional unit-interval representation. The original domain and its
+//     boundaries are preserved directly. Floating-point precision is concentrated
+//     at the lower boundary, with the fixed-point value mapping exactly to zero.
+//
+//   Full  - [-1, 1)
+//     A linear expansion of the unit interval about its midpoint:
+//         f' = 2f - 1
+//     The original ordering and boundaries are preserved. Floating-point precision
+//     is concentrated at the centre of the range, around zero.
+//
+//   Half  - [-0.5, 0.5)
+//     A centred representation obtained by translating the unit interval:
+//         f' = f - 0.5
+//     Floating-point precision is concentrated at the centre of the range, around
+//     zero. Unlike Split, Half preserves the local neighbourhood of every point in
+//     the original [0, 1) domain: points that are close together remain close
+//     together after the mapping.
+//
+//   Split - [-0.5, 0.5)
+//     A phase-wrapped representation that splits the original [0, 1) domain at 0.5
+//     and maps the two halves to opposite sides of zero:
+//
+//         input:   [0, 0.5)          [0.5, 1)
+//                    |                  |
+//                    v                  v
+//         output:  [0, 0.5)         [-0.5, 0)
+//
+//     Equivalently, for a normalized input f:
+//         f' = f       for f <  0.5
+//         f' = f - 1   for f >= 0.5
+//
+//     The mapping therefore cuts the original domain at its midpoint and wraps
+//     the two halves around zero. Values immediately below 0.5 become values
+//     immediately below +0.5, while values immediately above 0.5 become values
+//     immediately above -0.5.
+//
+//     Floating point precision is greatest at the lower abd upper boundarie
+//     of the original domain, corresponding to the centre of the representation
+//     range.
+//
+//     Unlike Half, Split deliberately sacrifices local continuity at the midpoint
+//     in order to concentrate floating-point precision at the logical boundaries
+//     of the original domain. Values near 0 map to values near 0 from the
+//     positive side, while values near 1 map to values near 0 from the negative
+//     side. The original endpoints therefore meet at the high-precision point
+//     zero.
+//
+//     QMC / stratification note: when Split is followed by a reconstruction
+//     function that is continuous across this branch cut, the split is only a
+//     change of representation. The original stratification and local sample
+//     relationships are preserved across the periodic boundary.
+//
+// Half and Split therefore have the same numerical range but fundamentally
+// different mappings: Half preserves all local neighbourhoods, while Split moves
+// the branch cut to the midpoint to obtain high precision at both logical
+// boundaries.
+//
+//                                   [0, 1)
+//     0───────────────────────────────┬───────────────────────────────1
+//                                    0.5
+//                                      │
+//        ┌──────────────────┬──────────┴────────┬────────────────────┐
+//        │                  │                   │                    │
+//        ▼                  ▼                   ▼                    ▼
+//
+//      UNIT               FULL                HALF                 SPLIT
+//     direct              2f-1                f-0.5              see below
+//
+//     0     1       -1      0      1    -.5     0      .5
+//     ├─────┤        ├──────┼──────┤     ├──────┼──────┤
+//    lo      hi     lo     mid      hi  lo     mid      hi
+//
+//
+//                                                SPLIT: [0,1) -> [-0.5,0.5), wraps
+//
+//                                                       0         .5   .5         1
+//                                                       ├──────────┤   ├──────────┤
+//                                                      lo           hilo
+//                                                       ▼          ▼   ▼          ▼
+//                                                               branch cut
+//                                                       0         .5  -.5         0
+//                                                      ├──────────┤   ├──────────┤
 enum class range
 {
-    unit,
-    full,
-    half,
-    split
+    unit,   // [0, 1)
+    full,   // [-1, 1)
+    half,   // [-0.5, 0.5), translated
+    split,  // [-0.5, 0.5), phase-wrapped at 0.5
 };
 
 template <typename Float, typename UnsignedInteger>
