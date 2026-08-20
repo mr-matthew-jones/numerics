@@ -13,61 +13,6 @@ inline float sqr(float x) { return x * x; }
 inline double sqr(double x) { return x * x; }
 
 
-template<typename Float, typename Scale, typename Input>
-Float convert_round_down_new(Input value)
-{
-	return round_down<Float>(value) * Scale::Value;
-}
-
-template<typename Float, typename Scale, typename Input>
-Float convert_round_nearest_new(Input value)
-{
-	return round_nearest<Float>(value) * Scale::Value;
-}
-
-template<typename Float, typename Scale, typename Input>
-Float convert_round_up_new(Input value)
-{
-	return round_up<Float>(value) * Scale::Value;
-}
-
-double fixedToDouble(uint32_t i)
-{
-	return convert_round_down_new<float64, Scale32>(i);
-}
-
-double fixedToDoubleNearest(uint32_t i)
-{
-	return convert_round_nearest_new<float64, Scale32>(i);
-}
-
-float fixedToFloat(uint32_t i)
-{
-	return convert_round_down_new<float32, Scale32>(i);
-}
-
-float fixedToFloatNearest(uint32_t i)
-{
-	return convert_round_nearest_new<float32, Scale32>(i);
-}
-
-float fixedToFloatUp(uint32_t i)
-{
-	return convert_round_up_new<float32, Scale32>(i);
-}
-
-float fixedToFloatSigned(uint32_t i)
-{
-	auto s = static_cast<int32_t>(i);
-	return convert_round_down_new<float32, Scale32>(s);
-}
-
-float fixedToFloatSplit(uint32_t i)
-{
-	auto s = static_cast<int32_t>(i);
-	return convert_round_nearest_new<float32, Scale32>(s);
-}
-
 namespace Gaussian
 {
 	namespace Marsaglia
@@ -118,19 +63,19 @@ TEST(Gaussian, DirectMarsagliaAccurate)
 
 float CircleForwardStandardDirect(uint32_t input)
 {
-	auto f = fixedToFloatNearest(input);
+	auto f = fixed_point_cast<float>(input);
 	return std::sqrt(1.0f - f * f);
 }
 
 float CircleForwardAccurateDirect(uint32_t input)
 {
-	auto f = fixedToFloatNearest(~input);
+	auto f = fixed_point_cast<float>(~input);
 	return std::sqrt(f * (2.0 - f));
 }
 
 float CircleForwardReferenceDirect(uint32_t input)
 {
-	auto f = fixedToDoubleNearest(input);
+	auto f = fixed_point_cast<double>(input);
 	return std::sqrt(1.0 - f * f);
 }
 
@@ -148,19 +93,19 @@ TEST(UniformHemisphere, DirectForwardAccurate)
 
 float CircleReverseStandardDirect(uint32_t input)
 {
-	auto f = fixedToFloatNearest(~input);
+	auto f = fixed_point_cast<float>(~input);
 	return std::sqrt(1.0f - f * f);
 }
 
 float CircleReverseAccurateDirect(uint32_t input)
 {
-	auto f = fixedToFloatNearest(input);
+	auto f = fixed_point_cast<float>(input);
 	return std::sqrt(f * (2.0 - f));
 }
 
 float CircleReverseReferenceDirect(uint32_t input)
 {
-	auto f = fixedToDoubleNearest(~input);
+	auto f = fixed_point_cast<double>(~input);
 	return std::sqrt(1.0 - f * f);
 }
 
@@ -236,7 +181,7 @@ float CosineHemisphereStandardDirect(uint32_t input)
 
 float CosineHemisphereAccurateDirect(uint32_t input)
 {
-	auto f = fixedToFloatNearest(~input);
+	auto f = fixed_point_cast<float>(~input);
 	return std::sqrt(f);
 }
 
