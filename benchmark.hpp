@@ -48,6 +48,10 @@ struct AnalyseResult {
     uint64_t nan = 0;
     uint64_t inexact_min = 0xffffffff;
     uint64_t inexact_max = 0x00000000;
+    
+    double loss = 0.0;
+    double quality = 0.0;
+    double exactness = 0.0;
 
     ErrorStats abs_err;
     ErrorStats rel_err;
@@ -357,6 +361,10 @@ AnalyseResult analyse_parallel(
     // measuring preservation of function resolution and resistance to quantisation.
     double quality = entropy / domainBits;
 
+    result.loss = loss;
+    result.quality = quality;
+    result.exactness = double(result.exact) / double(result.count);
+        
     printf("Count          %10lu  %09lx₁₆\n", result.count, result.count);
     printf("Exact          %10lu  %09lx₁₆      %6.2f%%\n", result.exact, result.exact, 100.0 * result.exact / result.count);
     printf("Inexact        %10lu  %09lx₁₆      %6.2f%%\n", result.inexact, result.inexact, 100.0 * result.inexact / result.count);
