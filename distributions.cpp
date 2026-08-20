@@ -297,7 +297,7 @@ TEST(UniformSphere, Standard)
 
 TEST(UniformSphere, Accurate)
 {
-	uint32_t rangeStart = 0xf000'0000;
+	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
 
 	auto value = 0;
@@ -305,12 +305,13 @@ TEST(UniformSphere, Accurate)
 	auto acc = UniformSphereAccurate(value);
 
 	auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
-    EXPECT_GT(result.quality, 85.0);
+    
+	EXPECT_GT(result.quality, 85.0);
 	EXPECT_GT(result.exactness, 73.0);
 	EXPECT_LE(result.loss, 4.5);
-	EXPECT_LE(result.ulp_err.mean, 0.3);
-	EXPECT_LE(result.ulp_err.rms, 0.6);
-	EXPECT_LE(result.ulp_err.max, 2.0);
+	EXPECT_LE(result.ulp_err.mean, 0.1);
+	EXPECT_LE(result.ulp_err.rms, 0.3);
+	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
 namespace ExponentialDistribution
@@ -348,8 +349,13 @@ TEST(ExponentialDistribution, DirectAccurate)
 {
 	using namespace ExponentialDistribution;
 
-	accurate(0xffffffff);
-
 	//analyse_parallel("Exponential Accurate", accurate, reference, 0x00000000, 0xffffffff);
-	analyse_parallel("Exponential Direct Accurate", accurate, reference, 0xf0000000, 0xffffffff);
+	auto result = analyse_parallel("Exponential Direct Accurate", accurate, reference, 0xf0000000, 0xffffffff);
+
+    EXPECT_GT(result.quality, 82.0);
+	EXPECT_GT(result.exactness, 92.0);
+	EXPECT_LE(result.loss, 4.9);
+	EXPECT_LE(result.ulp_err.mean, 0.3);
+	EXPECT_LE(result.ulp_err.rms, 0.6);
+	EXPECT_LE(result.ulp_err.max, 2.0);
 }
