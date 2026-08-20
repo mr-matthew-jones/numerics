@@ -3,7 +3,13 @@
 
 #include "convert.hh"
 
+#include "benchmark.hpp"
+#include "round_cast.hpp"
+
 using namespace mmj;
+
+inline float sqr(float x) { return x * x; }
+inline double sqr(double x) { return x * x; }
 
 template<typename Float, typename Int>
 void TestRoundDownUp() {
@@ -309,6 +315,24 @@ TEST(FloatTest, Monotonic)
 
 		lastValue = stepFloat;
 	}
+}
+
+TEST(RoundCast, RoundDown)
+{
+//	signed i = -0x01000001;
+	unsigned i = 0xffffff80;
+	float f;
+	uint64_t i64;
+
+	std::stringstream ss;
+	ss << std::hexfloat; // << std::setprecision(6);
+
+	i64 = f = round_down<float>(i);
+	i64 = f = round_up<float>(i);
+	i64 = f = round_nearest<float>(i);
+	i64 = f = round_truncate<float>(i);
+
+	f = round_cast<float, RoundDirection::Down>(i);
 }
 
 #if 0

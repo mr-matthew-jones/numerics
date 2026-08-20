@@ -18,6 +18,9 @@ enable_testing()
 add_executable(
   TestLibrary
   convert.cpp
+  distributions.cpp
+  round_cast.hpp
+  fixed_point_test.cpp
 )
 target_link_libraries(
   TestLibrary
