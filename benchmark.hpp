@@ -362,8 +362,8 @@ AnalyseResult analyse_parallel(
     double quality = entropy / domainBits;
 
     result.loss = loss;
-    result.quality = quality;
-    result.exactness = double(result.exact) / double(result.count);
+    result.quality = 100.0 * quality;
+    result.exactness = 100.0 * double(result.exact) / double(result.count);
         
     printf("Count          %10lu  %09lx₁₆\n", result.count, result.count);
     printf("Exact          %10lu  %09lx₁₆      %6.2f%%\n", result.exact, result.exact, 100.0 * result.exact / result.count);
