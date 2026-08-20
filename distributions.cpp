@@ -304,7 +304,13 @@ TEST(UniformSphere, Accurate)
 	auto ref = UniformSphereReference(value);
 	auto acc = UniformSphereAccurate(value);
 
-	analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+	auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+    EXPECT_GT(result.quality, 85.0);
+	EXPECT_GT(result.exactness, 73.0);
+	EXPECT_LE(result.loss, 4.5);
+	EXPECT_LE(result.ulp_err.mean, 0.3);
+	EXPECT_LE(result.ulp_err.rms, 0.6);
+	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
 namespace ExponentialDistribution
