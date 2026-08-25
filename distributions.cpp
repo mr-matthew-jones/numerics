@@ -226,12 +226,12 @@ float UniformSphereAccurate(uint32_t input)
 
 float UniformSphereAccurate2(uint32_t u)
 {
-	auto i = int32_t(u + 0x80000000);
+	auto i = int32_t(u) - 0x80000000;
 	auto s = int64_t(i);
 	s *= s;
-	s = (1ul << 62) - s;
+	u = (1ul << 30) - (s >> 32);
 	
-	auto f = fixed_point_cast<float>(s);
+	auto f = fixed_point_cast<float>(u);
 	float sinTheta = 2.0 * std::sqrt(f);
 	return sinTheta;
 }
