@@ -224,6 +224,18 @@ float UniformSphereAccurate(uint32_t input)
 	return sinTheta;
 }
 
+float UniformSphereAccurate2(uint32_t u)
+{
+	auto i = int32_t(u + 0x80000000);
+	auto s = int64_t(i);
+	s *= s;
+	s = (1ul << 62) - s;
+	
+	auto f = fixed_point_cast<float>(s);
+	float sinTheta = 2.0 * std::sqrt(f);
+	return sinTheta;
+}
+
 float UniformSphereReference(uint32_t input)
 {
 	auto f = fixed_point_cast<double>(input);
@@ -258,6 +270,19 @@ TEST(UniformSphere, Accurate)
 	EXPECT_LE(result.ulp_err.rms, 0.6);
 	EXPECT_LE(result.ulp_err.max, 2.0);
 }
+
+TEST(UniformSphere, AccurateIntegerMultiply)
+{
+	uint32_t rangeStart = 0x0000'0000;
+	uint32_t rangeEnd = 0xffff'ffff;
+
+	auto value = 0;
+	auto ref = UniformSphereReference(value);
+	auto acc = UniformSphereAccurate2(value);
+
+	auto result = analyse_parallel("Uniform Sphere Accurate Integer Multiply", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+}
+
 
 namespace ExponentialDistribution
 {
