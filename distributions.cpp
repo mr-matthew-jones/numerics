@@ -220,36 +220,21 @@ float UniformSphereAccurate(uint32_t input)
 
 	auto f = fixed_point_cast<float, range::split>(input);
 	f = std::abs(f);
-	float sinTheta = 2.0f * std::sqrt(f * (1.0f - f));
-	return sinTheta;
+	float t = 2.0f * std::sqrt(f * (1.0f - f));
+	return t;
 }
 
 float UniformSphereAccurate2(uint32_t u)
 {
-	int32_t i = int32_t(u) - 0x80000000;
-	int64_t s = int64_t(i);
+	auto i = int32_t(u - 0x80000000);
+	auto s = int64_t(i);
 	s *= s;
 
-#if 0
-	s >>= 32;
-	uint32_t v = (1ul << 30) - s;
-	auto f = fixed_point_cast<float>(v);
-	float sinTheta = 2.0 * std::sqrt(f);
-#elif 0
-	s >>= 30;
-	uint64_t v = (1ull << 32) - s;
-	auto f = float(v);
-	f *= 0x1p-32;
-	float sinTheta = std::sqrt(f);
-#else
-	s >>= 2;
-	uint64_t v = (1ull << 60) - s;
-	auto f = float(v);
-	f *= 0x1p-60;
-	float sinTheta = std::sqrt(f);
-#endif
+	uint64_t v = (1ull << 62) - s;
+	auto f = float(v) * 0x1p-62;
 
-	return sinTheta;
+	float t = std::sqrt(f);
+	return t;
 }
 
 float UniformSphereReference(uint32_t input)
@@ -268,7 +253,7 @@ TEST(UniformSphere, Standard)
 	analyse_parallel("Uniform Sphere Standard", UniformSphereStandard, UniformSphereReference, rangeStart, rangeEnd);
 }
 
-TEST(UniformSphere, Accurate)
+TEST(UniformSphere, Accurate1)
 {
 	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
@@ -277,7 +262,7 @@ TEST(UniformSphere, Accurate)
 	auto ref = UniformSphereReference(value);
 	auto acc = UniformSphereAccurate(value);
 
-	auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+	auto result = analyse_parallel("Uniform Sphere Accurate 1", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
 
 	EXPECT_GT(result.quality, 75.0);
 	EXPECT_GT(result.exactness, 70.0);
@@ -287,7 +272,7 @@ TEST(UniformSphere, Accurate)
 	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
-TEST(UniformSphere, AccurateIntegerMultiply)
+TEST(UniformSphere, Accurate2)
 {
 	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
@@ -296,7 +281,7 @@ TEST(UniformSphere, AccurateIntegerMultiply)
 	auto ref = UniformSphereReference(value);
 	auto acc = UniformSphereAccurate2(value);
 
-	auto result = analyse_parallel("Uniform Sphere Accurate Integer Multiply", UniformSphereAccurate2, UniformSphereReference, rangeStart, rangeEnd);
+	auto result = analyse_parallel("Uniform Sphere Accurate 2", UniformSphereAccurate2, UniformSphereReference, rangeStart, rangeEnd);
 }
 
 namespace ExponentialDistribution
