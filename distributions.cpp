@@ -67,7 +67,7 @@ float CircleForwardStandardDirect(uint32_t input)
 	return std::sqrt(1.0f - f * f);
 }
 
-float CircleForwardAccurateDirect(uint32_t input)
+float CircleForwardImproved(uint32_t input)
 {
 	auto f = fixed_point_cast<float>(~input);
 	return std::sqrt(f * (2.0 - f));
@@ -79,7 +79,7 @@ float CircleForwardReferenceDirect(uint32_t input)
 	return std::sqrt(1.0 - f * f);
 }
 
-float UniformHemisphereAccurate2(uint32_t u)
+float UniformHemisphereAccurate1(uint32_t u)
 {
 	// TODO: how to avoid this
 	if (u == 0)
@@ -95,7 +95,7 @@ float UniformHemisphereAccurate2(uint32_t u)
 }
 
 
-float UniformHemisphereAccurate3(uint32_t u)
+float UniformHemisphereAccurate2(uint32_t u)
 {
 	// TODO: how to avoid this
 	if (u == 0)
@@ -115,31 +115,22 @@ float UniformHemisphereAccurate3(uint32_t u)
 
 TEST(UniformHemisphere, ForwardStandard)
 {
-	analyse_parallel("Circle Direct Forward Standard", CircleForwardStandardDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Circle Forward Standard", CircleForwardStandardDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+}
+
+TEST(UniformHemisphere, ForwardImproved)
+{
+	analyse_parallel("Circle Forward Improved", CircleForwardImproved, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
 }
 
 TEST(UniformHemisphere, ForwardAccurate1)
 {
-	analyse_parallel("Circle Direct Forward Accurate", CircleForwardAccurateDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Uniform Hemisphere Accurate 1", UniformHemisphereAccurate1, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
 }
 
 TEST(UniformHemisphere, ForwardAccurate2)
 {
 	analyse_parallel("Uniform Hemisphere Accurate 2", UniformHemisphereAccurate2, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
-}
-
-TEST(UniformHemisphere, ForwardAccurate3)
-{
-	uint32_t values[] = {0, 1, 0x12345678, 0x80000000, 0xeeeedddd, 0xffffffff};
-
-	for (auto value : values)
-	{
-		auto a2 = UniformHemisphereAccurate2(value);
-		auto a3 = UniformHemisphereAccurate3(value);
-		auto diff = a3 - a2;
-	}
-
-	analyse_parallel("Uniform Hemisphere Accurate 2", UniformHemisphereAccurate3, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
 }
 
 float CircleReverseStandardDirect(uint32_t input)
