@@ -149,12 +149,12 @@ float CircleReference(float x)
 	return std::sqrt(1.0 - f * f);
 }
 
-TEST(UniformHemisphere, StandardFloatInput)
+TEST(UniformHemisphereFloat, Standard)
 {
 	analyse_parallel_float("Uniform Hemisphere Standard (Float Input)", CircleStandard, CircleReference);
 }
 
-TEST(UniformHemisphere, AccurateFloatInput)
+TEST(UniformHemisphereFloat, Accurate)
 {
 	analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", CircleAccurate, CircleReference);
 }
@@ -176,12 +176,12 @@ float ReverseCircleReference(float x)
 	return std::sqrt(f * (2.0 - f));
 }
 
-TEST(UniformHemisphere, ReverseStandardFloatInput)
+TEST(UniformHemisphereFloatInput, ReverseStandard)
 {
 	analyse_parallel_float("Reverse Circle Standard Float Input", ReverseCircleStandard, ReverseCircleReference);
 }
 
-TEST(UniformHemisphere, ReverseAccurateFloatInput)
+TEST(UniformHemisphereFloatInput, ReverseAccurate)
 {
 	analyse_parallel_float("Reverse Circle Accurate Float Input", ReverseCircleAccurate, ReverseCircleReference);
 }
