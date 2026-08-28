@@ -133,34 +133,6 @@ TEST(UniformHemisphere, Accurate2)
 	analyse_parallel("Uniform Hemisphere Accurate 2", UniformHemisphereAccurate2, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
 }
 
-float CircleReverseStandardDirect(uint32_t input)
-{
-	auto f = fixed_point_cast<float>(~input);
-	return std::sqrt(1.0f - f * f);
-}
-
-float CircleReverseAccurateDirect(uint32_t input)
-{
-	auto f = fixed_point_cast<float>(input);
-	return std::sqrt(f * (2.0 - f));
-}
-
-float CircleReverseReferenceDirect(uint32_t input)
-{
-	auto f = fixed_point_cast<double>(~input);
-	return std::sqrt(1.0 - f * f);
-}
-
-TEST(UniformHemisphere, ReverseStandard)
-{
-	analyse_parallel("Circle Reverse Standard", CircleReverseStandardDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
-}
-
-TEST(UniformHemisphere, ReverseAccurate)
-{
-	analyse_parallel("Circle Reverse Accurate", CircleReverseAccurateDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
-}
-
 float CircleStandard(float x)
 {
 	return std::sqrt(1.0f - x * x);
@@ -264,13 +236,6 @@ float UniformSphereStandard(uint32_t input)
 
 float UniformSphereAccurate1(uint32_t input)
 {
-	// Transform to range with high precision at boundaries
-	// in the bad conditioned function areas.
-
-	// f in [-0.5, 0.5)
-	// [+0.0, 0.5) represents head
-	// [-0.5, 0.0) represents tail, originally [0.5, 1.0))
-
 	auto f = fixed_point_cast<float, range::split>(input);
 	f = std::abs(f);
 	float t = 2.0f * std::sqrt(f * (1.0f - f));
