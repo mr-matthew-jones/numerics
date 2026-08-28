@@ -242,10 +242,9 @@ float UniformSphereAccurate2(uint32_t u)
 	f *= 0x1p-32;
 	float sinTheta = std::sqrt(f);
 #else
-	s >>= 2;
-	uint64_t v = (1ull << 60) - s;
+	uint64_t v = (1ull << 62) - s;
 	auto f = float(v);
-	f *= 0x1p-60;
+	f *= 0x1p-62;
 	float sinTheta = std::sqrt(f);
 #endif
 
@@ -268,7 +267,7 @@ TEST(UniformSphere, Standard)
 	analyse_parallel("Uniform Sphere Standard", UniformSphereStandard, UniformSphereReference, rangeStart, rangeEnd);
 }
 
-TEST(UniformSphere, Accurate)
+TEST(UniformSphere, Accurate1)
 {
 	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
@@ -277,7 +276,7 @@ TEST(UniformSphere, Accurate)
 	auto ref = UniformSphereReference(value);
 	auto acc = UniformSphereAccurate(value);
 
-	auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+	auto result = analyse_parallel("Uniform Sphere Accurate 1", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
 
 	EXPECT_GT(result.quality, 75.0);
 	EXPECT_GT(result.exactness, 70.0);
@@ -287,7 +286,7 @@ TEST(UniformSphere, Accurate)
 	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
-TEST(UniformSphere, AccurateIntegerMultiply)
+TEST(UniformSphere, Accurate2)
 {
 	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
@@ -296,7 +295,7 @@ TEST(UniformSphere, AccurateIntegerMultiply)
 	auto ref = UniformSphereReference(value);
 	auto acc = UniformSphereAccurate2(value);
 
-	auto result = analyse_parallel("Uniform Sphere Accurate Integer Multiply", UniformSphereAccurate2, UniformSphereReference, rangeStart, rangeEnd);
+	auto result = analyse_parallel("Uniform Sphere Accurate 2", UniformSphereAccurate2, UniformSphereReference, rangeStart, rangeEnd);
 }
 
 namespace ExponentialDistribution
