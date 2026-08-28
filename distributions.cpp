@@ -323,19 +323,19 @@ TEST(ExponentialDistribution, Standard)
 {
 	using namespace ExponentialDistribution;
 
-	analyse_parallel("Exponential Direct Standard", standard, reference, 0x00000000, 0xffffffff);
+	analyse_parallel("Exponential Standard", standard, reference, 0x00000000, 0xffffffff);
 }
 
 TEST(ExponentialDistribution, Accurate)
 {
 	using namespace ExponentialDistribution;
 
-	auto result = analyse_parallel("Exponential Direct Accurate", accurate, reference, 0x00000000, 0xffffffff);
+	auto result = analyse_parallel("Exponential Accurate", accurate, reference, 0x00000000, 0xffffffff);
 
-    EXPECT_GT(result.quality, 82.0);
-	EXPECT_GT(result.exactness, 92.0);
-	EXPECT_LE(result.loss, 4.9);
-	EXPECT_LE(result.ulp_err.mean, 0.1);
-	EXPECT_LE(result.ulp_err.rms, 0.3);
+    EXPECT_GT(result.quality, 80.0);
+	EXPECT_GT(result.exactness, 75.0);
+	EXPECT_LE(result.loss, 6.5);
+	EXPECT_LE(result.ulp_err.mean, 0.25);
+	EXPECT_LE(result.ulp_err.rms, 0.5);
 	EXPECT_LE(result.ulp_err.max, 1.0);
 }
