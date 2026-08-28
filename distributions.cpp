@@ -79,17 +79,68 @@ float CircleForwardReferenceDirect(uint32_t input)
 	return std::sqrt(1.0 - f * f);
 }
 
-TEST(UniformHemisphere, DirectForwardStandard)
+float UniformHemisphereAccurate2(uint32_t u)
+{
+	// TODO: how to avoid this
+	if (u == 0)
+		return 1.0f;
+
+	auto s = int64_t(u);
+	uint64_t p = uint64_t(s) * -uint64_t(s);
+
+	auto f = float(p) * 0x1p-64;
+
+	float t = std::sqrt(f);
+	return t;
+}
+
+
+float UniformHemisphereAccurate3(uint32_t u)
+{
+	// TODO: how to avoid this
+	if (u == 0)
+		return 1.0f;
+
+	u = -u;
+
+	auto s = int64_t(u);
+	auto s2 = (1ull << (32 + 1)) - s;
+	uint64_t p = uint64_t(s) * s2;
+
+	auto f = float(p) * 0x1p-64;
+
+	float t = std::sqrt(f);
+	return t;
+}
+
+TEST(UniformHemisphere, ForwardStandard)
 {
 	analyse_parallel("Circle Direct Forward Standard", CircleForwardStandardDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
 }
 
-TEST(UniformHemisphere, DirectForwardAccurate)
+TEST(UniformHemisphere, ForwardAccurate1)
 {
 	analyse_parallel("Circle Direct Forward Accurate", CircleForwardAccurateDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
 }
 
+TEST(UniformHemisphere, ForwardAccurate2)
+{
+	analyse_parallel("Uniform Hemisphere Accurate 2", UniformHemisphereAccurate2, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+}
 
+TEST(UniformHemisphere, ForwardAccurate3)
+{
+	uint32_t values[] = {0, 1, 0x12345678, 0x80000000, 0xeeeedddd, 0xffffffff};
+
+	for (auto value : values)
+	{
+		auto a2 = UniformHemisphereAccurate2(value);
+		auto a3 = UniformHemisphereAccurate3(value);
+		auto diff = a3 - a2;
+	}
+
+	analyse_parallel("Uniform Hemisphere Accurate 2", UniformHemisphereAccurate3, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+}
 
 float CircleReverseStandardDirect(uint32_t input)
 {
@@ -109,14 +160,14 @@ float CircleReverseReferenceDirect(uint32_t input)
 	return std::sqrt(1.0 - f * f);
 }
 
-TEST(UniformHemisphere, DirectReverseStandard)
+TEST(UniformHemisphere, ReverseStandard)
 {
-	analyse_parallel("Circle Direct Reverse Standard", CircleReverseStandardDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Circle Reverse Standard", CircleReverseStandardDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
 }
 
-TEST(UniformHemisphere, DirectReverseAccurate)
+TEST(UniformHemisphere, ReverseAccurate)
 {
-	analyse_parallel("Circle Direct Reverse Accurate", CircleReverseAccurateDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Circle Reverse Accurate", CircleReverseAccurateDirect, CircleReverseReferenceDirect, 0x00000000, 0xffffffff);
 }
 
 float CircleStandard(float x)
@@ -135,43 +186,42 @@ float CircleReference(float x)
 	return std::sqrt(1.0 - f * f);
 }
 
-TEST(UniformHemisphere, ForwardStandard)
+TEST(UniformHemisphere, ForwardStandardFloatInput)
 {
-	analyse_parallel_float("Circle Standard", CircleStandard, CircleReference);
+	analyse_parallel_float("Uniform Hemisphere Standard (Float Input)", CircleStandard, CircleReference);
 }
 
-TEST(UniformHemisphere, ForwardAccurate)
+TEST(UniformHemisphere, ForwardAccurateFloatInput)
 {
-	analyse_parallel_float("Circle Accurate", CircleAccurate, CircleReference);
+	analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", CircleAccurate, CircleReference);
 }
 
-float ReversedCircleStandard(float x)
+float ReverseCircleStandard(float x)
 {
 	float f = 1.0f - x;
 	return std::sqrt(1.0f - f * f);
 }
 
-float ReversedCircleAccurate(float x)
+float ReverseCircleAccurate(float x)
 {
 	return std::sqrt(x * (2.0f - x));
 }
 
-float ReversedCircleReference(float x)
+float ReverseCircleReference(float x)
 {
 	double f = x;
 	return std::sqrt(f * (2.0 - f));
 }
 
-TEST(UniformHemisphere, ReversedStandard)
+TEST(UniformHemisphere, ReverseStandardFloatInput)
 {
-	analyse_parallel_float("Reversed Circle Standard", ReversedCircleStandard, ReversedCircleReference);
+	analyse_parallel_float("Reverse Circle Standard Float Input", ReverseCircleStandard, ReverseCircleReference);
 }
 
-TEST(UniformHemisphere, ReversedAccurate)
+TEST(UniformHemisphere, ReverseAccurateFloatInput)
 {
-	analyse_parallel_float("Reversed Circle Accurate", ReversedCircleAccurate, ReversedCircleReference);
+	analyse_parallel_float("Reverse Circle Accurate Float Input", ReverseCircleAccurate, ReverseCircleReference);
 }
-
 
 float CosineHemisphereStandardDirect(uint32_t input)
 {
