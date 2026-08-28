@@ -172,6 +172,11 @@ static void worker(
         acc.sum_ulp2 += ulp_d * ulp_d;
         acc.max_ulp = std::max(acc.max_ulp, ulp_d);
 
+        int test = 0;
+        if (ulp_d > 20.0) {
+            test++;
+        }
+
         if (end - i <= Speedup) break; // prevent overflow
     }
 
