@@ -259,10 +259,9 @@ AnalyseResult analyse_parallel(
     std::cout << name << std::endl;
     printf("\n");
 
-    uint32_t hw = std::thread::hardware_concurrency();
-    if (hw == 0) hw = 4; // reasonable CI default
-    uint32_t num_threads = std::max<uint32_t>(1u, hw * 3 / 4);
-
+    auto concurrency = std::thread::hardware_concurrency();
+    uint32_t num_threads = std::max<uint32_t>(2u, concurrency);
+    
     std::vector<std::thread> threads;
     std::vector<Accumulator> accs(num_threads);
 
@@ -355,7 +354,6 @@ AnalyseResult analyse_parallel(
     finalize(result.rel_err, sum_rel, sum_rel2);
     finalize(result.ulp_err, sum_ulp, sum_ulp2);
 
-    auto concurrency = std::thread::hardware_concurrency() * 3 / 4;
     auto performanceSerial = parallel_benchmark(begin, end, candidate, 1);
     auto performanceParallel = parallel_benchmark(begin, end, candidate, concurrency);
 
