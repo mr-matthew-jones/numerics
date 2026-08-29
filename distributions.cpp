@@ -97,15 +97,8 @@ float UniformHemisphereAccurate1(uint32_t u)
 
 float UniformHemisphereAccurate2(uint32_t u)
 {
-	// TODO: how to avoid this
-	if (u == 0)
-		return 1.0f;
-
-	u = -u;
-
-	auto s = int64_t(u);
-	auto s2 = (1ull << (32 + 1)) - s;
-	uint64_t p = uint64_t(s) * s2;
+	auto s = uint64_t(u);
+	auto p = UINT64_MAX - s * s;
 
 	auto f = float(p) * 0x1p-64;
 
