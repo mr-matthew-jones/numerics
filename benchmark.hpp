@@ -259,7 +259,9 @@ AnalyseResult analyse_parallel(
     std::cout << name << std::endl;
     printf("\n");
 
-    uint32_t num_threads = std::thread::hardware_concurrency() * 3 / 4;
+    uint32_t hw = std::thread::hardware_concurrency();
+    if (hw == 0) hw = 4; // reasonable CI default
+    uint32_t num_threads = std::max<uint32_t>(1u, hw * 3 / 4);
 
     std::vector<std::thread> threads;
     std::vector<Accumulator> accs(num_threads);
