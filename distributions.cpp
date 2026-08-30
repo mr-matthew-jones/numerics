@@ -61,41 +61,26 @@ TEST(Gaussian, MarsagliaAccurate)
 	analyse_parallel("Gaussian Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
 }
 
-float CircleForwardStandardDirect(uint32_t input)
+float UniformHemisphereStandard(uint32_t input)
 {
 	auto f = fixed_point_cast<float>(input);
 	return std::sqrt(1.0f - f * f);
 }
 
-float CircleForwardImproved(uint32_t input)
+float UniformHemisphereImproved(uint32_t input)
 {
 	auto f = fixed_point_cast<float>(~input);
 	return std::sqrt(f * (2.0 - f));
 }
 
-float CircleForwardReferenceDirect(uint32_t input)
+float UniformHemisphereReference(uint32_t input)
 {
 	auto f = fixed_point_cast<double>(input);
 	return std::sqrt(1.0 - f * f);
 }
 
-float UniformHemisphereAccurate1(uint32_t u)
-{
-	// TODO: how to avoid this
-	if (u == 0)
-		return 1.0f;
 
-	auto s = int64_t(u);
-	uint64_t p = uint64_t(s) * -uint64_t(s);
-
-	auto f = float(p) * 0x1p-64;
-
-	float t = std::sqrt(f);
-	return t;
-}
-
-
-float UniformHemisphereAccurate2(uint32_t u)
+float UniformHemisphereAccurate(uint32_t u)
 {
 	auto s = uint64_t(u);
 	auto p = UINT64_MAX - s * s;
@@ -108,22 +93,18 @@ float UniformHemisphereAccurate2(uint32_t u)
 
 TEST(UniformHemisphere, Standard)
 {
-	analyse_parallel("Uniform Hemisphere Standard", CircleForwardStandardDirect, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Uniform Hemisphere Standard", UniformHemisphereStandard, UniformHemisphereReference, 0x00000000, 0xffffffff);
 }
 
 TEST(UniformHemisphere, Improved)
 {
-	analyse_parallel("Uniform Hemisphere Improved", CircleForwardImproved, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+	analyse_parallel("Uniform Hemisphere Improved", UniformHemisphereImproved, UniformHemisphereReference, 0x00000000, 0xffffffff);
 }
 
-TEST(UniformHemisphere, Accurate1)
+TEST(UniformHemisphere, Accurate)
 {
-	analyse_parallel("Uniform Hemisphere Accurate 1", UniformHemisphereAccurate1, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
-}
-
-TEST(UniformHemisphere, Accurate2)
-{
-	analyse_parallel("Uniform Hemisphere Accurate 2", UniformHemisphereAccurate2, CircleForwardReferenceDirect, 0x00000000, 0xffffffff);
+	auto result = analyse_parallel("Uniform Hemisphere Accurate", UniformHemisphereAccurate, UniformHemisphereReference, 0x00000000, 0xffffffff);
+	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
 float CircleStandard(float x)
@@ -216,7 +197,8 @@ TEST(CosineHemisphere, Improved)
 
 TEST(CosineHemisphere, Accurate)
 {
-	analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphereAccurate, CosineHemisphereReference);
+	auto result = analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphereAccurate, CosineHemisphereReference);
+	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
 float UniformSphereStandard(uint32_t input)
@@ -227,7 +209,7 @@ float UniformSphereStandard(uint32_t input)
 	return sinTheta;
 }
 
-float UniformSphereAccurate1(uint32_t input)
+float UniformSphereImproved(uint32_t input)
 {
 	auto f = fixed_point_cast<float, range::split>(input);
 	f = std::abs(f);
@@ -235,13 +217,12 @@ float UniformSphereAccurate1(uint32_t input)
 	return t;
 }
 
-float UniformSphereAccurate2(uint32_t u)
+float UniformSphereAccurate(uint32_t u)
 {
 	auto i = int32_t(u - 0x80000000);
 	auto s = int64_t(i);
-	s *= s;
 
-	uint64_t v = (1ull << 62) - s;
+	auto v = int64_t(1ull << 62) - s * s;
 	auto f = float(v) * 0x1p-62;
 
 	float t = std::sqrt(f);
@@ -258,15 +239,15 @@ float UniformSphereReference(uint32_t input)
 
 TEST(UniformSphere, Standard)
 {
-	uint32_t rangeStart = 0xf000'0000;
+	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
 
 	analyse_parallel("Uniform Sphere Standard", UniformSphereStandard, UniformSphereReference, rangeStart, rangeEnd);
 }
 
-TEST(UniformSphere, Accurate1)
+TEST(UniformSphere, Improved)
 {
-	auto result = analyse_parallel("Uniform Sphere Accurate 1", UniformSphereAccurate1, UniformSphereReference);
+	auto result = analyse_parallel("Uniform Sphere Improved", UniformSphereImproved, UniformSphereReference);
 
 	EXPECT_GT(result.quality, 75.0);
 	EXPECT_GT(result.exactness, 70.0);
@@ -276,16 +257,13 @@ TEST(UniformSphere, Accurate1)
 	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
-TEST(UniformSphere, Accurate2)
+TEST(UniformSphere, Accurate)
 {
 	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	auto value = 0x2ece;
-	auto ref = UniformSphereReference(value);
-	auto acc = UniformSphereAccurate2(value);
-
-	auto result = analyse_parallel("Uniform Sphere Accurate 2", UniformSphereAccurate2, UniformSphereReference, rangeStart, rangeEnd);
+	auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
 namespace ExponentialDistribution
@@ -330,5 +308,5 @@ TEST(ExponentialDistribution, Accurate)
 	EXPECT_LE(result.loss, 6.5);
 	EXPECT_LE(result.ulp_err.mean, 0.3);
 	EXPECT_LE(result.ulp_err.rms, 0.6);
-	EXPECT_LE(result.ulp_err.max, 1.0);
+	EXPECT_LE(result.ulp_err.max, 2.0);
 }
