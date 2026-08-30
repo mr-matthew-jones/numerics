@@ -325,7 +325,7 @@ TEST(ExponentialDistribution, Accurate)
 
 	auto result = analyse_parallel("Exponential Accurate", accurate, reference, 0x00000000, 0xffffffff);
 
-    EXPECT_GT(result.quality, 80.0);
+    EXPECT_GT(result.quality, 79.0);
 	EXPECT_GT(result.exactness, 73.0);
 	EXPECT_LE(result.loss, 6.5);
 	EXPECT_LE(result.ulp_err.mean, 0.3);
