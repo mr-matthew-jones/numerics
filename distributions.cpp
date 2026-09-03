@@ -104,7 +104,7 @@ TEST(UniformHemisphere, Improved)
 TEST(UniformHemisphere, Accurate)
 {
 	auto result = analyse_parallel("Uniform Hemisphere Accurate", UniformHemisphereAccurate, UniformHemisphereReference, 0x00000000, 0xffffffff);
-	EXPECT_LE(result.ulp_err.max, 2.0);
+	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
 float CircleStandard(float x)
@@ -130,7 +130,8 @@ TEST(UniformHemisphereFloat, Standard)
 
 TEST(UniformHemisphereFloat, Accurate)
 {
-	analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", CircleAccurate, CircleReference);
+	auto result = analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", CircleAccurate, CircleReference);
+	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
 float ReverseCircleStandard(float x)
@@ -157,7 +158,8 @@ TEST(UniformHemisphereFloatInput, ReverseStandard)
 
 TEST(UniformHemisphereFloatInput, ReverseAccurate)
 {
-	analyse_parallel_float("Reverse Circle Accurate Float Input", ReverseCircleAccurate, ReverseCircleReference);
+	auto result = analyse_parallel_float("Reverse Circle Accurate Float Input", ReverseCircleAccurate, ReverseCircleReference);
+	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
 float CosineHemisphereStandard(uint32_t input)
