@@ -13,243 +13,256 @@ inline float sqr(float x) { return x * x; }
 inline double sqr(double x) { return x * x; }
 
 
-namespace Gaussian
+class GaussianMarsaglia
 {
-	namespace Marsaglia
+public:
+	static float standard(uint32_t input)
 	{
-		float standard(uint32_t input)
-		{
-			auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(input);
-			return std::sqrt(-2.0 * std::log(f) / f);
-		}
-
-		float accurate(uint32_t input)
-		{
-			auto f = fixed_point_cast<float, range::split>(input);
-			if (f >= 0.0)
-				return std::sqrt(-2.0 * std::log(f) / f);
-			else
-				return std::sqrt(-2.0 * std::log1p(f) / f);
-		}
-
-		float reference(uint32_t input)
-		{
-			auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
-			return std::sqrt(-2.0 * std::log(f) / f);
-		}
-
+		auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(input);
+		return std::sqrt(-2.0 * std::log(f) / f);
 	}
-}
+
+	static float accurate(uint32_t input)
+	{
+		auto f = fixed_point_cast<float, range::split>(input);
+		if (f >= 0.0)
+			return std::sqrt(-2.0 * std::log(f) / f);
+		else
+			return std::sqrt(-2.0 * std::log1p(f) / f);
+	}
+
+	static float reference(uint32_t input)
+	{
+		auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
+		return std::sqrt(-2.0 * std::log(f) / f);
+	}
+};
 
 TEST(Gaussian, MarsagliaStandard)
 {
-	using namespace Gaussian::Marsaglia;
-
 	uint32_t rangeStart = 0xf000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	analyse_parallel("Gaussian Marsaglia Standard", standard, reference, rangeStart, rangeEnd);
+	analyse_parallel("Gaussian Marsaglia Standard", GaussianMarsaglia::standard, GaussianMarsaglia::reference, rangeStart, rangeEnd);
 }
 
 TEST(Gaussian, MarsagliaAccurate)
 {
-	using namespace Gaussian::Marsaglia;
-
 	uint32_t rangeStart = 0xf000'0001;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	analyse_parallel("Gaussian Marsaglia Accurate", accurate, reference, rangeStart, rangeEnd);
+	analyse_parallel("Gaussian Marsaglia Accurate", GaussianMarsaglia::accurate, GaussianMarsaglia::reference, rangeStart, rangeEnd);
 }
 
-float UniformHemisphereStandard(uint32_t input)
+class UniformHemisphere
 {
-	auto f = fixed_point_cast<float>(input);
-	return std::sqrt(1.0f - f * f);
-}
+public:
+	static float standard(uint32_t input)
+	{
+		auto f = fixed_point_cast<float>(input);
+		return std::sqrt(1.0f - f * f);
+	}
 
-float UniformHemisphereImproved(uint32_t input)
-{
-	auto f = fixed_point_cast<float>(~input);
-	return std::sqrt(f * (2.0 - f));
-}
+	static float improved(uint32_t input)
+	{
+		auto f = fixed_point_cast<float>(~input);
+		return std::sqrt(f * (2.0 - f));
+	}
 
-float UniformHemisphereReference(uint32_t input)
-{
-	auto f = fixed_point_cast<double>(input);
-	return std::sqrt(1.0 - f * f);
-}
+	static float accurate(uint32_t u)
+	{
+		auto s = uint64_t(u);
+		auto p = UINT64_MAX - s * s;
 
+		auto f = float(p) * 0x1p-64;
 
-float UniformHemisphereAccurate(uint32_t u)
-{
-	auto s = uint64_t(u);
-	auto p = UINT64_MAX - s * s;
+		float t = std::sqrt(f);
+		return t;
+	}
 
-	auto f = float(p) * 0x1p-64;
-
-	float t = std::sqrt(f);
-	return t;
-}
+	static float reference(uint32_t input)
+	{
+		auto f = fixed_point_cast<double>(input);
+		return std::sqrt(1.0 - f * f);
+	}
+};
 
 TEST(UniformHemisphere, Standard)
 {
-	analyse_parallel("Uniform Hemisphere Standard", UniformHemisphereStandard, UniformHemisphereReference, 0x00000000, 0xffffffff);
+	analyse_parallel("Uniform Hemisphere Standard", UniformHemisphere::standard, UniformHemisphere::reference);
 }
 
 TEST(UniformHemisphere, Improved)
 {
-	analyse_parallel("Uniform Hemisphere Improved", UniformHemisphereImproved, UniformHemisphereReference, 0x00000000, 0xffffffff);
+	analyse_parallel("Uniform Hemisphere Improved", UniformHemisphere::improved, UniformHemisphere::reference);
 }
 
 TEST(UniformHemisphere, Accurate)
 {
-	auto result = analyse_parallel("Uniform Hemisphere Accurate", UniformHemisphereAccurate, UniformHemisphereReference, 0x00000000, 0xffffffff);
+	auto result = analyse_parallel("Uniform Hemisphere Accurate", UniformHemisphere::accurate, UniformHemisphere::reference);
 	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
-float CircleStandard(float x)
+class UniformHemisphereFloat
 {
-	return std::sqrt(1.0f - x * x);
-}
+public:
+	static float standard(float x)
+	{
+		return std::sqrt(1.0f - x * x);
+	}
 
-float CircleAccurate(float x)
-{
-	return std::sqrt((1.0f + x) * (1.0f - x));
-}
+	static float accurate(float x)
+	{
+		return std::sqrt((1.0f + x) * (1.0f - x));
+	}
 
-float CircleReference(float x)
-{
-	double f = x;
-	return std::sqrt(1.0 - f * f);
-}
+	static float reference(float x)
+	{
+		double f = x;
+		return std::sqrt(1.0 - f * f);
+	}
+};
 
 TEST(UniformHemisphereFloat, Standard)
 {
-	analyse_parallel_float("Uniform Hemisphere Standard (Float Input)", CircleStandard, CircleReference);
+	analyse_parallel_float("Uniform Hemisphere Standard (Float Input)", UniformHemisphereFloat::standard, UniformHemisphereFloat::reference);
 }
 
 TEST(UniformHemisphereFloat, Accurate)
 {
-	auto result = analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", CircleAccurate, CircleReference);
+	auto result = analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", UniformHemisphereFloat::accurate, UniformHemisphereFloat::reference);
 	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
-float ReverseCircleStandard(float x)
+class UniformHemisphereReverseFloat
 {
-	float f = 1.0f - x;
-	return std::sqrt(1.0f - f * f);
-}
+public:
+	static float standard(float x)
+	{
+		float f = 1.0f - x;
+		return std::sqrt(1.0f - f * f);
+	}
 
-float ReverseCircleAccurate(float x)
-{
-	return std::sqrt(x * (2.0f - x));
-}
+	static float accurate(float x)
+	{
+		return std::sqrt(x * (2.0f - x));
+	}
 
-float ReverseCircleReference(float x)
-{
-	double f = x;
-	return std::sqrt(f * (2.0 - f));
-}
+	static float reference(float x)
+	{
+		double f = x;
+		return std::sqrt(f * (2.0 - f));
+	}
+};
 
 TEST(UniformHemisphereFloatInput, ReverseStandard)
 {
-	analyse_parallel_float("Reverse Circle Standard Float Input", ReverseCircleStandard, ReverseCircleReference);
+	analyse_parallel_float("Reverse Circle Standard Float Input", UniformHemisphereReverseFloat::standard, UniformHemisphereReverseFloat::reference);
 }
 
 TEST(UniformHemisphereFloatInput, ReverseAccurate)
 {
-	auto result = analyse_parallel_float("Reverse Circle Accurate Float Input", ReverseCircleAccurate, ReverseCircleReference);
+	auto result = analyse_parallel_float("Reverse Circle Accurate Float Input", UniformHemisphereReverseFloat::accurate, UniformHemisphereReverseFloat::reference);
 	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
-float CosineHemisphereStandard(uint32_t input)
+class CosineHemisphere
 {
-	auto f = fixed_point_cast<float>(input);
-	return std::sqrt(1.0f - f);
-}
+public:
+	static float standard(uint32_t input)
+	{
+		auto f = fixed_point_cast<float>(input);
+		return std::sqrt(1.0f - f);
+	}
 
-float CosineHemisphereImproved(uint32_t input)
-{
-	auto f = fixed_point_cast<float>(~input);
-	return std::sqrt(f);
-}
+	static float improved(uint32_t input)
+	{
+		auto f = fixed_point_cast<float>(~input);
+		return std::sqrt(f);
+	}
 
-float CosineHemisphereAccurate(uint32_t input)
-{
-	uint64_t x = (1ull << 32) - input;
-	auto f = float(x) * 0x1.0p-32f;
-	return std::sqrt(f);
-}
+	static float accurate(uint32_t input)
+	{
+		uint64_t x = (1ull << 32) - input;
+		auto f = float(x) * 0x1.0p-32f;
+		return std::sqrt(f);
+	}
 
-float CosineHemisphereReference(uint32_t input)
-{
-	auto f = fixed_point_cast<double>(input);
-	return std::sqrt(1.0 - f);
-}
+	static float reference(uint32_t input)
+	{
+		auto f = fixed_point_cast<double>(input);
+		return std::sqrt(1.0 - f);
+	}
+};
 
 TEST(CosineHemisphere, Standard)
 {
-	analyse_parallel("Cosine Hemisphere Standard", CosineHemisphereStandard, CosineHemisphereReference);
+	analyse_parallel("Cosine Hemisphere Standard", CosineHemisphere::standard, CosineHemisphere::reference);
 }
 
 TEST(CosineHemisphere, Improved)
 {
-	analyse_parallel("Cosine Hemisphere Improved", CosineHemisphereImproved, CosineHemisphereReference);
+	analyse_parallel("Cosine Hemisphere Improved", CosineHemisphere::improved, CosineHemisphere::reference);
 }
 
 TEST(CosineHemisphere, Accurate)
 {
-	auto result = analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphereAccurate, CosineHemisphereReference);
+	auto result = analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphere::accurate, CosineHemisphere::reference);
 	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
-float UniformSphereStandard(uint32_t input)
+class UniformSphere
 {
-	auto f = fixed_point_cast<float>(input);
-	auto cosTheta = 1.0f - 2.0f * f;
-	auto sinTheta = std::sqrt(1.0f - sqr(cosTheta));
-	return sinTheta;
-}
+public:
+	static float standard(uint32_t input)
+	{
+		auto f = fixed_point_cast<float>(input);
+		auto cosTheta = 1.0f - 2.0f * f;
+		auto sinTheta = std::sqrt(1.0f - sqr(cosTheta));
+		return sinTheta;
+	}
 
-float UniformSphereImproved(uint32_t input)
-{
-	auto f = fixed_point_cast<float, range::split>(input);
-	f = std::abs(f);
-	float t = 2.0f * std::sqrt(f * (1.0f - f));
-	return t;
-}
+	static float improved(uint32_t input)
+	{
+		auto f = fixed_point_cast<float, range::split>(input);
+		f = std::abs(f);
+		float t = 2.0f * std::sqrt(f * (1.0f - f));
+		return t;
+	}
 
-float UniformSphereAccurate(uint32_t u)
-{
-	auto i = int32_t(u - 0x80000000);
-	auto s = int64_t(i);
+	static float accurate(uint32_t u)
+	{
+		auto i = int32_t(u - 0x80000000);
+		auto s = int64_t(i);
 
-	auto v = int64_t(1ull << 62) - s * s;
-	auto f = float(v) * 0x1p-62;
+		auto v = int64_t(1ull << 62) - s * s;
+		auto f = float(v) * 0x1p-62;
 
-	float t = std::sqrt(f);
-	return t;
-}
+		float t = std::sqrt(f);
+		return t;
+	}
 
-float UniformSphereReference(uint32_t input)
-{
-	auto f = fixed_point_cast<double>(input);
-	auto cosTheta = 1.0 - 2.0 * f;
-	auto sinTheta = std::sqrt(1.0 - sqr(cosTheta));
-	return sinTheta;
-}
+	static float reference(uint32_t input)
+	{
+		auto f = fixed_point_cast<double>(input);
+		auto cosTheta = 1.0 - 2.0 * f;
+		auto sinTheta = std::sqrt(1.0 - sqr(cosTheta));
+		return sinTheta;
+	}
+};
 
 TEST(UniformSphere, Standard)
 {
 	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	analyse_parallel("Uniform Sphere Standard", UniformSphereStandard, UniformSphereReference, rangeStart, rangeEnd);
+
+	analyse_parallel("Uniform Sphere Standard", UniformSphere::standard, UniformSphere::reference, rangeStart, rangeEnd);
 }
 
 TEST(UniformSphere, Improved)
 {
-	auto result = analyse_parallel("Uniform Sphere Improved", UniformSphereImproved, UniformSphereReference);
+	auto result = analyse_parallel("Uniform Sphere Improved", UniformSphere::improved, UniformSphere::reference);
 
 	EXPECT_GT(result.quality, 75.0);
 	EXPECT_GT(result.exactness, 70.0);
@@ -264,13 +277,14 @@ TEST(UniformSphere, Accurate)
 	uint32_t rangeStart = 0x0000'0000;
 	uint32_t rangeEnd = 0xffff'ffff;
 
-	auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphereAccurate, UniformSphereReference, rangeStart, rangeEnd);
+	auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphere::accurate, UniformSphere::reference, rangeStart, rangeEnd);
 	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
-namespace ExponentialDistribution
+class ExponentialDistribution
 {
-	float accurate(uint32_t input)
+public:
+	static float accurate(uint32_t input)
 	{
 		auto f = fixed_point_cast<float, range::split, RoundDirection::Nearest>(input);
 		if (f >= 0.0)
@@ -279,31 +293,27 @@ namespace ExponentialDistribution
 			return -std::log(-f);
 	}
 
-	float standard(uint32_t input)
+	static float standard(uint32_t input)
 	{
 		auto f = fixed_point_cast<float, range::unit, RoundDirection::Down>(input);
 		return -std::log(1.0f - f);
 	}
 
-	float reference(uint32_t input)
+	static float reference(uint32_t input)
 	{
 		auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
 		return -std::log(1.0 - f);
 	}
-}
+};
 
 TEST(ExponentialDistribution, Standard)
 {
-	using namespace ExponentialDistribution;
-
-	analyse_parallel("Exponential Standard", standard, reference, 0x00000000, 0xffffffff);
+	analyse_parallel("Exponential Standard", ExponentialDistribution::standard, ExponentialDistribution::reference);
 }
 
 TEST(ExponentialDistribution, Accurate)
 {
-	using namespace ExponentialDistribution;
-
-	auto result = analyse_parallel("Exponential Accurate", accurate, reference, 0x00000000, 0xffffffff);
+	auto result = analyse_parallel("Exponential Accurate", ExponentialDistribution::accurate, ExponentialDistribution::reference);
 
     EXPECT_GT(result.quality, 79.0);
 	EXPECT_GT(result.exactness, 73.0);
