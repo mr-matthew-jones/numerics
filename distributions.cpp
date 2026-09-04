@@ -155,12 +155,12 @@ public:
 	}
 };
 
-TEST(UniformHemisphereFloatInput, ReverseStandard)
+TEST(UniformHemisphereReverseFloat, Standard)
 {
 	analyse_parallel_float("Reverse Circle Standard Float Input", UniformHemisphereReverseFloat::standard, UniformHemisphereReverseFloat::reference);
 }
 
-TEST(UniformHemisphereFloatInput, ReverseAccurate)
+TEST(UniformHemisphereReverseFloat, Accurate)
 {
 	auto result = analyse_parallel_float("Reverse Circle Accurate Float Input", UniformHemisphereReverseFloat::accurate, UniformHemisphereReverseFloat::reference);
 	EXPECT_LE(result.ulp_err.max, 1.0);
