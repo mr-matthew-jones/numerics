@@ -24,7 +24,7 @@ public:
 
 	static float accurate(uint32_t input)
 	{
-		auto x = fixed_point_cast<float, range::split>(input);
+		auto x = fixed_point_cast<float, range::split, RoundDirection::Nearest>(input);
 		if (x >= 0.0)
 			return std::sqrt(-2.0 * std::log(x) / x);
 
@@ -53,7 +53,7 @@ TEST(Gaussian, MarsagliaAccurate)
 	uint32_t rangeEnd = 0xffff'ffff;
 
 	auto result = analyse_parallel("Gaussian Marsaglia Accurate", GaussianMarsaglia::accurate, GaussianMarsaglia::reference, rangeStart, rangeEnd);
-	EXPECT_LE(result.ulp_err.max, 3.0);
+	EXPECT_LE(result.ulp_err.max, 2.0);
 }
 
 class GaussianMarsagliaReverse
@@ -67,7 +67,7 @@ public:
 
 	static float accurate(uint32_t input)
 	{
-		auto x = fixed_point_cast<float, range::split>(input);
+		auto x = fixed_point_cast<float, range::split, RoundDirection::Nearest>(input);
 		if (x >= 0.0)
 			return std::sqrt(-2.0 * std::log1p(-x) / x);
 
@@ -96,7 +96,7 @@ TEST(GaussianReverse, MarsagliaAccurate)
 	uint32_t rangeEnd = 0xffff'ffff;
 
 	auto result = analyse_parallel("Gaussian Marsaglia Accurate Reverse", GaussianMarsagliaReverse::accurate, GaussianMarsagliaReverse::reference, rangeStart, rangeEnd);
-	EXPECT_LE(result.ulp_err.max, 2.0);
+	EXPECT_LE(result.ulp_err.max, 1.0);
 }
 
 class UniformHemisphere
