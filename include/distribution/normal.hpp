@@ -13,7 +13,7 @@ using namespace mmj; // TODO: remove
 //
 // This class returns the radius scale factor to map from
 // a point in the unit disc to a normal distribution in the plane.
-class normal
+class NormalPolar
 {
 public:
     static float standard(uint32_t input)

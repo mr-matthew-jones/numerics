@@ -281,23 +281,6 @@ Float round_up(Int input) {
    return -Float(upper);
 }
 
-/// Round Up | Unsigned -> Float | Inexact | No wider type (uses __uint128_t)
-/// Converts `input` to `Float`, rounding toward positive infinity.
-/// `uint64_t` has no portable wider type, so `__uint128_t` is used directly.
-#if 0
-template<SupportedFloat Float, SupportedUnsignedInt Int>
-   requires NarrowingConversion<Int, Float> && (!HasWiderType<Int>)
-Float round_up(Int input) {
-   using Wide = __uint128_t;
-
-   Wide negative = -Wide(input);
-   Wide mask     = Wide(input) >> Digits<Float>;
-   Wide upper    = negative & ~mask;
-
-   return -Float(upper);
-}
-#endif
-
 template<SupportedFloat Float, SupportedUnsignedInt Int>
    requires NarrowingConversion<Int, Float> && (!HasWiderType<Int>)
 Float round_up(Int input) {
@@ -319,7 +302,6 @@ Float round_up(Int input) {
        shift
    );
 }
-
 
 /// Round Up | Signed -> Float | Inexact | Has wider type
 /// Converts `input` to `Float`, rounding toward positive infinity.

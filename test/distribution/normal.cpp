@@ -15,7 +15,7 @@ TEST(NormalPolar, Standard)
     uint32_t rangeStart = 0xf000'0001;
     uint32_t rangeEnd = 0xffff'ffff;
 
-    analyse_parallel("Normal Polar Standard", normal::standard, normal::reference, rangeStart, rangeEnd);
+    analyse_parallel("Normal Polar Standard", NormalPolar::standard, NormalPolar::reference, rangeStart, rangeEnd);
 }
 
 TEST(NormalPolar, Accurate)
@@ -23,7 +23,7 @@ TEST(NormalPolar, Accurate)
     uint32_t rangeStart = 0x0000'0001;
     uint32_t rangeEnd = 0xffff'ffff;
 
-    auto result = analyse_parallel("Normal Polar Accurate", normal::accurate, normal::reference, rangeStart, rangeEnd);
+    auto result = analyse_parallel("Normal Polar Accurate", NormalPolar::accurate, NormalPolar::reference, rangeStart, rangeEnd);
     EXPECT_LE(result.ulp_err.max, 2.0);
 }
 

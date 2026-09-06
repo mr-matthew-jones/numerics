@@ -124,7 +124,7 @@ enum class range
 };
 
 template <typename Float, typename UnsignedInteger>
-constexpr Float inverse_power_of_two()
+constexpr Float InversePowerOfTwo()
 {
     Float result = Float(1);
 
@@ -138,7 +138,7 @@ template<typename Float, typename UnsignedInteger>
 struct ScaleFixed
 {
 static constexpr Float Value =
-    inverse_power_of_two<Float, UnsignedInteger>();
+    InversePowerOfTwo<Float, UnsignedInteger>();
 
     // static constexpr Float Value = Float(std::exp2(-Digits<UnsignedInteger>));
 };
