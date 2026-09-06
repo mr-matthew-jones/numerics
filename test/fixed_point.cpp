@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 #include <cmath>
 
-#include "convert.hh"
+#include "../include/convert.hh"
 
-#include "fixed_point.hpp"
+#include "../include/fixed_point.hpp"
 
 using namespace mmj;
 

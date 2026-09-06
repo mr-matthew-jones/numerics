@@ -17,14 +17,26 @@ enable_testing()
 
 add_executable(
   TestLibrary
-  convert.cpp
-  distributions.cpp
-  round_cast.hpp
-  fixed_point_test.cpp
+        test/convert.cpp
+        test/distribution/cosine_hemisphere.cpp
+        test/distribution/exponential.cpp
+        test/distribution/normal.cpp
+        test/distribution/uniform_hemisphere.cpp
+        test/distribution/uniform_sphere.cpp
+        include/round_cast.hpp
+        test/fixed_point.cpp
+        include/distribution/normal.hpp
 )
+
 target_link_libraries(
   TestLibrary
   GTest::gtest_main
+)
+
+target_include_directories(TestLibrary
+        PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:include>
 )
 
 include(GoogleTest)

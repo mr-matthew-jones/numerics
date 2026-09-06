@@ -1,9 +1,16 @@
 #pragma once
 
-#include <stdfloat>
 #include <cstdint>
 #include <limits>
 #include <bit>
+
+#if __has_include(<stdfloat>)
+  #include <stdfloat>
+#else
+using float16_t = _Float16;   // Clang supports this
+using float32_t = float;
+using float64_t = double;
+#endif
 
 namespace mmj
 {

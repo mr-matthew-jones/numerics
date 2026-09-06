@@ -370,12 +370,12 @@ AnalyseResult analyse_parallel(
     result.quality = 100.0 * quality;
     result.exactness = 100.0 * double(result.exact) / double(result.count);
         
-    printf("Count          %10lu  %09lx₁₆\n", result.count, result.count);
-    printf("Exact          %10lu  %09lx₁₆      %6.2f%%\n", result.exact, result.exact, 100.0 * result.exact / result.count);
-    printf("Inexact        %10lu  %09lx₁₆      %6.2f%%\n", result.inexact, result.inexact, 100.0 * result.inexact / result.count);
-    printf("Unique         %10lu  %09lx₁₆      %6.2f%%\n", result.unique, result.unique, 100.0 * result.unique / result.count);
-    printf("Infinity       %10lu  %09lx₁₆      %6.2f%%\n", result.infinity, result.infinity, 100.0 * result.infinity / result.count);
-    printf("NaN            %10lu  %09lx₁₆      %6.2f%%\n", result.nan, result.nan, 100.0 * result.nan / result.count);
+    printf("Count          %10llu  %09llx₁₆\n", result.count, result.count);
+    printf("Exact          %10llu  %09llx₁₆      %6.2f%%\n", result.exact, result.exact, 100.0 * result.exact / result.count);
+    printf("Inexact        %10llu  %09llx₁₆      %6.2f%%\n", result.inexact, result.inexact, 100.0 * result.inexact / result.count);
+    printf("Unique         %10llu  %09llx₁₆      %6.2f%%\n", result.unique, result.unique, 100.0 * result.unique / result.count);
+    printf("Infinity       %10llu  %09llx₁₆      %6.2f%%\n", result.infinity, result.infinity, 100.0 * result.infinity / result.count);
+    printf("NaN            %10llu  %09llx₁₆      %6.2f%%\n", result.nan, result.nan, 100.0 * result.nan / result.count);
     printf("\n");
     printf("Domain         %5.2f bits\n", domainBits);
     printf("Entropy        %5.2f bits\n", entropy);
@@ -402,7 +402,7 @@ AnalyseResult analyse_parallel(
     if (result.inexact > 0)
     {
         printf("\n");
-        printf("Inexact Range %09lx₁₆  %09lx₁₆\n", result.inexact_min, result.inexact_max);
+        printf("Inexact Range %09llx₁₆  %09llx₁₆\n", result.inexact_min, result.inexact_max);
     }
 
     printf("\n");
