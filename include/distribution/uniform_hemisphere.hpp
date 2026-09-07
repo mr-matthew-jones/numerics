@@ -14,13 +14,13 @@ class UniformHemisphere
 public:
     static float standard(uint32_t input)
     {
-        auto f = fixed_point_cast<float>(input);
+        auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(input);
         return std::sqrt(1.0f - f * f);
     }
 
     static float improved(uint32_t input)
     {
-        auto f = fixed_point_cast<float>(~input);
+        auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(~input);
         return std::sqrt(f * (2.0 - f));
     }
 
