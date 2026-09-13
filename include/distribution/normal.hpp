@@ -49,29 +49,30 @@ public:
 // https://observablehq.com/d/477023cce85ca3ee
 //
 // This class returns the radius scale factor to map from
-// a point in the unit disc to a normal distribution in the plane.
+// a point in the unit disc to the corresponding point
+// in the normal distribution in the plane.
 class NormalPolarModified
 {
 public:
-    static float standard(uint32_t input)
+    static float standard(uint32_t x)
     {
-        auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(input);
-        return std::sqrt(-2.0 * std::log(1.0f - f) / f);
+        auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
+        return std::sqrt(-2.0 * std::log(1.0f - u) / u);
     }
 
-    static float accurate(uint32_t input)
+    static float accurate(uint32_t x)
     {
-        auto x = fixed_point_cast<float, range::split, RoundDirection::Nearest>(input);
-        if (x >= 0.0)
-            return std::sqrt(-2.0 * std::log1p(-x) / x);
+        auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
+        if (s >= 0.0)
+            return std::sqrt(-2.0 * std::log1p(-s) / s);
 
-        float f = x + 1.0;
-        return std::sqrt(-2.0 * std::log(-x) / f);
+        float u = s + 1.0;
+        return std::sqrt(-2.0 * std::log(-s) / u);
     }
 
-    static float reference(uint32_t input)
+    static float reference(uint32_t x)
     {
-        auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
-        return std::sqrt(-2.0 * std::log(1.0 - f) / f);
+        auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
+        return std::sqrt(-2.0 * std::log(1.0 - u) / u);
     }
 };
