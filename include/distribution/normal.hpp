@@ -16,26 +16,26 @@ using namespace mmj; // TODO: remove
 class NormalPolar
 {
 public:
-    static float standard(uint32_t input)
+    static float standard(uint32_t x)
     {
-        auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(input);
-        return std::sqrt(-2.0 * std::log(f) / f);
+        auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
+        return std::sqrt(-2.0 * std::log(u) / u);
     }
 
-    static float accurate(uint32_t input)
+    static float accurate(uint32_t x)
     {
-        auto x = fixed_point_cast<float, range::split, RoundDirection::Nearest>(input);
-        if (x >= 0.0)
-            return std::sqrt(-2.0 * std::log(x) / x);
+        auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
+        if (s >= 0.0)
+            return std::sqrt(-2.0 * std::log(s) / s);
 
-        float f = x + 1.0;
-        return std::sqrt(-2.0 * std::log1p(x) / f);
+        float u = s + 1.0;
+        return std::sqrt(-2.0 * std::log1p(s) / u);
     }
 
-    static float reference(uint32_t input)
+    static float reference(uint32_t x)
     {
-        auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
-        return std::sqrt(-2.0 * std::log(f) / f);
+        auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
+        return std::sqrt(-2.0 * std::log(u) / u);
     }
 };
 
