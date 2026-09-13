@@ -12,22 +12,23 @@ using namespace mmj; // TODO: remove
 class UniformHemisphere
 {
 public:
-    static float standard(uint32_t input)
+    static float standard(uint32_t x)
     {
-        auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(input);
-        return std::sqrt(1.0f - f * f);
+        auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
+        return std::sqrt(1.0f - u * u);
     }
 
-    static float improved(uint32_t input)
+    static float improved(uint32_t x)
     {
-        auto f = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(~input);
-        return std::sqrt(f * (2.0 - f));
+        uint32_t xc = ~x;
+        auto uc = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(xc);
+        return std::sqrt(uc * (2.0 - uc));
     }
 
-    static float accurate(uint32_t u)
+    static float accurate(uint32_t x)
     {
-        auto s = uint64_t(u);
-        auto p = UINT64_MAX - s * s;
+        auto u = uint64_t(x);
+        auto p = UINT64_MAX - u * u;
 
         auto f = float(p) * 0x1p-64;
 
@@ -35,10 +36,10 @@ public:
         return t;
     }
 
-    static float reference(uint32_t input)
+    static float reference(uint32_t x)
     {
-        auto f = fixed_point_cast<double>(input);
-        return std::sqrt(1.0 - f * f);
+        auto u = fixed_point_cast<double>(x);
+        return std::sqrt(1.0 - u * u);
     }
 };
 

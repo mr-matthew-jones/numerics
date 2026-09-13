@@ -15,25 +15,25 @@ inline double sqr(double x) { return x * x; }
 class UniformSphere
 {
 public:
-    static float standard(uint32_t input)
+    static float standard(uint32_t x)
     {
-        auto f = fixed_point_cast<float>(input);
-        auto cosTheta = 1.0f - 2.0f * f;
-        auto sinTheta = std::sqrt(1.0f - sqr(cosTheta));
-        return sinTheta;
+        auto u = fixed_point_cast<float>(x);
+        auto cos = 1.0f - 2.0f * u;
+        auto sin = std::sqrt(1.0f - sqr(cos));
+        return sin;
     }
 
-    static float improved(uint32_t input)
+    static float improved(uint32_t x)
     {
-        auto f = fixed_point_cast<float, range::split>(input);
-        f = std::abs(f);
-        float t = 2.0f * std::sqrt(f * (1.0f - f));
-        return t;
+        auto s = fixed_point_cast<float, range::split>(x);
+        auto a = std::abs(s);
+        float sin = 2.0f * std::sqrt(a * (1.0f - a));
+        return sin;
     }
 
-    static float accurate(uint32_t u)
+    static float accurate(uint32_t x)
     {
-        auto i = int32_t(u - 0x80000000);
+        auto i = int32_t(x - 0x80000000);
         auto s = int64_t(i);
 
         auto v = int64_t(1ull << 62) - s * s;
@@ -43,11 +43,11 @@ public:
         return t;
     }
 
-    static float reference(uint32_t input)
+    static float reference(uint32_t x)
     {
-        auto f = fixed_point_cast<double>(input);
-        auto cosTheta = 1.0 - 2.0 * f;
-        auto sinTheta = std::sqrt(1.0 - sqr(cosTheta));
-        return sinTheta;
+        auto u = fixed_point_cast<double>(x);
+        auto cos = 1.0 - 2.0 * u;
+        auto sin = std::sqrt(1.0 - sqr(cos));
+        return sin;
     }
 };

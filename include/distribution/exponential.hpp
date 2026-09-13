@@ -12,24 +12,24 @@ using namespace mmj; // TODO: remove
 class Exponential
 {
 public:
-    static float standard(uint32_t input)
+    static float standard(uint32_t x)
     {
-        auto f = fixed_point_cast<float, range::unit, RoundDirection::Down>(input);
-        return -std::log(1.0f - f);
+        auto u = fixed_point_cast<float, range::unit, RoundDirection::Down>(x);
+        return -std::log(1.0f - u);
     }
 
-    static float accurate(uint32_t input)
+    static float accurate(uint32_t x)
     {
-        auto f = fixed_point_cast<float, range::split, RoundDirection::Nearest>(input);
-        if (f >= 0.0)
-            return -std::log1p(-f);
+        auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
+        if (s >= 0.0)
+            return -std::log1p(-s);
         else
-            return -std::log(-f);
+            return -std::log(-s);
     }
 
-    static float reference(uint32_t input)
+    static float reference(uint32_t x)
     {
-        auto f = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(input);
-        return -std::log(1.0 - f);
+        auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
+        return -std::log(1.0 - u);
     }
 };
