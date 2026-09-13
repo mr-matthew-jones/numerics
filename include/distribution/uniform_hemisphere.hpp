@@ -46,40 +46,40 @@ public:
 class UniformHemisphereFloat
 {
 public:
-    static float standard(float x)
+    static float standard(float u)
     {
-        return std::sqrt(1.0f - x * x);
+        return std::sqrt(1.0f - u * u);
     }
 
-    static float accurate(float x)
+    static float accurate(float u)
     {
-        return std::sqrt((1.0f + x) * (1.0f - x));
+        return std::sqrt((1.0f + u) * (1.0f - u));
     }
 
-    static float reference(float x)
+    static float reference(float u)
     {
-        double f = x;
-        return std::sqrt(1.0 - f * f);
+        double ud = u;
+        return std::sqrt(1.0 - ud * ud);
     }
 };
 
 class UniformHemisphereReverseFloat
 {
 public:
-    static float standard(float x)
+    static float standard(float u)
     {
-        float f = 1.0f - x;
-        return std::sqrt(1.0f - f * f);
+        float uc = 1.0f - u;
+        return std::sqrt(1.0f - uc * uc);
     }
 
-    static float accurate(float x)
+    static float accurate(float u)
     {
-        return std::sqrt(x * (2.0f - x));
+        return std::sqrt(u * (2.0f - u));
     }
 
-    static float reference(float x)
+    static float reference(float u)
     {
-        double f = x;
-        return std::sqrt(f * (2.0 - f));
+        double ud = u;
+        return std::sqrt(ud * (2.0 - ud));
     }
 };

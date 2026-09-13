@@ -12,29 +12,30 @@ using namespace mmj; // TODO: remove
 class CosineHemisphere
 {
 public:
-    static float standard(uint32_t input)
+    static float standard(uint32_t x)
     {
-        auto f = fixed_point_cast<float>(input);
-        return std::sqrt(1.0f - f);
+        auto u = fixed_point_cast<float>(x);
+        return std::sqrt(1.0f - u);
     }
 
-    static float improved(uint32_t input)
+    static float improved(uint32_t x)
     {
-        auto f = fixed_point_cast<float>(~input);
-        return std::sqrt(f);
+        uint32_t xc = ~x;
+        auto uc = fixed_point_cast<float>(xc);
+        return std::sqrt(uc);
     }
 
-    static float accurate(uint32_t input)
+    static float accurate(uint32_t x)
     {
-        uint64_t x = (1ull << 32) - input;
-        auto f = float(x) * 0x1.0p-32f;
-        return std::sqrt(f);
+        uint64_t xc = (1ull << 32) - x;
+        auto uc = float(xc) * 0x1.0p-32f;
+        return std::sqrt(uc);
     }
 
-    static float reference(uint32_t input)
+    static float reference(uint32_t x)
     {
-        auto f = fixed_point_cast<double>(input);
-        return std::sqrt(1.0 - f);
+        auto u = fixed_point_cast<double>(x);
+        return std::sqrt(1.0 - u);
     }
 };
 
