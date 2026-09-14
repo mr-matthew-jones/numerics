@@ -39,5 +39,5 @@ TEST(UniformSphere, Accurate)
 
     auto result = analyse_parallel("Uniform Sphere Accurate", UniformSphere::accurate, UniformSphere::reference, rangeStart, rangeEnd);
     EXPECT_LE(result.ulp_err.max, 2.0);
+    EXPECT_TRUE(result.finite);
 }
-

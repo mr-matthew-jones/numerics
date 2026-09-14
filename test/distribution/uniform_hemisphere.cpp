@@ -24,6 +24,7 @@ TEST(UniformHemisphere, Accurate)
 {
     auto result = analyse_parallel("Uniform Hemisphere Accurate", UniformHemisphere::accurate, UniformHemisphere::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_TRUE(result.finite);
 }
 
 TEST(UniformHemisphereFloat, Standard)
@@ -35,6 +36,7 @@ TEST(UniformHemisphereFloat, Accurate)
 {
     auto result = analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", UniformHemisphereFloat::accurate, UniformHemisphereFloat::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_TRUE(result.finite);
 }
 
 TEST(UniformHemisphereReverseFloat, Standard)
@@ -46,5 +48,6 @@ TEST(UniformHemisphereReverseFloat, Accurate)
 {
     auto result = analyse_parallel_float("Reverse Circle Accurate Float Input", UniformHemisphereReverseFloat::accurate, UniformHemisphereReverseFloat::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_TRUE(result.finite);
 }
 

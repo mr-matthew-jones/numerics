@@ -25,4 +25,5 @@ TEST(CosineHemisphere, Accurate)
 {
     auto result = analyse_parallel("Cosine Hemisphere Accurate", CosineHemisphere::accurate, CosineHemisphere::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_TRUE(result.finite);
 }

@@ -25,6 +25,7 @@ TEST(NormalPolar, Accurate)
 
     auto result = analyse_parallel("Normal Polar Accurate", NormalPolar::accurate, NormalPolar::reference, rangeStart, rangeEnd);
     EXPECT_LE(result.ulp_err.max, 2.0);
+    EXPECT_TRUE(result.finite);
 }
 
 TEST(NormalPolarModified, Standard)
@@ -42,4 +43,5 @@ TEST(NormalPolarModified, Accurate)
 
     auto result = analyse_parallel("Normal Polar Modified Accurate", NormalPolarModified::accurate, NormalPolarModified::reference, rangeStart, rangeEnd);
     EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_TRUE(result.finite);
 }

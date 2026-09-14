@@ -25,4 +25,5 @@ TEST(Exponential, Accurate)
     EXPECT_LE(result.ulp_err.mean, 0.3);
     EXPECT_LE(result.ulp_err.rms, 0.6);
     EXPECT_LE(result.ulp_err.max, 2.0);
+    EXPECT_TRUE(result.finite);
 }

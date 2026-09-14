@@ -52,6 +52,7 @@ struct AnalyseResult {
     double loss = 0.0;
     double quality = 0.0;
     double exactness = 0.0;
+    bool finite = false;
 
     ErrorStats abs_err;
     ErrorStats rel_err;
@@ -369,7 +370,8 @@ AnalyseResult analyse_parallel(
     result.loss = loss;
     result.quality = 100.0 * quality;
     result.exactness = 100.0 * double(result.exact) / double(result.count);
-        
+    result.finite = result.infinity == 0 && result.nan == 0;
+
     printf("Count          %10llu  %09llx₁₆\n", result.count, result.count);
     printf("Exact          %10llu  %09llx₁₆      %6.2f%%\n", result.exact, result.exact, 100.0 * result.exact / result.count);
     printf("Inexact        %10llu  %09llx₁₆      %6.2f%%\n", result.inexact, result.inexact, 100.0 * result.inexact / result.count);
