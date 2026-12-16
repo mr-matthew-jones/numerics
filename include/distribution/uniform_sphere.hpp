@@ -39,7 +39,7 @@ public:
         auto v = int64_t(1ull << 62) - s * s;
         auto f = float(v) * 0x1p-62;
 
-        float t = std::sqrt(f);
+        float t = static_cast<float>(std::sqrt(f));
         return t;
     }
 
@@ -48,6 +48,6 @@ public:
         auto u = fixed_point_cast<double>(x);
         auto cos = 1.0 - 2.0 * u;
         auto sin = std::sqrt(1.0 - sqr(cos));
-        return sin;
+        return static_cast<float>(sin);
     }
 };
