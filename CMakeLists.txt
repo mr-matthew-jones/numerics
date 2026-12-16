@@ -17,7 +17,7 @@ enable_testing()
 
 add_executable(
   TestLibrary
-        test/convert.cpp
+        test/round_cast_boundaries.cpp
         test/distribution/cosine_hemisphere.cpp
         test/distribution/exponential.cpp
         test/distribution/normal.cpp
