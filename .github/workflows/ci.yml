@@ -5,6 +5,7 @@
 name: CI
 on:
   push:
+    branches: [main]   # PR branches are covered by pull_request; this avoids running twice
   pull_request:
 
 jobs:

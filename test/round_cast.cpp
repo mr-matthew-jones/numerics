@@ -31,31 +31,30 @@ std::vector<Int> test_inputs() {
    if constexpr (bits <= 16) {
       for (long long i = std::numeric_limits<Int>::min(); i <= std::numeric_limits<Int>::max(); ++i)
          inputs.push_back(static_cast<Int>(i));
-      return inputs;
+   } else {
+      using Unsigned = std::make_unsigned_t<Int>;
+      auto add = [&](Unsigned u) {
+         inputs.push_back(static_cast<Int>(u));
+         inputs.push_back(static_cast<Int>(~u));
+         inputs.push_back(static_cast<Int>(Unsigned(0) - u));
+      };
+
+      add(0);
+      add(static_cast<Unsigned>(std::numeric_limits<Int>::min()));
+      add(static_cast<Unsigned>(std::numeric_limits<Int>::max()));
+      for (int shift = 0; shift < bits; ++shift)
+         for (int delta = -3; delta <= 3; ++delta)
+            add(static_cast<Unsigned>((Unsigned(1) << shift) + static_cast<Unsigned>(delta)));
+
+      std::mt19937_64 rng(12345);
+      for (int length = 1; length <= bits; ++length)
+         for (int i = 0; i < 2000; ++i) {
+            Unsigned u = static_cast<Unsigned>(rng());
+            if (length < bits)
+               u &= static_cast<Unsigned>((Unsigned(1) << length) - 1);
+            add(u);
+         }
    }
-
-   using Unsigned = std::make_unsigned_t<Int>;
-   auto add = [&](Unsigned u) {
-      inputs.push_back(static_cast<Int>(u));
-      inputs.push_back(static_cast<Int>(~u));
-      inputs.push_back(static_cast<Int>(Unsigned(0) - u));
-   };
-
-   add(0);
-   add(static_cast<Unsigned>(std::numeric_limits<Int>::min()));
-   add(static_cast<Unsigned>(std::numeric_limits<Int>::max()));
-   for (int shift = 0; shift < bits; ++shift)
-      for (int delta = -3; delta <= 3; ++delta)
-         add(static_cast<Unsigned>((Unsigned(1) << shift) + static_cast<Unsigned>(delta)));
-
-   std::mt19937_64 rng(12345);
-   for (int length = 1; length <= bits; ++length)
-      for (int i = 0; i < 2000; ++i) {
-         Unsigned u = static_cast<Unsigned>(rng());
-         if (length < bits)
-            u &= static_cast<Unsigned>((Unsigned(1) << length) - 1);
-         add(u);
-      }
 
    return inputs;
 }
