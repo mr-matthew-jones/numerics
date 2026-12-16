@@ -60,10 +60,11 @@ std::vector<Int> test_inputs() {
    return inputs;
 }
 
+// The reference functions static_assert that long double can hold every
+// value of Int, so they must not even be instantiated where it can't (for
+// example 64-bit integers on MSVC, where long double is 64-bit double).
 template<typename Int>
-bool reference_supported() {
-   return Digits<long double> >= Digits<Int>;
-}
+inline constexpr bool reference_supported = Digits<long double> >= Digits<Int>;
 
 } // namespace
 
@@ -89,14 +90,15 @@ TYPED_TEST(RoundCastTest, MatchesReference) {
    using Int   = typename TypeParam::int_type;
    using Float = typename TypeParam::float_type;
 
-   if (!reference_supported<Int>())
+   if constexpr (!reference_supported<Int>) {
       GTEST_SKIP() << "long double cannot represent every value of this integer type";
-
-   for (Int x : test_inputs<Int>()) {
-      EXPECT_ROUNDING(round_down<Float>(x),     round_down_ref<Float>(x),     x);
-      EXPECT_ROUNDING(round_up<Float>(x),       round_up_ref<Float>(x),       x);
-      EXPECT_ROUNDING(round_truncate<Float>(x), round_truncate_ref<Float>(x), x);
-      EXPECT_ROUNDING(round_nearest<Float>(x),  round_nearest_ref<Float>(x),  x);
+   } else {
+      for (Int x : test_inputs<Int>()) {
+         EXPECT_ROUNDING(round_down<Float>(x),     round_down_ref<Float>(x),     x);
+         EXPECT_ROUNDING(round_up<Float>(x),       round_up_ref<Float>(x),       x);
+         EXPECT_ROUNDING(round_truncate<Float>(x), round_truncate_ref<Float>(x), x);
+         EXPECT_ROUNDING(round_nearest<Float>(x),  round_nearest_ref<Float>(x),  x);
+      }
    }
 }
 
