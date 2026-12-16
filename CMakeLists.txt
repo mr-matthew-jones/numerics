@@ -25,6 +25,7 @@ add_executable(
         test/distribution/uniform_sphere.cpp
         include/round_cast.hpp
         test/fixed_point.cpp
+        test/round_cast.cpp
         include/distribution/normal.hpp
 )
 
