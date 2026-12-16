@@ -1,0 +1,53 @@
+//
+// Created by Matthew Jones on 06/09/2026.
+//
+
+#pragma once
+
+#include "../../include/round_cast.hpp"
+#include "../../include/fixed_point.hpp"
+
+using namespace mmj; // TODO: remove
+
+inline float sqr(float x) { return x * x; }
+inline double sqr(double x) { return x * x; }
+
+class UniformSphere
+{
+public:
+    static float standard(uint32_t x)
+    {
+        auto u = fixed_point_cast<float>(x);
+        auto cos = 1.0f - 2.0f * u;
+        auto sin = std::sqrt(1.0f - sqr(cos));
+        return sin;
+    }
+
+    static float improved(uint32_t x)
+    {
+        auto s = fixed_point_cast<float, range::split>(x);
+        auto a = std::abs(s);
+        float sin = 2.0f * std::sqrt(a * (1.0f - a));
+        return sin;
+    }
+
+    static float accurate(uint32_t x)
+    {
+        auto i = int32_t(x - 0x80000000);
+        auto s = int64_t(i);
+
+        auto v = int64_t(1ull << 62) - s * s;
+        auto f = float(v) * 0x1p-62;
+
+        float t = std::sqrt(f);
+        return t;
+    }
+
+    static float reference(uint32_t x)
+    {
+        auto u = fixed_point_cast<double>(x);
+        auto cos = 1.0 - 2.0 * u;
+        auto sin = std::sqrt(1.0 - sqr(cos));
+        return sin;
+    }
+};
