@@ -7,7 +7,8 @@
 #   ctest --preset accuracy   (after the release build: the long accuracy sweeps)
 #
 # Header-only library:
-#   mmj::numerics         round_cast, fixed_point_cast and the distributions (include/)
+#   mmj::numerics         round_cast, fixed_point_cast and the distributions
+#                         (include/numerics/; #include "numerics/round_cast.hpp")
 #
 # Options:
 #   MMJ_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
@@ -116,12 +117,12 @@ function(mmj_gtest name)
     set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES ${props})
 endfunction()
 
-set(TS ${CMAKE_CURRENT_SOURCE_DIR}/test)
+set(TS ${CMAKE_CURRENT_SOURCE_DIR}/tests/numerics)
 
 # Fast tests: the public API, edge cases, and exact agreement with the reference rounding.
-mmj_gtest(round_cast.round_cast_test SOURCES ${TS}/round_cast.cpp LABELS unit)
-mmj_gtest(round_cast.boundaries_test SOURCES ${TS}/round_cast_boundaries.cpp LABELS unit)
-mmj_gtest(fixed_point.fixed_point_test SOURCES ${TS}/fixed_point.cpp LABELS unit)
+mmj_gtest(round_cast.round_cast_test SOURCES ${TS}/round_cast_test.cpp LABELS unit)
+mmj_gtest(round_cast.boundaries_test SOURCES ${TS}/round_cast_boundaries_test.cpp LABELS unit)
+mmj_gtest(fixed_point.fixed_point_test SOURCES ${TS}/fixed_point_test.cpp LABELS unit)
 
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.

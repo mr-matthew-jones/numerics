@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 #include <cmath>
 
-#include "../../benchmark.hpp"
-#include "../../include/round_cast.hpp"
-#include "../../include/fixed_point.hpp"
-#include "../../include/distribution/cosine_hemisphere.hpp"
+#include "../support/accuracy_analysis.hpp"
+#include "numerics/round_cast.hpp"
+#include "numerics/fixed_point.hpp"
+#include "numerics/distribution/cosine_hemisphere.hpp"
 
 using namespace mmj;
 
