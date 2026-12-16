@@ -1,15 +1,25 @@
 #include <gtest/gtest.h>
 #include <cmath>
 
-#include "../include/convert.hh"
+#include <cstdint>
+#include <limits>
 
-#include "../benchmark.hpp"
+#include "../include/fixed_point.hpp"
 #include "../include/round_cast.hpp"
+
+// Boundary tests for round_cast and fixed_point_cast, ported from the tests
+// of the earlier convert.hh API (uint_to_float_*, fixed_to_float_*).
 
 using namespace mmj;
 
-inline float sqr(float x) { return x * x; }
-inline double sqr(double x) { return x * x; }
+namespace {
+
+constexpr float oneMinusEpsilon = 0x1.fffffep-1f;
+
+float fixed_to_float_down(uint32_t x) { return fixed_point_cast<float, range::unit, RoundDirection::Down>(x); }
+float fixed_to_float_up(uint32_t x)   { return fixed_point_cast<float, range::unit, RoundDirection::Up>(x); }
+
+} // namespace
 
 template<typename Float, typename Int>
 void TestRoundDownUp() {
@@ -26,7 +36,6 @@ void TestRoundDownUp() {
 	constexpr unsigned prefixMin = exponentMax;
 	constexpr unsigned prefixMax = exponentMax * 2 - 1;
 
-#if 1
 	for (Int shift = 0; shift < bits; ++shift)
 		for (Int hi = prefixMin; hi <= prefixMax; ++hi)
 			for (Int page : {0,1,2,0x80,0xfe,0xff,0xffff})
@@ -34,20 +43,15 @@ void TestRoundDownUp() {
 				{
 					Int input = (hi << precision) | (page << exponentBits) | lo;
 					input >>= shift;
-#else
-	for (uint64 input64 = 0xffffff00; input64 <= 0xffffffff; input64++)
-	{
-		uint32 input = input64;
-#endif
 
 		// Verify that round down output is less or equal to input
-		Float lower = uint_to_float_down(input);
-		uint64 lowerI = lower;
+		Float lower = round_down<Float>(input);
+		uint64_t lowerI = lower;
 		EXPECT_LE(lowerI, input) << std::hex << lowerI << " " << input;
 
 		// Verify that round up output is greater or equal to input
-		Float upper = uint_to_float_up(input);
-		uint64 upperI = upper;
+		Float upper = round_up<Float>(input);
+		uint64_t upperI = upper;
 		EXPECT_GE(upperI, input) << std::hex << upperI << " " << input;
 
 		// The round down output should be less-equal to the round up output in
@@ -80,34 +84,34 @@ void TestRoundDownUp() {
 
 TEST(FloatTest, RoundDownUp32)
 {
-	TestRoundDownUp<float32, uint32>();
+	TestRoundDownUp<float, uint32_t>();
 }
 
 TEST(FloatTest, RoundDownUp64)
 {
-	TestRoundDownUp<float64, uint64>();
+	TestRoundDownUp<double, uint64_t>();
 }
 
 TEST(FloatTest, RoundUpOverflow)
 {
 	constexpr float TwoPower32 = 0x1.0p32;
-	EXPECT_LT(uint_to_float_up(0xffffff00), TwoPower32);
-	EXPECT_EQ(uint_to_float_up(0xffffff01), TwoPower32);
-	EXPECT_EQ(uint_to_float_up(0xffffff7f), TwoPower32);
-	EXPECT_EQ(uint_to_float_up(0xffffff80), TwoPower32);
-	EXPECT_EQ(uint_to_float_up(0xffffff81), TwoPower32);
-	EXPECT_EQ(uint_to_float_up(0xffffffff), TwoPower32);
+	EXPECT_LT(round_up<float>(uint32_t(0xffffff00)), TwoPower32);
+	EXPECT_EQ(round_up<float>(uint32_t(0xffffff01)), TwoPower32);
+	EXPECT_EQ(round_up<float>(uint32_t(0xffffff7f)), TwoPower32);
+	EXPECT_EQ(round_up<float>(uint32_t(0xffffff80)), TwoPower32);
+	EXPECT_EQ(round_up<float>(uint32_t(0xffffff81)), TwoPower32);
+	EXPECT_EQ(round_up<float>(uint32_t(0xffffffff)), TwoPower32);
 }
 
 TEST(FloatTest, RoundUpLarge)
 {
 	constexpr float TwoPower32 = 0x1.0p32;
-	EXPECT_LT(uint_to_float_up(0xfeffff00), TwoPower32);
-	EXPECT_LT(uint_to_float_up(0xfeffff01), TwoPower32);
-	EXPECT_LT(uint_to_float_up(0xfeffff7f), TwoPower32);
-	EXPECT_LT(uint_to_float_up(0xfeffff80), TwoPower32);
-	EXPECT_LT(uint_to_float_up(0xfeffff81), TwoPower32);
-	EXPECT_LT(uint_to_float_up(0xfeffffff), TwoPower32);
+	EXPECT_LT(round_up<float>(uint32_t(0xfeffff00)), TwoPower32);
+	EXPECT_LT(round_up<float>(uint32_t(0xfeffff01)), TwoPower32);
+	EXPECT_LT(round_up<float>(uint32_t(0xfeffff7f)), TwoPower32);
+	EXPECT_LT(round_up<float>(uint32_t(0xfeffff80)), TwoPower32);
+	EXPECT_LT(round_up<float>(uint32_t(0xfeffff81)), TwoPower32);
+	EXPECT_LT(round_up<float>(uint32_t(0xfeffffff)), TwoPower32);
 }
 
 TEST(FloatTest, OneMinusEpsilon)
@@ -144,15 +148,19 @@ TEST(FloatTest, High)
 
 TEST(FloatTest, High64)
 {
-//	EXPECT_LT(fixed_to_float_down(fixed64(0xffffffff'fffff7fful)), oneMinusEpsilon64);
-//	EXPECT_EQ(fixed_to_float_down(fixed64(0xffffffff'fffff800ul)), oneMinusEpsilon64);
-//	EXPECT_EQ(fixed_to_float_down(fixed64(0xffffffff'fffff801ul)), oneMinusEpsilon64);
-//	EXPECT_EQ(fixed_to_float_down(fixed64(0xffffffff'fffffffful)), oneMinusEpsilon64);
+	constexpr double oneMinusEpsilon64 = 0x1.fffffffffffffp-1;
+	auto down = [](uint64_t x) { return fixed_point_cast<double, range::unit, RoundDirection::Down>(x); };
+	auto up   = [](uint64_t x) { return fixed_point_cast<double, range::unit, RoundDirection::Up>(x); };
 
-//	EXPECT_EQ(fixed_to_float_up(fixed64(0xffffffff'fffff7fful)), oneMinusEpsilon64);
-//	EXPECT_EQ(fixed_to_float_up(fixed64(0xffffffff'fffff800ul)), oneMinusEpsilon64);
-//	EXPECT_EQ(fixed_to_float_up(fixed64(0xffffffff'fffff801ul)), 1.0);
-//	EXPECT_EQ(fixed_to_float_up(fixed64(0xffffffff'fffffffful)), 1.0);
+	EXPECT_LT(down(0xffffffff'fffff7ffull), oneMinusEpsilon64);
+	EXPECT_EQ(down(0xffffffff'fffff800ull), oneMinusEpsilon64);
+	EXPECT_EQ(down(0xffffffff'fffff801ull), oneMinusEpsilon64);
+	EXPECT_EQ(down(0xffffffff'ffffffffull), oneMinusEpsilon64);
+
+	EXPECT_EQ(up(0xffffffff'fffff7ffull), oneMinusEpsilon64);
+	EXPECT_EQ(up(0xffffffff'fffff800ull), oneMinusEpsilon64);
+	EXPECT_EQ(up(0xffffffff'fffff801ull), 1.0);
+	EXPECT_EQ(up(0xffffffff'ffffffffull), 1.0);
 }
 
 TEST(FloatTest, Half)
@@ -309,44 +317,10 @@ TEST(FloatTest, Monotonic)
 	for(int i = 0; i < numberOfSteps; ++i)
 	{
 		const std::uint32_t stepInt = UINT32_MAX / numberOfSteps * (i + 1);
-		const float stepFloat = uint_to_float_down(stepInt);
+		const float stepFloat = round_down<float>(stepInt);
 
 		EXPECT_GT(stepFloat, lastValue);
 
 		lastValue = stepFloat;
 	}
 }
-
-TEST(RoundCast, RoundDown)
-{
-//	signed i = -0x01000001;
-	unsigned i = 0xffffff80;
-	float f;
-	uint64_t i64;
-
-	std::stringstream ss;
-	ss << std::hexfloat; // << std::setprecision(6);
-
-	i64 = f = round_down<float>(i);
-	i64 = f = round_up<float>(i);
-	i64 = f = round_nearest<float>(i);
-	i64 = f = round_truncate<float>(i);
-
-	f = round_cast<float, RoundDirection::Down>(i);
-}
-
-#if 0
-TEST(FloatTest, Reference)
-{
-    // Brute force: check all four billion outputs match the reference.
-	for(long i = 0; i <= 0xffffffff; ++i)
-	{
-		std::uint32_t value = i;
-		auto output = uint_to_float_down(value);
-		auto reference = uint_to_float_downReference(value);
-
-		EXPECT_EQ(output, reference);
-	}
-}
-#endif
-

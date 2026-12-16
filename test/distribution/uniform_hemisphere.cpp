@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
 #include <cmath>
 
-#include "../../include/convert.hh"
-
 #include "../../benchmark.hpp"
 #include "../../include/round_cast.hpp"
 #include "../../include/fixed_point.hpp"
