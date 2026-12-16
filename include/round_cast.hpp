@@ -32,7 +32,7 @@
 //       requires NarrowingConversion<Int, Float> && HasWiderType<Int>
 //    Float round_up(Int input);
 //
-//    Round Up | Unsigned -> Float | Inexact | No wider type (uses __uint128_t)
+//    Round Up | Unsigned -> Float | Inexact | No wider type (uses countl_zero + ldexp)
 //    template<SupportedFloat Float, SupportedUnsignedInt Int>
 //       requires NarrowingConversion<Int, Float> && (!HasWiderType<Int>)
 //    Float round_up(Int input);
@@ -69,27 +69,36 @@
 // ═════════════════════════════════════════════════════════════════════════════
 #pragma once
 
-#include <cstdint>
-#include <concepts>
-#include <limits>
+#include <bit>
 #include <cmath>
+#include <concepts>
+#include <cstdint>
+#include <limits>
+#include <type_traits>
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Wider type traits
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Maps an integer type to the next-larger signed/unsigned integer type of
-/// the same signedness. `type` is `void` for `int64_t`/`uint64_t`, which have
-/// no portable wider counterpart.
-template<typename T> struct wider;
-template<> struct wider<int8_t>   { using type = int16_t;  };
-template<> struct wider<uint8_t>  { using type = uint16_t; };
-template<> struct wider<int16_t>  { using type = int32_t;  };
-template<> struct wider<uint16_t> { using type = uint32_t; };
-template<> struct wider<int32_t>  { using type = int64_t;  };
-template<> struct wider<uint32_t> { using type = uint64_t; };
-template<> struct wider<int64_t>  { using type = void;     };
-template<> struct wider<uint64_t> { using type = void;     };
+/// Maps an integer type to the next-larger integer type of the same
+/// signedness, chosen by size so that every standard integer type is covered
+/// (including `long` vs `long long` and the character types). `type` is
+/// `void` for 64-bit and wider types, which have no portable wider
+/// counterpart.
+template<typename T>
+struct wider {
+private:
+   using signed_type =
+      std::conditional_t<(sizeof(T) == 1), int16_t,
+      std::conditional_t<(sizeof(T) == 2), int32_t,
+      std::conditional_t<(sizeof(T) == 4), int64_t, void>>>;
+   template<typename S> struct with_sign {
+      using type = std::conditional_t<std::is_signed_v<T>, S, std::make_unsigned_t<S>>;
+   };
+public:
+   using type = typename std::conditional_t<std::is_void_v<signed_type>,
+      std::type_identity<void>, with_sign<signed_type>>::type;
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helper aliases
@@ -104,10 +113,11 @@ inline constexpr int Digits = std::numeric_limits<T>::digits;
 template<typename T>
 using Widen = typename wider<T>::type;
 
-/// The next-larger integer type of signed type, or `void`
-/// if none exists (see `wider`).
+/// The signed version of `Widen<T>`. Only valid when `HasWiderType<T>`;
+/// use `Widen<T>` to test for a wider type, since `make_signed<void>` is a
+/// hard error rather than a substitution failure.
 template<typename T>
-using WidenSigned = typename std::make_signed<Widen<T>>::type;
+using WidenSigned = std::make_signed_t<Widen<T>>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Concepts
@@ -115,11 +125,17 @@ using WidenSigned = typename std::make_signed<Widen<T>>::type;
 
 /// Verify two's complement representation — valid for exotic integer types
 /// since C++20 guarantees this only for built-in signed integer types.
+///
+/// Both comparisons are cast back to `T`, because types narrower than `int`
+/// are promoted first: without the casts `~T(0)` is `int(-1)`, which never
+/// equals `uint8_t(-1)`, and every 8 and 16-bit type would be rejected.
+/// `bool` is excluded explicitly, since it otherwise satisfies both checks.
 template<typename T>
 concept TwosComplement =
    std::integral<T> &&
-   (T(-1) == ~T(0)) &&
-   (std::numeric_limits<T>::min() + std::numeric_limits<T>::max() == T(-1));
+   !std::same_as<std::remove_cv_t<T>, bool> &&
+   (T(-1) == static_cast<T>(~T(0))) &&
+   (static_cast<T>(std::numeric_limits<T>::min() + std::numeric_limits<T>::max()) == T(-1));
 
 /// An integer type supported by this library.
 template<typename T>
@@ -162,7 +178,7 @@ concept NarrowingConversion =
 template<typename Int>
 concept HasWiderType =
    SupportedInt<Int> &&
-   !std::is_void_v<WidenSigned<Int>>;
+   !std::is_void_v<Widen<Int>>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // round_down — toward negative infinity
@@ -281,16 +297,21 @@ Float round_up(Int input) {
    return -Float(upper);
 }
 
+/// Round Up | Unsigned -> Float | Inexact | No wider type
+/// Converts `input` to `Float`, rounding toward positive infinity.
+/// Truncates to the significand width, adds one if any discarded bit was
+/// set, and scales back with `ldexp`. Inputs that already fit in the
+/// significand (including zero) are converted directly.
 template<SupportedFloat Float, SupportedUnsignedInt Int>
    requires NarrowingConversion<Int, Float> && (!HasWiderType<Int>)
 Float round_up(Int input) {
    constexpr int Precision = Digits<Float>;
 
-   if (input == 0)
-      return Float(0);
-
    const int bits = std::numeric_limits<Int>::digits
                   - std::countl_zero(input);
+
+   if (bits <= Precision)
+      return Float(input);
 
    const int shift = bits - Precision;
 
@@ -328,7 +349,7 @@ template<SupportedFloat Float, SupportedSignedInt Int>
 Float round_up(Int input) {
    constexpr auto min = std::numeric_limits<Int>::min();
    if (input == min)
-       return -Float(min);
+       return Float(min);
 
    Int negative  = -input;
    Int magnitude = input >= 0 ? input : ~input;

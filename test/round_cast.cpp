@@ -1,0 +1,140 @@
+#include <gtest/gtest.h>
+
+#include <cstdint>
+#include <limits>
+#include <random>
+#include <vector>
+
+#include "../include/round_cast.hpp"
+
+// Compares every fast rounding function against its slow reference
+// implementation, for every supported integer/float pairing.
+//
+// 8 and 16-bit inputs are tested exhaustively. Wider inputs are tested on
+// the values most likely to expose rounding mistakes (zero, the limits, and
+// every power of two and its neighbours, plus the same patterns negated and
+// inverted) followed by a fixed-seed random sample at every bit length.
+
+namespace {
+
+template<typename Int, typename Float>
+struct Pairing {
+   using int_type   = Int;
+   using float_type = Float;
+};
+
+template<typename Int>
+std::vector<Int> test_inputs() {
+   std::vector<Int> inputs;
+   constexpr int bits = std::numeric_limits<Int>::digits + std::is_signed_v<Int>;
+
+   if constexpr (bits <= 16) {
+      for (long long i = std::numeric_limits<Int>::min(); i <= std::numeric_limits<Int>::max(); ++i)
+         inputs.push_back(static_cast<Int>(i));
+      return inputs;
+   }
+
+   using Unsigned = std::make_unsigned_t<Int>;
+   auto add = [&](Unsigned u) {
+      inputs.push_back(static_cast<Int>(u));
+      inputs.push_back(static_cast<Int>(~u));
+      inputs.push_back(static_cast<Int>(Unsigned(0) - u));
+   };
+
+   add(0);
+   add(static_cast<Unsigned>(std::numeric_limits<Int>::min()));
+   add(static_cast<Unsigned>(std::numeric_limits<Int>::max()));
+   for (int shift = 0; shift < bits; ++shift)
+      for (int delta = -3; delta <= 3; ++delta)
+         add(static_cast<Unsigned>((Unsigned(1) << shift) + static_cast<Unsigned>(delta)));
+
+   std::mt19937_64 rng(12345);
+   for (int length = 1; length <= bits; ++length)
+      for (int i = 0; i < 2000; ++i) {
+         Unsigned u = static_cast<Unsigned>(rng());
+         if (length < bits)
+            u &= static_cast<Unsigned>((Unsigned(1) << length) - 1);
+         add(u);
+      }
+
+   return inputs;
+}
+
+template<typename Int>
+bool reference_supported() {
+   return Digits<long double> >= Digits<Int>;
+}
+
+} // namespace
+
+template<typename P>
+class RoundCastTest : public ::testing::Test {};
+
+using Pairings = ::testing::Types<
+   Pairing<int8_t,   float>, Pairing<uint8_t,  float>,
+   Pairing<int16_t,  float>, Pairing<uint16_t, float>,
+   Pairing<int32_t,  float>, Pairing<uint32_t, float>,
+   Pairing<int64_t,  float>, Pairing<uint64_t, float>,
+   Pairing<int8_t,   double>, Pairing<uint8_t,  double>,
+   Pairing<int16_t,  double>, Pairing<uint16_t, double>,
+   Pairing<int32_t,  double>, Pairing<uint32_t, double>,
+   Pairing<int64_t,  double>, Pairing<uint64_t, double>>;
+
+TYPED_TEST_SUITE(RoundCastTest, Pairings);
+
+#define EXPECT_ROUNDING(fast, ref, input) \
+   EXPECT_EQ(fast, ref) << "input " << +(input)
+
+TYPED_TEST(RoundCastTest, MatchesReference) {
+   using Int   = typename TypeParam::int_type;
+   using Float = typename TypeParam::float_type;
+
+   if (!reference_supported<Int>())
+      GTEST_SKIP() << "long double cannot represent every value of this integer type";
+
+   for (Int x : test_inputs<Int>()) {
+      EXPECT_ROUNDING(round_down<Float>(x),     round_down_ref<Float>(x),     x);
+      EXPECT_ROUNDING(round_up<Float>(x),       round_up_ref<Float>(x),       x);
+      EXPECT_ROUNDING(round_truncate<Float>(x), round_truncate_ref<Float>(x), x);
+      EXPECT_ROUNDING(round_nearest<Float>(x),  round_nearest_ref<Float>(x),  x);
+   }
+}
+
+TYPED_TEST(RoundCastTest, DispatchesByDirection) {
+   using Int   = typename TypeParam::int_type;
+   using Float = typename TypeParam::float_type;
+
+   for (Int x : test_inputs<Int>()) {
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Down>(x)),     round_down<Float>(x),     x);
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Up>(x)),       round_up<Float>(x),       x);
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Truncate>(x)), round_truncate<Float>(x), x);
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Nearest>(x)),  round_nearest<Float>(x),  x);
+   }
+}
+
+TYPED_TEST(RoundCastTest, BracketsInput) {
+   using Int   = typename TypeParam::int_type;
+   using Float = typename TypeParam::float_type;
+
+   // round_down and round_up are equal when the input is exact, and
+   // otherwise adjacent floats. This needs no reference implementation, so
+   // it also runs where long double is too narrow for the reference.
+   for (Int x : test_inputs<Int>()) {
+      Float lower = round_down<Float>(x);
+      Float upper = round_up<Float>(x);
+      ASSERT_LE(lower, upper) << "input " << +x;
+      if (lower != upper) {
+         EXPECT_EQ(std::nextafter(lower, upper), upper) << "input " << +x;
+      }
+   }
+}
+
+TEST(RoundCastConcepts, SupportedTypes) {
+   static_assert(SupportedInt<int8_t> && SupportedInt<uint8_t>);
+   static_assert(SupportedInt<int16_t> && SupportedInt<uint16_t>);
+   static_assert(SupportedInt<long> && SupportedInt<long long>);
+   static_assert(SupportedInt<unsigned long> && SupportedInt<unsigned long long>);
+   static_assert(!SupportedInt<bool>);
+   static_assert(HasWiderType<uint32_t> && !HasWiderType<uint64_t>);
+   static_assert(HasWiderType<int32_t> && !HasWiderType<int64_t>);
+}
