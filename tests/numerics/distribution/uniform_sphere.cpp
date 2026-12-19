@@ -6,7 +6,7 @@
 #include "numerics/fixed_point.hpp"
 #include "numerics/distribution/uniform_sphere.hpp"
 
-using namespace mmj;
+using namespace mmj::numerics;
 
 
 TEST(UniformSphere, Standard)

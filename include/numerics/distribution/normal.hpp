@@ -7,7 +7,7 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj; // TODO: remove
+using namespace mmj::numerics; // TODO: remove
 
 // Normal Distribution Polar Method via Marsaglia-Bray
 //
@@ -18,13 +18,13 @@ class NormalPolar
 public:
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
+        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
+        auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
         if (s >= 0.0)
             return static_cast<float>(std::sqrt(-2.0 * std::log(s) / s));
 
@@ -34,7 +34,7 @@ public:
 
     static float reference(uint32_t x)
     {
-        auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
+        auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 };
@@ -56,13 +56,13 @@ class NormalPolarModified
 public:
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
+        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0f - u) / u));
     }
 
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
+        auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
         if (s >= 0.0)
             return static_cast<float>(std::sqrt(-2.0 * std::log1p(-s) / s));
 
@@ -72,7 +72,7 @@ public:
 
     static float reference(uint32_t x)
     {
-        auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
+        auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0 - u) / u));
     }
 };

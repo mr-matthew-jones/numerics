@@ -7,21 +7,21 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj; // TODO: remove
+using namespace mmj::numerics; // TODO: remove
 
 class UniformHemisphere
 {
 public:
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
+        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
         return std::sqrt(1.0f - u * u);
     }
 
     static float improved(uint32_t x)
     {
         uint32_t xc = ~x;
-        auto uc = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(xc);
+        auto uc = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(xc);
         return static_cast<float>(std::sqrt(uc * (2.0 - uc)));
     }
 
