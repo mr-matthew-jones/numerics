@@ -7,9 +7,9 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj::numerics; // TODO: remove
+namespace mmj::numerics::distribution {
 
-class CosineHemisphere
+class cosine_hemisphere
 {
 public:
     static float standard(uint32_t x)
@@ -39,3 +39,4 @@ public:
     }
 };
 
+} // namespace mmj::numerics::distribution

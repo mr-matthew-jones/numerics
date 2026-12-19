@@ -7,9 +7,9 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj::numerics; // TODO: remove
+namespace mmj::numerics::distribution {
 
-class Exponential
+class exponential
 {
 public:
     static float standard(uint32_t x)
@@ -33,3 +33,5 @@ public:
         return static_cast<float>(-std::log(1.0 - u));
     }
 };
+
+} // namespace mmj::numerics::distribution
