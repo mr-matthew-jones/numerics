@@ -19,23 +19,23 @@ public:
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
-        return std::sqrt(-2.0 * std::log(u) / u);
+        return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 
     static float accurate(uint32_t x)
     {
         auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
         if (s >= 0.0)
-            return std::sqrt(-2.0 * std::log(s) / s);
+            return static_cast<float>(std::sqrt(-2.0 * std::log(s) / s));
 
-        float u = s + 1.0;
-        return std::sqrt(-2.0 * std::log1p(s) / u);
+        float u = static_cast<float>(s + 1.0);
+        return static_cast<float>(std::sqrt(-2.0 * std::log1p(s) / u));
     }
 
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
-        return std::sqrt(-2.0 * std::log(u) / u);
+        return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 };
 
@@ -57,22 +57,22 @@ public:
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(x);
-        return std::sqrt(-2.0 * std::log(1.0f - u) / u);
+        return static_cast<float>(std::sqrt(-2.0 * std::log(1.0f - u) / u));
     }
 
     static float accurate(uint32_t x)
     {
         auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
         if (s >= 0.0)
-            return std::sqrt(-2.0 * std::log1p(-s) / s);
+            return static_cast<float>(std::sqrt(-2.0 * std::log1p(-s) / s));
 
-        float u = s + 1.0;
-        return std::sqrt(-2.0 * std::log(-s) / u);
+        float u = static_cast<float>(s + 1.0);
+        return static_cast<float>(std::sqrt(-2.0 * std::log(-s) / u));
     }
 
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
-        return std::sqrt(-2.0 * std::log(1.0 - u) / u);
+        return static_cast<float>(std::sqrt(-2.0 * std::log(1.0 - u) / u));
     }
 };

@@ -1,0 +1,16 @@
+# Build output
+build/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+.cache/
+*.o
+*.a
+a.out
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+__pycache__/

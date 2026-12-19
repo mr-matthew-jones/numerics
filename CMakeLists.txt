@@ -1,44 +1,135 @@
-cmake_minimum_required(VERSION 3.14)
-project(FastFloatRounding)
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Copyright (c) 2025-2026 Matthew Jones
+# mmj::numerics: directed-rounding integer-to-float casts and fixed-point conversion.
+#
+#   cmake --preset asan     && cmake --build --preset asan     && ctest --preset asan
+#   cmake --preset release  && cmake --build --preset release  && ctest --preset release
+#   ctest --preset accuracy   (after the release build: the long accuracy sweeps)
+#
+# Header-only library:
+#   mmj::numerics         round_cast, fixed_point_cast and the distributions (include/)
+#
+# Options:
+#   MMJ_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
+#   MMJ_WARNINGS_AS_ERRORS                     treat compiler warnings as errors (default ON)
+#
+# Test labels:
+#   unit       fast tests of the public API, edge cases and exact rounding (seconds)
+#   accuracy   exhaustive sweeps of all 2^32 inputs for each distribution, reporting ulp error
+#              and checking stated limits (minutes; run in Release only)
+cmake_minimum_required(VERSION 3.21)
+project(mmj_numerics
+        DESCRIPTION "Numerics: directed-rounding casts and fixed-point conversion (Apache-2.0 WITH LLVM-exception)"
+        LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 23)
+# The headers need C++20. Tests build as C++20 unless CMAKE_CXX_STANDARD is given, e.g.
+# -DCMAKE_CXX_STANDARD=23 for a C++23 run.
+if(NOT DEFINED CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 20)
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(MMJ_SANITIZE "" CACHE STRING "Sanitizers for tests, e.g. address,undefined or thread")
+option(MMJ_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in the tests" ON)
+
+# ---- Library -----------------------------------------------------------------
+
+add_library(mmj_numerics INTERFACE)
+add_library(mmj::numerics ALIAS mmj_numerics)
+target_include_directories(mmj_numerics INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(mmj_numerics INTERFACE cxx_std_20)
+
+# ---- Tests -------------------------------------------------------------------
+
+include(CTest)
+if(NOT BUILD_TESTING)
+    return()
+endif()
+
+set(MMJ_SAN_FLAGS "")
+if(MSVC)
+    # /permissive- and /Zc:__cplusplus: standard conformance and a truthful __cplusplus.
+    # /utf-8: the sources contain UTF-8 (box drawing in comments, subscripts in reports).
+    set(MMJ_WARNINGS /W4 /permissive- /Zc:__cplusplus /utf-8)
+    if(MMJ_WARNINGS_AS_ERRORS)
+        list(APPEND MMJ_WARNINGS /WX)
+    endif()
+    if(MMJ_SANITIZE)
+        # MSVC has AddressSanitizer only (no UBSan, no TSan).
+        set(MMJ_SAN_FLAGS /fsanitize=address)
+    endif()
+else()
+    set(MMJ_WARNINGS -Wall -Wextra -Wpedantic)
+    if(MMJ_WARNINGS_AS_ERRORS)
+        list(APPEND MMJ_WARNINGS -Werror)
+    endif()
+    if(MMJ_SANITIZE)
+        set(MMJ_SAN_FLAGS -fsanitize=${MMJ_SANITIZE} -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    endif()
+endif()
+
+# GoogleTest, pinned to a release and checked against its SHA-256. For offline builds, point
+# FETCHCONTENT_SOURCE_DIR_GOOGLETEST at a local copy of the same release.
 include(FetchContent)
-FetchContent_Declare(
-  googletest
-  URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
-)
-# For Windows: Prevent overriding the parent project's compiler/linker settings
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)  # extracted files get the extraction time
+endif()
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)  # MSVC: the same runtime library as the tests
+set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(googletest
+    URL https://github.com/google/googletest/releases/download/v1.17.0/googletest-1.17.0.tar.gz
+    URL_HASH SHA256=65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c)
 FetchContent_MakeAvailable(googletest)
-
-enable_testing()
-
-add_executable(
-  TestLibrary
-        test/round_cast_boundaries.cpp
-        test/distribution/cosine_hemisphere.cpp
-        test/distribution/exponential.cpp
-        test/distribution/normal.cpp
-        test/distribution/uniform_hemisphere.cpp
-        test/distribution/uniform_sphere.cpp
-        include/round_cast.hpp
-        test/fixed_point.cpp
-        test/round_cast.cpp
-        include/distribution/normal.hpp
-)
-
-target_link_libraries(
-  TestLibrary
-  GTest::gtest_main
-)
-
-target_include_directories(TestLibrary
-        PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:include>
-)
-
 include(GoogleTest)
-gtest_discover_tests(TestLibrary)
+if(MMJ_SAN_FLAGS)
+    foreach(t gtest gtest_main)
+        target_compile_options(${t} PRIVATE ${MMJ_SAN_FLAGS})
+    endforeach()
+endif()
+
+# mmj_gtest(<name> SOURCES <file>... [LIBS ...] [LABELS ...])
+#   A GoogleTest program: each of its tests becomes a CTest test named <name>.<Suite>.<Test>.
+function(mmj_gtest name)
+    cmake_parse_arguments(T "" "" "SOURCES;LIBS;LABELS" ${ARGN})
+    add_executable(${name} ${T_SOURCES})
+    target_link_libraries(${name} PRIVATE mmj::numerics GTest::gtest_main ${T_LIBS})
+    target_compile_options(${name} PRIVATE ${MMJ_WARNINGS})
+    if(MMJ_SAN_FLAGS)
+        target_compile_options(${name} PRIVATE ${MMJ_SAN_FLAGS})
+        if(NOT MSVC)
+            target_link_options(${name} PRIVATE ${MMJ_SAN_FLAGS})
+        endif()
+    endif()
+    # PRE_TEST: the tests are listed when CTest runs, so a build never runs a test program.
+    gtest_discover_tests(${name}
+        TEST_PREFIX "${name}."
+        TEST_LIST ${name}_TESTS
+        DISCOVERY_MODE PRE_TEST
+        DISCOVERY_TIMEOUT 60)
+    # Labels for every discovered test. CTest reads this file after the one that lists them.
+    set(props ${CMAKE_CURRENT_BINARY_DIR}/${name}_properties.cmake)
+    file(WRITE ${props} "foreach(t IN LISTS ${name}_TESTS)\n"
+        "  set_tests_properties(\"\${t}\" PROPERTIES LABELS \"${T_LABELS}\" TIMEOUT 3600)\n"
+        "endforeach()\n")
+    set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES ${props})
+endfunction()
+
+set(TS ${CMAKE_CURRENT_SOURCE_DIR}/test)
+
+# Fast tests: the public API, edge cases, and exact agreement with the reference rounding.
+mmj_gtest(round_cast.round_cast_test SOURCES ${TS}/round_cast.cpp LABELS unit)
+mmj_gtest(round_cast.boundaries_test SOURCES ${TS}/round_cast_boundaries.cpp LABELS unit)
+mmj_gtest(fixed_point.fixed_point_test SOURCES ${TS}/fixed_point.cpp LABELS unit)
+
+# Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
+# reference. Minutes in Release; far too slow in Debug or under sanitizers.
+mmj_gtest(distribution.accuracy
+    SOURCES
+        ${TS}/distribution/cosine_hemisphere.cpp
+        ${TS}/distribution/exponential.cpp
+        ${TS}/distribution/normal.cpp
+        ${TS}/distribution/uniform_hemisphere.cpp
+        ${TS}/distribution/uniform_sphere.cpp
+    LABELS accuracy)

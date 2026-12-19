@@ -35,7 +35,7 @@ public:
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double>(x);
-        return std::sqrt(1.0 - u);
+        return static_cast<float>(std::sqrt(1.0 - u));
     }
 };
 

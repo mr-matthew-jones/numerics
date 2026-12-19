@@ -46,12 +46,12 @@ void TestRoundDownUp() {
 
 		// Verify that round down output is less or equal to input
 		Float lower = round_down<Float>(input);
-		uint64_t lowerI = lower;
+		uint64_t lowerI = static_cast<uint64_t>(lower);
 		EXPECT_LE(lowerI, input) << std::hex << lowerI << " " << input;
 
 		// Verify that round up output is greater or equal to input
 		Float upper = round_up<Float>(input);
-		uint64_t upperI = upper;
+		uint64_t upperI = static_cast<uint64_t>(upper);
 		EXPECT_GE(upperI, input) << std::hex << upperI << " " << input;
 
 		// The round down output should be less-equal to the round up output in

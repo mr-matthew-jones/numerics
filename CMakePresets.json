@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "configurePresets": [
+    { "name": "base", "hidden": true, "generator": "Ninja", "binaryDir": "${sourceDir}/build/${presetName}" },
+    { "name": "asan", "inherits": "base", "displayName": "Debug, AddressSanitizer + UndefinedBehaviorSanitizer",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "CMAKE_CXX_FLAGS": "-O1", "MMJ_SANITIZE": "address,undefined" } },
+    { "name": "release", "inherits": "base", "displayName": "Release (-O2), no sanitizers",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } }
+  ],
+  "buildPresets": [
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "release", "configurePreset": "release" }
+  ],
+  "testPresets": [
+    { "name": "asan", "configurePreset": "asan", "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "label": "accuracy" } } },
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "label": "accuracy" } } },
+    { "name": "accuracy", "configurePreset": "release", "output": { "outputOnFailure": true },
+      "filter": { "include": { "label": "accuracy" } } }
+  ]
+}

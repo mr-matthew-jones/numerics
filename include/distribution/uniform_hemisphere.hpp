@@ -22,7 +22,7 @@ public:
     {
         uint32_t xc = ~x;
         auto uc = fixed_point_cast<float, range::unit, RoundDirection::Nearest>(xc);
-        return std::sqrt(uc * (2.0 - uc));
+        return static_cast<float>(std::sqrt(uc * (2.0 - uc)));
     }
 
     static float accurate(uint32_t x)
@@ -32,14 +32,14 @@ public:
 
         auto f = float(p) * 0x1p-64;
 
-        float t = std::sqrt(f);
+        float t = static_cast<float>(std::sqrt(f));
         return t;
     }
 
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double>(x);
-        return std::sqrt(1.0 - u * u);
+        return static_cast<float>(std::sqrt(1.0 - u * u));
     }
 };
 
@@ -59,7 +59,7 @@ public:
     static float reference(float u)
     {
         double ud = u;
-        return std::sqrt(1.0 - ud * ud);
+        return static_cast<float>(std::sqrt(1.0 - ud * ud));
     }
 };
 
@@ -80,6 +80,6 @@ public:
     static float reference(float u)
     {
         double ud = u;
-        return std::sqrt(ud * (2.0 - ud));
+        return static_cast<float>(std::sqrt(ud * (2.0 - ud)));
     }
 };

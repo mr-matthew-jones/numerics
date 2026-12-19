@@ -1,10 +1,20 @@
 
-#include <cstdint>
-#include <cmath>
-#include <limits>
+#pragma once
+
+#include <algorithm>
 #include <bit>
+#include <chrono>
+#include <cinttypes>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <iomanip>
 #include <iostream>
+#include <limits>
 #include <numeric>
+#include <string>
+#include <thread>
+#include <vector>
 
 using Function = float (*)(uint32_t);
 
@@ -166,17 +176,12 @@ static void worker(
         acc.sum_rel2 += rel_err * rel_err;
         acc.max_rel = std::max(acc.max_rel, rel_err);
 
-        uint32_t ulp = ulp_distance(cand, ref);
+        uint32_t ulp = static_cast<uint32_t>(ulp_distance(cand, ref));
         double ulp_d = static_cast<double>(ulp);
 
         acc.sum_ulp += ulp_d;
         acc.sum_ulp2 += ulp_d * ulp_d;
         acc.max_ulp = std::max(acc.max_ulp, ulp_d);
-
-        int test = 0;
-        if (ulp_d > 20.0) {
-            test++;
-        }
 
         if (end - i <= Speedup) break; // prevent overflow
     }
@@ -243,7 +248,7 @@ double parallel_benchmark(uint64_t begin, uint64_t end, Func candidate, size_t c
     auto endTime = std::chrono::steady_clock::now();
 
     std::chrono::duration<double, std::nano> duration = endTime - startTime;
-    duration /= count;
+    duration /= static_cast<double>(count);
 
     return duration.count();
 }
@@ -267,15 +272,12 @@ AnalyseResult analyse_parallel(
     std::vector<Accumulator> accs(num_threads);
 
     uint64_t total = (uint64_t)end - begin + 1;
-    uint64_t chunk = (total + num_threads - 1) / num_threads;
 
     uint64_t start = begin;
 
-    uint64_t count = uint64_t(end - start) + 1;
-
     for (uint32_t t = 0; t < num_threads; ++t) {
-        uint32_t s = start + (t + 0) * total / num_threads;
-        uint32_t e = start + (t + 1) * total / num_threads;
+        uint32_t s = static_cast<uint32_t>(start + (t + 0) * total / num_threads);
+        uint32_t e = static_cast<uint32_t>(start + (t + 1) * total / num_threads);
         uint32_t size = e - s;
 
         if (size > 0)
@@ -347,8 +349,8 @@ AnalyseResult analyse_parallel(
 
     auto finalize = [&](ErrorStats& s, double sum, double sum2) {
         if (result.count == 0) return;
-        s.mean = sum / result.count;
-        s.rms  = std::sqrt(sum2 / result.count);
+        s.mean = sum / static_cast<double>(result.count);
+        s.rms  = std::sqrt(sum2 / static_cast<double>(result.count));
     };
 
     finalize(result.abs_err, sum_abs, sum_abs2);
@@ -372,12 +374,12 @@ AnalyseResult analyse_parallel(
     result.exactness = 100.0 * double(result.exact) / double(result.count);
     result.finite = result.infinity == 0 && result.nan == 0;
 
-    printf("Count          %10llu  %09llx₁₆\n", result.count, result.count);
-    printf("Exact          %10llu  %09llx₁₆      %6.2f%%\n", result.exact, result.exact, 100.0 * result.exact / result.count);
-    printf("Inexact        %10llu  %09llx₁₆      %6.2f%%\n", result.inexact, result.inexact, 100.0 * result.inexact / result.count);
-    printf("Unique         %10llu  %09llx₁₆      %6.2f%%\n", result.unique, result.unique, 100.0 * result.unique / result.count);
-    printf("Infinity       %10llu  %09llx₁₆      %6.2f%%\n", result.infinity, result.infinity, 100.0 * result.infinity / result.count);
-    printf("NaN            %10llu  %09llx₁₆      %6.2f%%\n", result.nan, result.nan, 100.0 * result.nan / result.count);
+    printf("Count          %10" PRIu64 "  %09" PRIx64 "₁₆\n", result.count, result.count);
+    printf("Exact          %10" PRIu64 "  %09" PRIx64 "₁₆      %6.2f%%\n", result.exact, result.exact, 100.0 * result.exact / result.count);
+    printf("Inexact        %10" PRIu64 "  %09" PRIx64 "₁₆      %6.2f%%\n", result.inexact, result.inexact, 100.0 * result.inexact / result.count);
+    printf("Unique         %10" PRIu64 "  %09" PRIx64 "₁₆      %6.2f%%\n", result.unique, result.unique, 100.0 * result.unique / result.count);
+    printf("Infinity       %10" PRIu64 "  %09" PRIx64 "₁₆      %6.2f%%\n", result.infinity, result.infinity, 100.0 * result.infinity / result.count);
+    printf("NaN            %10" PRIu64 "  %09" PRIx64 "₁₆      %6.2f%%\n", result.nan, result.nan, 100.0 * result.nan / result.count);
     printf("\n");
     printf("Domain         %5.2f bits\n", domainBits);
     printf("Entropy        %5.2f bits\n", entropy);
@@ -404,7 +406,7 @@ AnalyseResult analyse_parallel(
     if (result.inexact > 0)
     {
         printf("\n");
-        printf("Inexact Range %09llx₁₆  %09llx₁₆\n", result.inexact_min, result.inexact_max);
+        printf("Inexact Range %09" PRIx64 "₁₆  %09" PRIx64 "₁₆\n", result.inexact_min, result.inexact_max);
     }
 
     printf("\n");
@@ -433,11 +435,8 @@ inline AnalyseResult analyse_parallel_float(
     FunctionFloat candidate,
     FunctionFloat reference)
 {
-    auto floatZeroBits = std::bit_cast<uint32_t>(+0.0f);
-
     float denorm = std::numeric_limits<float>::denorm_min();
     auto floatDenomMinBits = std::bit_cast<uint32_t>(denorm);
-    auto smallZeroBits = std::bit_cast<uint32_t>(+0x1.0p-24f);
     auto floatOneBits = std::bit_cast<uint32_t>(+1.0f);
 
     auto candidateWrapped = [candidate](uint32_t i)
