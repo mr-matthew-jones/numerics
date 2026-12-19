@@ -5,7 +5,7 @@
 #include <random>
 #include <vector>
 
-#include "../include/round_cast.hpp"
+#include "numerics/round_cast.hpp"
 
 // Compares every fast rounding function against its slow reference
 // implementation, for every supported integer/float pairing.

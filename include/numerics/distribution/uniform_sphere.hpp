@@ -4,8 +4,8 @@
 
 #pragma once
 
-#include "../../include/round_cast.hpp"
-#include "../../include/fixed_point.hpp"
+#include "numerics/round_cast.hpp"
+#include "numerics/fixed_point.hpp"
 
 using namespace mmj; // TODO: remove
 
