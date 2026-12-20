@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Copyright (c) 2025-2026 Matthew Jones
+# Benchmarks, on Google Benchmark. Only added with -DMMJ_BUILD_BENCHMARKS=ON, so projects that use
+# the library never download or build Google Benchmark.
+#
+#   cmake --preset bench && cmake --build --preset bench
+#   python3 tools/bench/run_benchmarks.py      # build, run, and update benchmarks/results/
+#
+# Google Benchmark comes from an installed package (find_package(benchmark)) when there is one,
+# else it is downloaded at configure time, pinned to one release.
+#
+#   round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
+
+set(MMJ_GOOGLE_BENCHMARK_TAG v1.9.5)
+set(MMJ_GOOGLE_BENCHMARK_COMMIT 192ef10025eb2c4cdd392bc502f0c852196baa48)  # = v1.9.5
+
+find_package(benchmark 1.8 CONFIG QUIET)
+if(benchmark_FOUND)
+    message(STATUS "Google Benchmark ${benchmark_VERSION}: installed package")
+else()
+    message(STATUS "Google Benchmark ${MMJ_GOOGLE_BENCHMARK_TAG}: downloading")
+    include(FetchContent)
+    set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+    set(BENCHMARK_ENABLE_GTEST_TESTS OFF CACHE BOOL "" FORCE)
+    set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+    set(BENCHMARK_INSTALL_DOCS OFF CACHE BOOL "" FORCE)
+    set(BENCHMARK_ENABLE_WERROR OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(mmj_google_benchmark
+        GIT_REPOSITORY https://github.com/google/benchmark.git
+        GIT_TAG ${MMJ_GOOGLE_BENCHMARK_COMMIT}
+        GIT_SHALLOW FALSE)
+    FetchContent_MakeAvailable(mmj_google_benchmark)
+endif()
+
+if(MSVC)
+    set(MMJ_BENCH_WARNINGS /W4 /permissive- /Zc:__cplusplus /utf-8)
+    set(MMJ_FENV_FLAGS /fp:strict)
+else()
+    set(MMJ_BENCH_WARNINGS -Wall -Wextra)
+    set(MMJ_FENV_FLAGS -frounding-math)
+endif()
+
+# mmj_bench(<target> SOURCES <file>... LIBS ...)
+function(mmj_bench name)
+    cmake_parse_arguments(B "" "" "SOURCES;LIBS" ${ARGN})
+    add_executable(${name} ${B_SOURCES})
+    target_link_libraries(${name} PRIVATE ${B_LIBS} benchmark::benchmark)
+    target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(${name} PRIVATE ${MMJ_BENCH_WARNINGS})
+endfunction()
+
+set(BM ${CMAKE_CURRENT_SOURCE_DIR}/numerics)
+
+mmj_bench(round_cast_bench
+    SOURCES ${BM}/round_cast_bench.cpp ${BM}/support/fenv_baseline.cpp
+    LIBS mmj::numerics)
+target_include_directories(round_cast_bench PRIVATE ${BM})
+# The fesetround baseline must honour the changed rounding mode; only its own file gets the flag.
+set_source_files_properties(${BM}/support/fenv_baseline.cpp PROPERTIES COMPILE_OPTIONS "${MMJ_FENV_FLAGS}")
+
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+    add_custom_target(benchmarks
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/bench/run_benchmarks.py
+                --binaries $<TARGET_FILE_DIR:round_cast_bench>
+        DEPENDS round_cast_bench
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        USES_TERMINAL
+        COMMENT "Running the benchmarks and updating benchmarks/results/")
+endif()

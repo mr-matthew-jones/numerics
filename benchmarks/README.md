@@ -1,0 +1,70 @@
+# Benchmarks
+
+The benchmark results are recorded in one file, `benchmarks/results/metrics.json`, and shown as
+tables in [results/RESULTS.md](results/RESULTS.md). Both files are generated, so neither is
+edited by hand.
+
+## Running them
+
+The benchmarks are [Google Benchmark](https://github.com/google/benchmark) programs. They are
+built only when CMake is configured with `-DMMJ_BUILD_BENCHMARKS=ON`. The option is off by default,
+so a project using the library never downloads Google Benchmark. If Google Benchmark is installed,
+the build uses that package. Otherwise it downloads it at configure time, pinned to one release
+(see `benchmarks/CMakeLists.txt`).
+
+```sh
+python3 tools/bench/run_benchmarks.py                   # build in build/bench, run all, update results/
+python3 tools/bench/run_benchmarks.py --benchmark_filter='\.small$'   # rerun some, keep the rest
+python3 tools/bench/run_benchmarks.py --tables-only     # rewrite RESULTS.md from metrics.json
+```
+
+You can also use `cmake --build <dir> --target benchmarks` from a CMake build configured with
+`-DMMJ_BUILD_BENCHMARKS=ON`. A full run takes about 10 minutes. Every argument starting with
+`--benchmark_` is passed on to each benchmark program. With a filter, only the metrics measured are
+replaced.
+
+Each program also runs on its own, with the usual Google Benchmark options:
+
+```sh
+cmake --preset bench && cmake --build --preset bench    # = Release, -DMMJ_BUILD_BENCHMARKS=ON
+build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
+```
+
+| Benchmark | Target | Source | Measures |
+| --- | --- | --- | --- |
+| `round_cast` | `round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
+
+### What is compared
+
+Every benchmark converts an array of random integers and reports the time per element. Each one
+runs at two sizes:
+
+- **small** is 4096 elements. The inputs and outputs stay in the L1 cache, so this measures the
+  conversion itself.
+- **large** is 4M elements. That is too big for any cache, so memory bandwidth limits every variant.
+
+The variants are:
+
+- **`static_cast`** rounds to nearest. It is the floor that no directed rounding can beat.
+- **`fesetround` once per batch** sets the rounding mode, converts the whole array with
+  `static_cast`, and restores the mode. This is the best case for changing the floating-point
+  environment.
+- **`fesetround` per element** sets and restores the mode around each conversion. This is the cost
+  for code that converts one value at a time among other floating-point work. Leaving the mode
+  changed there would affect that other work.
+
+The `fesetround` baselines are built in their own file (`numerics/support/fenv_baseline.cpp`),
+with `-frounding-math` or `/fp:strict`, so that the compiler honours the changed mode. Before any
+`fesetround` variant is timed, its output is checked against `round_down` or `round_up` on the same
+inputs. A mismatch is reported as an error instead of a time.
+
+## Writing a benchmark
+
+`gbench.hpp` holds the conventions, which are shared with scalable-containers:
+
+- Register a benchmark under its metric name with `mmj_bench::reg("round_cast.down.u64_to_f32.small", f)`.
+  The measurement repeats, 5 times by default, and a `min` aggregate is added. The results take the
+  best repetition, since noise on a shared machine only ever adds time.
+- Report one value. Use `mmj_bench::per_op_each(state, ops)` for a time per operation, in
+  nanoseconds unless the benchmark sets `->Unit(...)`. Use `mmj_bench::value(state, x, "pct")` for
+  anything that isn't a time.

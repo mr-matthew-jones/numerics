@@ -5,6 +5,7 @@
 #   cmake --preset asan     && cmake --build --preset asan     && ctest --preset asan
 #   cmake --preset release  && cmake --build --preset release  && ctest --preset release
 #   ctest --preset accuracy   (after the release build: the long accuracy sweeps)
+#   cmake --preset bench    && cmake --build --preset bench      (the benchmarks; see benchmarks/README.md)
 #
 # Header-only library:
 #   mmj::numerics         round_cast, fixed_point_cast and the distributions
@@ -13,6 +14,8 @@
 # Options:
 #   MMJ_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
 #   MMJ_WARNINGS_AS_ERRORS                     treat compiler warnings as errors (default ON)
+#   MMJ_BUILD_BENCHMARKS                       build the benchmarks (benchmarks/), on Google
+#                                              Benchmark, which it downloads
 #
 # Test labels:
 #   unit       fast tests of the public API, edge cases and exact rounding (seconds)
@@ -33,6 +36,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(MMJ_SANITIZE "" CACHE STRING "Sanitizers for tests, e.g. address,undefined or thread")
 option(MMJ_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in the tests" ON)
+# Benchmarks, on Google Benchmark: off by default, so that using the library never pulls it in.
+option(MMJ_BUILD_BENCHMARKS "Build the benchmarks (downloads Google Benchmark if not installed)" OFF)
 
 # ---- Library -----------------------------------------------------------------
 
@@ -40,6 +45,12 @@ add_library(mmj_numerics INTERFACE)
 add_library(mmj::numerics ALIAS mmj_numerics)
 target_include_directories(mmj_numerics INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(mmj_numerics INTERFACE cxx_std_20)
+
+# ---- Benchmarks (opt-in) -----------------------------------------------------
+
+if(MMJ_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
+endif()
 
 # ---- Tests -------------------------------------------------------------------
 

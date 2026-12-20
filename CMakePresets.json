@@ -1,22 +1,91 @@
 {
   "version": 3,
   "configurePresets": [
-    { "name": "base", "hidden": true, "generator": "Ninja", "binaryDir": "${sourceDir}/build/${presetName}" },
-    { "name": "asan", "inherits": "base", "displayName": "Debug, AddressSanitizer + UndefinedBehaviorSanitizer",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "CMAKE_CXX_FLAGS": "-O1", "MMJ_SANITIZE": "address,undefined" } },
-    { "name": "release", "inherits": "base", "displayName": "Release (-O2), no sanitizers",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } }
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "asan",
+      "inherits": "base",
+      "displayName": "Debug, AddressSanitizer + UndefinedBehaviorSanitizer",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS": "-O1",
+        "MMJ_SANITIZE": "address,undefined"
+      }
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "displayName": "Release (-O2), no sanitizers",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "bench",
+      "inherits": "base",
+      "displayName": "Release, the benchmarks only (Google Benchmark)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MMJ_BUILD_BENCHMARKS": "ON",
+        "BUILD_TESTING": "OFF"
+      }
+    }
   ],
   "buildPresets": [
-    { "name": "asan", "configurePreset": "asan" },
-    { "name": "release", "configurePreset": "release" }
+    {
+      "name": "asan",
+      "configurePreset": "asan"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "bench",
+      "configurePreset": "bench"
+    }
   ],
   "testPresets": [
-    { "name": "asan", "configurePreset": "asan", "output": { "outputOnFailure": true },
-      "filter": { "exclude": { "label": "accuracy" } } },
-    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true },
-      "filter": { "exclude": { "label": "accuracy" } } },
-    { "name": "accuracy", "configurePreset": "release", "output": { "outputOnFailure": true },
-      "filter": { "include": { "label": "accuracy" } } }
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "label": "accuracy"
+        }
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "label": "accuracy"
+        }
+      }
+    },
+    {
+      "name": "accuracy",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "include": {
+          "label": "accuracy"
+        }
+      }
+    }
   ]
 }
