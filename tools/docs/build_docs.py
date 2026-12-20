@@ -363,10 +363,10 @@ function drawCast(id, prefix, variants, pairs, size) {
   }
   for (const c of cols) rank(c, true);
 }
-const ROUND = [['cast', '<code>static_cast</code> (nearest)', false], ['down', '<code>round_down</code>', true],
-  ['up', '<code>round_up</code>', true], ['truncate', '<code>round_truncate</code>', true],
-  ['fenv_batch_down', '<code>fesetround</code> once per batch, down', true], ['fenv_batch_up', '<code>fesetround</code> once per batch, up', true],
-  ['fenv_each_down', '<code>fesetround</code> per element, down', true], ['fenv_each_up', '<code>fesetround</code> per element, up', true]];
+const ROUND = [['down', 'Round down', true], ['up', 'Round up', true],
+  ['cast', 'Round nearest', true], ['truncate', 'Round towards zero (truncate)', true]];
+const FENV = [['fenv_batch_down', 'Round down, mode set once per batch', false], ['fenv_batch_up', 'Round up, mode set once per batch', false],
+  ['fenv_each_down', 'Round down, mode set around each element', false], ['fenv_each_up', 'Round up, mode set around each element', false]];
 const ROUND_PAIRS = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'];
 const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup> (can give 1.0)', false],
   ['unit.down', '<code>fixed_point_cast</code>, unit, down', true], ['unit.nearest', '<code>fixed_point_cast</code>, unit, nearest', true],
@@ -379,8 +379,9 @@ seg(document.getElementById('cmp-ctl'), 'Accuracy:', Object.fromEntries(Object.e
 drawComparison();
 for (const [cls] of DATA.classes) drawClass(cls);
 const CAST_SIZES = {small: 'In cache (4096)', large: 'From memory (4M)'};
-seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k));
-drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, 'small');
+const drawRound = (k) => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, k); };
+seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
+drawRound('small');
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
 drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, 'small');
 
@@ -507,10 +508,16 @@ float x = distribution::exponential::accurate(bits);''')}
 changes the floating-point environment, and it is safe to call among other floating-point code.
 <code>round_down</code>, <code>round_up</code> and <code>round_truncate</code> are shorthands.</p>
 <h2>Performance</h2>
-<p>Time per element; lower is better. Among the directed-rounding variants, <span class="good">green</span> is the fastest
-and <span class="bad">red</span> the slowest in each column. <code>static_cast</code> rounds to nearest and is shown as the floor.</p>
+<p>Time per element; lower is better. <span class="good">Green</span> is the fastest and <span class="bad">red</span> the slowest
+of the four modes in each column. Round nearest is the hardware's default mode, so it is the floor for the others.</p>
 <div class="ctl" id="rc-ctl"></div>
 <div class="scroll"><table class="num" id="rc-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{p.replace("_to_", " → ")}</code></th>' for p in ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'])}</tr></thead><tbody></tbody></table></div>
+<h3>For comparison: changing the floating-point environment</h3>
+<div class="note"><p>The usual alternative is to change the rounding mode with <code>fesetround</code>, convert, and restore it.
+That is rarely workable in real code: the surrounding arithmetic expects round to nearest, so the mode has to be set and restored
+around each conversion, which is the slow case below. Setting it once for a whole batch is fast, but only works when nothing
+else runs in between. <code>round_cast</code> needs neither.</p></div>
+<div class="scroll"><table class="num" id="fenv-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{p.replace("_to_", " → ")}</code></th>' for p in ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'])}</tr></thead><tbody></tbody></table></div>
 {meta_line(bmeta.get('round_cast'), 'timings')}
 </section>""")
 

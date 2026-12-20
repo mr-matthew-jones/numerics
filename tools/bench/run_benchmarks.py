@@ -110,7 +110,7 @@ def run_gbench(exe, bench_args):
 # ---- RESULTS.md ------------------------------------------------------------------------------
 
 ROUND_VARIANTS = [
-    ('cast', '`static_cast` (nearest)'),
+    ('cast', 'Round nearest (`static_cast`)'),
     ('down', '`round_down`'),
     ('up', '`round_up`'),
     ('truncate', '`round_truncate`'),
