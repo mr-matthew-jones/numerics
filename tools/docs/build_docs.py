@@ -354,6 +354,107 @@ function drawClass(cls) {
   root.replaceChildren(el('div', {class: 'scroll'}, t));
 }
 
+// ---- resolution near the ends of [0, 1) ----
+const END_COLOURS = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)', reference: 'var(--mute)'};
+
+// Entropy over the first and last 2^k inputs, one row per variant. The reference row is the
+// entropy of the correctly rounded outputs: what float allows there.
+function endsTable(cls, vs) {
+  const ks = [16, 20, 24];
+  const t = el('table', {class: 'num'});
+  t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Variant'),
+    ...ks.map((k) => el('th', {html: `First 2<sup>${k}</sup>`})), ...ks.map((k) => el('th', {html: `Last 2<sup>${k}</sup>`})))));
+  const tb = el('tbody');
+  const cols = ks.map(() => []).concat(ks.map(() => []));
+  const get = (v, end, k) => acc(cls, v)?.ends?.[end]?.find((w) => w.k === k);
+  const refOf = (end, k) => { for (const v of VARIANTS) { const w = get(v, end, k); if (w) return w; } return null; };
+  for (const v of [...vs.filter((v) => v !== 'reference'), 'reference']) {
+    const tr = el('tr', {}, el('td', {class: 'fn'}, v));
+    ['head', 'tail'].forEach((end, e) => ks.forEach((k, i) => {
+      const w = v === 'reference' ? refOf(end, k) : get(v, end, k);
+      const x = w ? (v === 'reference' ? w.ref_entropy_bits : w.entropy_bits) : null;
+      const td = el('td', {}, x == null ? '–' : x.toFixed(2));
+      if (w && v !== 'reference') td.title = `${pct(100 * w.exact / w.count)} exact, max ${fmt(w.ulp_max, 2)} ulp`;
+      if (v === 'reference') td.style.color = 'var(--mute)'; else cols[e * ks.length + i].push([td, x]);
+      tr.append(td);
+    }));
+    tb.append(tr);
+  }
+  for (const c of cols) rank(c, false);
+  t.append(tb);
+  return t;
+}
+
+// Bits lost in each octave, with u near 0 on the left and u near 1 on the right, so the chart
+// reads like the unit interval with both ends magnified.
+function octaveChart(cls, vs) {
+  const series = [];
+  for (const v of [...vs.filter((v) => v !== 'reference'), 'reference']) {
+    const src = v === 'reference' ? VARIANTS.map((w) => acc(cls, w)).find((a) => a?.octaves) : acc(cls, v);
+    if (!src?.octaves) continue;
+    const key = v === 'reference' ? 'ref_entropy_bits' : 'entropy_bits';
+    const pts = [];
+    for (const [end, list] of Object.entries(src.octaves))
+      for (const o of list) if (o.j <= 24) pts.push({end, j: o.j, lost: o.domain_bits - o[key], o, v});
+    series.push({v, pts});
+  }
+  if (!series.length) return null;
+  const W = 760, H = 300, L = 52, R = 30, T = 28, B = 56, mid = (L + W - R) / 2, gap = 14;
+  const maxJ = 24;
+  const X = (end, j) => end === 'head' ? mid - gap - (mid - gap - L) * (j - 1) / (maxJ - 1)
+                                         : mid + gap + (W - R - mid - gap) * (j - 1) / (maxJ - 1);
+  const yMax = Math.max(1, Math.ceil(Math.max(...series.flatMap((s) => s.pts.map((p) => p.lost)))));
+  const Y = (v) => T + (H - T - B) * (1 - v / yMax);
+  let s = '';
+  const step = yMax > 10 ? 2 : 1;
+  for (let v = 0; v <= yMax; v += step) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v}</text>`;
+  for (const end of ['head', 'tail']) for (const j of [4, 8, 12, 16, 20, 24]) {
+    const lbl = end === 'head' ? `2<tspan dy="-5" font-size="9">−${j}</tspan>` : `1−2<tspan dy="-5" font-size="9">−${j}</tspan>`;
+    s += `<text x="${X(end, j)}" y="${H - B + 16}" text-anchor="middle" class="mute">${lbl}</text>`;
+  }
+  s += `<line class="ax" x1="${mid}" y1="${T}" x2="${mid}" y2="${H - B}"/>`;
+  s += `<text x="${(L + mid) / 2}" y="${H - 22}" text-anchor="middle">u near 0</text>`;
+  s += `<text x="${(mid + W - R) / 2}" y="${H - 22}" text-anchor="middle">u near 1</text>`;
+  s += `<text x="${mid}" y="${H - 6}" text-anchor="middle" class="mute">½ is in the middle; each step towards an edge halves the distance to that end of [0, 1)</text>`;
+  s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">bits lost in octave, lower is better</text>`;
+  const all = [];
+  for (const {v, pts} of series) {
+    for (const end of ['head', 'tail']) {
+      const p = pts.filter((q) => q.end === end).sort((a, b) => a.j - b.j);
+      if (p.length) s += `<polyline fill="none" stroke="${END_COLOURS[v]}" stroke-width="2"${v === 'reference' ? ' stroke-dasharray="5 4"' : ''} points="${p.map((q) => `${X(end, q.j)},${Y(q.lost)}`).join(' ')}"/>`;
+    }
+    for (const q of pts) { all.push(q); s += `<circle data-i="${all.length - 1}" cx="${X(q.end, q.j)}" cy="${Y(q.lost)}" r="3.5" fill="${END_COLOURS[v]}"/>`; }
+  }
+  let k = 0;
+  for (const {v} of series) { s += `<circle cx="${L + 10 + k * 100}" cy="${T - 14}" r="5" fill="${END_COLOURS[v]}"/><text x="${L + 20 + k * 100}" y="${T - 10}">${v}</text>`; k++; }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Bits lost in each octave near both ends of the input range for ${cls}`);
+  svg.innerHTML = s;
+  svg.onmousemove = (e) => {
+    const c = e.target.closest('circle[data-i]');
+    if (!c) { tip.style.display = 'none'; return; }
+    const q = all[+c.dataset.i], o = q.o;
+    const where = q.end === 'head' ? `u in [2^−${q.j + 1}, 2^−${q.j})` : `1 − u in (2^−${q.j + 1}, 2^−${q.j}]`;
+    const ent = q.v === 'reference' ? o.ref_entropy_bits : o.entropy_bits;
+    tip.innerHTML = `${cls}::${q.v}<br>${where}<br>${o.count.toLocaleString('en')} inputs, ${ent.toFixed(2)} of ${o.domain_bits.toFixed(0)} bits` +
+      (q.v === 'reference' ? '' : `<br>${pct(100 * o.exact / o.count)} exact, max ${fmt(o.ulp_max, 2)} ulp`);
+    tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+  };
+  svg.onmouseleave = () => { tip.style.display = 'none'; };
+  return el('figure', {class: 'chart'}, svg);
+}
+
+function drawEnds(cls) {
+  const root = document.getElementById('ends-' + cls);
+  if (!root) return;
+  const vs = VARIANTS.filter((v) => DATA.sources[cls + '.' + v]);
+  if (!vs.some((v) => acc(cls, v)?.octaves)) { root.closest('.ends').remove(); return; }
+  const chart = octaveChart(cls, vs);
+  root.replaceChildren(...(chart ? [chart] : []), el('div', {class: 'scroll'}, endsTable(cls, vs)));
+}
+
 // ---- round_cast and fixed_point tables ----
 function drawCast(id, prefix, variants, pairs, size) {
   const t = document.getElementById(id);
@@ -386,7 +487,7 @@ const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 seg(document.getElementById('cmp-ctl'), 'Time:', SIZES, state.size, (k) => { state.size = k; drawComparison(); });
 seg(document.getElementById('cmp-ctl'), 'Accuracy:', Object.fromEntries(Object.entries(MEASURES).map(([k, m]) => [k, m.label])), state.measure, (k) => { state.measure = k; drawComparison(); });
 drawComparison();
-for (const [cls] of DATA.classes) drawClass(cls);
+for (const [cls] of DATA.classes) { drawClass(cls); drawEnds(cls); }
 const CAST_SIZES = {small: 'In cache (4096)', large: 'From memory (4M)'};
 const drawRound = (k) => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, k); };
 seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
@@ -584,6 +685,16 @@ measured against a double-precision <strong>reference</strong> over every input 
 variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
 <div id="detail-{name}"></div>
 {('<p>Each accuracy sweep covers every input in its range:</p><ul>' + ranges + '</ul>') if ranges else ''}
+<div class="ends">
+<h2>Resolution at the ends</h2>
+<p>Precision is lost at the ends of the input range, where the formula subtracts from one, so the ends are measured on
+their own. The chart shows the bits lost in each octave: the inputs whose distance from the nearest end of [0, 1) is
+between 2<sup>−(j+1)</sup> and 2<sup>−j</sup>, for j from 1 to 24. The dashed grey line is the reference, correctly rounded to float, so it
+shows the loss that float precision cannot avoid. A variant on or near that line keeps all the resolution available.
+The table gives the entropy, in bits, of the outputs for the first and last 2<sup>k</sup> inputs, where at most k bits
+are possible. Hover a cell or a point for the exact share and the maximum error.</p>
+<div id="ends-{name}"></div>
+</div>
 <h2>Source</h2>
 {code}
 </section>""")
@@ -607,6 +718,13 @@ Mean, RMS (root mean square) and maximum over all inputs.</dd>
 <dt>Distinct outputs</dt><dd>The number of different values the function returns over the range.</dd>
 <dt>Infinities, NaNs</dt><dd>Inputs that give an infinite or NaN output. A function meant for sampling should give none.</dd>
 <dt>Absolute, relative error</dt><dd>|output − reference| and that divided by |reference|.</dd>
+<dt>Ends</dt><dd>The entropy of the outputs for the first and last 2<sup>16</sup>, 2<sup>20</sup> and 2<sup>24</sup> inputs,
+next to the entropy of the reference's outputs for the same inputs. Measured in a separate exact pass.</dd>
+<dt>Octaves</dt><dd>The same entropy for each octave of distance from the nearest end: head octave j holds the inputs with
+u in [2<sup>−(j+1)</sup>, 2<sup>−j</sup>), and tail octave j those with 1 − u in (2<sup>−(j+1)</sup>, 2<sup>−j</sup>].
+Bits lost is the octave's input bits minus that entropy. Measured in the main sweep at no extra cost. Entropy alone rewards
+noise: a variant whose errors scatter its outputs can score above the reference, so read it with the exact share.</dd>
+<dt>ulp error, ends and octaves</dt><dd>Not rounded to whole ulps, unlike the whole-range figures.</dd>
 </dl>
 <h2>Performance</h2>
 <p>Timings come from Google Benchmark (<code>benchmarks/</code>; see <code>benchmarks/README.md</code>), best of 5
