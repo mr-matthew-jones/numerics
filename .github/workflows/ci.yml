@@ -1,80 +1,39 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-# Builds every test with warnings as errors on GCC, Clang and MSVC, at C++20 and C++23, and runs
-# the fast (unit) tests everywhere: under ASan/UBSan on Linux and in Debug and Release on MSVC.
-# The long accuracy sweeps (label "accuracy") run in one Release job per platform.
+# Runs on every pull request and push to main, kept small to save CI minutes: one job, Clang 18 at
+# C++20, building every test with warnings as errors and running the fast (unit) tests twice, in
+# Release and in Debug under ASan/UBSan. The long accuracy sweeps are in accuracy.yml, run on demand.
+# GCC, MSVC and clang-cl can be added back as a matrix here once CI minutes allow.
 name: CI
 on:
   push:
     branches: [main]   # PR branches are covered by pull_request; this avoids running twice
   pull_request:
 
+concurrency:           # a new push to a PR cancels that PR's run still in progress
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  linux:
-    name: ${{ matrix.cxx }} C++${{ matrix.std }} ${{ matrix.build }}${{ matrix.sanitize && ' sanitizers' || '' }}${{ matrix.accuracy && ' + accuracy' || '' }}
+  clang:
+    name: clang++-18 C++20
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # oldest supported (GCC 11, Clang 16) and newest available, C++20 and C++23
-          - { cxx: g++-11,     pkg: g++-11,   std: 20, build: Release }
-          - { cxx: g++-14,     pkg: g++-14,   std: 20, build: Release, accuracy: true }
-          - { cxx: g++-14,     pkg: g++-14,   std: 23, build: Release }
-          - { cxx: clang++-16, pkg: clang-16, std: 20, build: Release }
-          - { cxx: clang++-18, pkg: clang-18, std: 23, build: Release }
-          # sanitizers (the asan preset's settings), GCC and Clang
-          - { cxx: g++-14,     pkg: g++-14,   std: 20, build: Debug, sanitize: "address,undefined" }
-          - { cxx: clang++-18, pkg: clang-18, std: 23, build: Debug, sanitize: "address,undefined" }
     steps:
       - uses: actions/checkout@v4
       - name: Install compiler
-        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.pkg }} ninja-build
-      - name: Configure
+        run: sudo apt-get update && sudo apt-get install -y clang-18 ninja-build
+      - name: Configure (Release)
         run: >
-          cmake -S . -B build -G Ninja
-          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
-          -DCMAKE_CXX_STANDARD=${{ matrix.std }}
-          -DCMAKE_BUILD_TYPE=${{ matrix.build }}
-          -DMMJ_SANITIZE=${{ matrix.sanitize }}
-      - name: Build
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++-18
+          -DCMAKE_CXX_STANDARD=20 -DCMAKE_BUILD_TYPE=Release
+      - name: Build (Release)
         run: cmake --build build
-      - name: Unit tests
+      - name: Unit tests (Release)
         run: ctest --test-dir build --output-on-failure -j 4 -LE accuracy
-      - name: Accuracy sweeps
-        if: matrix.accuracy
-        run: ctest --test-dir build --output-on-failure -L accuracy
-
-  windows:
-    name: MSVC C++${{ matrix.std }} ${{ matrix.build }}${{ matrix.accuracy && ' + accuracy' || '' }}
-    runs-on: windows-2022
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { std: 20, build: Debug }
-          - { std: 20, build: Release, accuracy: true }
-          - { std: 23, build: Debug }        # 23 maps to /std:c++latest on MSVC
-          - { std: 23, build: Release }
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_CXX_STANDARD=${{ matrix.std }}
-      - name: Build
-        run: cmake --build build --config ${{ matrix.build }} --parallel
-      - name: Unit tests
-        run: ctest --test-dir build -C ${{ matrix.build }} --output-on-failure -j 4 -LE accuracy
-      - name: Accuracy sweeps
-        if: matrix.accuracy
-        run: ctest --test-dir build -C ${{ matrix.build }} --output-on-failure -L accuracy
-
-  windows-clang-cl:
-    name: clang-cl C++20 Release
-    runs-on: windows-2022
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -T ClangCL -DCMAKE_CXX_STANDARD=20
-      - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Unit tests
-        run: ctest --test-dir build -C Release --output-on-failure -j 4 -LE accuracy
+      - name: Configure (Debug, ASan/UBSan)
+        run: >
+          cmake -S . -B build-asan -G Ninja -DCMAKE_CXX_COMPILER=clang++-18
+          -DCMAKE_CXX_STANDARD=20 -DCMAKE_BUILD_TYPE=Debug -DMMJ_SANITIZE=address,undefined
+      - name: Build (Debug, ASan/UBSan)
+        run: cmake --build build-asan
+      - name: Unit tests (Debug, ASan/UBSan)
+        run: ctest --test-dir build-asan --output-on-failure -j 4 -LE accuracy
