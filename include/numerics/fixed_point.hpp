@@ -1,3 +1,5 @@
+/// @file
+/// @brief `fixed_point_cast`: a fixed-point integer to a float in a chosen range and rounding.
 #pragma once
 
 #include <cstdint>
@@ -114,12 +116,21 @@ namespace mmj::numerics {
 //                                                               branch cut
 //                                                       0         .5  -.5         0
 //                                                      ├──────────┤   ├──────────┤
+/// @brief The output range of `fixed_point_cast`.
+///
+/// All four read the same [0, 1) sample; they differ in where the output puts the most
+/// floating-point precision. See the comment above for diagrams.
 enum class fixed_range
 {
-    unit,   // [0, 1)
-    full,   // [-1, 1)
-    half,   // [-0.5, 0.5), translated
-    split,  // [-0.5, 0.5), phase-wrapped at 0.5
+    /// [0, 1), f′ = f. Most precise near 0.
+    unit,
+    /// [−1, 1), f′ = 2f − 1. Most precise near the midpoint of the input.
+    full,
+    /// [−½, ½), f′ = f − ½. A translation: neighbouring inputs stay neighbours.
+    half,
+    /// [−½, ½), f′ = f for f < ½ and f − 1 otherwise. Most precise near both ends of the input,
+    /// which meet at 0; the midpoint becomes a branch cut.
+    split,
 };
 
 namespace detail {
@@ -150,6 +161,25 @@ static constexpr Float Value =
 // fixed_point_cast implementation, specialized per range
 // ============================================================================
 
+/// @brief Converts an unsigned fixed-point integer to a float in the range `Range`.
+///
+/// The input is read as the 0.N fixed-point value f = value / 2ᴺ, where N is the number of bits
+/// of `Input`. Any shift to the output range is done in integer arithmetic, so the only rounding
+/// is the one conversion to `Float`, in the direction `Rounding`. With the default
+/// `round_direction::down`, `fixed_range::unit` never returns 1.0, unlike
+/// multiplying `static_cast<Float>(value)` by 2⁻ᴺ.
+///
+/// @tparam Float The result type, `float` or `double`.
+/// @tparam Range The output range; see `fixed_range`.
+/// @tparam Rounding How the integer is rounded to `Float`; see `round_direction`.
+/// @tparam Input An unsigned integer type.
+/// @param value The fixed-point sample.
+/// @return The value mapped to `Range`.
+///
+/// @code
+/// float u = fixed_point_cast<float>(x);                        // [0, 1), never 1.0
+/// float s = fixed_point_cast<float, fixed_range::split>(x);   // [-0.5, 0.5)
+/// @endcode
 template<typename Float, fixed_range Range = fixed_range::unit, round_direction Rounding = round_direction::down, typename Input>
 Float fixed_point_cast(Input value)
 {

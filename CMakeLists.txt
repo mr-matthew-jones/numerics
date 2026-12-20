@@ -16,6 +16,9 @@
 #   MMJ_WARNINGS_AS_ERRORS                     treat compiler warnings as errors (default ON)
 #   MMJ_BUILD_BENCHMARKS                       build the benchmarks (benchmarks/), on Google
 #                                              Benchmark, which it downloads
+#   MMJ_BUILD_DOCS                             add the `docs` target: the Doxygen API reference
+#                                              with the doxygen-awesome-css theme, which it
+#                                              downloads, and the results page beside it
 #
 # Test labels:
 #   unit       fast tests of the public API, edge cases and exact rounding (seconds)
@@ -38,6 +41,8 @@ set(MMJ_SANITIZE "" CACHE STRING "Sanitizers for tests, e.g. address,undefined o
 option(MMJ_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in the tests" ON)
 # Benchmarks, on Google Benchmark: off by default, so that using the library never pulls it in.
 option(MMJ_BUILD_BENCHMARKS "Build the benchmarks (downloads Google Benchmark if not installed)" OFF)
+# API reference, on Doxygen: off by default.
+option(MMJ_BUILD_DOCS "Add the docs target (Doxygen API reference; downloads doxygen-awesome-css)" OFF)
 
 # ---- Library -----------------------------------------------------------------
 
@@ -50,6 +55,29 @@ target_compile_features(mmj_numerics INTERFACE cxx_std_20)
 
 if(MMJ_BUILD_BENCHMARKS)
     add_subdirectory(benchmarks)
+endif()
+
+# ---- API reference (opt-in) --------------------------------------------------
+# cmake --build <dir> --target docs writes <dir>/docs/html/index.html, with the interactive
+# results page (docs/index.html) beside it as results.html. Doxygen warnings are errors.
+
+if(MMJ_BUILD_DOCS)
+    find_package(Doxygen 1.9 REQUIRED)
+    include(FetchContent)
+    FetchContent_Declare(doxygen_awesome
+        GIT_REPOSITORY https://github.com/jothepro/doxygen-awesome-css.git
+        GIT_TAG 46483f1e5a70ffb9ecd3b82d0a1cd1b24edf13da)   # v2.5.0
+    FetchContent_MakeAvailable(doxygen_awesome)
+    set(MMJ_DOXYGEN_AWESOME ${doxygen_awesome_SOURCE_DIR})
+    set(MMJ_DOCS_OUT ${CMAKE_CURRENT_BINARY_DIR}/docs)
+    set(MMJ_DOCS_RESULTS ${MMJ_DOCS_OUT}/results.html)
+    configure_file(docs/index.html ${MMJ_DOCS_RESULTS} COPYONLY)
+    configure_file(docs/Doxyfile.in ${MMJ_DOCS_OUT}/Doxyfile @ONLY)
+    add_custom_target(docs
+        COMMAND Doxygen::doxygen ${MMJ_DOCS_OUT}/Doxyfile
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Building the API reference in ${MMJ_DOCS_OUT}/html"
+        VERBATIM)
 endif()
 
 # ---- Tests -------------------------------------------------------------------
