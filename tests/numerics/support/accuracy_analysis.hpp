@@ -46,6 +46,143 @@ struct ErrorStats {
     double max  = 0.0;
 };
 
+// ---- resolution near the ends of [0, 1) ----
+//
+// The whole-range entropy is dominated by the middle of the range, where every variant does
+// well. These measures look at the two ends separately, where subtracting from one loses
+// precision. "Head" is u near 0 and "tail" is u near 1, for u = x / 2^32.
+//
+// Octaves: head octave j (1 to 31) holds the inputs with u in [2^-(j+1), 2^-j), that is
+// x in [2^(31-j), 2^(32-j)). Octave 31 also holds x = 0. Tail octave j is its mirror image under
+// x -> ~x, so 1 - u is in (2^-(j+1), 2^-j]. Every input with u < 1/2 is in exactly one head
+// octave and every other input in exactly one tail octave, so the octaves cost no extra calls.
+//
+// Windows: the first and last 2^k inputs, for k = 16, 20 and 24, measured in a separate exact
+// pass after the main sweep.
+//
+// Each octave or window reports the entropy of the candidate's outputs over its inputs, and the
+// entropy of the reference's outputs over the same inputs. The reference is correctly rounded,
+// so its entropy is what float precision allows there. A candidate can score above the
+// reference only by scattering its outputs with error, which is why the exact share is
+// reported next to it. As for the whole range, entropy is counted from runs of equal
+// consecutive outputs, which is exact for a monotone function. ulp errors here are not rounded.
+
+constexpr int OctaveCount = 31;
+constexpr int WindowBits[] = {16, 20, 24};
+
+// 0 to 30 for head octaves 1 to 31, 31 to 61 for tail octaves 1 to 31.
+inline int octave_index(uint32_t x)
+{
+    const bool tail = x >= 0x8000'0000u;
+    const uint32_t d = tail ? ~x : x;   // distance from the nearest end, in [0, 2^31)
+    const int j = std::clamp(32 - int(std::bit_width(d)), 1, OctaveCount);
+    return (tail ? OctaveCount : 0) + (j - 1);
+}
+
+// Entropy of a sequence of outputs, counted from runs of equal consecutive values.
+struct RunEntropy {
+    uint64_t unique = 0;
+    double n_log_n = 0.0;
+    uint64_t run_length = 0;
+    float run_value = 0.0f;
+
+    void add(float v)
+    {
+        if (run_length != 0 && v == run_value) {
+            ++run_length;
+            return;
+        }
+        flush();
+        run_value = v;
+        run_length = 1;
+    }
+
+    void flush()
+    {
+        if (run_length == 0)
+            return;
+        const double n = double(run_length);
+        n_log_n += n * std::log2(n);
+        ++unique;
+        run_length = 0;
+    }
+
+    double entropy(uint64_t count) const
+    {
+        if (count == 0)
+            return 0.0;
+        const double N = double(count);
+        return std::log2(N) - n_log_n / N;
+    }
+};
+
+struct ResolutionStats {
+    uint64_t count = 0;
+    uint64_t exact = 0;
+    double max_ulp = 0.0;
+    RunEntropy cand, ref;
+
+    void add(float c, float r, double ulp)
+    {
+        ++count;
+        if (c == r)
+            ++exact;
+        if (ulp > max_ulp)   // false for NaN
+            max_ulp = ulp;
+        cand.add(c);
+        ref.add(r);
+    }
+
+    void flush()
+    {
+        cand.flush();
+        ref.flush();
+    }
+
+    // Runs split across two threads' chunks are counted twice; there are only a few such splits.
+    void merge(const ResolutionStats& o)
+    {
+        count += o.count;
+        exact += o.exact;
+        max_ulp = std::max(max_ulp, o.max_ulp);
+        cand.unique += o.cand.unique;
+        cand.n_log_n += o.cand.n_log_n;
+        ref.unique += o.ref.unique;
+        ref.n_log_n += o.ref.n_log_n;
+    }
+};
+
+// One octave or window, ready to print. key is the octave number j or the window bits k.
+struct ResolutionSummary {
+    int key = 0;
+    uint64_t count = 0;
+    uint64_t exact = 0;
+    uint64_t unique = 0;
+    double domain_bits = 0.0;
+    double entropy = 0.0;
+    double ref_entropy = 0.0;
+    double max_ulp = 0.0;
+};
+
+inline ResolutionSummary summarise(int key, const ResolutionStats& s)
+{
+    ResolutionSummary r;
+    r.key = key;
+    r.count = s.count;
+    r.exact = s.exact;
+    r.unique = s.cand.unique;
+    r.domain_bits = s.count ? std::log2(double(s.count)) : 0.0;
+    r.entropy = s.cand.entropy(s.count);
+    r.ref_entropy = s.ref.entropy(s.count);
+    r.max_ulp = s.max_ulp;
+    return r;
+}
+
+struct Resolution {
+    std::vector<ResolutionSummary> head_windows, tail_windows;   // by k
+    std::vector<ResolutionSummary> head_octaves, tail_octaves;   // by j, octaves with inputs only
+};
+
 struct AnalyseResult {
     uint64_t count = 0;
 
@@ -65,6 +202,8 @@ struct AnalyseResult {
     ErrorStats abs_err;
     ErrorStats rel_err;
     ErrorStats ulp_err;
+
+    Resolution resolution;   // empty unless the input is 0.32 fixed point
 };
 
 // ---- internal accumulators (per-thread) ----
@@ -94,6 +233,9 @@ struct Accumulator {
     float first = 0.0f;
     float last  = 0.0f;
     bool has_value = false;
+
+    std::vector<ResolutionStats> octaves;   // 2 * OctaveCount when measuring resolution
+    int octave = -1;
 };
 
 // ---- worker ----
@@ -174,8 +316,19 @@ static void worker(
         acc.sum_rel2 += rel_err * rel_err;
         acc.max_rel = std::max(acc.max_rel, rel_err);
 
-        uint32_t ulp = static_cast<uint32_t>(ulp_distance(cand, ref));
+        double ulp_raw = ulp_distance(cand, ref);
+        uint32_t ulp = static_cast<uint32_t>(ulp_raw);
         double ulp_d = static_cast<double>(ulp);
+
+        if (!acc.octaves.empty()) {
+            int o = octave_index(x);
+            if (o != acc.octave) {
+                if (acc.octave >= 0)
+                    acc.octaves[size_t(acc.octave)].flush();
+                acc.octave = o;
+            }
+            acc.octaves[size_t(o)].add(cand, ref, ulp_raw);
+        }
 
         acc.sum_ulp += ulp_d;
         acc.sum_ulp2 += ulp_d * ulp_d;
@@ -188,6 +341,111 @@ static void worker(
         double n = (double)acc.run_length;
         acc.sum_n_log_n += n * std::log2(n);
     }
+
+    if (acc.octave >= 0)
+        acc.octaves[size_t(acc.octave)].flush();
+}
+
+// Exact resolution statistics over the inputs [lo, hi).
+template<typename Function1, typename Function2>
+ResolutionStats analyse_window(Function1 candidate, Function2 reference, uint64_t lo, uint64_t hi)
+{
+    ResolutionStats s;
+    for (uint64_t i = lo; i < hi; ++i) {
+        const uint32_t x = static_cast<uint32_t>(i);
+        const float r = reference(x);
+        const float c = candidate(x);
+        s.add(c, r, ulp_distance(c, r));
+    }
+    s.flush();
+    return s;
+}
+
+template<typename Function1, typename Function2>
+Resolution measure_resolution(Function1 candidate, Function2 reference, uint32_t begin, uint32_t end,
+                              const std::vector<Accumulator>& accs)
+{
+    Resolution res;
+    const uint64_t first = begin, last = uint64_t(end) + 1;   // [first, last)
+    for (int k : WindowBits) {
+        const uint64_t size = uint64_t(1) << k;
+        const uint64_t hlo = first, hhi = std::min(last, size);
+        if (hlo < hhi)
+            res.head_windows.push_back(summarise(k, analyse_window(candidate, reference, hlo, hhi)));
+        const uint64_t tlo = std::max(first, (uint64_t(1) << 32) - size), thi = last;
+        if (tlo < thi)
+            res.tail_windows.push_back(summarise(k, analyse_window(candidate, reference, tlo, thi)));
+    }
+    for (int o = 0; o < 2 * OctaveCount; ++o) {
+        ResolutionStats total;
+        for (const auto& a : accs)
+            if (!a.octaves.empty())
+                total.merge(a.octaves[size_t(o)]);
+        if (total.count == 0)
+            continue;
+        const int j = o % OctaveCount + 1;
+        (o < OctaveCount ? res.head_octaves : res.tail_octaves).push_back(summarise(j, total));
+    }
+    return res;
+}
+
+inline void print_resolution(const Resolution& res)
+{
+    if (res.head_windows.empty() && res.tail_windows.empty() && res.head_octaves.empty() && res.tail_octaves.empty())
+        return;
+    printf("Ends              Inputs   Entropy  Reference  Exact     Max ulp\n");
+    auto window = [](const char* end, const ResolutionSummary& w) {
+        printf("%s 2^%-2d  %10" PRIu64 "  %6.2f    %6.2f   %6.2f%%  %10.3g\n", end, w.key, w.count,
+               w.entropy, w.ref_entropy, 100.0 * double(w.exact) / double(w.count), w.max_ulp);
+    };
+    for (const auto& w : res.head_windows) window("first", w);
+    for (const auto& w : res.tail_windows) window("last ", w);
+    printf("\n");
+    printf("Octave    Head: bits  entropy  reference   Tail: bits  entropy  reference\n");
+    for (int j = 1; j <= OctaveCount; ++j) {
+        auto find = [j](const std::vector<ResolutionSummary>& v) -> const ResolutionSummary* {
+            for (const auto& s : v) if (s.key == j) return &s;
+            return nullptr;
+        };
+        const ResolutionSummary* h = find(res.head_octaves);
+        const ResolutionSummary* t = find(res.tail_octaves);
+        if (!h && !t)
+            continue;
+        printf("%3d     ", j);
+        if (h) printf("    %6.2f   %6.2f    %6.2f   ", h->domain_bits, h->entropy, h->ref_entropy);
+        else   printf("         -        -         -   ");
+        if (t) printf("     %6.2f   %6.2f    %6.2f\n", t->domain_bits, t->entropy, t->ref_entropy);
+        else   printf("          -        -         -\n");
+    }
+    printf("\n");
+}
+
+// A JSON number, or null when it is not finite.
+inline std::string json_number(double v)
+{
+    if (!std::isfinite(v))
+        return "null";
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%.17g", v);
+    return buf;
+}
+
+inline std::string json_resolution(const std::vector<ResolutionSummary>& v, const char* key)
+{
+    std::string out = "[";
+    for (const auto& s : v) {
+        if (out.size() > 1)
+            out += ',';
+        char buf[96];
+        std::snprintf(buf, sizeof buf, "{\"%s\":%d,\"count\":%" PRIu64 ",\"exact\":%" PRIu64 ",\"unique\":%" PRIu64,
+                      key, s.key, s.count, s.exact, s.unique);
+        out += buf;
+        out += ",\"domain_bits\":" + json_number(s.domain_bits);
+        out += ",\"entropy_bits\":" + json_number(s.entropy);
+        out += ",\"ref_entropy_bits\":" + json_number(s.ref_entropy);
+        out += ",\"ulp_max\":" + json_number(s.max_ulp) + "}";
+    }
+    return out + "]";
 }
 
 // If the environment variable MMJ_ACCURACY_JSON names a file, appends one line of JSON with this
@@ -207,7 +465,7 @@ inline void write_json_record(const std::string& name, uint32_t begin, uint32_t 
         ",\"domain_bits\":%.17g,\"entropy_bits\":%.17g,\"loss_bits\":%.17g,\"quality\":%.17g,\"exactness\":%.17g"
         ",\"abs\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}"
         ",\"rel\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}"
-        ",\"ulp\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}}\n",
+        ",\"ulp\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}",
         name.c_str(), begin, end, r.count, r.exact, r.inexact, r.unique, r.infinity, r.nan,
         domainBits, entropy, r.loss, r.quality, r.exactness,
         r.abs_err.mean, r.abs_err.rms, r.abs_err.max,
@@ -215,8 +473,17 @@ inline void write_json_record(const std::string& name, uint32_t begin, uint32_t 
         r.ulp_err.mean, r.ulp_err.rms, r.ulp_err.max);
     if (n <= 0 || n >= int(sizeof line))
         return;
+    std::string record(line, size_t(n));
+    const Resolution& res = r.resolution;
+    if (!res.head_windows.empty() || !res.tail_windows.empty() || !res.head_octaves.empty() || !res.tail_octaves.empty()) {
+        record += ",\"ends\":{\"head\":" + json_resolution(res.head_windows, "k") +
+                  ",\"tail\":" + json_resolution(res.tail_windows, "k") + "}";
+        record += ",\"octaves\":{\"head\":" + json_resolution(res.head_octaves, "j") +
+                  ",\"tail\":" + json_resolution(res.tail_octaves, "j") + "}";
+    }
+    record += "}\n";
     if (std::FILE* f = std::fopen(path, "a")) {
-        std::fwrite(line, 1, size_t(n), f);
+        std::fwrite(record.data(), 1, record.size(), f);
         std::fclose(f);
     }
 }
@@ -228,7 +495,8 @@ AnalyseResult analyse_parallel(
     Function1 candidate,
     Function2 reference,
     uint32_t begin = 0,
-    uint32_t end   = std::numeric_limits<uint32_t>::max())
+    uint32_t end   = std::numeric_limits<uint32_t>::max(),
+    bool fixed_point_input = true)   // false when x is a float's bit pattern: no head and tail measures
 {
     std::cout << name << std::endl;
     printf("\n");
@@ -238,6 +506,9 @@ AnalyseResult analyse_parallel(
     
     std::vector<std::thread> threads;
     std::vector<Accumulator> accs(num_threads);
+    if (fixed_point_input)
+        for (auto& a : accs)
+            a.octaves.resize(2 * OctaveCount);
 
     uint64_t total = (uint64_t)end - begin + 1;
 
@@ -377,6 +648,11 @@ AnalyseResult analyse_parallel(
 
     printf("\n");
 
+    if (fixed_point_input) {
+        result.resolution = measure_resolution(candidate, reference, begin, end, accs);
+        print_resolution(result.resolution);
+    }
+
     write_json_record(name, begin, end, result, domainBits, entropy);
 
     if (result.inexact == 0)
@@ -414,5 +690,5 @@ inline AnalyseResult analyse_parallel_float(
         return reference(f);
     };
 
-    return analyse_parallel(name, candidateWrapped, referenceWrapped, floatDenomMinBits, floatOneBits);
+    return analyse_parallel(name, candidateWrapped, referenceWrapped, floatDenomMinBits, floatOneBits, false);
 }
