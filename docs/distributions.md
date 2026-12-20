@@ -159,9 +159,11 @@ On each half the condition number is at most 1/ln 2 ≈ 1.44, so every output is
 couple of ulp across the whole range. The polar normal transforms use the same pair in the other
 direction, `log` where s is small and `log1p` where 1 − s is small.
 
-The half is chosen by the top bit of the sample itself. That is what keeps stratification: two
-inputs that are close together give outputs that are close together, except across the midpoint,
-where the formula switches but the value does not jump.
+The half is chosen by the top bit of the sample itself, so no extra random bit is needed. That is
+what keeps stratification. Inputs that are close together give outputs that are close together.
+That includes inputs on either side of the original midpoint, where the formula switches but the
+value does not jump. This fixed-point split is the main idea behind the accurate versions. See
+[Prior art, and what is new here](#prior-art-and-what-is-new-here).
 
 ## The transforms
 
@@ -378,36 +380,49 @@ Two cases need care when reading the table:
 
 ## Prior art, and what is new here
 
-**Splitting at the median.** Keith Pedersen's paper *Reconditioning your quantile function*
-([arXiv:1704.07949](https://arxiv.org/abs/1704.07949), 2017–18) analyses with the condition
-number how inverse-transform sampling loses precision in the tails. It proposes a *quantile
-flip-flop*: split the distribution at the median, sample the small-value half with
-−log1p(−u) and the large-value half with −ln u, for u in (0, ½]. Pedersen's
-[pqRand](https://github.com/keith-pedersen/pqRand) library applies the same idea to the polar
-normal method. The condition-number analysis in this document follows Pedersen. In pqRand, the
-half is chosen by a separate random bit and the uniform value is drawn afresh, which breaks the
-stratification of the input.
+**The main contribution: a fixed-point split of one sample.** `fixed_range::split` reinterprets
+the 32-bit input as a signed integer before it is converted to `float`. This flips the two halves
+of [0, 1) so that both ends of the original interval meet at zero, and the half is chosen by the
+sample's own top bit. Two things follow from doing the split in fixed point on a single sample:
 
-**A centred uniform.** Juan Lucas Rey's draft C++ proposal `std::generate_canonical_centered`
-([draft, July 2025](https://lists.isocpp.org/std-proposals/att-16111/generate_canonical_centered.pdf);
-[discussion, December 2025](https://lists.isocpp.org/std-proposals/2025/12/16141.php)) generates a
-uniform value centred on zero and uses it for the exponential as −ln(1 − u) for positive u and
-−ln(−u) for negative u. The sign is generated separately from the magnitude. On the positive
-side, ln(1 − u) still rounds 1 − u to the 2<sup>−24</sup> grid, so small outputs keep only
-24-bit resolution.
+- **Stratification is kept.** Each transform is a fixed, piecewise-monotone function of one
+  input, and the two pieces join continuously at the original midpoint, where the formula
+  switches. Stratified, low-discrepancy and blue-noise inputs keep their structure through the
+  transform. No extra random bit is drawn.
+- **Both tails get full precision.** The ends of [0, 1) are represented next to zero, where
+  floats are densest, and the complement 1 − u is formed exactly in integer arithmetic. With
+  `log1p` on the positive side and `log` on the negative side, the exponential keeps the input's
+  resolution at both ends: small values near u = 0 and the tail out to −ln 2<sup>−32</sup> ≈ 22.18
+  near u = 1.
 
-**What this library adds.**
+The same split also drives the geometric transforms. For example, `uniform_sphere::improved`
+computes 2√(a(1 − a)) with a = |s|, so both poles keep their resolution.
 
-- The half is chosen by the top bit of the sample itself, through `fixed_range::split`, so each
-  transform is a fixed function of a single input. Stratified, low-discrepancy and blue-noise
-  inputs keep their structure.
-- In this split representation, the positive side uses `log1p`, so both ends keep full resolution
-  from one 32-bit sample.
-- The same approach is applied to the geometric transforms (cosine and uniform hemisphere,
-  uniform sphere), with exact 64-bit integer forms for 1 − u² and 1 − (1 − 2u)².
+**Related work.**
+
+- *Splitting at the median.* Keith Pedersen's paper *Reconditioning your quantile function*
+  ([arXiv:1704.07949](https://arxiv.org/abs/1704.07949), 2017–18) analyses, using the condition
+  number, how inverse-transform sampling loses precision in the tails. It proposes a *quantile
+  flip-flop*: split the distribution at the median, then sample the small-value half with
+  −log1p(−u) and the large-value half with −ln u, for u in (0, ½]. His
+  [pqRand](https://github.com/keith-pedersen/pqRand) library applies the same idea to the polar
+  normal method. The condition-number analysis in this document follows Pedersen. Pedersen chooses
+  the half with a separate random bit and draws a fresh uniform value, which breaks the
+  stratification of the input.
+- *A centred uniform.* Juan Lucas Rey's draft C++ proposal `std::generate_canonical_centered`
+  ([draft, July 2025](https://lists.isocpp.org/std-proposals/att-16111/generate_canonical_centered.pdf);
+  [discussion, December 2025](https://lists.isocpp.org/std-proposals/2025/12/16141.php)) generates a
+  floating-point uniform value centred on zero, with the sign drawn separately. It then samples
+  the exponential as −ln(1 − u) for positive u and −ln(−u) for negative u. On the positive side,
+  1 − u is rounded to the 2<sup>−24</sup> grid before the logarithm. Against a 32-bit input, that
+  discards about 8 bits of resolution in the small-value half, which `log1p(−u)` would have kept.
+
+**Also in this library.**
+
+- The exact 64-bit integer forms of 1 − u² and 1 − (1 − 2u)² for the hemisphere and sphere.
 - The origin-preserving polar mapping, `normal_polar_modified`
-  ([background](https://observablehq.com/@workspace-zero/marsaglia-modified)), is combined with the split, so
-  structure near the mode and accuracy in both tails are kept together.
+  ([background](https://observablehq.com/@workspace-zero/marsaglia-modified)), combined with the
+  split. This keeps the structure near the mode and the accuracy in both tails together.
 - Each version is checked against a reference for all 2<sup>32</sup> inputs, with output entropy
   as a measure of resolution.
 
