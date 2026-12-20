@@ -63,6 +63,13 @@ The tests use GoogleTest, which CMake downloads at configure time. Unit tests (l
 under a second. The accuracy sweeps (label `accuracy`) try every 32-bit input for each
 distribution, so they run in Release builds only.
 
+## Documentation and results
+
+[docs/index.html](docs/index.html) is the reference page, with the timings and the accuracy of every
+function: mean, RMS and maximum ulp error, exactness, infinities and NaNs. It is built by
+`tools/docs/build_docs.py` from `benchmarks/results/metrics.json` and `docs/data/accuracy.json`; see
+its "How measured" tab for how to rebuild them.
+
 ## Licence
 
 Apache License v2.0 with LLVM Exceptions. See [LICENSE.txt](LICENSE.txt).

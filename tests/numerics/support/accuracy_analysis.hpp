@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -189,6 +190,37 @@ static void worker(
     }
 }
 
+// If the environment variable MMJ_ACCURACY_JSON names a file, appends one line of JSON with this
+// analysis's statistics to it, for tools/docs/build_docs.py. Each record is one write in append
+// mode, so tests running in parallel do not interleave.
+inline void write_json_record(const std::string& name, uint32_t begin, uint32_t end,
+                              const AnalyseResult& r, double domainBits, double entropy)
+{
+    const char* path = std::getenv("MMJ_ACCURACY_JSON");
+    if (path == nullptr || *path == '\0')
+        return;
+    char line[2048];
+    int n = std::snprintf(line, sizeof line,
+        "{\"name\":\"%s\",\"begin\":%" PRIu32 ",\"end\":%" PRIu32 ",\"count\":%" PRIu64
+        ",\"exact\":%" PRIu64 ",\"inexact\":%" PRIu64 ",\"unique\":%" PRIu64
+        ",\"infinity\":%" PRIu64 ",\"nan\":%" PRIu64
+        ",\"domain_bits\":%.17g,\"entropy_bits\":%.17g,\"loss_bits\":%.17g,\"quality\":%.17g,\"exactness\":%.17g"
+        ",\"abs\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}"
+        ",\"rel\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}"
+        ",\"ulp\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}}\n",
+        name.c_str(), begin, end, r.count, r.exact, r.inexact, r.unique, r.infinity, r.nan,
+        domainBits, entropy, r.loss, r.quality, r.exactness,
+        r.abs_err.mean, r.abs_err.rms, r.abs_err.max,
+        r.rel_err.mean, r.rel_err.rms, r.rel_err.max,
+        r.ulp_err.mean, r.ulp_err.rms, r.ulp_err.max);
+    if (n <= 0 || n >= int(sizeof line))
+        return;
+    if (std::FILE* f = std::fopen(path, "a")) {
+        std::fwrite(line, 1, size_t(n), f);
+        std::fclose(f);
+    }
+}
+
 // ---- main parallel analyse ----
 template<typename Function1, typename Function2>
 AnalyseResult analyse_parallel(
@@ -344,6 +376,8 @@ AnalyseResult analyse_parallel(
 
 
     printf("\n");
+
+    write_json_record(name, begin, end, result, domainBits, entropy);
 
     if (result.inexact == 0)
     {
