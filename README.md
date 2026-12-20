@@ -13,8 +13,8 @@ ordinary cast, and doesn't touch the floating-point environment.
 or quasi-random sample, to a float in one of four ranges, with the same choice of rounding.
 
 Everything is header-only C++20 in namespace `mmj::numerics` and depends only on the standard
-library. It is tested with GCC 11 and later, Clang 16 and later, and MSVC and clang-cl from Visual
-Studio 2022. It is a sister library to
+library. CI tests it with Clang 18. It has also passed its tests with GCC 11 and later, Clang 16
+and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library to
 [Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
 
 > **Status:** pre-release. The API may still change before the first tagged release.
