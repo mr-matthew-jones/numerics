@@ -7,13 +7,13 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj::numerics; // TODO: remove
+namespace mmj::numerics::distribution {
 
 // Normal Distribution Polar Method via Marsaglia-Bray
 //
 // This class returns the radius scale factor to map from
 // a point in the unit disc to a normal distribution in the plane.
-class NormalPolar
+class normal_polar
 {
 public:
     static float standard(uint32_t x)
@@ -51,7 +51,7 @@ public:
 // This class returns the radius scale factor to map from
 // a point in the unit disc to the corresponding point
 // in the normal distribution in the plane.
-class NormalPolarModified
+class normal_polar_modified
 {
 public:
     static float standard(uint32_t x)
@@ -76,3 +76,5 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0 - u) / u));
     }
 };
+
+} // namespace mmj::numerics::distribution

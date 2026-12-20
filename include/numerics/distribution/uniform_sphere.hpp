@@ -7,19 +7,21 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj::numerics; // TODO: remove
+namespace mmj::numerics::distribution {
 
+namespace detail {
 inline float sqr(float x) { return x * x; }
 inline double sqr(double x) { return x * x; }
+} // namespace detail
 
-class UniformSphere
+class uniform_sphere
 {
 public:
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float>(x);
         auto cos = 1.0f - 2.0f * u;
-        auto sin = std::sqrt(1.0f - sqr(cos));
+        auto sin = std::sqrt(1.0f - detail::sqr(cos));
         return sin;
     }
 
@@ -47,7 +49,9 @@ public:
     {
         auto u = fixed_point_cast<double>(x);
         auto cos = 1.0 - 2.0 * u;
-        auto sin = std::sqrt(1.0 - sqr(cos));
+        auto sin = std::sqrt(1.0 - detail::sqr(cos));
         return static_cast<float>(sin);
     }
 };
+
+} // namespace mmj::numerics::distribution

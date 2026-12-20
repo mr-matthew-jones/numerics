@@ -7,9 +7,9 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj::numerics; // TODO: remove
+namespace mmj::numerics::distribution {
 
-class UniformHemisphere
+class uniform_hemisphere
 {
 public:
     static float standard(uint32_t x)
@@ -43,7 +43,7 @@ public:
     }
 };
 
-class UniformHemisphereFloat
+class uniform_hemisphere_float
 {
 public:
     static float standard(float u)
@@ -63,7 +63,7 @@ public:
     }
 };
 
-class UniformHemisphereReverseFloat
+class uniform_hemisphere_reverse_float
 {
 public:
     static float standard(float u)
@@ -83,3 +83,5 @@ public:
         return static_cast<float>(std::sqrt(ud * (2.0 - ud)));
     }
 };
+
+} // namespace mmj::numerics::distribution
