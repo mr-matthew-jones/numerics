@@ -361,16 +361,17 @@ const END_COLOURS = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 
 // entropy of the correctly rounded outputs: what float allows there.
 function endsTable(cls, vs) {
   const ks = [16, 20, 24];
+  const tailKs = [...ks].reverse();   // widest windows in the middle, so the table mirrors [0, 1)
   const t = el('table', {class: 'num'});
   t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Variant'),
-    ...ks.map((k) => el('th', {html: `First 2<sup>${k}</sup>`})), ...ks.map((k) => el('th', {html: `Last 2<sup>${k}</sup>`})))));
+    ...ks.map((k) => el('th', {html: `First 2<sup>${k}</sup>`})), ...tailKs.map((k) => el('th', {html: `Last 2<sup>${k}</sup>`})))));
   const tb = el('tbody');
   const cols = ks.map(() => []).concat(ks.map(() => []));
   const get = (v, end, k) => acc(cls, v)?.ends?.[end]?.find((w) => w.k === k);
   const refOf = (end, k) => { for (const v of VARIANTS) { const w = get(v, end, k); if (w) return w; } return null; };
   for (const v of [...vs.filter((v) => v !== 'reference'), 'reference']) {
     const tr = el('tr', {}, el('td', {class: 'fn'}, v));
-    ['head', 'tail'].forEach((end, e) => ks.forEach((k, i) => {
+    ['head', 'tail'].forEach((end, e) => (e ? tailKs : ks).forEach((k, i) => {
       const w = v === 'reference' ? refOf(end, k) : get(v, end, k);
       const x = w ? (v === 'reference' ? w.ref_entropy_bits : w.entropy_bits) : null;
       const td = el('td', {}, x == null ? '–' : x.toFixed(2));
