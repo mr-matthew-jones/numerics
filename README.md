@@ -44,7 +44,7 @@ float s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(
 |---|---|
 | `numerics/round_cast.hpp` | `round_down`, `round_up`, `round_truncate`, `round_nearest`, and `round_cast<Float, round_direction>` as a single entry point. These cover every signed and unsigned integer type from 8 to 64 bits, to `float` or `double`. |
 | `numerics/fixed_point.hpp` | `fixed_point_cast<Float, fixed_range, round_direction>`. The ranges are `unit` [0, 1), `full` [-1, 1), `half` [-0.5, 0.5) and `split` [-0.5, 0.5), the last wrapped at 0.5 so that precision is highest near both ends of the original interval. |
-| `numerics/distribution/*.hpp` | Experimental. Sample transforms from a 32-bit input (cosine and uniform hemisphere, uniform sphere, exponential, normal by the polar method), each with standard and more accurate variants. These are not yet part of the planned first release. |
+| `numerics/distribution/*.hpp` | Experimental. Sample transforms from a 32-bit input (cosine and uniform hemisphere, uniform sphere, exponential, normal by the polar method), each with standard and more accurate variants. See [docs/distributions.md](docs/distributions.md). These are not yet part of the planned first release. |
 
 The rounding is exact. The tests compare every function with a slow reference implementation for
 all 16 integer and float pairings, exhaustively for 8 and 16-bit inputs.
