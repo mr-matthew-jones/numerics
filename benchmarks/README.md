@@ -33,6 +33,7 @@ build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 | Benchmark | Target | Source | Measures |
 | --- | --- | --- | --- |
 | `round_cast` | `round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
+| `distribution` | `distribution_bench` | `numerics/distribution_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, on one thread and on all threads. |
 
 ### What is compared
 
@@ -57,6 +58,18 @@ The `fesetround` baselines are built in their own file (`numerics/support/fenv_b
 with `-frounding-math` or `/fp:strict`, so that the compiler honours the changed mode. Before any
 `fesetround` variant is timed, its output is checked against `round_down` or `round_up` on the same
 inputs. A mismatch is reported as an error instead of a time.
+
+### Distributions
+
+The distribution functions are written for stratified inputs, such as a jittered grid or a
+low-discrepancy sequence. Each output depends only on its one input, with no extra random bits, so
+the strata carry through. The benchmark feeds them the same way: one input from each of n equal
+strata over the range the variant's accuracy test covers, then shuffled so no variant gains from
+a predictable branch pattern. Sizes are **small** and **large** as above on one thread, plus
+**parallel**, which splits the large array across every hardware thread and reports wall-clock
+time per sample.
+
+These benchmarks replace the serial and parallel timings that the accuracy tests used to print.
 
 ## Writing a benchmark
 

@@ -47,3 +47,46 @@ Measured 20 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | `fixed_point_cast`, unit, down | 0.29 ns | 4.39 ns |
 | `fixed_point_cast`, unit, nearest | 0.44 ns | 3.96 ns |
 | `fixed_point_cast`, split, nearest | 0.34 ns | 0.88 ns |
+
+## Distributions
+
+Measured 20 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range each variant's accuracy test covers, in shuffled order.
+
+### small (one thread, 4096 elements, in cache)
+
+| Class | standard | improved | accurate | reference |
+|---|---:|---:|---:|---:|
+| `cosine_hemisphere` | 1.04 ns | 1.05 ns | 1.31 ns | 1.57 ns |
+| `exponential` | 3.61 ns | – | 5.04 ns | 4.97 ns |
+| `normal_polar` | 4.65 ns | – | 7.56 ns | 5.39 ns |
+| `normal_polar_modified` | 4.85 ns | – | 7.81 ns | 5.62 ns |
+| `uniform_hemisphere` | 1.04 ns | 1.53 ns | 2.04 ns | 1.56 ns |
+| `uniform_hemisphere_float` | 5.43 ns | – | 1.04 ns | 1.28 ns |
+| `uniform_hemisphere_reverse_float` | 1.05 ns | – | 1.42 ns | 1.55 ns |
+| `uniform_sphere` | 1.30 ns | 1.31 ns | 1.57 ns | 1.58 ns |
+
+### large (one thread, 4M elements)
+
+| Class | standard | improved | accurate | reference |
+|---|---:|---:|---:|---:|
+| `cosine_hemisphere` | 1.28 ns | 1.32 ns | 2.79 ns | 1.69 ns |
+| `exponential` | 3.86 ns | – | 10.69 ns | 5.43 ns |
+| `normal_polar` | 5.18 ns | – | 11.08 ns | 5.80 ns |
+| `normal_polar_modified` | 5.27 ns | – | 11.32 ns | 5.91 ns |
+| `uniform_hemisphere` | 1.13 ns | 2.51 ns | 4.15 ns | 1.69 ns |
+| `uniform_hemisphere_float` | 5.53 ns | – | 1.11 ns | 1.36 ns |
+| `uniform_hemisphere_reverse_float` | 1.12 ns | – | 1.48 ns | 1.66 ns |
+| `uniform_sphere` | 1.33 ns | 1.42 ns | 2.70 ns | 2.55 ns |
+
+### parallel (4M elements on every hardware thread, wall-clock)
+
+| Class | standard | improved | accurate | reference |
+|---|---:|---:|---:|---:|
+| `cosine_hemisphere` | 0.38 ns | 0.38 ns | 0.40 ns | 0.44 ns |
+| `exponential` | 0.97 ns | – | 2.72 ns | 1.32 ns |
+| `normal_polar` | 1.26 ns | – | 2.90 ns | 1.46 ns |
+| `normal_polar_modified` | 1.31 ns | – | 2.94 ns | 1.50 ns |
+| `uniform_hemisphere` | 0.37 ns | 0.44 ns | 1.04 ns | 0.45 ns |
+| `uniform_hemisphere_float` | 1.43 ns | – | 0.31 ns | 0.38 ns |
+| `uniform_hemisphere_reverse_float` | 0.32 ns | – | 0.40 ns | 0.43 ns |
+| `uniform_sphere` | 0.37 ns | 0.43 ns | 0.44 ns | 0.45 ns |
