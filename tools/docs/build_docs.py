@@ -166,10 +166,19 @@ function fmtNs(v) {
   if (v == null) return '–';
   return v < 10 ? v.toFixed(2) + ' ns' : v < 1000 ? v.toFixed(1) + ' ns' : (v / 1000).toFixed(2) + ' µs';
 }
+const SUP = {'-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹'};
+const sup = (n) => String(n).replace(/[-0-9]/g, (c) => SUP[c]);
+// Scientific notation as 1.41 × 10⁻⁸ (a power of ten alone as 10⁷).
+function sci(v, digits = 2) {
+  const [m, e] = v.toExponential(digits).split('e');
+  const mant = m.replace(/\.?0+$/, '');
+  const pow = '10' + sup(+e);
+  return mant === '1' ? pow : mant === '-1' ? '−' + pow : mant.replace('-', '−') + ' × ' + pow;
+}
 function fmt(v, d = 3) {
   if (v == null) return '–';
   if (v === 0) return '0';
-  if (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6) return v.toExponential(2);
+  if (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6) return sci(v);
   return v.toFixed(d);
 }
 const pct = (v) => v == null ? '–' : v.toFixed(2) + '%';
@@ -278,7 +287,7 @@ function drawScatter() {
   let s = `<line class="ax" x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}"/><line class="ax" x1="${L}" y1="${T}" x2="${L}" y2="${H - B}"/>`;
   const step = x1 > 8 ? 2 : x1 > 4 ? 1 : 0.5;
   for (let v = 0; v <= x1; v += step) s += `<line class="ax" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H - B}" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" class="mute">${v}</text>`;
-  if (isLog) for (let v = y0; v <= y1 * 1.0001; v *= 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v >= 1 && v < 1e4 ? Math.round(v) : '1e' + Math.round(Math.log10(v))}</text>`;
+  if (isLog) for (let v = y0; v <= y1 * 1.0001; v *= 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v >= 1 && v < 1e3 ? Math.round(v) : sci(v, 0)}</text>`;
   else for (let v = y0; v <= y1; v += 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v}%</text>`;
   s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${SIZES[state.size].toLowerCase()})</text>`;
   s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${MEASURES[state.measure].label}${isLog ? ' (log)' : ''}, ${isLog ? 'lower' : 'higher'} is better</text>`;
