@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Builds the benchmarks (Google Benchmark, -DMMJ_BUILD_BENCHMARKS=ON) and runs each once, at one
+# iteration (--benchmark_dry_run): this checks that they compile, run, and that the fesetround
+# baselines agree with round_cast, not their timings. Separate from ci.yml, whose builds never
+# download Google Benchmark. One Clang job only, like ci.yml, to save CI minutes.
+name: Benchmarks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clang:
+    name: clang++-18 benchmarks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compiler
+        run: sudo apt-get update && sudo apt-get install -y clang-18 ninja-build
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++-18
+          -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DMMJ_BUILD_BENCHMARKS=ON
+      - name: Build
+        run: cmake --build build
+      - name: Run once
+        run: build/benchmarks/round_cast_bench --benchmark_dry_run
+      - name: Results pipeline (dry run into metrics.json and RESULTS.md)
+        run: python3 tools/bench/run_benchmarks.py --binaries build/benchmarks --benchmark_dry_run
+

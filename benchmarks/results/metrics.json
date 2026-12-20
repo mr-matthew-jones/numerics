@@ -1,0 +1,459 @@
+{
+ "meta": {
+  "round_cast": {
+   "date": "20 Dec 2026",
+   "compiler": "GCC 13.3",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+  }
+ },
+ "metrics": {
+  "fixed_point.multiply.nearest.u32_to_f32.large": {
+   "value": 0.2878,
+   "unit": "ns"
+  },
+  "fixed_point.multiply.nearest.u32_to_f32.small": {
+   "value": 0.1627,
+   "unit": "ns"
+  },
+  "fixed_point.multiply.nearest.u64_to_f64.large": {
+   "value": 4.098,
+   "unit": "ns"
+  },
+  "fixed_point.multiply.nearest.u64_to_f64.small": {
+   "value": 0.883,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u32_to_f32.large": {
+   "value": 0.3381,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u32_to_f32.small": {
+   "value": 0.06802,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u64_to_f64.large": {
+   "value": 0.8816,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u64_to_f64.small": {
+   "value": 0.3823,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u32_to_f32.large": {
+   "value": 0.2895,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u32_to_f32.small": {
+   "value": 0.2132,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u64_to_f64.large": {
+   "value": 4.395,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u64_to_f64.small": {
+   "value": 0.699,
+   "unit": "ns"
+  },
+  "fixed_point.unit.nearest.u32_to_f32.large": {
+   "value": 0.4355,
+   "unit": "ns"
+  },
+  "fixed_point.unit.nearest.u32_to_f32.small": {
+   "value": 0.1685,
+   "unit": "ns"
+  },
+  "fixed_point.unit.nearest.u64_to_f64.large": {
+   "value": 3.956,
+   "unit": "ns"
+  },
+  "fixed_point.unit.nearest.u64_to_f64.small": {
+   "value": 0.6959,
+   "unit": "ns"
+  },
+  "round_cast.cast.i32_to_f32.large": {
+   "value": 0.759,
+   "unit": "ns"
+  },
+  "round_cast.cast.i32_to_f32.small": {
+   "value": 0.06901,
+   "unit": "ns"
+  },
+  "round_cast.cast.i64_to_f32.large": {
+   "value": 0.7406,
+   "unit": "ns"
+  },
+  "round_cast.cast.i64_to_f32.small": {
+   "value": 0.3971,
+   "unit": "ns"
+  },
+  "round_cast.cast.i64_to_f64.large": {
+   "value": 1.133,
+   "unit": "ns"
+  },
+  "round_cast.cast.i64_to_f64.small": {
+   "value": 0.2996,
+   "unit": "ns"
+  },
+  "round_cast.cast.u32_to_f32.large": {
+   "value": 0.3588,
+   "unit": "ns"
+  },
+  "round_cast.cast.u32_to_f32.small": {
+   "value": 0.1308,
+   "unit": "ns"
+  },
+  "round_cast.cast.u64_to_f32.large": {
+   "value": 4.562,
+   "unit": "ns"
+  },
+  "round_cast.cast.u64_to_f32.small": {
+   "value": 0.6896,
+   "unit": "ns"
+  },
+  "round_cast.cast.u64_to_f64.large": {
+   "value": 4.013,
+   "unit": "ns"
+  },
+  "round_cast.cast.u64_to_f64.small": {
+   "value": 0.7294,
+   "unit": "ns"
+  },
+  "round_cast.down.i32_to_f32.large": {
+   "value": 0.9284,
+   "unit": "ns"
+  },
+  "round_cast.down.i32_to_f32.small": {
+   "value": 0.1163,
+   "unit": "ns"
+  },
+  "round_cast.down.i64_to_f32.large": {
+   "value": 1.971,
+   "unit": "ns"
+  },
+  "round_cast.down.i64_to_f32.small": {
+   "value": 0.5789,
+   "unit": "ns"
+  },
+  "round_cast.down.i64_to_f64.large": {
+   "value": 1.423,
+   "unit": "ns"
+  },
+  "round_cast.down.i64_to_f64.small": {
+   "value": 0.5353,
+   "unit": "ns"
+  },
+  "round_cast.down.u32_to_f32.large": {
+   "value": 0.3731,
+   "unit": "ns"
+  },
+  "round_cast.down.u32_to_f32.small": {
+   "value": 0.1856,
+   "unit": "ns"
+  },
+  "round_cast.down.u64_to_f32.large": {
+   "value": 4.26,
+   "unit": "ns"
+  },
+  "round_cast.down.u64_to_f32.small": {
+   "value": 0.6993,
+   "unit": "ns"
+  },
+  "round_cast.down.u64_to_f64.large": {
+   "value": 4.3,
+   "unit": "ns"
+  },
+  "round_cast.down.u64_to_f64.small": {
+   "value": 0.6877,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.i32_to_f32.large": {
+   "value": 0.4509,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.i32_to_f32.small": {
+   "value": 0.07193,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.i64_to_f32.large": {
+   "value": 1.066,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.i64_to_f32.small": {
+   "value": 0.3621,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.i64_to_f64.large": {
+   "value": 2.194,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.i64_to_f64.small": {
+   "value": 0.2885,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.u32_to_f32.large": {
+   "value": 0.2814,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.u32_to_f32.small": {
+   "value": 0.1353,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.u64_to_f32.large": {
+   "value": 3.952,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.u64_to_f32.small": {
+   "value": 0.6952,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.u64_to_f64.large": {
+   "value": 4.235,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_down.u64_to_f64.small": {
+   "value": 0.8286,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.i32_to_f32.large": {
+   "value": 0.4695,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.i32_to_f32.small": {
+   "value": 0.07188,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.i64_to_f32.large": {
+   "value": 0.9738,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.i64_to_f32.small": {
+   "value": 0.3615,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.i64_to_f64.large": {
+   "value": 0.8652,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.i64_to_f64.small": {
+   "value": 0.2878,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.u32_to_f32.large": {
+   "value": 0.3124,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.u32_to_f32.small": {
+   "value": 0.1354,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.u64_to_f32.large": {
+   "value": 3.957,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.u64_to_f32.small": {
+   "value": 0.7029,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.u64_to_f64.large": {
+   "value": 4.232,
+   "unit": "ns"
+  },
+  "round_cast.fenv_batch_up.u64_to_f64.small": {
+   "value": 0.8282,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.i32_to_f32.large": {
+   "value": 13.35,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.i32_to_f32.small": {
+   "value": 13.09,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.i64_to_f32.large": {
+   "value": 13.34,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.i64_to_f32.small": {
+   "value": 13.18,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.i64_to_f64.large": {
+   "value": 13.43,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.i64_to_f64.small": {
+   "value": 13.11,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.u32_to_f32.large": {
+   "value": 13.67,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.u32_to_f32.small": {
+   "value": 13.12,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.u64_to_f32.large": {
+   "value": 13.68,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.u64_to_f32.small": {
+   "value": 13.32,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.u64_to_f64.large": {
+   "value": 13.64,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_down.u64_to_f64.small": {
+   "value": 13.17,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.i32_to_f32.large": {
+   "value": 13.25,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.i32_to_f32.small": {
+   "value": 13.09,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.i64_to_f32.large": {
+   "value": 13.29,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.i64_to_f32.small": {
+   "value": 13.18,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.i64_to_f64.large": {
+   "value": 13.5,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.i64_to_f64.small": {
+   "value": 13.08,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.u32_to_f32.large": {
+   "value": 13.54,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.u32_to_f32.small": {
+   "value": 13.06,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.u64_to_f32.large": {
+   "value": 13.85,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.u64_to_f32.small": {
+   "value": 13.38,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.u64_to_f64.large": {
+   "value": 13.65,
+   "unit": "ns"
+  },
+  "round_cast.fenv_each_up.u64_to_f64.small": {
+   "value": 13.21,
+   "unit": "ns"
+  },
+  "round_cast.truncate.i32_to_f32.large": {
+   "value": 4.304,
+   "unit": "ns"
+  },
+  "round_cast.truncate.i32_to_f32.small": {
+   "value": 1.256,
+   "unit": "ns"
+  },
+  "round_cast.truncate.i64_to_f32.large": {
+   "value": 4.317,
+   "unit": "ns"
+  },
+  "round_cast.truncate.i64_to_f32.small": {
+   "value": 1.301,
+   "unit": "ns"
+  },
+  "round_cast.truncate.i64_to_f64.large": {
+   "value": 4.256,
+   "unit": "ns"
+  },
+  "round_cast.truncate.i64_to_f64.small": {
+   "value": 0.7876,
+   "unit": "ns"
+  },
+  "round_cast.truncate.u32_to_f32.large": {
+   "value": 0.2778,
+   "unit": "ns"
+  },
+  "round_cast.truncate.u32_to_f32.small": {
+   "value": 0.1884,
+   "unit": "ns"
+  },
+  "round_cast.truncate.u64_to_f32.large": {
+   "value": 4.379,
+   "unit": "ns"
+  },
+  "round_cast.truncate.u64_to_f32.small": {
+   "value": 0.8326,
+   "unit": "ns"
+  },
+  "round_cast.truncate.u64_to_f64.large": {
+   "value": 4.42,
+   "unit": "ns"
+  },
+  "round_cast.truncate.u64_to_f64.small": {
+   "value": 0.8209,
+   "unit": "ns"
+  },
+  "round_cast.up.i32_to_f32.large": {
+   "value": 4.327,
+   "unit": "ns"
+  },
+  "round_cast.up.i32_to_f32.small": {
+   "value": 0.9474,
+   "unit": "ns"
+  },
+  "round_cast.up.i64_to_f32.large": {
+   "value": 3.081,
+   "unit": "ns"
+  },
+  "round_cast.up.i64_to_f32.small": {
+   "value": 0.7879,
+   "unit": "ns"
+  },
+  "round_cast.up.i64_to_f64.large": {
+   "value": 2.067,
+   "unit": "ns"
+  },
+  "round_cast.up.i64_to_f64.small": {
+   "value": 0.8576,
+   "unit": "ns"
+  },
+  "round_cast.up.u32_to_f32.large": {
+   "value": 1.671,
+   "unit": "ns"
+  },
+  "round_cast.up.u32_to_f32.small": {
+   "value": 0.6162,
+   "unit": "ns"
+  },
+  "round_cast.up.u64_to_f32.large": {
+   "value": 6.531,
+   "unit": "ns"
+  },
+  "round_cast.up.u64_to_f32.small": {
+   "value": 5.947,
+   "unit": "ns"
+  },
+  "round_cast.up.u64_to_f64.large": {
+   "value": 6.652,
+   "unit": "ns"
+  },
+  "round_cast.up.u64_to_f64.small": {
+   "value": 5.099,
+   "unit": "ns"
+  }
+ }
+}

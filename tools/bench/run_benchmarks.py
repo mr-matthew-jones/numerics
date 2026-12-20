@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Copyright (c) 2025-2026 Matthew Jones
+"""Run the benchmarks, save the results as named metrics, and write the results tables.
+
+    python3 tools/bench/run_benchmarks.py                    # build in build/bench, run all
+    python3 tools/bench/run_benchmarks.py --benchmark_filter='\\.small$'   # rerun some
+    python3 tools/bench/run_benchmarks.py --tables-only      # rewrite RESULTS.md from metrics.json
+
+or, from a CMake build configured with -DMMJ_BUILD_BENCHMARKS=ON,
+cmake --build <dir> --target benchmarks.
+
+The benchmarks are Google Benchmark programs (benchmarks/gbench.hpp gives the conventions); each
+writes JSON with --benchmark_out, which gbench_json.py turns into named metrics. Arguments that
+start with --benchmark_ are passed to every benchmark program run, so a --benchmark_filter run
+replaces only the metrics it measured.
+
+Writes benchmarks/results/metrics.json (every metric, with a note of where and when it was
+measured) and benchmarks/results/RESULTS.md (the same numbers as tables). Benchmarks that are
+not rerun keep their earlier results.
+"""
+import argparse
+import datetime
+import json
+import os
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+import gbench_json  # noqa: E402
+
+RESULTS = os.path.join(ROOT, 'benchmarks', 'results')
+METRICS = os.path.join(RESULTS, 'metrics.json')
+TABLES = os.path.join(RESULTS, 'RESULTS.md')
+
+# Each benchmark, the executable it runs, and the metric names it owns (replaced on a rerun).
+BENCHES = {
+    'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'fixed_point.'))),
+}
+DEFAULT = ['round_cast']
+
+
+def sh(cmd, **kw):
+    print('+', ' '.join(cmd), flush=True)
+    return subprocess.run(cmd, check=True, **kw)
+
+
+def machine():
+    cpu = platform.processor() or platform.machine()
+    try:
+        with open('/proc/cpuinfo') as f:
+            m = re.search(r'^model name\s*:\s*(.+)$', f.read(), re.M)
+            if m:
+                cpu = re.sub(r'\s+', ' ', m.group(1)).replace('(R)', '').replace('(TM)', '')
+    except OSError:
+        pass
+    return f'{os.cpu_count()} logical CPUs, {cpu.strip()}'
+
+
+def compiler(build_dir):
+    cache = os.path.join(build_dir, 'CMakeCache.txt')
+    for up in ('..', os.path.join('..', '..')):
+        if not os.path.exists(cache):
+            cache = os.path.join(build_dir, up, 'CMakeCache.txt')
+    cxx = 'c++'
+    if os.path.exists(cache):
+        with open(cache) as f:
+            m = re.search(r'^CMAKE_CXX_COMPILER:\w+=(.+)$', f.read(), re.M)
+            if m:
+                cxx = m.group(1)
+    try:
+        text = subprocess.run([cxx, '--version'], capture_output=True, text=True).stdout
+    except OSError:
+        return os.path.basename(cxx)
+    first = (text.splitlines() or [''])[0]
+    m = re.search(r'version (\d+\.\d+)', first)
+    if 'clang' in first.lower() and m:
+        return ('Apple Clang ' if 'Apple' in first else 'Clang ') + m.group(1)
+    m = re.search(r'(\d+\.\d+)\.\d+\s*$', first)
+    if 'Free Software Foundation' in text and m:
+        return 'GCC ' + m.group(1)
+    m = re.search(r'Version (\d+\.\d+)', text)
+    if 'Microsoft' in text and m:
+        return 'MSVC ' + m.group(1)
+    return first.strip() or os.path.basename(cxx)
+
+
+def configure_and_build(build_dir, targets):
+    sh(['cmake', '-S', ROOT, '-B', build_dir, '-DCMAKE_BUILD_TYPE=Release',
+        '-DMMJ_BUILD_BENCHMARKS=ON', '-DBUILD_TESTING=OFF'])
+    sh(['cmake', '--build', build_dir, '--target', *targets, '-j', str(os.cpu_count() or 2)])
+
+
+def run_gbench(exe, bench_args):
+    """Run a Google Benchmark program; return its metric records."""
+    with tempfile.NamedTemporaryFile('r', suffix='.json', delete=False) as f:
+        path = f.name
+    try:
+        sh([exe, f'--benchmark_out={path}', '--benchmark_out_format=json', *bench_args])
+        return gbench_json.records(gbench_json.load(path))
+    finally:
+        os.unlink(path)
+
+
+# ---- RESULTS.md ------------------------------------------------------------------------------
+
+ROUND_VARIANTS = [
+    ('cast', '`static_cast` (nearest)'),
+    ('down', '`round_down`'),
+    ('up', '`round_up`'),
+    ('truncate', '`round_truncate`'),
+    ('fenv_batch_down', '`fesetround` once per batch, down'),
+    ('fenv_batch_up', '`fesetround` once per batch, up'),
+    ('fenv_each_down', '`fesetround` per element, down'),
+    ('fenv_each_up', '`fesetround` per element, up'),
+]
+ROUND_PAIRS = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64']
+FIXED_VARIANTS = [
+    ('multiply.nearest', '`static_cast` × 2<sup>-N</sup> (can give 1.0)'),
+    ('unit.down', '`fixed_point_cast`, unit, down'),
+    ('unit.nearest', '`fixed_point_cast`, unit, nearest'),
+    ('split.nearest', '`fixed_point_cast`, split, nearest'),
+]
+FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64']
+SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memory')]
+
+
+def _cell(metrics, key):
+    m = metrics.get(key)
+    if not m:
+        return '–'
+    return f"{m['value']:.2f} {m['unit']}"
+
+
+def _table(metrics, prefix, variants, pairs, size):
+    head = '| Variant | ' + ' | '.join(f'`{p.replace("_to_", " → ")}`' for p in pairs) + ' |'
+    rule = '|---|' + '---:|' * len(pairs)
+    rows = [head, rule]
+    for key, label in variants:
+        cells = [_cell(metrics, f'{prefix}.{key}.{p}.{size}') for p in pairs]
+        rows.append(f'| {label} | ' + ' | '.join(cells) + ' |')
+    return '\n'.join(rows)
+
+
+def write_tables(data):
+    meta = data['meta'].get('round_cast', {})
+    m = data['metrics']
+    out = ['# Benchmark results', '',
+           '<!-- Generated by tools/bench/run_benchmarks.py from metrics.json: do not edit. -->', '',
+           f"Measured {meta.get('date', '?')} with {meta.get('compiler', '?')} on "
+           f"{meta.get('machine', '?')}. Time per element converted, best of 5 repetitions; "
+           'lower is better. Inputs are uniformly random over the whole integer type, so almost '
+           'every conversion needs rounding. See benchmarks/README.md for what each variant does.', '']
+    for size, desc in SIZES:
+        out += [f'## round_cast, {size} ({desc})', '',
+                _table(m, 'round_cast', ROUND_VARIANTS, ROUND_PAIRS, size), '']
+    for size, desc in SIZES:
+        out += [f'## fixed_point_cast, {size} ({desc})', '',
+                _table(m, 'fixed_point', FIXED_VARIANTS, FIXED_PAIRS, size), '']
+    with open(TABLES, 'w') as f:
+        f.write('\n'.join(out))
+    print(f'> {os.path.relpath(TABLES, ROOT)}')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    ap.add_argument('--only', action='append', choices=sorted(BENCHES), help='run only these benchmarks')
+    ap.add_argument('--build-dir', default=os.path.join(ROOT, 'build', 'bench'))
+    ap.add_argument('--binaries', help='use executables already built in this folder; build nothing')
+    ap.add_argument('--tables-only', action='store_true', help='only rewrite RESULTS.md from metrics.json')
+    args, bench_args = ap.parse_known_args()
+    unknown = [a for a in bench_args if not a.startswith('--benchmark_')]
+    if unknown:
+        ap.error(f'unrecognized arguments: {" ".join(unknown)}')
+
+    data = {'meta': {}, 'metrics': {}}
+    if os.path.exists(METRICS):
+        with open(METRICS) as f:
+            data = json.load(f)
+
+    if not args.tables_only:
+        wanted = list(args.only or DEFAULT)
+        bindir = args.binaries
+        if not bindir:
+            configure_and_build(args.build_dir, [BENCHES[b][0] for b in wanted])
+            bindir = os.path.join(args.build_dir, 'benchmarks')
+        when = {'date': datetime.date.today().strftime('%-d %b %Y'),
+                'compiler': compiler(bindir),
+                'machine': machine()}
+        for name in wanted:
+            exe = os.path.join(bindir, BENCHES[name][0])
+            if not os.path.exists(exe) and os.path.exists(exe + '.exe'):
+                exe += '.exe'
+            if not os.path.exists(exe):
+                print(f'{exe} not found; keeping the earlier {name} results')
+                continue
+            results = run_gbench(exe, bench_args)
+            owns = BENCHES[name][1]
+            if bench_args:  # e.g. a filter: replace only what was measured
+                rerun = {r['id'] for r in results}
+                data['metrics'] = {k: v for k, v in data['metrics'].items() if k not in rerun}
+            else:
+                data['metrics'] = {k: v for k, v in data['metrics'].items() if not owns(k)}
+            for r in results:
+                data['metrics'][r['id']] = {'value': r['value'], 'unit': r['unit']}
+            data['meta'][name] = when
+        data['metrics'] = dict(sorted(data['metrics'].items()))
+        os.makedirs(RESULTS, exist_ok=True)
+        with open(METRICS, 'w') as f:
+            json.dump(data, f, indent=1, ensure_ascii=False)
+            f.write('\n')
+        print(f'{len(data["metrics"])} metrics in {os.path.relpath(METRICS, ROOT)}')
+
+    write_tables(data)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
