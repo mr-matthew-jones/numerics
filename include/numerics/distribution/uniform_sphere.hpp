@@ -2,6 +2,8 @@
 // Created by Matthew Jones on 06/09/2026.
 //
 
+/// @file
+/// @brief Uniform sphere sampling: sin θ for z = 1 − 2u.
 #pragma once
 
 #include "numerics/round_cast.hpp"
@@ -14,9 +16,25 @@ inline float sqr(float x) { return x * x; }
 inline double sqr(double x) { return x * x; }
 } // namespace detail
 
+/// @brief The distance from the axis, sin θ = √(1 − z²), for a uniform point on the sphere with z = 1 − 2u.
+///
+/// Both poles are sensitive, so the textbook formula does worst here. The `improved` version
+/// uses 1 − z² = 4u(1 − u) in the split representation; the `accurate` version computes
+/// 1 − z² exactly in 64-bit integers.
+///
+/// Every version is a fixed function of its one input and draws no extra random bits, so
+/// stratified and low-discrepancy sample sets keep their structure.
+///
+/// @see [Accuracy and timing results](results.html#uniform_sphere)
 class uniform_sphere
 {
 public:
+    /// @brief z = 1 − 2u, √(1 − z²) in `float`.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return sin θ in [0, 1].
+    ///
+    /// Loses precision at both poles. Measured maximum error about 1.2 × 10⁸ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float>(x);
@@ -25,6 +43,12 @@ public:
         return sin;
     }
 
+    /// @brief Split s, a = |s|, 2 √(a (1 − a)).
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return sin θ in [0, 1].
+    ///
+    /// Measured over all 2³² inputs: maximum error under 3 ulp against `reference`. Symmetric about the equator.
     static float improved(uint32_t x)
     {
         auto s = fixed_point_cast<float, fixed_range::split>(x);
@@ -33,6 +57,12 @@ public:
         return sin;
     }
 
+    /// @brief √((2⁶² − (x − 2³¹)²) · 2⁻⁶²), with the product exact in 64-bit integers.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return sin θ in [0, 1].
+    ///
+    /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
         auto i = int32_t(x - 0x80000000);
@@ -45,6 +75,12 @@ public:
         return t;
     }
 
+    /// @brief The same formula in `double`, rounded once to `float`.
+    ///
+    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    ///
+    /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
+    /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double>(x);

@@ -2,6 +2,8 @@
 // Created by Matthew Jones on 06/09/2026.
 //
 
+/// @file
+/// @brief Scale factors for the Marsaglia polar method for normal variates.
 #pragma once
 
 #include "numerics/round_cast.hpp"
@@ -9,19 +11,37 @@
 
 namespace mmj::numerics::distribution {
 
-// Normal Distribution Polar Method via Marsaglia-Bray
-//
-// This class returns the radius scale factor to map from
-// a point in the unit disc to a normal distribution in the plane.
+/// @brief The Marsaglia–Bray polar method scale factor √(−2 ln s / s).
+///
+/// A point p of the unit disc with squared radius s = u, times this factor, gives two independent
+/// standard normal variates. The caller supplies the disc point. The centre of the disc maps to
+/// infinity and the rim to the mode, so precision near the mode needs ln s for s → 1.
+///
+/// Every version is a fixed function of its one input and draws no extra random bits, so
+/// stratified and low-discrepancy sample sets keep their structure.
+///
+/// @see [Accuracy and timing results](results.html#normal_polar)
 class normal_polar
 {
 public:
+    /// @brief √(−2 ln u / u), with u rounded to `float` and the logarithm in `double`.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return The scale factor; it grows without limit as u → 0.
+    ///
+    /// Loses precision near the mode (u → 1). The accuracy test covers only u ≥ 15/16, where its maximum error is about 1.7 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 
+    /// @brief Split representation s: ln s for s ≥ 0, log1p(s) for s < 0.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return The scale factor; it grows without limit as u → 0.
+    ///
+    /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
         auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
@@ -32,6 +52,12 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log1p(s) / u));
     }
 
+    /// @brief The same formula in `double`, rounded once to `float`.
+    ///
+    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    ///
+    /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
+    /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);
@@ -39,27 +65,38 @@ public:
     }
 };
 
-// Normal Distribution Polar Method via Modified Marsaglia-Bray
-//
-// This is a modified version that reverses the mapping so that the
-// origin is unchanged and the unit circle is mapped to infinite. This preserves
-// low-discrepancy or blue noise structure over most of the probability distribution,
-// particularly near the origin.
-//
-// https://observablehq.com/d/477023cce85ca3ee
-//
-// This class returns the radius scale factor to map from
-// a point in the unit disc to the corresponding point
-// in the normal distribution in the plane.
+/// @brief A reversed polar method scale factor √(−2 ln(1 − s) / s).
+///
+/// Since 1 − s is also uniform the output is still normal, but the origin stays at the origin and
+/// the rim maps to infinity. Low-discrepancy or blue-noise structure in the disc therefore carries
+/// over to most of the distribution, especially near the mode.
+/// See https://observablehq.com/d/477023cce85ca3ee for background.
+///
+/// Every version is a fixed function of its one input and draws no extra random bits, so
+/// stratified and low-discrepancy sample sets keep their structure.
+///
+/// @see [Accuracy and timing results](results.html#normal_polar_modified)
 class normal_polar_modified
 {
 public:
+    /// @brief √(−2 ln(1 − u) / u), with u and 1 − u in `float` and the logarithm in `double`.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return The scale factor, at least √2.
+    ///
+    /// Loses precision near the mode (u → 0) and cuts off the tail (u → 1). The accuracy test covers only u < ½, where its maximum error is about 1.2 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0f - u) / u));
     }
 
+    /// @brief Split representation s: log1p(−s) for s ≥ 0, ln(−s) for s < 0.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return The scale factor, at least √2.
+    ///
+    /// Measured over every input except x = 0: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
         auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
@@ -70,6 +107,12 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log(-s) / u));
     }
 
+    /// @brief The same formula in `double`, rounded once to `float`.
+    ///
+    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    ///
+    /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
+    /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);

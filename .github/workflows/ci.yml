@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-# Runs on every pull request and push to main, kept small to save CI minutes: one job, Clang 18 at
+# Runs on every pull request and push to main, kept small to save CI minutes: one test job, Clang 18 at
 # C++20, building every test with warnings as errors and running the fast (unit) tests twice, in
 # Release and in Debug under ASan/UBSan. The long accuracy sweeps are in accuracy.yml, run on demand.
-# GCC, MSVC and clang-cl can be added back as a matrix here once CI minutes allow.
+# GCC, MSVC and clang-cl can be added back as a matrix here once CI minutes allow. A second job
+# builds the Doxygen API reference, with warnings as errors, and keeps the HTML as an artifact.
 name: CI
 on:
   push:
@@ -39,3 +40,21 @@ jobs:
         run: ctest --test-dir build-asan --output-on-failure -j 4 -LE accuracy
       - name: Docs up to date (docs/index.html matches its data and the headers)
         run: python3 tools/docs/build_docs.py --check
+
+  docs:
+    name: API reference (Doxygen)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen ninja-build
+      - name: Configure
+        run: cmake -S . -B build-docs -G Ninja -DMMJ_BUILD_DOCS=ON -DBUILD_TESTING=OFF
+      - name: Build (Doxygen warnings are errors)
+        run: cmake --build build-docs --target docs
+      - name: Upload the HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-reference
+          path: build-docs/docs/html
+          retention-days: 14

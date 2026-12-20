@@ -2,22 +2,50 @@
 // Created by Matthew Jones on 06/09/2026.
 //
 
+/// @file
+/// @brief Cosine-weighted hemisphere sampling: cos θ = √(1 − u).
 #pragma once
 
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
+/// @brief Transforms from one uniform sample to the value a sampler needs.
+///
+/// Each class has static `standard`, sometimes `improved`, `accurate` and `reference` functions.
+/// Use `accurate`. See [the results page](results.html#distributions) for timings and accuracy.
 namespace mmj::numerics::distribution {
 
+/// @brief The cosine of the polar angle for a cosine-weighted direction on the hemisphere.
+///
+/// Malley's method: with u uniform, z = cos θ = √(1 − u) and the distance from the axis is √u.
+/// Forming 1 − u in `float` loses precision near u → 1, the rim of the hemisphere, where many
+/// inputs collapse onto a few outputs. The `accurate` version takes the complement in integers.
+///
+/// Every version is a fixed function of its one input and draws no extra random bits, so
+/// stratified and low-discrepancy sample sets keep their structure.
+///
+/// @see [Accuracy and timing results](results.html#cosine_hemisphere)
 class cosine_hemisphere
 {
 public:
+    /// @brief √(1 − u) with u rounded down to `float`: the textbook formula.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return cos θ in (0, 1]: rounding u down keeps 1 − u above 0.
+    ///
+    /// Directions near the rim (u → 1) collapse onto a few values. Measured maximum error about 1.2 × 10⁸ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float>(x);
         return std::sqrt(1.0f - u);
     }
 
+    /// @brief √u′ where u′ reads the bitwise complement `~x` as fixed point.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return cos θ in [0, 1), one input grid step (2⁻³²) from √(1 − u).
+    ///
+    /// Keeps resolution at the rim. Measured maximum error about 3.5 × 10⁶ ulp, from the grid offset near u → 0.
     static float improved(uint32_t x)
     {
         uint32_t xc = ~x;
@@ -25,6 +53,12 @@ public:
         return std::sqrt(uc);
     }
 
+    /// @brief √((2³² − x) · 2⁻³²): the complement is exact, then rounded to `float` once.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return cos θ in (0, 1].
+    ///
+    /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
         uint64_t xc = (1ull << 32) - x;
@@ -32,6 +66,12 @@ public:
         return std::sqrt(uc);
     }
 
+    /// @brief The same formula in `double`, rounded once to `float`.
+    ///
+    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    ///
+    /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
+    /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double>(x);

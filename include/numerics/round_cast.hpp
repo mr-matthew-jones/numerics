@@ -67,6 +67,8 @@
 //    Float round_cast(Int input);
 //
 // ═════════════════════════════════════════════════════════════════════════════
+/// @file
+/// @brief `round_cast`: integer to floating point with a chosen rounding direction.
 #pragma once
 
 #include <bit>
@@ -76,6 +78,7 @@
 #include <limits>
 #include <type_traits>
 
+/// @brief Directed-rounding casts, fixed-point casts and accurate distribution sampling.
 namespace mmj::numerics {
 
 // Implementation details: type traits and concepts used to select overloads.
@@ -248,6 +251,11 @@ concept has_wider_type =
 
 /// Round Down | Int -> Float | Exact
 /// Converts `input` to `Float` exactly (no rounding needed).
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Int The integer type.
+/// @param input The value to convert.
+/// @return `input` rounded towards negative infinity, as `Float`.
 template<detail::supported_float Float, detail::supported_int Int>
    requires detail::exact_conversion<Int, Float>
 Float round_down(Int input) {
@@ -266,6 +274,11 @@ Float round_down(Int input) {
 
 /// Round Down | Signed -> Float | Inexact
 /// Converts `input` to `Float`, rounding toward negative infinity.
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Int The integer type.
+/// @param input The value to convert.
+/// @return `input` rounded towards negative infinity, as `Float`.
 template<detail::supported_float Float, detail::supported_signed_int Int>
    requires detail::narrowing_conversion<Int, Float>
 Float round_down(Int input) {
@@ -284,6 +297,11 @@ Float round_down(Int input) {
 
 /// Round Up | Int -> Float | Exact
 /// Converts `input` to `Float` exactly (no rounding needed).
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Int The integer type.
+/// @param input The value to convert.
+/// @return `input` rounded towards positive infinity, as `Float`.
 template<detail::supported_float Float, detail::supported_int Int>
    requires detail::exact_conversion<Int, Float>
 Float round_up(Int input) {
@@ -333,6 +351,11 @@ Float round_up(Int input) {
 
 /// Round Up | Signed -> Float | Inexact | Has wider type
 /// Converts `input` to `Float`, rounding toward positive infinity.
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Int The integer type.
+/// @param input The value to convert.
+/// @return `input` rounded towards positive infinity, as `Float`.
 template<detail::supported_float Float, detail::supported_signed_int Int>
    requires detail::narrowing_conversion<Int, Float> && detail::has_wider_type<Int>
 Float round_up(Int input) {
@@ -351,6 +374,11 @@ Float round_up(Int input) {
 /// `int64_t` has no portable wider type; `INT64_MIN` is handled as a
 /// special case since it is an exact power of 2, representable in any
 /// binary float.
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Int The integer type.
+/// @param input The value to convert.
+/// @return `input` rounded towards positive infinity, as `Float`.
 template<detail::supported_float Float, detail::supported_signed_int Int>
    requires detail::narrowing_conversion<Int, Float> && (!detail::has_wider_type<Int>)
 Float round_up(Int input) {
@@ -373,6 +401,11 @@ Float round_up(Int input) {
 /// Round Truncate | Unsigned -> Float
 /// Converts `input` to `Float`, truncating toward zero. For unsigned types
 /// this is identical to rounding toward negative infinity.
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Int The integer type.
+/// @param input The value to convert.
+/// @return `input` rounded towards zero, as `Float`.
 template<detail::supported_float Float, detail::supported_unsigned_int Int>
 Float round_truncate(Int input) {
    return round_down<Float>(input);
@@ -400,6 +433,11 @@ Float round_truncate(Int input) {
 /// `static_assert` below only confirms the platform's floating-point
 /// *arithmetic* rounds to nearest; it is a best-effort sanity check, not a
 /// guarantee about conversion tie-breaking.
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Int The integer type.
+/// @param input The value to convert.
+/// @return `input` rounded to nearest, as `Float`.
 template<detail::supported_float Float, detail::supported_int Int>
 Float round_nearest(Int input) {
    static_assert(std::numeric_limits<Float>::round_style == std::round_to_nearest,
@@ -411,14 +449,37 @@ Float round_nearest(Int input) {
 // round_cast — single entry point
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Rounding direction for `round_cast`.
-enum class round_direction { down, up, nearest, truncate };
+/// @brief Rounding direction for `round_cast`.
+enum class round_direction {
+    /// Towards negative infinity: the largest float not above the input.
+    down,
+    /// Towards positive infinity: the smallest float not below the input.
+    up,
+    /// To nearest, using the platform's conversion (ties are implementation-defined).
+    nearest,
+    /// Towards zero.
+    truncate
+};
 
-/// Round Cast | Int -> Float | Down, Up, Nearest, or Truncate
-/// Converts `input` to `Float`, rounding toward negative infinity, positive
-/// infinity, nearest (ties undefined), or zero per `Direction`. Single
-/// entry point forwarding to `round_down`/`round_up`/`round_nearest`/
-/// `round_truncate`.
+/// @brief Converts an integer to `Float`, rounding in the direction `Direction`.
+///
+/// Works on the integer bits, so it neither reads nor changes the floating-point environment
+/// and is safe among code that relies on round to nearest. Forwards to `round_down`,
+/// `round_up`, `round_nearest` or `round_truncate`.
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Direction The rounding direction.
+/// @tparam Int Any standard integer type, signed or unsigned.
+/// @param input The value to convert.
+/// @return `input` rounded to `Float` in the direction `Direction`.
+///
+/// @code
+/// std::uint64_t n = 0x1234'5678'9abc'def1;
+/// float lo = round_cast<float, round_direction::down>(n);   // largest float <= n
+/// float hi = round_cast<float, round_direction::up>(n);     // smallest float >= n
+/// @endcode
+///
+/// @see [Timings](results.html#round-cast)
 template<detail::supported_float Float, round_direction Direction, detail::supported_int Int>
 Float round_cast(Int input) {
    if constexpr (Direction == round_direction::down) {

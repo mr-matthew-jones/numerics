@@ -1,0 +1,37 @@
+# Numerics {#mainpage}
+
+Header-only C++20, namespace `mmj::numerics`, depending only on the standard library.
+
+- **round_cast** (`numerics/round_cast.hpp`): integer to `float` or `double`, rounding down, up,
+  to nearest or towards zero, by working on the integer bits. It neither reads nor changes the
+  floating-point environment, and it costs about the same as a `static_cast`.
+- **fixed_point_cast** (`numerics/fixed_point.hpp`): an unsigned fixed-point sample to a float in
+  [0, 1), [−1, 1) or [−½, ½), with one rounding, so the unit range never returns 1.0.
+- **Distributions** (`numerics/distribution/*.hpp`, namespace `mmj::numerics::distribution`):
+  one uniform sample to the value a sampler needs, such as cos θ for a cosine-weighted hemisphere
+  or an exponential variate. Each class has a `standard`, sometimes an `improved`, and an
+  `accurate` version, measured against a `double` `reference` over every input.
+
+The distribution functions are designed for stratified and low-discrepancy input. Each output is
+a fixed function of its one input, with no extra random bits.
+
+## Results
+
+[Accuracy and timing results](results.html) is an interactive page with the timings of every
+function and the full statistics of every accuracy sweep: mean, RMS and maximum ulp error,
+exactness, entropy, infinities and NaNs. Each class's documentation links to its own section.
+
+## Example
+
+```cpp
+#include "numerics/round_cast.hpp"
+#include "numerics/distribution/exponential.hpp"
+using namespace mmj::numerics;
+
+std::uint64_t n = 0x1234'5678'9abc'def1;
+float lo = round_down<float>(n);   // largest float <= n
+float hi = round_up<float>(n);     // smallest float >= n
+
+std::uint32_t bits = 0x8000'0000;  // one stratified sample
+float x = distribution::exponential::accurate(bits);
+```

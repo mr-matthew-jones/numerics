@@ -127,7 +127,7 @@ else runs in between. <code>round_cast</code> needs neither.</p></div>
 <div class="crumb">Numerics &rsaquo; mmj::numerics &rsaquo; fixed_point_cast</div>
 <h1>fixed_point_cast</h1>
 <p><code>fixed_point_cast&lt;Float, fixed_range, round_direction&gt;(integer)</code> reads an unsigned integer as a fixed-point
-fraction. <code>fixed_range::unit</code> maps to [0, 1), <code>full</code> to [0, 1], <code>half</code> to [0, ½) and
+fraction. <code>fixed_range::unit</code> maps to [0, 1), <code>full</code> to [−1, 1), <code>half</code> to [−½, ½) by translation, and
 <code>split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
 after a <code>static_cast</code> can round up to exactly 1.0; rounding down cannot.</p>
 <h2>Performance</h2>
@@ -732,16 +732,17 @@ const END_COLOURS = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 
 // entropy of the correctly rounded outputs: what float allows there.
 function endsTable(cls, vs) {
   const ks = [16, 20, 24];
+  const tailKs = [...ks].reverse();   // widest windows in the middle, so the table mirrors [0, 1)
   const t = el('table', {class: 'num'});
   t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Variant'),
-    ...ks.map((k) => el('th', {html: `First 2<sup>${k}</sup>`})), ...ks.map((k) => el('th', {html: `Last 2<sup>${k}</sup>`})))));
+    ...ks.map((k) => el('th', {html: `First 2<sup>${k}</sup>`})), ...tailKs.map((k) => el('th', {html: `Last 2<sup>${k}</sup>`})))));
   const tb = el('tbody');
   const cols = ks.map(() => []).concat(ks.map(() => []));
   const get = (v, end, k) => acc(cls, v)?.ends?.[end]?.find((w) => w.k === k);
   const refOf = (end, k) => { for (const v of VARIANTS) { const w = get(v, end, k); if (w) return w; } return null; };
   for (const v of [...vs.filter((v) => v !== 'reference'), 'reference']) {
     const tr = el('tr', {}, el('td', {class: 'fn'}, v));
-    ['head', 'tail'].forEach((end, e) => ks.forEach((k, i) => {
+    ['head', 'tail'].forEach((end, e) => (e ? tailKs : ks).forEach((k, i) => {
       const w = v === 'reference' ? refOf(end, k) : get(v, end, k);
       const x = w ? (v === 'reference' ? w.ref_entropy_bits : w.entropy_bits) : null;
       const td = el('td', {}, x == null ? '–' : x.toFixed(2));
@@ -865,6 +866,13 @@ seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
 drawRound('small');
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
 drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, 'small');
+
+// ---- link to the API reference, when this page ships beside it as results.html ----
+if (location.pathname.endsWith('/results.html')) {
+  const a = document.createElement('a');
+  a.href = 'index.html'; a.textContent = 'API reference';
+  document.getElementById('nav').append(a);
+}
 
 // ---- routing and copy buttons ----
 {

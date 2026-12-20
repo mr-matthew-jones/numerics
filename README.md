@@ -70,6 +70,11 @@ function: mean, RMS and maximum ulp error, exactness, infinities and NaNs. It is
 `tools/docs/build_docs.py` from `benchmarks/results/metrics.json` and `docs/data/accuracy.json`; see
 its "How measured" tab for how to rebuild them.
 
+The API reference is built with Doxygen and the doxygen-awesome-css theme, with the results page
+beside it: configure with `-DMMJ_BUILD_DOCS=ON` and build the `docs` target, which writes
+`<build>/docs/html/index.html`. Comments in the headers use only Javadoc-style commands and
+Markdown, so MrDocs can read them too.
+
 ## Licence
 
 Apache License v2.0 with LLVM Exceptions. See [LICENSE.txt](LICENSE.txt).

@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Doxygen configuration for the API reference, configured by CMake (target `docs`, option
+# MMJ_BUILD_DOCS). Comments in the headers use only Javadoc-style commands (@brief, @param,
+# @tparam, @return, @code, @see) and Markdown, which MrDocs also reads.
+PROJECT_NAME           = "Numerics"
+PROJECT_BRIEF          = "Directed-rounding casts, fixed-point casts and accurate distribution sampling"
+PROJECT_NUMBER         = "@PROJECT_VERSION@"
+OUTPUT_DIRECTORY       = "@MMJ_DOCS_OUT@"
+INPUT                  = "@PROJECT_SOURCE_DIR@/docs/api/mainpage.md" \
+                         "@PROJECT_SOURCE_DIR@/docs/api/results.md" \
+                         "@PROJECT_SOURCE_DIR@/include/numerics"
+RECURSIVE              = YES
+FILE_PATTERNS          = *.hpp *.md
+STRIP_FROM_PATH        = "@PROJECT_SOURCE_DIR@/include"
+STRIP_FROM_INC_PATH    = "@PROJECT_SOURCE_DIR@/include"
+USE_MDFILE_AS_MAINPAGE = "@PROJECT_SOURCE_DIR@/docs/api/mainpage.md"
+EXCLUDE_SYMBOLS        = detail detail::* *::detail *::detail::*
+EXTRACT_ALL            = NO
+HIDE_UNDOC_MEMBERS     = YES
+HIDE_UNDOC_CLASSES     = YES
+JAVADOC_AUTOBRIEF      = NO
+MARKDOWN_SUPPORT       = YES
+BUILTIN_STL_SUPPORT    = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+QUIET                  = YES
+GENERATE_LATEX         = NO
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+FULL_SIDEBAR           = NO
+HTML_COLORSTYLE        = LIGHT
+HTML_EXTRA_STYLESHEET  = "@MMJ_DOXYGEN_AWESOME@/doxygen-awesome.css" \
+                         "@MMJ_DOXYGEN_AWESOME@/doxygen-awesome-sidebar-only.css"
+# The interactive results page (docs/index.html), copied in as results.html.
+HTML_EXTRA_FILES       = "@MMJ_DOCS_RESULTS@"
+SOURCE_BROWSER         = NO
+HAVE_DOT               = NO
