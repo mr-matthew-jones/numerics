@@ -390,7 +390,7 @@ function octaveChart(cls, vs) {
     series.push({v, pts});
   }
   if (!series.length) return null;
-  const W = 760, H = 300, L = 52, R = 16, T = 28, B = 56, mid = (L + W - R) / 2, gap = 14;
+  const W = 760, H = 300, L = 52, R = 30, T = 28, B = 56, mid = (L + W - R) / 2, gap = 14;
   const maxJ = 24;
   const X = (end, j) => end === 'head' ? mid - gap - (mid - gap - L) * (j - 1) / (maxJ - 1)
                                          : mid + gap + (W - R - mid - gap) * (j - 1) / (maxJ - 1);
