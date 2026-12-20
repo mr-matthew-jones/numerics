@@ -7,7 +7,7 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj; // TODO: remove
+using namespace mmj::numerics; // TODO: remove
 
 class CosineHemisphere
 {

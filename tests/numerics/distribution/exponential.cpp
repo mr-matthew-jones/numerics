@@ -6,7 +6,7 @@
 #include "numerics/fixed_point.hpp"
 #include "numerics/distribution/exponential.hpp"
 
-using namespace mmj;
+using namespace mmj::numerics;
 
 TEST(Exponential, Standard)
 {

@@ -7,7 +7,7 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj; // TODO: remove
+using namespace mmj::numerics; // TODO: remove
 
 inline float sqr(float x) { return x * x; }
 inline double sqr(double x) { return x * x; }
@@ -25,7 +25,7 @@ public:
 
     static float improved(uint32_t x)
     {
-        auto s = fixed_point_cast<float, range::split>(x);
+        auto s = fixed_point_cast<float, fixed_range::split>(x);
         auto a = std::abs(s);
         float sin = 2.0f * std::sqrt(a * (1.0f - a));
         return sin;

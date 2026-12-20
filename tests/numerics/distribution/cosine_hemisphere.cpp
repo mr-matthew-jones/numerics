@@ -6,7 +6,7 @@
 #include "numerics/fixed_point.hpp"
 #include "numerics/distribution/cosine_hemisphere.hpp"
 
-using namespace mmj;
+using namespace mmj::numerics;
 
 
 TEST(CosineHemisphere, Standard)

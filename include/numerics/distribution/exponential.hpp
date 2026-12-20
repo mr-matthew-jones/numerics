@@ -7,20 +7,20 @@
 #include "numerics/round_cast.hpp"
 #include "numerics/fixed_point.hpp"
 
-using namespace mmj; // TODO: remove
+using namespace mmj::numerics; // TODO: remove
 
 class Exponential
 {
 public:
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, range::unit, RoundDirection::Down>(x);
+        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::down>(x);
         return -std::log(1.0f - u);
     }
 
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, range::split, RoundDirection::Nearest>(x);
+        auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
         if (s >= 0.0)
             return -std::log1p(-s);
         else
@@ -29,7 +29,7 @@ public:
 
     static float reference(uint32_t x)
     {
-        auto u = fixed_point_cast<double, range::unit, RoundDirection::Nearest>(x);
+        auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);
         return static_cast<float>(-std::log(1.0 - u));
     }
 };

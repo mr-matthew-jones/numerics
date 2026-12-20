@@ -4,12 +4,11 @@
 #include <type_traits>
 #include "numerics/round_cast.hpp"
 
-namespace mmj
-{
+namespace mmj::numerics {
 
 
 // ============================================================================
-// fixed_point_cast<Float, Range, RoundDirectionMode>(Input)
+// fixed_point_cast<Float, Range, Rounding>(Input)
 //
 // Converts a fixed-point integer into a floating-point value in one of four ranges.
 // All four ranges represent the *same* underlying [0, 1) sample domain; they differ
@@ -17,10 +16,10 @@ namespace mmj
 // floating-point precision is concentrated. See "Fixed-Point to Float Range
 // Mappings" for the derivation and rationale of each.
 //
-//   range::unit  : [0, 1)        f' = f
-//   range::full  : [-1, 1)       f' = 2f - 1            (linear stretch)
-//   range::half  : [-0.5, 0.5)   f' = f - 0.5            (translate)
-//   range::split : [-0.5, 0.5)   f' = f < 0.5 ? f : f-1  (branch cut / wrap)
+//   fixed_range::unit  : [0, 1)        f' = f
+//   fixed_range::full  : [-1, 1)       f' = 2f - 1            (linear stretch)
+//   fixed_range::half  : [-0.5, 0.5)   f' = f - 0.5            (translate)
+//   fixed_range::split : [-0.5, 0.5)   f' = f < 0.5 ? f : f-1  (branch cut / wrap)
 //
 // down, nearest, up select the round mode mode used
 // when the source integer is converted to the float mantissa.
@@ -115,7 +114,7 @@ namespace mmj
 //                                                               branch cut
 //                                                       0         .5  -.5         0
 //                                                      ├──────────┤   ├──────────┤
-enum class range
+enum class fixed_range
 {
     unit,   // [0, 1)
     full,   // [-1, 1)
@@ -123,45 +122,49 @@ enum class range
     split,  // [-0.5, 0.5), phase-wrapped at 0.5
 };
 
+namespace detail {
+
 template <typename Float, typename UnsignedInteger>
-constexpr Float InversePowerOfTwo()
+constexpr Float inverse_power_of_two()
 {
     Float result = Float(1);
 
-    for (int i = 0; i < Digits<UnsignedInteger>; ++i)
+    for (int i = 0; i < detail::digits<UnsignedInteger>; ++i)
         result *= Float(0.5);
 
     return result;
 }
 
 template<typename Float, typename UnsignedInteger>
-struct ScaleFixed
+struct scale_fixed
 {
 static constexpr Float Value =
-    InversePowerOfTwo<Float, UnsignedInteger>();
+    inverse_power_of_two<Float, UnsignedInteger>();
 
-    // static constexpr Float Value = Float(std::exp2(-Digits<UnsignedInteger>));
+    // static constexpr Float Value = Float(std::exp2(-detail::digits<UnsignedInteger>));
 };
+
+} // namespace detail
 
 // ============================================================================
 // fixed_point_cast implementation, specialized per range
 // ============================================================================
 
-template<typename Float, range Range = range::unit, RoundDirection RoundDirectionMode = RoundDirection::Down, typename Input>
+template<typename Float, fixed_range Range = fixed_range::unit, round_direction Rounding = round_direction::down, typename Input>
 Float fixed_point_cast(Input value)
 {
     static_assert(std::is_unsigned<Input>::value,
         "fixed_point_cast: Input must be an unsigned fixed-point integer type "
         "(reinterpret to unsigned at the call site if starting from a signed source)");
 
-    using Scale = ScaleFixed<Float, Input>;
+    using Scale = detail::scale_fixed<Float, Input>;
 
-    if constexpr (Range == range::unit)
+    if constexpr (Range == fixed_range::unit)
     {
         // f' = f,  f in [0, 1). Boundary preserved: value 0 -> 0.0
-        return round_cast<Float, RoundDirectionMode>(value) * Scale::Value;
+        return round_cast<Float, Rounding>(value) * Scale::Value;
     }
-    else if constexpr (Range == range::full)
+    else if constexpr (Range == fixed_range::full)
     {
         // f' = 2f - 1, f' in [-1, 1). Subtract the midpoint in INTEGER space
         // (exact, wraps correctly via unsigned overflow) before converting to
@@ -170,20 +173,20 @@ Float fixed_point_cast(Input value)
         // cancelled by a float subtraction. This preserves full resolution
         // and entropy at the centre of the range.
         using SignedInput = std::make_signed_t<Input>;
-        value += Input(1) << (Digits<Input> - 1);
+        value += Input(1) << (detail::digits<Input> - 1);
         SignedInput inputSigned(value);
-        return round_cast<Float, RoundDirectionMode>(inputSigned) * (Scale::Value * 2);
+        return round_cast<Float, Rounding>(inputSigned) * (Scale::Value * 2);
     }
-    else if constexpr (Range == range::half)
+    else if constexpr (Range == fixed_range::half)
     {
         // f' = f - 0.5,  f' in [-0.5, 0.5). Pure translation: preserves
         // local neighbourhoods of the original [0,1) domain.
         using SignedInput = std::make_signed_t<Input>;
-        value += Input(1) << (Digits<Input> - 1);
+        value += Input(1) << (detail::digits<Input> - 1);
         SignedInput inputSigned(value);
-        return round_cast<Float, RoundDirectionMode>(inputSigned) * Scale::Value;
+        return round_cast<Float, Rounding>(inputSigned) * Scale::Value;
     }
-    else // Range == range::split
+    else // Range == fixed_range::split
     {
         // f' = f < 0.5 ? f : f - 1,  f' in [-0.5, 0.5). Branch-cut / wrap,
         // implemented via bit-reinterpret to signed so the split happens
@@ -192,8 +195,8 @@ Float fixed_point_cast(Input value)
         //   [2^31, 2^32) -> [-2^31, 0)     (wrapped, negative)
         using SignedInput = std::make_signed_t<Input>;
         auto signedValue = static_cast<SignedInput>(value);
-        return round_cast<Float, RoundDirectionMode>(signedValue) * Scale::Value;
+        return round_cast<Float, Rounding>(signedValue) * Scale::Value;
     }
 }
 
-}
+} // namespace mmj::numerics

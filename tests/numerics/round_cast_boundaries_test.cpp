@@ -10,14 +10,14 @@
 // Boundary tests for round_cast and fixed_point_cast, ported from the tests
 // of the earlier convert.hh API (uint_to_float_*, fixed_to_float_*).
 
-using namespace mmj;
+using namespace mmj::numerics;
 
 namespace {
 
 constexpr float oneMinusEpsilon = 0x1.fffffep-1f;
 
-float fixed_to_float_down(uint32_t x) { return fixed_point_cast<float, range::unit, RoundDirection::Down>(x); }
-float fixed_to_float_up(uint32_t x)   { return fixed_point_cast<float, range::unit, RoundDirection::Up>(x); }
+float fixed_to_float_down(uint32_t x) { return fixed_point_cast<float, fixed_range::unit, round_direction::down>(x); }
+float fixed_to_float_up(uint32_t x)   { return fixed_point_cast<float, fixed_range::unit, round_direction::up>(x); }
 
 } // namespace
 
@@ -149,8 +149,8 @@ TEST(FloatTest, High)
 TEST(FloatTest, High64)
 {
 	constexpr double oneMinusEpsilon64 = 0x1.fffffffffffffp-1;
-	auto down = [](uint64_t x) { return fixed_point_cast<double, range::unit, RoundDirection::Down>(x); };
-	auto up   = [](uint64_t x) { return fixed_point_cast<double, range::unit, RoundDirection::Up>(x); };
+	auto down = [](uint64_t x) { return fixed_point_cast<double, fixed_range::unit, round_direction::down>(x); };
+	auto up   = [](uint64_t x) { return fixed_point_cast<double, fixed_range::unit, round_direction::up>(x); };
 
 	EXPECT_LT(down(0xffffffff'fffff7ffull), oneMinusEpsilon64);
 	EXPECT_EQ(down(0xffffffff'fffff800ull), oneMinusEpsilon64);
