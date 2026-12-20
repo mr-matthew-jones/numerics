@@ -3,15 +3,12 @@
 
 #include <algorithm>
 #include <bit>
-#include <chrono>
 #include <cinttypes>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <iomanip>
 #include <iostream>
 #include <limits>
-#include <numeric>
 #include <string>
 #include <thread>
 #include <vector>
@@ -192,67 +189,6 @@ static void worker(
     }
 }
 
-template <typename Func>
-double parallel_benchmark(uint64_t begin, uint64_t end, Func candidate, size_t concurrency)
-{
-    const uint64_t count = end - begin + 1;
-
-    if (concurrency == 0)
-            concurrency = 1; // fallback
-
-    uint64_t chunkSize = count / concurrency;
-    uint64_t remainder = count % concurrency;
-
-    std::vector<std::thread> threads;
-    std::vector<float> partialSums(concurrency, 0.0f);
-
-    auto startTime = std::chrono::steady_clock::now();
-
-    uint64_t current = begin;
-
-    for (unsigned t = 0; t < concurrency; ++t)
-    {
-        uint64_t chunkBegin = current;
-        uint64_t chunkEnd = chunkBegin + chunkSize - 1;
-
-        if (t < remainder) {
-            chunkEnd += 1; // distribute remainder
-        }
-
-        current = chunkEnd + 1;
-
-        threads.emplace_back([&, t, chunkBegin, chunkEnd]() {
-            float localDummy = 0.0f;
-
-            for (uint64_t i = chunkBegin; i <= chunkEnd; ++i)
-            {
-                uint32_t x = static_cast<uint32_t>(i);
-                auto value = candidate(x);
-                localDummy += value;
-            }
-
-            partialSums[t] = localDummy;
-        });
-    }
-
-    for (auto& th : threads) {
-        th.join();
-    }
-
-    float dummy = std::accumulate(partialSums.begin(), partialSums.end(), 0.0f);
-    if (dummy == 0.0f)
-    {
-        return 0.0;
-    }
-
-    auto endTime = std::chrono::steady_clock::now();
-
-    std::chrono::duration<double, std::nano> duration = endTime - startTime;
-    duration /= static_cast<double>(count);
-
-    return duration.count();
-}
-
 // ---- main parallel analyse ----
 template<typename Function1, typename Function2>
 AnalyseResult analyse_parallel(
@@ -357,9 +293,6 @@ AnalyseResult analyse_parallel(
     finalize(result.rel_err, sum_rel, sum_rel2);
     finalize(result.ulp_err, sum_ulp, sum_ulp2);
 
-    auto performanceSerial = parallel_benchmark(begin, end, candidate, 1);
-    auto performanceParallel = parallel_benchmark(begin, end, candidate, concurrency);
-
     double N = (double)result.count;
     double domainBits = std::log2(N);
     double entropy = domainBits - (total_sum_n_log_n / N);
@@ -409,10 +342,6 @@ AnalyseResult analyse_parallel(
         printf("Inexact Range %09" PRIx64 "₁₆  %09" PRIx64 "₁₆\n", result.inexact_min, result.inexact_max);
     }
 
-    printf("\n");
-    std::cout << "Duration (Serial)    " << std::fixed << std::setprecision(3) << performanceSerial << " ns" << std::endl;
-    std::cout << "Duration (Parallel)  " << std::fixed << std::setprecision(3) << performanceParallel * concurrency << " ns" << std::endl;
-    std::cout << "Concurrency          " << concurrency << std::endl;
 
     printf("\n");
 

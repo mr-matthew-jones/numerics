@@ -40,8 +40,9 @@ TABLES = os.path.join(RESULTS, 'RESULTS.md')
 # Each benchmark, the executable it runs, and the metric names it owns (replaced on a rerun).
 BENCHES = {
     'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'fixed_point.'))),
+    'distribution': ('distribution_bench', lambda i: i.startswith('distribution.')),
 }
-DEFAULT = ['round_cast']
+DEFAULT = ['round_cast', 'distribution']
 
 
 def sh(cmd, **kw):
@@ -127,6 +128,13 @@ FIXED_VARIANTS = [
 ]
 FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64']
 SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memory')]
+DIST_CLASSES = ['cosine_hemisphere', 'exponential', 'normal_polar', 'normal_polar_modified',
+                'uniform_hemisphere', 'uniform_hemisphere_float', 'uniform_hemisphere_reverse_float',
+                'uniform_sphere']
+DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']
+DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
+              ('large', 'one thread, 4M elements'),
+              ('parallel', '4M elements on every hardware thread, wall-clock')]
 
 
 def _cell(metrics, key):
@@ -161,6 +169,19 @@ def write_tables(data):
     for size, desc in SIZES:
         out += [f'## fixed_point_cast, {size} ({desc})', '',
                 _table(m, 'fixed_point', FIXED_VARIANTS, FIXED_PAIRS, size), '']
+    dmeta = data['meta'].get('distribution', {})
+    if any(k.startswith('distribution.') for k in m):
+        out += ['## Distributions', '',
+                f"Measured {dmeta.get('date', '?')} with {dmeta.get('compiler', '?')}. Time per "
+                'sample; – means the class has no such variant. Inputs are stratified over the range '
+                "each variant's accuracy test covers, in shuffled order.", '']
+        for size, desc in DIST_SIZES:
+            head = '| Class | ' + ' | '.join(DIST_VARIANTS) + ' |'
+            rows = [f'### {size} ({desc})', '', head, '|---|' + '---:|' * len(DIST_VARIANTS)]
+            for c in DIST_CLASSES:
+                cells = [_cell(m, f'distribution.{c}.{v}.{size}') for v in DIST_VARIANTS]
+                rows.append(f'| `{c}` | ' + ' | '.join(cells) + ' |')
+            out += rows + ['']
     with open(TABLES, 'w') as f:
         f.write('\n'.join(out))
     print(f'> {os.path.relpath(TABLES, ROOT)}')

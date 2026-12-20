@@ -10,6 +10,7 @@
 # else it is downloaded at configure time, pinned to one release.
 #
 #   round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
+#   distribution_bench  benchmarks/numerics/distribution_bench.cpp
 
 set(MMJ_GOOGLE_BENCHMARK_TAG v1.9.5)
 set(MMJ_GOOGLE_BENCHMARK_COMMIT 192ef10025eb2c4cdd392bc502f0c852196baa48)  # = v1.9.5
@@ -58,12 +59,18 @@ target_include_directories(round_cast_bench PRIVATE ${BM})
 # The fesetround baseline must honour the changed rounding mode; only its own file gets the flag.
 set_source_files_properties(${BM}/support/fenv_baseline.cpp PROPERTIES COMPILE_OPTIONS "${MMJ_FENV_FLAGS}")
 
+mmj_bench(distribution_bench
+    SOURCES ${BM}/distribution_bench.cpp
+    LIBS mmj::numerics)
+find_package(Threads REQUIRED)
+target_link_libraries(distribution_bench PRIVATE Threads::Threads)
+
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_custom_target(benchmarks
         COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/bench/run_benchmarks.py
                 --binaries $<TARGET_FILE_DIR:round_cast_bench>
-        DEPENDS round_cast_bench
+        DEPENDS round_cast_bench distribution_bench
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         USES_TERMINAL
         COMMENT "Running the benchmarks and updating benchmarks/results/")
