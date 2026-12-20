@@ -8,7 +8,7 @@ Measured 20 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 
 | Variant | `u32 → f32` | `i32 → f32` | `u64 → f32` | `i64 → f32` | `u64 → f64` | `i64 → f64` |
 |---|---:|---:|---:|---:|---:|---:|
-| `static_cast` (nearest) | 0.13 ns | 0.07 ns | 0.69 ns | 0.40 ns | 0.73 ns | 0.30 ns |
+| Round nearest (`static_cast`) | 0.13 ns | 0.07 ns | 0.69 ns | 0.40 ns | 0.73 ns | 0.30 ns |
 | `round_down` | 0.19 ns | 0.12 ns | 0.70 ns | 0.58 ns | 0.69 ns | 0.54 ns |
 | `round_up` | 0.62 ns | 0.95 ns | 5.95 ns | 0.79 ns | 5.10 ns | 0.86 ns |
 | `round_truncate` | 0.19 ns | 1.26 ns | 0.83 ns | 1.30 ns | 0.82 ns | 0.79 ns |
@@ -21,7 +21,7 @@ Measured 20 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 
 | Variant | `u32 → f32` | `i32 → f32` | `u64 → f32` | `i64 → f32` | `u64 → f64` | `i64 → f64` |
 |---|---:|---:|---:|---:|---:|---:|
-| `static_cast` (nearest) | 0.36 ns | 0.76 ns | 4.56 ns | 0.74 ns | 4.01 ns | 1.13 ns |
+| Round nearest (`static_cast`) | 0.36 ns | 0.76 ns | 4.56 ns | 0.74 ns | 4.01 ns | 1.13 ns |
 | `round_down` | 0.37 ns | 0.93 ns | 4.26 ns | 1.97 ns | 4.30 ns | 1.42 ns |
 | `round_up` | 1.67 ns | 4.33 ns | 6.53 ns | 3.08 ns | 6.65 ns | 2.07 ns |
 | `round_truncate` | 0.28 ns | 4.30 ns | 4.38 ns | 4.32 ns | 4.42 ns | 4.26 ns |

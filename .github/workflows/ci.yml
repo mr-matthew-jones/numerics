@@ -37,3 +37,5 @@ jobs:
         run: cmake --build build-asan
       - name: Unit tests (Debug, ASan/UBSan)
         run: ctest --test-dir build-asan --output-on-failure -j 4 -LE accuracy
+      - name: Docs up to date (docs/index.html matches its data and the headers)
+        run: python3 tools/docs/build_docs.py --check

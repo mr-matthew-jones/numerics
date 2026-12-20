@@ -1,0 +1,649 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Copyright (c) 2026 Matthew Jones
+"""Build docs/index.html: the reference and results page for Numerics.
+
+The page is one self-contained HTML file in the style of the Scalable Containers docs: a sticky
+header with one tab per page, light and dark themes, and tables that stack on a phone. Its
+numbers come from two files, embedded in the page as JSON and drawn by its script:
+
+    benchmarks/results/metrics.json   timings, from tools/bench/run_benchmarks.py
+    docs/data/accuracy.json           accuracy sweeps, from tools/docs/run_accuracy.py
+
+The source of each distribution function is copied from include/numerics/distribution/, so the
+page always shows the code that was measured.
+
+    python3 tools/docs/build_docs.py            # write docs/index.html
+    python3 tools/docs/build_docs.py --check    # exit 1 if docs/index.html is out of date
+"""
+import argparse
+import html
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+METRICS = os.path.join(ROOT, 'benchmarks', 'results', 'metrics.json')
+ACCURACY = os.path.join(ROOT, 'docs', 'data', 'accuracy.json')
+OUT = os.path.join(ROOT, 'docs', 'index.html')
+DIST_DIR = os.path.join(ROOT, 'include', 'numerics', 'distribution')
+
+# Each distribution class: header, what it computes, and how to use it.
+CLASSES = [
+    ('cosine_hemisphere', 'cosine_hemisphere.hpp', 'cos θ = √(1 − u)',
+     'The cosine of the polar angle for cosine-weighted directions on a hemisphere, as used for '
+     'diffuse reflection. With u uniform on [0, 1), cos θ = √(1 − u). The accurate version '
+     'works from the complement of the input in integers, so no precision is lost forming 1 − u.'),
+    ('exponential', 'exponential.hpp', 'x = −ln(1 − u)',
+     'An exponential variate with rate 1, by inverting the distribution function. The standard '
+     'version computes 1 − u in float, which loses the small values of 1 − u that give the '
+     'longest tail. The accurate version splits the input range in two, using log1p(−s) for the '
+     'lower half and log(−s) for the upper half, so both ends keep full precision.'),
+    ('normal_polar', 'normal.hpp', 'r = √(−2 ln s / s)',
+     'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
+     'squared radius s, times r gives two independent standard normal variates.'),
+    ('normal_polar_modified', 'normal.hpp', 'r = √(−2 ln(1 − s) / s)',
+     'A modified polar method that reverses the radial mapping, so the centre of the disc maps '
+     'to the centre of the normal distribution and the rim maps to infinity. This keeps the '
+     'low-discrepancy or blue-noise structure of the input points over most of the '
+     'distribution, particularly near the origin.'),
+    ('uniform_hemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²)',
+     'The sine of the polar angle for directions uniform on a hemisphere, where cos θ = u is '
+     'uniform. The accurate version forms 1 − u² exactly in 64-bit integers.'),
+    ('uniform_hemisphere_float', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
+     'The same function for a float input u in (0, 1]. The accurate version factors 1 − u² as '
+     '(1 + u)(1 − u), which is exact near u = 1.'),
+    ('uniform_hemisphere_reverse_float', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
+     'The hemisphere function with the input reversed, u′ = 1 − u, for a float input in (0, 1]. '
+     'The accurate version uses the factored form u (2 − u) directly.'),
+    ('uniform_sphere', 'uniform_sphere.hpp', 'sin θ, cos θ = 1 − 2u',
+     'The sine of the polar angle for directions uniform on the whole sphere, where '
+     'cos θ = 1 − 2u. The accurate version forms 1 − cos² θ exactly in 64-bit integers.'),
+]
+VARIANTS = ['standard', 'improved', 'accurate', 'reference']
+
+
+def read_json(path):
+    if not os.path.exists(path):
+        return {'meta': {}, 'metrics': {}, 'functions': {}}
+    with open(path) as f:
+        return json.load(f)
+
+
+def function_sources():
+    """{'class.variant': source} for each static function in the distribution headers."""
+    out = {}
+    for name, header, _, _ in CLASSES:
+        with open(os.path.join(DIST_DIR, header), newline='') as f:
+            text = f.read().replace('\r\n', '\n')
+        m = re.search(r'\nclass ' + re.escape(name) + r'\n\{(.*?)\n\};', text, re.S)
+        if not m:
+            continue
+        body = m.group(1)
+        for fm in re.finditer(r'\n( *)static float (\w+)\((.*?)\n\1\}', body, re.S):
+            indent = len(fm.group(1))
+            src = 'static float ' + fm.group(2) + '(' + fm.group(3) + '\n' + ' ' * indent + '}'
+            lines = [ln[indent:] if ln.startswith(' ' * indent) else ln for ln in src.split('\n')]
+            out[f'{name}.{fm.group(2)}'] = '\n'.join(lines)
+    return out
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+# ---- page text --------------------------------------------------------------------------------
+
+CSS = r"""
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16171b);--ink:light-dark(#1b1b1b,#e6e6e3);--mute:light-dark(#62656b,#9a9ca3);--line:light-dark(#d7d9de,#33363d);--box:light-dark(#f6f7f9,#1e2026);--head:light-dark(#eceef2,#262931);--link:light-dark(#0b4fb3,#7fb0ff);--acc:light-dark(#b3261e,#ff8a80);--good:light-dark(#18794e,#5fd38d);--bad:light-dark(#c62828,#ff8a80);--code:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code,pre{font-family:var(--code);font-size:.9em}code{overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+h1{overflow-wrap:anywhere;font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:.2em 0 .1em;font-family:var(--code);font-weight:600}
+h2{font-size:22px;margin:1.8em 0 .5em;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:1.4em 0 .4em}
+p,li{max-width:76ch}
+table{border-collapse:collapse;width:100%;margin:.6em 0 1em}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--head);font-weight:600}
+.num td:not(:first-child),.num th:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+header .in{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:18px;align-items:center;min-height:52px}
+header b{flex:none;font-family:var(--code);font-weight:600;white-space:nowrap}
+header nav{display:flex;gap:4px;overflow-x:auto}
+header nav a{flex:none;color:inherit;opacity:.78;padding:14px 10px;white-space:nowrap;font-size:15px}
+header nav a.on{opacity:1;box-shadow:inset 0 -3px var(--acc)}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 80px}
+.page{display:none}.page.on{display:block}
+.crumb{color:var(--mute);font-size:14px;margin-top:18px}
+.note{border-left:4px solid var(--acc);padding:4px 14px;margin:1em 0;background:var(--box)}
+.meta{color:var(--mute);font-size:14px}
+.ex{border:1px solid var(--line);background:var(--box);margin:.6em 0}
+.ex pre{margin:0;padding:12px 14px;line-height:1.45}
+.ex .lbl{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:0 0 0 12px;font-size:14px;color:var(--mute)}
+.ex button{font:inherit;font-size:14px;border:0;border-left:1px solid var(--line);background:none;color:var(--link);min-height:40px;padding:0 14px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:1em 0}
+.cards>div{border:1px solid var(--line);border-top:4px solid var(--ink);padding:4px 16px 12px}
+.cards h3{font-family:var(--code)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:.8em 0;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar i{display:block;height:10px;background:var(--mute);border-radius:2px;flex:none}
+.bar.good i{background:var(--good)}.bar.bad i{background:var(--bad)}
+tr.grp td{background:var(--head);font-weight:600;font-family:var(--code)}
+td.fn{font-family:var(--code);font-size:.92em}
+.chart{margin:1em 0;border:1px solid var(--line);background:var(--box);padding:8px}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{fill:var(--ink);font:12px var(--code)}
+.chart .ax{stroke:var(--line)}.chart .mute{fill:var(--mute)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:13px/1.4 var(--code);padding:6px 9px;border-radius:4px;z-index:9;display:none;max-width:320px}
+dl.def{display:grid;grid-template-columns:minmax(8em,max-content) minmax(0,1fr);gap:6px 18px}
+dl.def dt{font-weight:600}dl.def dd{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:4px 6px}.hide-sm{display:none}}
+"""
+
+SCRIPT = r"""
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const VARIANTS = ['standard', 'improved', 'accurate', 'reference'];
+const tip = document.querySelector('.tip');
+
+function ns(m) {
+  if (!m) return null;
+  const f = {ps: 1e-3, ns: 1, us: 1e3, 'µs': 1e3, ms: 1e6}[m.unit] ?? 1;
+  return m.value * f;
+}
+function fmtNs(v) {
+  if (v == null) return '–';
+  return v < 10 ? v.toFixed(2) + ' ns' : v < 1000 ? v.toFixed(1) + ' ns' : (v / 1000).toFixed(2) + ' µs';
+}
+const SUP = {'-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹'};
+const sup = (n) => String(n).replace(/[-0-9]/g, (c) => SUP[c]);
+// Scientific notation as 1.41 × 10⁻⁸ (a power of ten alone as 10⁷).
+function sci(v, digits = 2) {
+  const [m, e] = v.toExponential(digits).split('e');
+  const mant = m.replace(/\.?0+$/, '');
+  const pow = '10' + sup(+e);
+  return mant === '1' ? pow : mant === '-1' ? '−' + pow : mant.replace('-', '−') + ' × ' + pow;
+}
+function fmt(v, d = 3) {
+  if (v == null) return '–';
+  if (v === 0) return '0';
+  if (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6) return sci(v);
+  return v.toFixed(d);
+}
+const pct = (v) => v == null ? '–' : v.toFixed(2) + '%';
+const metric = (k) => ns(DATA.metrics[k]);
+const acc = (cls, v) => DATA.accuracy[cls + '.' + v];
+
+// Accuracy measures the comparison table can show. lower: true when smaller is better.
+const MEASURES = {
+  ulp_mean: {label: 'Mean ulp', get: (a) => a.ulp.mean, show: (v) => fmt(v, 4), lower: true},
+  ulp_rms: {label: 'RMS ulp', get: (a) => a.ulp.rms, show: (v) => fmt(v, 4), lower: true},
+  ulp_max: {label: 'Max ulp', get: (a) => a.ulp.max, show: (v) => fmt(v, 0), lower: true},
+  exactness: {label: 'Exact', get: (a) => a.exactness, show: pct, lower: false},
+  quality: {label: 'Quality', get: (a) => a.quality, show: pct, lower: false},
+};
+const SIZES = {small: 'One thread, in cache', large: 'One thread, 4M samples', parallel: 'All threads'};
+
+// Marks the best (green) and worst (red) of a set of [cell, value] pairs.
+function rank(cells, lower) {
+  const vals = cells.filter(([, v]) => v != null && isFinite(v));
+  if (vals.length < 2) return;
+  const best = Math.min(...vals.map(([, v]) => lower ? v : -v));
+  const worst = Math.max(...vals.map(([, v]) => lower ? v : -v));
+  if (best === worst) return;
+  for (const [c, v] of vals) {
+    const k = lower ? v : -v;
+    if (k === best) c.classList.add('good');
+    else if (k === worst) c.classList.add('bad');
+  }
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+// ---- segmented controls ----
+function seg(root, name, options, value, onChange) {
+  const box = el('span', {class: 'seg', role: 'group', 'aria-label': name});
+  for (const [k, label] of Object.entries(options)) {
+    const b = el('button', {type: 'button', 'aria-pressed': String(k === value)}, label);
+    b.addEventListener('click', () => {
+      for (const o of box.children) o.setAttribute('aria-pressed', String(o === b));
+      onChange(k);
+    });
+    box.append(b);
+  }
+  root.append(el('span', {}, name + ' '), box);
+}
+
+// ---- distribution comparison ----
+const state = {size: 'small', measure: 'ulp_rms'};
+
+function drawComparison() {
+  const tb = document.querySelector('#cmp-table tbody');
+  tb.replaceChildren();
+  document.querySelector('#cmp-measure').textContent = MEASURES[state.measure].label;
+  const maxT = Math.max(...DATA.classes.flatMap(([c]) => VARIANTS.map((v) => metric(`distribution.${c}.${v}.${state.size}`) ?? 0)));
+  for (const [cls] of DATA.classes) {
+    tb.append(el('tr', {class: 'grp'}, el('td', {colspan: '6'}, el('a', {href: '#' + cls}, cls))));
+    const timeCells = [], accCells = [];
+    for (const v of VARIANTS) {
+      const t = metric(`distribution.${cls}.${v}.${state.size}`);
+      const a = acc(cls, v);
+      if (t == null && !a) continue;
+      const m = MEASURES[state.measure];
+      const av = a ? m.get(a) : (v === 'reference' ? null : null);
+      const bad = a ? a.infinity + a.nan : null;
+      const tc = el('td', {class: 'bar'}, el('i', {style: `width:${t ? Math.max(2, 90 * t / maxT) : 0}px`}), fmtNs(t));
+      const ac = el('td', {}, v === 'reference' ? '(reference)' : a ? m.show(av) : '–');
+      const fc = el('td', {class: 'hide-sm'}, a ? String(bad) : '–');
+      if (bad) fc.classList.add('bad');
+      const row = el('tr', {}, el('td', {class: 'fn'}, v), tc, ac,
+                      el('td', {class: 'hide-sm'}, a ? fmt(a.ulp.max, 0) : '–'),
+                      el('td', {class: 'hide-sm'}, a ? pct(a.exactness) : '–'), fc);
+      tb.append(row);
+      if (v !== 'reference') { timeCells.push([tc, t]); accCells.push([ac, av]); }
+    }
+    rank(timeCells, true);
+    rank(accCells, MEASURES[state.measure].lower);
+  }
+  drawScatter();
+}
+
+// Scatter: time (x) against RMS ulp error (y, log), one point per non-reference function.
+function drawScatter() {
+  const svg = document.querySelector('#scatter');
+  const pts = [];
+  for (const [cls] of DATA.classes) for (const v of VARIANTS) {
+    const a = acc(cls, v), t = metric(`distribution.${cls}.${v}.${state.size}`);
+    if (a && t != null) pts.push({cls, v, t, e: Math.max(MEASURES[state.measure].get(a), 1e-4), a});
+  }
+  const W = 760, H = 380, L = 64, R = 16, T = 16, B = 48;
+  const isLog = MEASURES[state.measure].lower;
+  const xs = pts.map((p) => p.t), ys = pts.map((p) => p.e);
+  const x0 = 0, x1 = Math.max(...xs, 1) * 1.08;
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (isLog) { y0 = Math.pow(10, Math.floor(Math.log10(y0))); y1 = Math.pow(10, Math.ceil(Math.log10(y1))); }
+  else { y0 = Math.floor(y0 / 10) * 10; y1 = 100; }
+  const X = (v) => L + (W - L - R) * (v - x0) / (x1 - x0);
+  const Y = (v) => isLog ? T + (H - T - B) * (1 - (Math.log10(v) - Math.log10(y0)) / (Math.log10(y1) - Math.log10(y0)))
+                         : T + (H - T - B) * (1 - (v - y0) / (y1 - y0 || 1));
+  let s = `<line class="ax" x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}"/><line class="ax" x1="${L}" y1="${T}" x2="${L}" y2="${H - B}"/>`;
+  const step = x1 > 8 ? 2 : x1 > 4 ? 1 : 0.5;
+  for (let v = 0; v <= x1; v += step) s += `<line class="ax" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H - B}" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" class="mute">${v}</text>`;
+  if (isLog) for (let v = y0; v <= y1 * 1.0001; v *= 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v >= 1 && v < 1e3 ? Math.round(v) : sci(v, 0)}</text>`;
+  else for (let v = y0; v <= y1; v += 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v}%</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${SIZES[state.size].toLowerCase()})</text>`;
+  s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${MEASURES[state.measure].label}${isLog ? ' (log)' : ''}, ${isLog ? 'lower' : 'higher'} is better</text>`;
+  const colour = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)'};
+  pts.forEach((p, i) => {
+    s += `<circle data-i="${i}" cx="${X(p.t)}" cy="${Y(p.e)}" r="6" fill="${colour[p.v]}" fill-opacity=".8" stroke="var(--bg)"/>`;
+  });
+  let k = 0;
+  for (const [v, c] of Object.entries(colour)) { s += `<circle cx="${W - R - 260 + k * 90}" cy="${T + 8}" r="5" fill="${c}"/><text x="${W - R - 250 + k * 90}" y="${T + 12}">${v}</text>`; k++; }
+  svg.innerHTML = s;
+  svg.onmousemove = (e) => {
+    const c = e.target.closest('circle[data-i]');
+    if (!c) { tip.style.display = 'none'; return; }
+    const p = pts[+c.dataset.i];
+    tip.innerHTML = `${p.cls}::${p.v}<br>${fmtNs(p.t)}, ${MEASURES[state.measure].label} ${MEASURES[state.measure].show(MEASURES[state.measure].get(p.a))}`;
+    tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+  };
+  svg.onmouseleave = () => { tip.style.display = 'none'; };
+  svg.onclick = (e) => { const c = e.target.closest('circle[data-i]'); if (c) location.hash = pts[+c.dataset.i].cls; };
+}
+
+// ---- per-class tables ----
+function drawClass(cls) {
+  const root = document.getElementById('detail-' + cls);
+  if (!root) return;
+  const rows = [
+    ['Time, one thread, in cache', (v) => metric(`distribution.${cls}.${v}.small`), fmtNs, true],
+    ['Time, one thread, 4M samples', (v) => metric(`distribution.${cls}.${v}.large`), fmtNs, true],
+    ['Time, all threads', (v) => metric(`distribution.${cls}.${v}.parallel`), fmtNs, true],
+    ['Mean error, ulp', (v) => acc(cls, v)?.ulp.mean, (x) => fmt(x, 4), true],
+    ['RMS error, ulp', (v) => acc(cls, v)?.ulp.rms, (x) => fmt(x, 4), true],
+    ['Max error, ulp', (v) => acc(cls, v)?.ulp.max, (x) => fmt(x, 0), true],
+    ['Exact (equal to the reference)', (v) => acc(cls, v)?.exactness, pct, false],
+    ['Quality (resolution kept)', (v) => acc(cls, v)?.quality, pct, false],
+    ['Loss, bits', (v) => acc(cls, v)?.loss_bits, (x) => fmt(x, 3), true],
+    ['Distinct outputs', (v) => acc(cls, v)?.unique, (x) => x == null ? '–' : x.toLocaleString('en'), false],
+    ['Infinities', (v) => acc(cls, v)?.infinity, (x) => x == null ? '–' : String(x), true],
+    ['NaNs', (v) => acc(cls, v)?.nan, (x) => x == null ? '–' : String(x), true],
+    ['Mean absolute error', (v) => acc(cls, v)?.abs.mean, fmt, true],
+    ['Max absolute error', (v) => acc(cls, v)?.abs.max, fmt, true],
+    ['Mean relative error', (v) => acc(cls, v)?.rel.mean, fmt, true],
+    ['Max relative error', (v) => acc(cls, v)?.rel.max, fmt, true],
+  ];
+  const vs = VARIANTS.filter((v) => DATA.sources[cls + '.' + v]);
+  const t = el('table', {class: 'num'});
+  t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Measure'), ...vs.map((v) => el('th', {}, v)))));
+  const tb = el('tbody');
+  for (const [label, get, show, lower] of rows) {
+    const cells = [];
+    const tr = el('tr', {}, el('td', {}, label));
+    for (const v of vs) {
+      const x = get(v);
+      const td = el('td', {}, v === 'reference' && !label.startsWith('Time') ? '' : show(x));
+      tr.append(td);
+      if (v !== 'reference') cells.push([td, x]);
+      else td.style.color = 'var(--mute)';
+    }
+    const zeroBest = label === 'Infinities' || label === 'NaNs';
+    if (zeroBest) for (const [td, x] of cells) { if (x) td.classList.add('bad'); }
+    else rank(cells, lower);
+    tb.append(tr);
+  }
+  t.append(tb);
+  root.replaceChildren(el('div', {class: 'scroll'}, t));
+}
+
+// ---- round_cast and fixed_point tables ----
+function drawCast(id, prefix, variants, pairs, size) {
+  const t = document.getElementById(id);
+  const tb = t.tBodies[0];
+  tb.replaceChildren();
+  const cols = pairs.map(() => []);
+  for (const [key, label, ranked] of variants) {
+    const tr = el('tr', {}, el('td', {html: label}));
+    pairs.forEach((p, i) => {
+      const v = metric(`${prefix}.${key}.${p}.${size}`);
+      const td = el('td', {}, fmtNs(v));
+      tr.append(td);
+      if (ranked) cols[i].push([td, v]);
+    });
+    tb.append(tr);
+  }
+  for (const c of cols) rank(c, true);
+}
+const ROUND = [['down', 'Round down', true], ['up', 'Round up', true],
+  ['cast', 'Round nearest', true], ['truncate', 'Round towards zero (truncate)', true]];
+const FENV = [['fenv_batch_down', 'Round down, mode set once per batch', false], ['fenv_batch_up', 'Round up, mode set once per batch', false],
+  ['fenv_each_down', 'Round down, mode set around each element', false], ['fenv_each_up', 'Round up, mode set around each element', false]];
+const ROUND_PAIRS = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'];
+const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup> (can give 1.0)', false],
+  ['unit.down', '<code>fixed_point_cast</code>, unit, down', true], ['unit.nearest', '<code>fixed_point_cast</code>, unit, nearest', true],
+  ['split.nearest', '<code>fixed_point_cast</code>, split, nearest', true]];
+const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
+
+// ---- set up ----
+seg(document.getElementById('cmp-ctl'), 'Time:', SIZES, state.size, (k) => { state.size = k; drawComparison(); });
+seg(document.getElementById('cmp-ctl'), 'Accuracy:', Object.fromEntries(Object.entries(MEASURES).map(([k, m]) => [k, m.label])), state.measure, (k) => { state.measure = k; drawComparison(); });
+drawComparison();
+for (const [cls] of DATA.classes) drawClass(cls);
+const CAST_SIZES = {small: 'In cache (4096)', large: 'From memory (4M)'};
+const drawRound = (k) => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, k); };
+seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
+drawRound('small');
+seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
+drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, 'small');
+
+// ---- routing and copy buttons ----
+{
+  const pages = [...document.querySelectorAll('.page')];
+  const links = [...document.querySelectorAll('#nav a')];
+  function route() {
+    const id = location.hash.slice(1) || 'overview';
+    const target = document.getElementById(id);
+    const page = target ? (target.classList.contains('page') ? target : target.closest('.page')) : null;
+    const show = page || pages[0];
+    for (const p of pages) p.classList.toggle('on', p === show);
+    const navId = show.dataset.nav || show.id;
+    for (const a of links) a.classList.toggle('on', a.getAttribute('href') === '#' + navId);
+    if (target && target !== show) target.scrollIntoView(); else window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-copy]');
+    if (!b) return;
+    const code = b.closest('.ex').querySelector('pre').innerText;
+    try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  });
+}
+"""
+
+
+def example(code, label='Example'):
+    return (f'<div class="ex"><div class="lbl">{esc(label)}<button type="button" data-copy>Copy</button>'
+            f'</div><pre><code>{esc(code)}</code></pre></div>')
+
+
+def meta_line(meta, what):
+    if not meta:
+        return f'<p class="meta">No {what} recorded yet.</p>'
+    return (f'<p class="meta">{what.capitalize()} measured {esc(meta.get("date", "?"))} with '
+            f'{esc(meta.get("compiler", "?"))} on {esc(meta.get("machine", "?"))}.</p>')
+
+
+def fmt_range(r):
+    if not r:
+        return ''
+    b, e = r['begin'], r['end']
+    return f'<code>0x{b:08x}</code> to <code>0x{e:08x}</code> ({r["count"]:,} inputs)'
+
+
+def build():
+    metrics = read_json(METRICS)
+    accuracy = read_json(ACCURACY)
+    sources = function_sources()
+    bmeta = metrics.get('meta', {})
+    ameta = accuracy.get('meta', {})
+    funcs = accuracy.get('functions', {})
+    data = {
+        'metrics': {k: v for k, v in metrics.get('metrics', {}).items()},
+        'accuracy': funcs,
+        'sources': {k: True for k in sources},
+        'classes': [[c[0], c[2]] for c in CLASSES],
+    }
+
+    nav = [('overview', 'Overview'), ('round-cast', 'round_cast'), ('fixed-point', 'fixed_point_cast'),
+           ('distributions', 'Distributions'), ('method', 'How measured')]
+    out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
+           '<meta name="viewport" content="width=device-width, initial-scale=1">',
+           '<title>Numerics: reference and results</title>',
+           '<meta name="claude:search" content="Reference documentation for a C++ numerics library: '
+           'directed-rounding integer-to-float casts, fixed-point casts and sampling functions for '
+           'common distributions. Tabs per topic, tables of timings and accuracy (ulp error, '
+           'exactness, infinities) with green and red highlights, and a chart of time against error.">',
+           '<!-- Generated by tools/docs/build_docs.py: do not edit. -->',
+           f'<style>{CSS}</style>', '</head>', '<body>',
+           '<header><div class="in"><b>Numerics</b><nav id="nav">' +
+           ''.join(f'<a href="#{i}">{esc(t)}</a>' for i, t in nav) + '</nav></div></header>',
+           '<div class="tip" role="tooltip"></div>', '<main>']
+
+    # ---- overview ----
+    out.append(f"""
+<section class="page on" id="overview">
+<div class="crumb">Numerics &rsaquo; mmj::numerics</div>
+<h1>Numerics</h1>
+<p>Header-only C++20 for converting integers to floating point with a chosen rounding direction, for
+turning fixed-point random bits into floats without bias, and for sampling common distributions
+from those bits with known, tested accuracy.</p>
+<div class="cards">
+<div><h3><a href="#round-cast">round_cast</a></h3><p>Integer to float with directed rounding (down, up, nearest, towards zero), by integer
+masking rather than changing the floating-point environment. About as fast as <code>static_cast</code>.</p></div>
+<div><h3><a href="#fixed-point">fixed_point_cast</a></h3><p>A fixed-point integer to a float in [0, 1) or a symmetric range, with the
+rounding direction chosen so the result never reaches 1.0.</p></div>
+<div><h3><a href="#distributions">Distributions</a></h3><p>Exponential, normal (polar method), and hemisphere and sphere directions, each
+as a standard, improved and accurate function, measured against a double-precision reference over every input.</p></div>
+</div>
+<p>The distribution functions are written for stratified inputs, such as a jittered grid or a low-discrepancy
+sequence: each output depends only on its one input, with no extra random bits, so the structure of
+the input carries through to the output.</p>
+<h2>Headers</h2>
+<table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
+<tr><td><code>numerics/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_direction</code></td></tr>
+<tr><td><code>numerics/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>fixed_range</code></td></tr>
+<tr><td><code>numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
+</tbody></table>
+{example('''#include "numerics/round_cast.hpp"
+#include "numerics/distribution/exponential.hpp"
+using namespace mmj::numerics;
+
+std::uint64_t n = 0x1234'5678'9abc'def1;
+float lo = round_down<float>(n);   // largest float <= n
+float hi = round_up<float>(n);     // smallest float >= n
+
+std::uint32_t bits = 0x8000'0000;  // one stratified sample
+float x = distribution::exponential::accurate(bits);''')}
+</section>""")
+
+    # ---- round_cast ----
+    out.append(f"""
+<section class="page" id="round-cast">
+<div class="crumb">Numerics &rsaquo; mmj::numerics &rsaquo; round_cast</div>
+<h1>round_cast</h1>
+<p><code>round_cast&lt;Float, round_direction&gt;(integer)</code> converts any integer type to <code>float</code> or
+<code>double</code>, rounding down, up, to nearest or towards zero. It works on the integer bits, so it neither reads nor
+changes the floating-point environment, and it is safe to call among other floating-point code.
+<code>round_down</code>, <code>round_up</code> and <code>round_truncate</code> are shorthands.</p>
+<h2>Performance</h2>
+<p>Time per element; lower is better. <span class="good">Green</span> is the fastest and <span class="bad">red</span> the slowest
+of the four modes in each column. Round nearest is the hardware's default mode, so it is the floor for the others.</p>
+<div class="ctl" id="rc-ctl"></div>
+<div class="scroll"><table class="num" id="rc-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{p.replace("_to_", " → ")}</code></th>' for p in ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'])}</tr></thead><tbody></tbody></table></div>
+<h3>For comparison: changing the floating-point environment</h3>
+<div class="note"><p>The usual alternative is to change the rounding mode with <code>fesetround</code>, convert, and restore it.
+That is rarely workable in real code: the surrounding arithmetic expects round to nearest, so the mode has to be set and restored
+around each conversion, which is the slow case below. Setting it once for a whole batch is fast, but only works when nothing
+else runs in between. <code>round_cast</code> needs neither.</p></div>
+<div class="scroll"><table class="num" id="fenv-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{p.replace("_to_", " → ")}</code></th>' for p in ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'])}</tr></thead><tbody></tbody></table></div>
+{meta_line(bmeta.get('round_cast'), 'timings')}
+</section>""")
+
+    # ---- fixed_point ----
+    out.append(f"""
+<section class="page" id="fixed-point">
+<div class="crumb">Numerics &rsaquo; mmj::numerics &rsaquo; fixed_point_cast</div>
+<h1>fixed_point_cast</h1>
+<p><code>fixed_point_cast&lt;Float, fixed_range, round_direction&gt;(integer)</code> reads an unsigned integer as a fixed-point
+fraction. <code>fixed_range::unit</code> maps to [0, 1), <code>full</code> to [0, 1], <code>half</code> to [0, ½) and
+<code>split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
+after a <code>static_cast</code> can round up to exactly 1.0; rounding down cannot.</p>
+<h2>Performance</h2>
+<div class="ctl" id="fp-ctl"></div>
+<div class="scroll"><table class="num" id="fp-table"><thead><tr><th>Variant</th><th><code>u32 → f32</code></th><th><code>u64 → f64</code></th></tr></thead><tbody></tbody></table></div>
+{meta_line(bmeta.get('round_cast'), 'timings')}
+</section>""")
+
+    # ---- distribution comparison ----
+    out.append(f"""
+<section class="page" id="distributions">
+<div class="crumb">Numerics &rsaquo; mmj::numerics::distribution</div>
+<h1>Distributions</h1>
+<p>Each class maps one 32-bit input (or one float, for the <code>_float</code> classes) to one float. Most offer a
+<strong>standard</strong> version, the textbook formula in float; an <strong>accurate</strong> version that keeps
+precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Each is
+measured against a double-precision <strong>reference</strong> over every input in its range.</p>
+<p>Pick a timing and an accuracy measure. Within each class, <span class="good">green</span> is the best variant and
+<span class="bad">red</span> the worst; the reference is not ranked. Click a point or a class name for its page.</p>
+<div class="ctl" id="cmp-ctl"></div>
+<figure class="chart"><svg id="scatter" viewBox="0 0 760 380" role="img" aria-label="Time against accuracy, one point per function"></svg></figure>
+<div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time</th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp</th><th class="hide-sm">Exact</th><th class="hide-sm">Inf + NaN</th></tr></thead><tbody></tbody></table></div>
+{meta_line(bmeta.get('distribution'), 'timings')}
+{meta_line(ameta, 'accuracy')}
+<h2>Classes</h2>
+<table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
+{''.join(f'<tr><td><a href="#{c[0]}"><code>{c[0]}</code></a></td><td>{esc(c[2])}</td></tr>' for c in CLASSES)}
+</tbody></table>
+</section>""")
+
+    # ---- one page per class ----
+    for name, header, formula, text in CLASSES:
+        variants = [v for v in VARIANTS if f'{name}.{v}' in sources]
+        ranges = ''.join(f'<li><code>{v}</code>: {fmt_range(funcs.get(f"{name}.{v}"))}</li>'
+                         for v in variants if funcs.get(f'{name}.{v}'))
+        code = ''.join(example(sources[f'{name}.{v}'], f'{name}::{v}') for v in variants)
+        out.append(f"""
+<section class="page" id="{name}" data-nav="distributions">
+<div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; {name}</div>
+<h1>{name}</h1>
+<p><code>#include "numerics/distribution/{header}"</code> &middot; {esc(formula)}</p>
+<p>{esc(text)}</p>
+<h2>Results</h2>
+<p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
+variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
+<div id="detail-{name}"></div>
+{('<p>Each accuracy sweep covers every input in its range:</p><ul>' + ranges + '</ul>') if ranges else ''}
+<h2>Source</h2>
+{code}
+</section>""")
+
+    # ---- method ----
+    out.append(f"""
+<section class="page" id="method">
+<div class="crumb">Numerics &rsaquo; How measured</div>
+<h1>How measured</h1>
+<h2>Accuracy</h2>
+<p>The accuracy sweeps (<code>ctest -L accuracy</code>) run each function on every input in its range, up to all
+2<sup>32</sup>, and compare each output with the reference function computed in double and rounded to float.
+<code>tools/docs/run_accuracy.py</code> records the statistics in <code>docs/data/accuracy.json</code>.</p>
+<dl class="def">
+<dt>ulp error</dt><dd>The distance from the reference in units in the last place of the reference value, in whole ulps.
+Mean, RMS (root mean square) and maximum over all inputs.</dd>
+<dt>Exact</dt><dd>The share of inputs whose output equals the reference exactly.</dd>
+<dt>Quality</dt><dd>How much of the input's resolution survives: the entropy of the outputs as a share of the input's bits.
+100% means every input gives a different output.</dd>
+<dt>Loss</dt><dd>The input bits lost to outputs that repeat: the input bits minus the output entropy.</dd>
+<dt>Distinct outputs</dt><dd>The number of different values the function returns over the range.</dd>
+<dt>Infinities, NaNs</dt><dd>Inputs that give an infinite or NaN output. A function meant for sampling should give none.</dd>
+<dt>Absolute, relative error</dt><dd>|output − reference| and that divided by |reference|.</dd>
+</dl>
+<h2>Performance</h2>
+<p>Timings come from Google Benchmark (<code>benchmarks/</code>; see <code>benchmarks/README.md</code>), best of 5
+repetitions, as time per element. Distribution inputs are stratified over each variant's tested range, one per stratum,
+then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
+<strong>4M samples</strong> is too large for any cache, and <strong>all threads</strong> splits the 4M samples across every
+hardware thread and reports wall-clock time per sample.</p>
+<h2>Rebuilding this page</h2>
+{example('''cmake --preset release && cmake --build --preset release
+python3 tools/docs/run_accuracy.py --build-dir build/release   # accuracy sweeps, tens of minutes
+python3 tools/bench/run_benchmarks.py                          # timings
+python3 tools/docs/build_docs.py                               # writes docs/index.html''', 'Shell')}
+</section>""")
+
+    payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
+    out += ['</main>', f'<script type="application/json" id="data">{payload}</script>',
+            f'<script>{SCRIPT}</script>', '</body>', '</html>', '']
+    return '\n'.join(out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    ap.add_argument('--check', action='store_true', help='exit 1 if docs/index.html is out of date')
+    args = ap.parse_args()
+    page = build()
+    if args.check:
+        current = open(OUT).read() if os.path.exists(OUT) else ''
+        if current != page:
+            print(f'{os.path.relpath(OUT, ROOT)} is out of date: run tools/docs/build_docs.py')
+            return 1
+        return 0
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, 'w') as f:
+        f.write(page)
+    print(f'> {os.path.relpath(OUT, ROOT)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
