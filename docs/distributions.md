@@ -56,7 +56,7 @@ with the same signature:
 
 Each transform samples a distribution by inversion. These are the standard functions for each
 one, with the usual symbols: f is the probability density function (pdf), F the cumulative
-distribution function (CDF), and Q = F<sup>−1</sup> the quantile function (inverse CDF). With u
+distribution function (CDF), and Q = F⁻¹ the quantile function (inverse CDF). With u
 uniform in [0, 1), Q(u) has the distribution F.
 
 | Distribution | pdf f | CDF F | Inverse CDF Q(u) |
