@@ -10,9 +10,9 @@ transform comes in several versions. They differ only in how much precision they
 `accurate` versions are designed to keep the most.
 
 The input is usually a 32-bit unsigned integer `x`. It is read as a 0.32 fixed-point number, so
-it stands for the uniform value u = x · 2⁻³² in [0, 1) (see [Terms](#terms)). This is the natural output of
-a random number generator, a low-discrepancy sequence or a blue-noise table. Two classes take a
-`float` in [0, 1] instead.
+it stands for the uniform value u = x · 2⁻³² in [0, 1) (see [Terms](#terms)). This is the natural
+output of a random number generator, a low-discrepancy sequence or a blue-noise table. Two classes
+take a `float` in [0, 1] instead.
 
 The transforms are designed for stratified and quasi-random input. Every version is a fixed
 function of its one input. None of them draws an extra random bit, so the structure of a
@@ -33,20 +33,23 @@ stratified or low-discrepancy sample set carries through to the output.
 
 ## Terms
 
-The page uses these terms throughout. The first five describe the input and its complements. The
-last three are the independent ideas that the transforms combine: the direction, which end of the
-interval is included, and where precision is concentrated.
+The page uses these terms throughout. The last three are the independent ideas that the
+transforms combine: the direction, which end of the interval is included, and where precision is
+concentrated.
 
 | Term | Meaning |
 |---|---|
 | **Input step** | 2⁻³², the spacing between neighbouring values of u. |
-| **Float spacing** | The distance between neighbouring `float` values. It is 2⁻²⁴ just below 1 and much smaller near 0. |
-| **u** | The input read as fixed point, x · 2⁻³². Its values are 0, 2⁻³², …, 1 − 2⁻³², the interval [0, 1). |
-| **Complement, ū** | 1 − u, computed exactly as (2³² − x) · 2⁻³². Its values are 2⁻³², …, 1, the interval (0, 1]. In a version's method, ū means this exact value, and 1 − u means a subtraction in floating point, which rounds. |
-| **Bitwise complement, `~x`** | 2³² − 1 − x. Read as fixed point it is ū − 2⁻³², which has the same values as u, in [0, 1), in the opposite order. It is cheaper than ū, but one input step away from it. |
-| **Forward and reversed** | The direction. A forward transform uses Q(u), so its output grows with u. A reversed transform uses Q(ū), so its output shrinks as u grows. |
-| **Endpoint convention** | Which end of the unit interval is included: [0, 1) for u and `~x`, (0, 1] for ū. It decides which end of the output range is reached. |
-| **Split representation, s** | `fixed_point_cast<float, fixed_range::split>`: s = u for u < ½, and s = −ū for u ≥ ½, so s is in [−½, ½). It holds u and ū in one number, and the sign says which. Both ends of the input sit next to zero, where the float spacing is finest. |
+| **Float spacing** | The distance between neighbouring `float` values: 2⁻²⁴ just below 1, much finer near 0. |
+| **u** | The input as fixed point, x · 2⁻³², in [0, 1). |
+| **Complement, ū** | 1 − u, computed exactly as (2³² − x) · 2⁻³², in (0, 1]. |
+| **Bitwise complement, `~x`** | 2³² − 1 − x, which as fixed point is ū − 2⁻³², in [0, 1). See [technique 1](#1-take-the-complement-in-integer-arithmetic). |
+| **Forward and reversed** | The direction: a forward transform uses Q(u), a reversed one Q(ū). See [Forward and reversed quantiles](#forward-and-reversed-quantiles). |
+| **Endpoint convention** | Which end of the unit interval is included: [0, 1) or (0, 1]. See [Endpoint convention](#endpoint-convention). |
+| **Split representation, s** | `fixed_range::split`: s = u below ½ and s = −ū from ½, in [−½, ½). See [technique 4](#4-the-split-representation-with-log1p). |
+
+In formulas ū and 1 − u are equal. In the description of a version's method, ū means the exact
+value and 1 − u means a subtraction in floating point, which rounds.
 
 ## Quick reference
 
@@ -69,7 +72,7 @@ with the same signature:
 | `uniform_sphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
 | `exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
 | `normal_polar` | `normal.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
-| `normal_polar_modified` | `normal.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the mapping reversed so that the origin stays at the origin |
+| `normal_polar_modified` | `normal.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
 ## Density, distribution and quantile functions
 
@@ -93,12 +96,8 @@ The normal distribution's own F and Q have no closed form in elementary function
 method avoids them by sampling the Rayleigh radius instead.
 
 These were checked numerically: F(Q(u)) = u, and the derivative of F is f, to rounding error.
-[Forward and reversed quantiles](#forward-and-reversed-quantiles) gives the direction and
-endpoint convention of each class.
 
 ## Forward and reversed quantiles
-
-This section gives an overview of the direction and endpoint convention of each class.
 
 ### Direction
 
@@ -128,31 +127,29 @@ once in every 2³² samples for 32-bit input, which a large render reaches easil
 exponential shortcut −ln u treats u as if it were ū, so it returns ∞ at x = 0. The forward form
 −ln ū stays finite.
 
-The bitwise complement changes the direction without changing the endpoint convention: `~x` is
-reversed, like ū, but has the endpoint convention of u.
+The bitwise complement `~x` is reversed, like ū, but has the endpoint convention of u.
 
 ### Overview of the classes
 
-| Class | Returns | Direction | x = 0 | x = 2³² − 1 | Why this direction |
-|---|---|---|---|---|---|
-| `exponential` | −ln ū | Forward, Q(u) | 0 | ≈ 22.18 | Finite at x = 0, and keeps the order of the input |
-| `cosine_hemisphere` | z = √ū | Reversed, Q(ū) | 1, the pole | 2⁻¹⁶ | Malley's method: z partners the disc radius √u from the same input |
-| `uniform_hemisphere` | sin θ = √(ū(1 + u)) | Reversed, Q(ū) | 1, the rim | 2⁻¹⁵·⁵ | Partners z = u, which is uniform (Archimedes' theorem) |
-| `uniform_hemisphere_float` | √((1 + u)(1 − u)) for a `float` u | Reversed | – | – | Same geometry as above, for a `float` input |
-| `uniform_hemisphere_reverse_float` | √(u(2 − u)) for a `float` u = 1 − z | Forward, Q(u) | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
-| `uniform_sphere` | sin θ = 2√(uū) | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
-| `normal_polar` | √(−2 ln u / u) = Q(ū) / √u | Reversed | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
-| `normal_polar_modified` | √(−2 ln ū / u) = Q(u) / √u | Forward | NaN (limit √2) | ≈ 6.66 | Keeps the disc centre at the mode and neighbourhoods in shape (see [the polar method](#normal-distribution-by-the-polar-method)) |
+What each class returns is in the [Quick reference](#quick-reference).
 
-The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes take a
-`float` input, so they have no x. The `improved` versions of `cosine_hemisphere` and
-`uniform_hemisphere` use the bitwise complement, so they have the endpoint convention of u, reach
-the other end, and are one input step from the reference.
+| Class | Direction | x = 0 | x = 2³² − 1 | Why this direction |
+|---|---|---|---|---|
+| `exponential` | Forward | 0 | ≈ 22.18 | Finite at x = 0, and keeps the order of the input |
+| `cosine_hemisphere` | Reversed | 1, the pole | 2⁻¹⁶ | Malley's method: z partners the disc radius √u from the same input |
+| `uniform_hemisphere` | Reversed | 1, the rim | 2⁻¹⁵·⁵ | Partners z = u, which is uniform (Archimedes' theorem) |
+| `uniform_hemisphere_float` | Reversed | – | – | Same geometry, for a `float` input |
+| `uniform_hemisphere_reverse_float` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
+| `uniform_sphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
+| `normal_polar` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
+| `normal_polar_modified` | Forward, Q(u) / √u | NaN (limit √2) | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
 
-Only `uniform_hemisphere_reverse_float` chose its direction for precision. In the other classes,
-precision does not depend on the direction. It comes from computing ū, or the product that
-contains it, exactly, or from the split representation: see [Why precision is lost](#why-precision-is-lost-subtracting-from-one) and
-[How the accurate versions keep precision](#how-the-accurate-versions-keep-precision).
+The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes have no
+x.
+
+Only `uniform_hemisphere_reverse_float` chose its direction for precision. Elsewhere precision
+does not depend on the direction. It comes from the next two sections: obtaining ū, or the product
+that contains it, exactly, or using the split representation.
 
 ## Why precision is lost: subtracting from one
 
@@ -174,11 +171,11 @@ problem is computing ū as 1 − u in floating point:
 - **Near u = 1**, the subtraction 1 − u is exact, but u has already been rounded to a float
   spacing of 2<sup>−24</sup>. In the top 1/4096 of the range, about a million inputs give only 4096
   distinct values of 1 − u, and those small values are the ones a tail is built from. For
-  `exponential` this cuts the tail off. The largest output of `standard` is −ln 2<sup>−24</sup> ≈ 16.64, where the input could support
-  −ln 2<sup>−32</sup> ≈ 22.18.
+  `exponential` this cuts the tail off. The largest output of `standard` is
+  −ln 2<sup>−24</sup> ≈ 16.64, where the input could support −ln 2<sup>−32</sup> ≈ 22.18.
 - **Near u = 0**, the result of 1 − u is close to 1, so it is rounded to a float spacing of
-  2<sup>−24</sup>. The small differences that u carried are lost. Every input below 2<sup>−25</sup> gives
-  1 − u = 1, and the output collapses onto a few values.
+  2<sup>−24</sup>. The small differences that u carried are lost. Every input below
+  2<sup>−25</sup> gives 1 − u = 1, and the output collapses onto a few values.
 
 The effect is a loss of resolution, not just of accuracy. Many neighbouring inputs give the same
 output, so the output carries less information (entropy) than the input did. Sampling then fills
@@ -212,9 +209,11 @@ The complement ū = (2³² − x) · 2⁻³² is computed with an exact integer 
 rounded to `float` once, with full relative precision at every size. `cosine_hemisphere::accurate`
 does this.
 
-The bitwise complement `~x` is cheaper, since it needs no 64-bit value, but it is one input step
-away from ū and has the endpoint convention of u. The `improved` versions of `cosine_hemisphere`
-and `uniform_hemisphere` use it.
+The bitwise complement `~x` = 2³² − 1 − x is cheaper, since it needs no 64-bit value. Read as
+fixed point it is ū − 2⁻³², which has the same values as u in the opposite order. So it keeps the
+resolution of ū, but it is one input step away from it and has the endpoint convention of u:
+it reaches the end that u reaches. The `improved` versions of `cosine_hemisphere` and
+`uniform_hemisphere` use it, so part of their reported error is that one-step offset.
 
 ### 2. Compute polynomials exactly in 64-bit integers
 
@@ -231,44 +230,40 @@ square root, which halves its relative error.
 
 ### 3. Factor out the cancellation
 
-For `float` input, the difference of squares can be factored so that the subtraction that
+In floating point, the difference of squares can be factored so that the subtraction that
 cancels is exact:
 
 - 1 − u² = (1 + u)(1 − u). For u ≥ ½, 1 − u is exact (Sterbenz's lemma).
 - 1 − (1 − u)² = u(2 − u). This avoids forming 1 − u at all.
 - 1 − (1 − 2u)² = 4uū. With the split representation below, this becomes
-  4a(1 − a) with a = |s| ≤ ½, which is well conditioned at both poles.
+  4a(1 − a) with a = |s| ≤ ½, which is well conditioned at both poles. `uniform_sphere::improved`
+  uses this.
 
 ### 4. The split representation, with log1p
 
-`fixed_point_cast<float, fixed_range::split>` reads the same 32-bit input as a signed value, which
-gives the split representation s in [−½, ½). Both ends of the original interval now sit next to
-zero, where the float spacing is finest:
+`fixed_point_cast<float, fixed_range::split>` reads the 32-bit input as a signed value. That gives
+the split representation s in [−½, ½):
 
-- For u near 0, s = u, with full precision.
-- For u near 1, s = −ū. Its magnitude is the complement, computed exactly in integer arithmetic.
+- For u < ½, s = u, with full precision near 0.
+- For u ≥ ½, s = −ū. Its magnitude is the complement, computed exactly in integer arithmetic, with
+  full precision near 1.
 
-The input is cut at its midpoint, but nothing is lost. The cut is only a change of
-representation, and the transform picks the matching formula on each side. The two pieces join
-continuously, so the overall mapping from input to output is unchanged and stays monotone on each
-half.
+So s holds u or ū in one number, and its sign says which. Both ends of the input sit next to zero,
+where the float spacing is finest. The half is chosen by the sample's own top bit, and the
+transform uses the matching formula on each side. The two pieces join continuously at the
+midpoint, where the formula switches but the value does not jump, so the mapping from input to
+output is unchanged and stratification is kept.
 
 For the exponential, the two halves use:
 
 - s ≥ 0: −ln ū = −log1p(−s). The function `log1p` computes ln(1 + y) accurately for small y,
   so the small outputs near u = 0 keep full resolution.
-- s < 0: −ln ū = −ln(−s). The argument −s is the complement ū, so the tail keeps full
-  resolution out to −ln 2<sup>−32</sup> ≈ 22.18.
+- s < 0: −ln ū = −ln(−s). The argument −s is ū itself, so the tail keeps full resolution out to
+  the input's limit.
 
 On each half the condition number is at most 1/ln 2 ≈ 1.44, so every output is accurate to a
 couple of ulp across the whole range. The polar normal transforms use the same pair the other way
 round where they need ln u rather than ln ū: ln s for s ≥ 0, and log1p(s) for s < 0.
-
-The half is chosen by the top bit of the sample itself, so no extra random bit is needed. That is
-what keeps stratification. Inputs that are close together give outputs that are close together.
-That includes inputs on either side of the original midpoint, where the formula switches but the
-value does not jump. This fixed-point split is the main idea behind the accurate versions. See
-[Prior art, and what is new here](#prior-art-and-what-is-new-here).
 
 ## The transforms
 
@@ -289,7 +284,7 @@ constexpr float two_pi = 6.28318530718f;
 
 `cosine_hemisphere` turns a uniform sample into cos θ, the z component of a direction on the
 hemisphere drawn with density proportional to cos θ (Malley's method). With u uniform, the
-direction has z = √ū and distance from the axis r = √u. This is a reversed transform.
+direction has z = √ū and distance from the axis r = √u.
 
 ```cpp
 // x0, x1: two uniform 32-bit samples, for example one 2D point of a stratified set
@@ -302,14 +297,14 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 | Version | Method | Behaviour |
 |---|---|---|
 | `standard` | √(1 − u) with u rounded down to `float` | Directions near the rim (u → 1, z → 0) collapse onto a few values. |
-| `improved` | √ of the bitwise complement `~x`, read as fixed point | Resolution at the rim, one input step from the reference. |
+| `improved` | √ of the bitwise complement `~x` | Resolution at the rim, one input step from the reference. |
 | `accurate` | √ū, with ū = (2<sup>32</sup> − x) · 2<sup>−32</sup> | One rounding before the square root; error under 1 ulp. |
 
 ### Uniform hemisphere
 
 `uniform_hemisphere` is for directions distributed uniformly over the hemisphere, where z = u
-and the distance from the axis is sin θ = √(1 − u²) = √(ū(1 + u)). The class returns sin θ, a
-reversed transform. Use the sample itself for z.
+and the distance from the axis is sin θ = √(1 − u²) = √(ū(1 + u)). The class returns sin θ. Use
+the sample itself for z.
 
 ```cpp
 float z   = fixed_point_cast<float>(x0);
@@ -321,12 +316,12 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 | Version | Method | Behaviour |
 |---|---|---|
 | `standard` | √(1 − u²) in `float` | Precision lost near the rim of the hemisphere's base, u → 1. |
-| `improved` | v = `~x` · 2⁻³², the bitwise complement, then √(v(2 − v)) | Resolution near u → 1, one input step from the reference. |
+| `improved` | √(v(2 − v)) with v the bitwise complement `~x` | Resolution near u → 1, one input step from the reference. |
 | `accurate` | √((2<sup>64</sup> − 1 − x²) · 2<sup>−64</sup>), exact integer product | One rounding before the square root. Subtracting from 2<sup>64</sup> − 1 avoids overflow and changes the result by 2<sup>−64</sup>, which is negligible. |
 
 `uniform_hemisphere_float` and `uniform_hemisphere_reverse_float` do the same for a `float` input
-in [0, 1]. Their accuracy is measured over every `float` in (0, 1]. The first computes √((1 + u)(1 − u)) for z = u. The second is forward: it computes
-√(u(2 − u)) for z = 1 − u, so the caller supplies the complement and the class never forms one.
+in [0, 1]. The first computes √((1 + u)(1 − u)) for z = u (technique 3). The second computes
+√(u(2 − u)) for z = 1 − u.
 
 ### Uniform sphere
 
@@ -350,8 +345,8 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 ### Exponential
 
 `exponential` returns an exponential variate with rate 1, using the inverse of its cumulative
-distribution, −ln ū. This is a forward transform. Divide by the rate λ for other rates. Exponential sampling is used,
-for example, for free-flight distances in participating media.
+distribution, −ln ū. Divide by the rate λ for other rates. Exponential sampling is used, for
+example, for free-flight distances in participating media.
 
 ```cpp
 float distance = exponential::accurate(x) / sigma_t;
@@ -367,9 +362,9 @@ float distance = exponential::accurate(x) / sigma_t;
 The Marsaglia–Bray polar method maps a point p of the unit disc to a pair of independent normal
 variates p · √(−2 ln |p|² / |p|²). The squared radius |p|² is uniform, so the library takes it to
 be u. The radius of the result is √(−2 ln u), which has the Rayleigh distribution. Both classes
-in `normal.hpp` return the scale factor, a reversed transform for `normal_polar` and a forward one
-for `normal_polar_modified`. The caller supplies the disc point. For stratified input,
-build the point from the same sample, for example with r = √u and an angle from a second sample.
+in `normal.hpp` return the scale factor. The caller supplies the disc point. For stratified
+input, build the point from the same sample, for example with r = √u and an angle from a second
+sample.
 
 ```cpp
 float u   = fixed_point_cast<float>(x0);
@@ -380,13 +375,13 @@ float g0  = r * std::cos(phi) * k;   // two independent standard normal variates
 float g1  = r * std::sin(phi) * k;
 ```
 
-`normal_polar` is the classic mapping. The centre of the disc goes to infinity and the rim goes
-to the origin, so the outermost part of the disc becomes the most probable region, near the mode.
+`normal_polar` is the classic, reversed mapping. The centre of the disc goes to infinity and the
+rim goes to the origin, so the outermost part of the disc becomes the most probable region, near
+the mode.
 
-`normal_polar_modified` uses ū in place of u inside the logarithm, √(−2 ln ū / u). Since ū is
-also uniform (up to the endpoint convention), the output is still normal, but the direction
-changes: `normal_polar` is reversed and `normal_polar_modified` is forward. The origin stays at
-the origin, the rim goes to infinity, and the mapping grows steadily outward. Low-discrepancy
+`normal_polar_modified` is the forward mapping: it uses ū in place of u inside the logarithm,
+√(−2 ln ū / u). The output is still normal. The origin stays at the origin, the rim goes to
+infinity, and the mapping grows steadily outward. Low-discrepancy
 or blue-noise structure in the disc carries over to most of the distribution, and especially to
 the region near the mode.
 
@@ -481,29 +476,20 @@ Two cases need care when reading the table:
   in `uniform_hemisphere::accurate` and `uniform_sphere::accurate`, and
   `uniform_hemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
   GPUs, timing and accuracy will differ from the figures here.
-- The `improved` versions of `cosine_hemisphere` and `uniform_hemisphere` use the bitwise complement `~x`, so
-  they are one input step away from the reference. They are valid samplers, but part of their reported
-  error comes from that offset.
+- The `improved` versions of `cosine_hemisphere` and `uniform_hemisphere` use the bitwise
+  complement `~x`, so they are one input step away from the reference. They are valid samplers,
+  but part of their reported error comes from that offset.
 
 ## Prior art, and what is new here
 
-**The main contribution: a fixed-point split of one sample.** `fixed_range::split` reinterprets
-the 32-bit input as a signed integer before it is converted to `float`. This gives the split
-representation: the upper half of [0, 1) moves below zero as −ū, so both ends of the original
-interval meet at zero, and the half is chosen by the sample's own top bit. Two things follow from doing the split in fixed point on a single sample:
+**The main contribution: a fixed-point split of one sample.** The
+[split representation](#4-the-split-representation-with-log1p) is formed in fixed point, from the
+single input sample, before anything is rounded to `float`. Compared with the related work below,
+that gives two things together:
 
-- **Stratification is kept.** Each transform is a fixed, piecewise-monotone function of one
-  input, and the two pieces join continuously at the original midpoint, where the formula
-  switches. Stratified, low-discrepancy and blue-noise inputs keep their structure through the
-  transform. No extra random bit is drawn.
-- **Both tails get full precision.** The ends of [0, 1) are represented next to zero, where
-  the float spacing is finest, and the complement ū is formed exactly in integer arithmetic. With
-  `log1p` on the positive side and `log` on the negative side, the exponential keeps the input's
-  resolution at both ends: small values near u = 0 and the tail out to −ln 2<sup>−32</sup> ≈ 22.18
-  near u = 1.
-
-The same split also drives the geometric transforms. For example, `uniform_sphere::improved`
-computes 2√(a(1 − a)) with a = |s|, so both poles keep their resolution.
+- **Stratification is kept,** because the half comes from the sample's own top bit rather than a
+  separate random bit.
+- **Both tails get full precision,** because ū is exact and the small side uses `log1p`.
 
 **Related work.**
 
@@ -521,8 +507,8 @@ computes 2√(a(1 − a)) with a = |s|, so both poles keep their resolution.
   [discussion, December 2025](https://lists.isocpp.org/std-proposals/2025/12/16141.php)) generates a
   floating-point uniform value centred on zero, with the sign drawn separately. It then samples
   the exponential as −ln(1 − u) for positive u and −ln(−u) for negative u. On the positive side,
-  1 − u is rounded to a float spacing of 2<sup>−24</sup> before the logarithm. Against a 32-bit input, that
-  discards about 8 bits of resolution in the small-value half, which `log1p(−u)` would have kept.
+  1 − u is rounded to a float spacing of 2<sup>−24</sup> before the logarithm. Against a 32-bit
+  input, that discards about 8 bits of resolution in the small-value half, which `log1p(−u)` would have kept.
 
 **Also in this library.**
 
