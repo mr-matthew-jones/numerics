@@ -12,7 +12,7 @@ transform comes in several versions. They differ only in how much precision they
 The input is usually a 32-bit unsigned integer `x`. It is read as a 0.32 fixed-point number, so
 it stands for the uniform value u = x · 2⁻³² in [0, 1) (see [Terms](#terms)). This is the natural output of
 a random number generator, a low-discrepancy sequence or a blue-noise table. Two classes take a
-`float` in [0, 1) instead.
+`float` in [0, 1] instead.
 
 The transforms are designed for stratified and quasi-random input. Every version is a fixed
 function of its one input. None of them draws an extra random bit, so the structure of a
@@ -325,7 +325,7 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 | `accurate` | √((2<sup>64</sup> − 1 − x²) · 2<sup>−64</sup>), exact integer product | One rounding before the square root. Subtracting from 2<sup>64</sup> − 1 avoids overflow and changes the result by 2<sup>−64</sup>, which is negligible. |
 
 `uniform_hemisphere_float` and `uniform_hemisphere_reverse_float` do the same for a `float` input
-in [0, 1]. The first computes √((1 + u)(1 − u)) for z = u. The second is forward: it computes
+in [0, 1]. Their accuracy is measured over every `float` in (0, 1]. The first computes √((1 + u)(1 − u)) for z = u. The second is forward: it computes
 √(u(2 − u)) for z = 1 − u, so the caller supplies the complement and the class never forms one.
 
 ### Uniform sphere
@@ -384,9 +384,9 @@ float g1  = r * std::sin(phi) * k;
 to the origin, so the outermost part of the disc becomes the most probable region, near the mode.
 
 `normal_polar_modified` uses ū in place of u inside the logarithm, √(−2 ln ū / u). Since ū is
-also uniform (up to the endpoint convention), the output is still normal, but the direction is
-reversed. The origin stays
-at the origin, the rim goes to infinity, and the mapping grows steadily outward. Low-discrepancy
+also uniform (up to the endpoint convention), the output is still normal, but the direction
+changes: `normal_polar` is reversed and `normal_polar_modified` is forward. The origin stays at
+the origin, the rim goes to infinity, and the mapping grows steadily outward. Low-discrepancy
 or blue-noise structure in the disc carries over to most of the distribution, and especially to
 the region near the mode.
 

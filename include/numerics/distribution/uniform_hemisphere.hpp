@@ -92,8 +92,8 @@ class uniform_hemisphere_float
 public:
     /// @brief √(1 − u²) in `float`.
     ///
-    /// @param u A uniform sample in (0, 1].
-    /// @return √(1 − u²) in [0, 1).
+    /// @param u A uniform sample in [0, 1].
+    /// @return √(1 − u²) in [0, 1].
     ///
     /// Measured over every float in (0, 1]: maximum error 512 ulp, near u → 1.
     static float standard(float u)
@@ -103,8 +103,8 @@ public:
 
     /// @brief √((1 + u)(1 − u)).
     ///
-    /// @param u A uniform sample in (0, 1].
-    /// @return √(1 − u²) in [0, 1).
+    /// @param u A uniform sample in [0, 1].
+    /// @return √(1 − u²) in [0, 1].
     ///
     /// Measured over every float in (0, 1]: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(float u)
@@ -116,7 +116,7 @@ public:
     ///
     /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
     ///
-    /// @param u A uniform sample in (0, 1].
+    /// @param u A uniform sample in [0, 1].
     /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(float u)
     {
@@ -138,8 +138,8 @@ class uniform_hemisphere_reverse_float
 public:
     /// @brief √(1 − (1 − u)²) in `float`.
     ///
-    /// @param u A uniform sample in (0, 1].
-    /// @return √(u (2 − u)) in (0, 1].
+    /// @param u A uniform sample in [0, 1].
+    /// @return √(u (2 − u)) in [0, 1].
     ///
     /// Forming 1 − u in `float` loses small u entirely. Measured over every float in (0, 1]: maximum error about 1.7 × 10⁷ ulp, exact for only 2% of inputs.
     static float standard(float u)
@@ -150,8 +150,8 @@ public:
 
     /// @brief √(u (2 − u)).
     ///
-    /// @param u A uniform sample in (0, 1].
-    /// @return √(u (2 − u)) in (0, 1].
+    /// @param u A uniform sample in [0, 1].
+    /// @return √(u (2 − u)) in [0, 1].
     ///
     /// Measured over every float in (0, 1]: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(float u)
@@ -163,7 +163,7 @@ public:
     ///
     /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
     ///
-    /// @param u A uniform sample in (0, 1].
+    /// @param u A uniform sample in [0, 1].
     /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(float u)
     {
