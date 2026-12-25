@@ -21,6 +21,7 @@ stratified or low-discrepancy sample set carries through to the output.
 ## Contents
 
 - [Quick reference](#quick-reference)
+- [Density, distribution and quantile functions](#density-distribution-and-quantile-functions)
 - [Why precision is lost: subtracting from one](#why-precision-is-lost-subtracting-from-one)
 - [How the accurate versions keep precision](#how-the-accurate-versions-keep-precision)
 - [The transforms](#the-transforms)
@@ -50,6 +51,39 @@ with the same signature:
 | `exponential` | `exponential.hpp` | `uint32_t` | −ln(1 − u), an exponential variate with rate 1 |
 | `normal_polar` | `normal.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
 | `normal_polar_modified` | `normal.hpp` | `uint32_t` | √(−2 ln(1 − u) / u), the same with the mapping reversed so that the origin stays at the origin |
+
+## Density, distribution and quantile functions
+
+Each transform samples a distribution by inversion. These are the standard functions for each
+one, with the usual symbols: f is the probability density function (pdf), F the cumulative
+distribution function (CDF), and Q = F<sup>−1</sup> the quantile function (inverse CDF). With u
+uniform in [0, 1), Q(u) has the distribution F.
+
+| Distribution of | Range | Density f | Distribution F | Quantile Q(u) |
+|---|---|---|---|---|
+| Exponential variate x, rate 1 | x ≥ 0 | e<sup>−x</sup> | 1 − e<sup>−x</sup> | −ln(1 − u) |
+| z = cos θ of a cosine-weighted hemisphere direction | 0 ≤ z ≤ 1 | 2z | z² | √u |
+| r = sin θ of a uniform hemisphere direction | 0 ≤ r < 1 | r / √(1 − r²) | 1 − √(1 − r²) | √(u(2 − u)) |
+| z = cos θ of a uniform point on the sphere | −1 ≤ z ≤ 1 | ½ | (1 + z) / 2 | 2u − 1 |
+| Radius r of a standard normal pair (Rayleigh) | r ≥ 0 | r e<sup>−r²/2</sup> | 1 − e<sup>−r²/2</sup> | √(−2 ln(1 − u)) |
+
+How each class relates to Q:
+
+- **Q(u).** `exponential` and `uniform_hemisphere_reverse_float` return the quantile function
+  itself, so larger inputs give larger outputs.
+- **Q(1 − u).** `cosine_hemisphere` returns √(1 − u), and `uniform_hemisphere` and
+  `uniform_hemisphere_float` return √(1 − u²). Since 1 − u is also uniform, the distribution is
+  the same, but the order is reversed: larger inputs give smaller outputs.
+- **The sphere.** `uniform_sphere` uses z = 1 − 2u = Q(1 − u) and returns sin θ = √(1 − z²) =
+  2√(u(1 − u)). That rises to 1 at the equator and falls again, so it is not a quantile function
+  itself. Over the whole sphere sin θ has the same F as on the hemisphere, 1 − √(1 − r²).
+- **The normal.** The two polar classes return a scale factor for a disc point with squared
+  radius u, whose own radius is √u. `normal_polar_modified` returns Q(u) / √u and `normal_polar`
+  returns Q(1 − u) / √u, with Q the Rayleigh quantile above, so the scaled point has a Rayleigh
+  radius. The normal distribution's own F and Q have no closed form in elementary functions,
+  which the polar method avoids.
+
+These were checked numerically: F(Q(u)) = u, and the derivative of F is f, to rounding error.
 
 ## Why precision is lost: subtracting from one
 
