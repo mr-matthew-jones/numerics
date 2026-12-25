@@ -88,17 +88,31 @@ of the input.
   is the inverse of the survival function S(x) = 1 − F(x), so it is also called the inverse
   survival function.
 
-When u is uniform, so is ū, so the two forms give the same distribution. Both are monotone, so
-both keep stratification: neighbouring strata of inputs map to neighbouring intervals of output.
-Reversing only flips the order.
+For a continuous uniform u, ū is also uniform, so the two forms give the same distribution (but
+see the next part for the 32-bit inputs). Both are monotone, so both keep stratification:
+neighbouring strata of inputs map to neighbouring intervals of output. Reversing only flips the
+order.
 
 ### Endpoints: u in [0, 1), ū in (0, 1]
 
-A 32-bit input x gives u = x · 2⁻³², which takes the values 0, 2⁻³², …, 1 − 2⁻³². So u reaches 0
-but never 1, and ū = 1 − u reaches 1 but never 0. As a result, the forward form reaches the lower
-end of the output range, and the reversed form reaches the upper end. This matters when one end is
-infinite: the common shortcut −ln u for the exponential is the reversed form, and it returns ∞ at
-x = 0.
+"ū is also uniform" is usually stated without qualification. For a continuous u it holds,
+because a single endpoint has probability zero, so [0, 1) and (0, 1] give the same distribution.
+Inputs to a computer are discrete, though, and there the endpoint is a real value that does occur.
+
+A 32-bit input x gives u = x · 2⁻³², which takes the 2³² values 0, 2⁻³², …, 1 − 2⁻³². So u reaches
+0 but never 1. Then ū = 1 − u takes the values 2⁻³², …, 1, so it reaches 1 but never 0. These are
+two different sets. ū is distributed like u + 2⁻³², not like u: u is the left edge of each stratum
+[x, x + 1) · 2⁻³², and ū is the right edge of the mirrored stratum. The difference is one grid step,
+which is negligible for the distribution, but it decides which end of the output range is reached:
+
+- The forward form Q(u) reaches Q(0), the lower end, and never Q(1).
+- The reversed form Q(ū) reaches Q(1), the upper end, and never Q(0).
+
+This matters when one end is infinite. A generator that returns u in [0, 1) really does return 0,
+once in every 2³² samples for 32-bit input, which a large render reaches easily. The common
+exponential shortcut −ln u treats u as if it were ū, so it returns ∞ at x = 0. The forward form
+−ln(1 − u) stays finite. The `~x` used by the `improved` versions gives 2³² − 1 − x, which is
+ū − 2⁻³² and has exactly the same values as u, so they reach the same end as the forward form.
 
 ### Overview of the classes
 
@@ -115,8 +129,8 @@ x = 0.
 
 The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes take a
 `float` input, so they have no x. The `improved` versions of
-`cosine_hemisphere` and `uniform_hemisphere` read `~x` as fixed point, which is ū − 2⁻³², so they
-reach the other end and are one input step from the reference.
+`cosine_hemisphere` and `uniform_hemisphere` use `~x`, as described above, so they reach the other
+end and are one input step from the reference.
 
 Only `uniform_hemisphere_reverse_float` chose its direction for precision. In the other classes,
 precision does not depend on the direction. It comes from computing ū, or the product that
