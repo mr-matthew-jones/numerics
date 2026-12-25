@@ -22,6 +22,7 @@ stratified or low-discrepancy sample set carries through to the output.
 
 - [Quick reference](#quick-reference)
 - [Density, distribution and quantile functions](#density-distribution-and-quantile-functions)
+- [Forward and reversed quantiles](#forward-and-reversed-quantiles)
 - [Why precision is lost: subtracting from one](#why-precision-is-lost-subtracting-from-one)
 - [How the accurate versions keep precision](#how-the-accurate-versions-keep-precision)
 - [The transforms](#the-transforms)
@@ -83,7 +84,106 @@ How each class relates to Q:
   radius. The normal distribution's own F and Q have no closed form in elementary functions,
   which the polar method avoids.
 
-These were checked numerically: F(Q(u)) = u, and the derivative of F is f, to rounding error.
+These were checked numerically: F(Q(u)) = u, and the derivative of F is f, to rounding error. [Forward and reversed quantiles](#forward-and-reversed-quantiles) explains the two
+directions, the endpoints each one reaches, and why some classes reverse.
+
+## Forward and reversed quantiles
+
+### Definitions
+
+The quantile function Q = F⁻¹ is increasing. Evaluated at the complement, Q(1 − u) is
+decreasing. It is the inverse of the survival function S(x) = 1 − F(x) = P(X > x), so it is
+also called the inverse survival function, S⁻¹(u) = Q(1 − u). This page calls Q(u) the
+*forward* quantile and Q(1 − u) the *reversed* quantile.
+
+When U is uniform, so is 1 − U. So Q(U) and Q(1 − U) have exactly the same distribution. The two
+forms differ only in which input goes to which output:
+
+- **Forward, Q(u):** u = 0 gives the smallest output, and u near 1 gives the largest.
+- **Reversed, Q(1 − u):** u = 0 gives the largest output, and u near 1 gives the smallest.
+
+Both forms are monotone, so both keep stratification. A stratum [a, b) of inputs maps to one
+interval of outputs with probability b − a, and neighbouring strata map to neighbouring
+intervals. Reversing only flips the order. Each output is still a function of its one input,
+with no extra random bit to choose a branch or a direction.
+
+### The exact input grid: [0, 1) and (0, 1]
+
+A 32-bit input x is read as u = x · 2⁻³², so u takes the values 0, 2⁻³², …, 1 − 2⁻³². That is
+the half-open interval [0, 1): it reaches 0 but never 1. Each u is the left edge of its stratum
+[x, x + 1) · 2⁻³².
+
+The complement 1 − u then takes the values 2⁻³², …, 1, which is the interval (0, 1]: it reaches 1
+but never 0. So the two forms reach opposite ends of the output range:
+
+| Form | Argument | End reached | End never reached |
+|---|---|---|---|
+| Forward, Q(u) | u in [0, 1) | Q(0), the lower end | Q(1), the upper end |
+| Reversed, Q(1 − u) | 1 − u in (0, 1] | Q(1), the upper end | Q(0), the lower end |
+
+This matters when one end is infinite or undefined. These are the `accurate` outputs at the first
+and last inputs:
+
+| Class | Form | x = 0 | x = 2³² − 1 | Never reached |
+|---|---|---|---|---|
+| `exponential` | Q(u) | 0 | −ln 2⁻³² ≈ 22.18 | ∞ |
+| `cosine_hemisphere` | Q(1 − u) | 1, the pole | 2⁻¹⁶ | 0, the horizon |
+| `uniform_hemisphere` | Q(1 − u) | 1, the rim | 2⁻¹⁵·⁵ | 0, at the pole |
+| `uniform_sphere` | sin θ for z = 1 − 2u | 0, the pole z = 1 | 2⁻¹⁵ | 0 at the pole z = −1 |
+| `normal_polar` | Q(1 − u) / √u | ∞ | √2 · 2⁻¹⁶ | 0 |
+| `normal_polar_modified` | Q(u) / √u | NaN (0/0, limit √2) | ≈ 6.66 | ∞ |
+
+The common shortcut for the exponential, −ln u, is the reversed form. On this grid it returns ∞ at
+x = 0, which the forward −ln(1 − u) avoids. The classic polar method is reversed in the same way,
+which is why `normal_polar` returns ∞ at x = 0 (see [Known limitations](#known-limitations)).
+
+The `improved` versions of `cosine_hemisphere` and `uniform_hemisphere` read `~x` = 2³² − 1 − x
+as fixed point. That is 1 − u − 2⁻³², which lies in [0, 1) again. So they reach the other end
+(z = 0 for `cosine_hemisphere`), miss the pole by one step, and are offset one input step from the
+reference.
+
+### Conditioning: which variable is near zero
+
+As [the next section](#why-precision-is-lost-subtracting-from-one) explains, floating-point values
+are dense near 0 and sparse near 1. So a formula is accurate when its sensitive end sits where its
+argument is near zero, and that argument is held exactly. The condition number
+C(v) = |v g′(v) / g(v)| shows this. Here each output is written as a function of u, and again as a
+function of v = 1 − u:
+
+| Output | In u | C in u | In v = 1 − u | C in v |
+|---|---|---|---|---|
+| cos θ, cosine hemisphere | √(1 − u) | u / (2(1 − u)), unbounded as u → 1 | √v | ½ everywhere |
+| sin θ, uniform hemisphere | √(1 − u²) | u² / (1 − u²), unbounded as u → 1 | √(v(2 − v)) | (1 − v) / (2 − v), at most ½ |
+| Exponential | −ln(1 − u) | u / ((1 − u)(−ln(1 − u))), unbounded as u → 1, tends to 1 as u → 0 | −ln v | 1 / \|ln v\|, unbounded as v → 1 |
+
+For the two hemispheres, the reversed form in u and the forward form in v are the same function,
+and the forward form in v is well conditioned everywhere. The unbounded C in u is not a flaw in the
+formula. It says that a u rounded near 1 has already lost the information the output needs. So
+the fix is to get v exactly, not to rewrite the formula in u.
+
+The exponential is different: neither u nor v is well conditioned over the whole range. So its
+accurate version holds whichever of the two is small, as described below.
+
+### Which classes reverse, and why
+
+The direction of each class was chosen for geometry or for sampling structure, and in one case
+for precision. Precision comes from how each class obtains u or 1 − u exactly.
+
+| Class | Form | Why this direction | How `accurate` keeps precision |
+|---|---|---|---|
+| `cosine_hemisphere` | Reversed | Geometry. In Malley's method the same u gives the disc radius r = √u, and z = √(1 − r²) = √(1 − u) is its partner. | Computes 1 − u = (2³² − x) · 2⁻³² in integers, exactly, then rounds once, near 0 where the grid is fine. √v has C = ½. |
+| `uniform_hemisphere` | Reversed | Geometry. z = u is uniform (Archimedes' theorem), and r = √(1 − z²) is its partner. | Computes 1 − u² exactly as the integer 2⁶⁴ − 1 − x², then rounds once. |
+| `uniform_hemisphere_float` | Reversed | Geometry, for a `float` input z. | Computes (1 + u)(1 − u). For u ≥ ½, 1 − u is exact in `float`. Precision already lost in rounding u cannot be recovered. |
+| `uniform_hemisphere_reverse_float` | Forward | **Precision.** It takes v = 1 − z from the caller and computes √(v(2 − v)), never forming 1 − v. | Uses the well-conditioned form in v. |
+| `uniform_sphere` | Reversed, z = 1 − 2u | Convention: u = 0 is the pole z = 1. Both poles are sensitive, so neither direction helps on its own. | Centres the input, i = x − 2³¹, and computes 1 − z² = 4u(1 − u) = (2⁶² − i²) · 2⁻⁶² exactly, so both poles keep their resolution. |
+| `exponential` | Forward | Stays finite at x = 0, and keeps the order of the input. | Split representation. Below ½ it holds u and uses −log1p(−u). Above ½ it holds the exact complement s = u − 1 and uses −ln(−s) = −ln(1 − u): the reversed form, used only where it is well conditioned. |
+| `normal_polar` | Reversed | Marsaglia and Bray's original method. | Split representation: ln s for s ≥ 0, log1p(s) for s < 0. |
+| `normal_polar_modified` | Forward | Sampling structure. The disc centre stays at the mode and small neighbourhoods keep their shape (see [the polar method](#normal-distribution-by-the-polar-method)). | Split representation: log1p(−s) for s ≥ 0, ln(−s) for s < 0. |
+
+In short, reversing changes which end of the range is reached and the order of the outputs. It
+never changes the distribution or the stratification. Precision comes from holding whichever of
+u and 1 − u is small as an exact value, in integers or in the split representation, and then
+evaluating a form that is well conditioned in it.
 
 ## Why precision is lost: subtracting from one
 
