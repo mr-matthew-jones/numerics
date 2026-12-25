@@ -59,13 +59,13 @@ one, with the usual symbols: f is the probability density function (pdf), F the 
 distribution function (CDF), and Q = F<sup>−1</sup> the quantile function (inverse CDF). With u
 uniform in [0, 1), Q(u) has the distribution F.
 
-| Distribution of | Range | Density f | Distribution F | Quantile Q(u) |
-|---|---|---|---|---|
-| Exponential variate x, rate 1 | x ≥ 0 | e<sup>−x</sup> | 1 − e<sup>−x</sup> | −ln(1 − u) |
-| z = cos θ of a cosine-weighted hemisphere direction | 0 ≤ z ≤ 1 | 2z | z² | √u |
-| r = sin θ of a uniform hemisphere direction | 0 ≤ r < 1 | r / √(1 − r²) | 1 − √(1 − r²) | √(u(2 − u)) |
-| z = cos θ of a uniform point on the sphere | −1 ≤ z ≤ 1 | ½ | (1 + z) / 2 | 2u − 1 |
-| Radius r of a standard normal pair (Rayleigh) | r ≥ 0 | r e<sup>−r²/2</sup> | 1 − e<sup>−r²/2</sup> | √(−2 ln(1 − u)) |
+| Distribution | pdf f | CDF F | Inverse CDF Q(u) |
+|---|---|---|---|
+| Exponential, x ≥ 0 | e⁻ˣ | 1 − e⁻ˣ | −ln(1 − u) |
+| Cosine hemisphere, z = cos θ in [0, 1] | 2z | z² | √u |
+| Uniform hemisphere, r = sin θ in [0, 1) | r / √(1 − r²) | 1 − √(1 − r²) | √(u(2 − u)) |
+| Uniform sphere, z = cos θ in [−1, 1] | ½ | (1 + z) / 2 | 2u − 1 |
+| Normal polar, radius r ≥ 0 (Rayleigh) | r e^(−r²/2) | 1 − e^(−r²/2) | √(−2 ln(1 − u)) |
 
 How each class relates to Q:
 
