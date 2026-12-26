@@ -44,9 +44,10 @@ public:
     /// exact 62-bit complement.
     static UnitVector transform(UnitDisc::Point p)
     {
+        using namespace detail;
         assert(p.valid());
-        const float z = detail::fixed62::sqrt(detail::fixed62::one - p.r2);
-        return {static_cast<float>(p.x) * 0x1p-31f, static_cast<float>(p.y) * 0x1p-31f, z};
+        const float z = fixed62::sqrt(fixed62::one - p.r2);
+        return {static_cast<float>(p.x) * fixed31::scale, static_cast<float>(p.y) * fixed31::scale, z};
     }
 
     /// @brief transform() of the first candidate from `next` inside the unit disc.
@@ -74,9 +75,10 @@ public:
     /// `distribution::UniformHemisphereReverseFloat` for u = s.
     static UnitVector transform(UnitDisc::Point p)
     {
+        using namespace detail;
         assert(p.valid());
-        const float k = detail::fixed62::sqrt(2 * detail::fixed62::one - p.r2) * 0x1p-31f;
-        const float z = static_cast<float>(detail::fixed62::one - p.r2) * detail::fixed62::scale;
+        const float k = fixed62::sqrt(2 * fixed62::one - p.r2) * fixed31::scale;
+        const float z = static_cast<float>(fixed62::one - p.r2) * fixed62::scale;
         return {static_cast<float>(p.x) * k, static_cast<float>(p.y) * k, z};
     }
 
@@ -106,10 +108,11 @@ public:
     /// correctly rounded or close to it, and near both poles x and y keep their resolution.
     static UnitVector transform(UnitDisc::Point p)
     {
+        using namespace detail;
         assert(p.valid());
-        const float k = detail::fixed62::sqrt(detail::fixed62::one - p.r2) * 0x1p-30f;
-        const auto zi = static_cast<std::int64_t>(detail::fixed62::one) - 2 * static_cast<std::int64_t>(p.r2);
-        const float z = static_cast<float>(zi) * detail::fixed62::scale;
+        const float k = fixed62::sqrt(fixed62::one - p.r2) * (2.0f * fixed31::scale);
+        const auto zi = static_cast<std::int64_t>(fixed62::one) - 2 * static_cast<std::int64_t>(p.r2);
+        const float z = static_cast<float>(zi) * fixed62::scale;
         return {static_cast<float>(p.x) * k, static_cast<float>(p.y) * k, z};
     }
 

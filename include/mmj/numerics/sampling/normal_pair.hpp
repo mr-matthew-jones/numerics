@@ -98,6 +98,7 @@ public:
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
     static NormalVariates transform(UnitDisc::Point p)
     {
+        using namespace detail;
         assert(p.valid());
         if constexpr (Mapping == PolarMapping::Classical)
             assert(p.r2 != 0);
@@ -105,21 +106,21 @@ public:
         Real k;
         if constexpr (std::is_same_v<Real, float>)
         {
-            const float u_bar = detail::fixed62::to_float(detail::fixed62::one - p.r2);
+            const float u_bar = fixed62::to_float(fixed62::one - p.r2);
             if constexpr (Mapping == PolarMapping::Classical)
-                k = distribution::NormalPolarClassical::scale(detail::fixed62::to_float(p.r2), u_bar) * 0x1p-31f;
+                k = distribution::NormalPolarClassical::scale(fixed62::to_float(p.r2), u_bar) * fixed31::scale;
             else
-                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31f;
+                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
         }
         else if constexpr (Mapping == PolarMapping::Classical)
         {
-            const double u = static_cast<double>(p.r2) * detail::fixed62::scale;
-            k = distribution::NormalPolarClassical::scale(u) * 0x1p-31;
+            const double u = static_cast<double>(p.r2) * fixed62::scale;
+            k = distribution::NormalPolarClassical::scale(u) * fixed31::scale;
         }
         else
         {
-            const double u_bar = static_cast<double>(detail::fixed62::one - p.r2) * detail::fixed62::scale;
-            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31;
+            const double u_bar = static_cast<double>(fixed62::one - p.r2) * fixed62::scale;
+            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
         }
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }

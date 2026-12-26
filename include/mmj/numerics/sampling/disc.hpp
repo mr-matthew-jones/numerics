@@ -17,6 +17,15 @@
 /// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
 
+/// Signed fixed point with 31 fractional bits: the integer v stands for v · 2⁻³¹. The coordinates of a
+/// disc point are held this way.
+namespace detail::fixed31 {
+
+/// The value of one unit, 2⁻³¹. A power of two, so it is also exact when promoted to `double`.
+inline constexpr float scale = 0x1p-31f;
+
+} // namespace detail::fixed31
+
 /// Unsigned fixed point with 62 fractional bits: the integer v stands for v · 2⁻⁶². The squared radius
 /// of a disc point is held this way.
 namespace detail::fixed62 {
