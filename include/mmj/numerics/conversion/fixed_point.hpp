@@ -26,7 +26,7 @@ namespace mmj::numerics {
 //   FixedRange::Half  : [-0.5, 0.5)   f' = f - 0.5            (translate)
 //   FixedRange::Split : [-0.5, 0.5)   f' = f < 0.5 ? f : f-1  (branch cut / wrap)
 //
-// Down, Nearest, Up select the round mode mode used
+// Down, Nearest, Up select the rounding mode used
 // when the source integer is converted to the float mantissa.
 // ============================================================================
 
@@ -73,7 +73,7 @@ namespace mmj::numerics {
 //     immediately below +0.5, while values immediately above 0.5 become values
 //     immediately above -0.5.
 //
-//     Floating point precision is greatest at the lower abd upper boundarie
+//     Floating point precision is greatest at the lower and upper boundaries
 //     of the original domain, corresponding to the centre of the representation
 //     range.
 //

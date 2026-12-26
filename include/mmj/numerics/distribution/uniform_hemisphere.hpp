@@ -13,8 +13,8 @@ namespace mmj::numerics::distribution {
 /// @brief The distance from the axis, sin θ = √(1 − u²), for a uniform direction on the hemisphere.
 ///
 /// With z = cos θ = u uniform, the direction is uniform on the hemisphere; use the sample itself for z.
-/// Forming 1 − u² in `float` loses precision near u → 1, the rim of the base. The `accurate`
-/// version computes it exactly in 64-bit integers.
+/// Forming 1 − u² in `float` loses precision near u → 1, the pole, where the direction meets the
+/// axis. The `accurate` version computes it exactly in 64-bit integers.
 ///
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
@@ -28,7 +28,16 @@ public:
     /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
     /// @return sin θ in [0, 1].
     ///
-    /// Loses precision near the rim (u → 1). Measured maximum error about 1.7 × 10⁷ ulp.
+    /// Loses precision near the pole (u → 1), where sin θ → 0. There 1 − u² is a small difference of
+    /// numbers close to 1, so it carries an absolute error of about 2⁻²⁴, and the square root turns
+    /// that into about 2⁻¹² in sin θ: half of the 24 bits are lost.
+    ///
+    /// This leaves a gap around the axis. The last 128 inputs return exactly 0, and the smallest
+    /// non-zero result is 2⁻¹¹·⁵ ≈ 3.5 × 10⁻⁴. So a direction is either exactly on the axis or at least
+    /// about 2⁻¹¹·⁵ radians from it. The 32-bit input itself allows 2⁻¹⁵·⁵, which `accurate` reaches.
+    ///
+    /// Measured over all 2³² inputs: maximum absolute error 2⁻¹² ≈ 2.4 × 10⁻⁴, maximum error about
+    /// 1.7 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
@@ -92,7 +101,9 @@ public:
 
 /// @brief √(1 − u²) for a `float` input u.
 ///
-/// The `accurate` version factors 1 − u² as (1 + u)(1 − u), where 1 − u is exact for u ≥ ½.
+/// The `accurate` version uses the difference of two squares, 1 − u² = (1 + u)(1 − u). The two sides
+/// are equal algebraically, and the factored side is used only for its precision in floating point.
+/// The identity is elementary, but references often give only the 1 − u² form for this function.
 ///
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
@@ -112,10 +123,14 @@ public:
         return std::sqrt(1.0f - u * u);
     }
 
-    /// @brief √((1 + u)(1 − u)).
+    /// @brief √((1 + u)(1 − u)), equal to √(1 − u²) by the difference of two squares.
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return √(1 − u²) in [0, 1].
+    ///
+    /// `standard` rounds u² and then subtracts it from 1, so near u → 1 the rounding error of u² is
+    /// large compared with the small difference. Here 1 − u is exact for u ≥ ½, so nothing is lost
+    /// where the result is small.
     ///
     /// Measured over every float in (0, 1]: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(float u)
@@ -148,9 +163,9 @@ public:
     }
 };
 
-/// @brief √(u (2 − u)) = √(1 − (1 − u)²) for a `float` input u, the hemisphere with z = 1 − u.
+/// @brief √(1 − ū²) = √(u (2 − u)), where ū = 1 − u, for a `float` input u: the hemisphere with z = ū.
 ///
-/// The `accurate` version uses the factored form directly and never forms 1 − u.
+/// The `accurate` version uses the factored form √(u (2 − u)) directly and never forms ū.
 ///
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
@@ -159,19 +174,19 @@ public:
 class UniformHemisphereReverseFloat
 {
 public:
-    /// @brief √(1 − (1 − u)²) in `float`.
+    /// @brief √(1 − ū²) in `float`, with ū = 1 − u.
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return √(u (2 − u)) in [0, 1].
     ///
-    /// Forming 1 − u in `float` loses small u entirely. Measured over every float in (0, 1]: maximum error about 1.7 × 10⁷ ulp, exact for only 2% of inputs.
+    /// Forming ū in `float` loses small u entirely. Measured over every float in (0, 1]: maximum error about 1.7 × 10⁷ ulp, exact for only 2% of inputs.
     static float standard(float u)
     {
         float uc = 1.0f - u;
         return std::sqrt(1.0f - uc * uc);
     }
 
-    /// @brief √(u (2 − u)).
+    /// @brief √(u (2 − u)), equal to √(1 − ū²) by the difference of two squares.
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return √(u (2 − u)) in [0, 1].
