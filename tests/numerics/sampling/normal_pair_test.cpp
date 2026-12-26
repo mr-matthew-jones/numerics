@@ -59,6 +59,41 @@ TEST(UnitDiscRejection, RejectsOutsideAndRim)
     EXPECT_EQ(p.u(), 0xffff'fffcu); // ⌊(2³¹ − 1)² / 2³⁰⌋
 }
 
+TEST(UnitDiscRejection, RejectsCoordinateOfMinusOne)
+{
+    // A sample of 0 maps to the coordinate −1 (−2³¹). With the other coordinate 0, r² = 1 exactly;
+    // with any other value, r² > 1. Every such candidate is rejected.
+    replay gen{{{0u, 0x8000'0000u}, {0x8000'0000u, 0u}, {0u, 0x8000'0001u}, {0u, 0xffff'ffffu}, {0x8000'0001u, 0x8000'0000u}}};
+    const disc_point p = unit_disc_rejection(gen);
+    EXPECT_EQ(gen.next, 5u);
+    EXPECT_EQ(p.x, 1);
+    EXPECT_EQ(p.y, 0);
+    EXPECT_EQ(p.u(), 0u);
+}
+
+TEST(UnitDiscRejection, LargestAcceptedRadiusOnAxis)
+{
+    // The largest r² accepted on an axis is (2³¹ − 1)², from a sample of 1 (coordinate −1 + 2⁻³¹).
+    replay gen{{{1u, 0x8000'0000u}}};
+    const disc_point p = unit_disc_rejection(gen);
+    EXPECT_EQ(p.x, -0x7fff'ffff);
+    EXPECT_LT(p.r2, std::uint64_t{1} << 62);
+    EXPECT_EQ(p.u(), 0xffff'fffcu);
+}
+
+TEST(DiscPoint, Valid)
+{
+    static_assert(disc_point{0, 0, 0}.valid());
+    static_assert(disc_point{0, 0, (std::uint64_t{1} << 62) - 1}.valid());
+    static_assert(!disc_point{-0x7fff'ffff - 1, 0, std::uint64_t{1} << 62}.valid()); // (−1, 0), on the rim
+    static_assert(!disc_point{0, 0, ~std::uint64_t{0}}.valid());
+
+    // Every accepted point is valid.
+    splitmix sm{5};
+    for (int i = 0; i < 100'000; ++i)
+        ASSERT_TRUE(unit_disc_rejection(sm).valid());
+}
+
 TEST(UnitDiscRejection, CentreAndAcceptRate)
 {
     replay gen{{{0x8000'0000u, 0x8000'0000u}}};

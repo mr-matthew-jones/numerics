@@ -26,7 +26,7 @@ struct normal_pair
 
 /// @brief Scales a disc point by the forward polar kernel, `normal_polar_modified::accurate`.
 ///
-/// @param p A point inside the unit disc.
+/// @param p A point inside the unit disc. Debug builds assert p.valid(), through u().
 /// @return The point times √(−2 ln(1 − r²) / r²): two independent standard normal variates.
 ///
 /// The centre of the disc maps to the origin. The kernel is evaluated at u = ⌊r² · 2³²⌋, so the
@@ -42,7 +42,7 @@ inline normal_pair normal_polar_modified_pair(disc_point p)
 
 /// @brief Scales a disc point by the classic polar kernel, `normal_polar::accurate`.
 ///
-/// @param p A point inside the unit disc, with p.u() ≥ 1.
+/// @param p A point inside the unit disc, with p.u() ≥ 1. Debug builds assert p.valid(), through u().
 /// @pre p.u() ≥ 1. The classic kernel maps the centre to infinity.
 /// @return Two independent standard normal variates.
 ///

@@ -6,8 +6,11 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <utility>
+#include <vector>
 
 #include "numerics/sampling/directions.hpp"
+#include "numerics/sampling/normal_pair.hpp"
 
 using namespace mmj::numerics::sampling;
 
@@ -96,4 +99,59 @@ TEST(Directions, Moments)
     EXPECT_NEAR(sz / n, 0.0, 0.003);
     EXPECT_NEAR(sz2 / n, 1.0 / 3.0, 0.002);
     EXPECT_NEAR(sx / n, 0.0, 0.003);
+}
+
+TEST(Directions, LargestPossibleRadius)
+{
+    // r2 = 2⁶² − 3 is the largest sum of two squares below 2⁶². These are its four points with
+    // 0 ≤ x < y; each is tried with every sign and with x and y swapped.
+    const std::pair<std::int32_t, std::int32_t> base[] = {
+        {337817755, 2120746374}, {368252299, 2115673950}, {1019669874, 1889962795}, {1457098901, 1577513490}};
+    constexpr std::uint64_t r2max = (std::uint64_t{1} << 62) - 3;
+    const double tiny = 3 * 0x1p-62; // 1 − r²
+
+    for (auto [bx, by] : base)
+        for (int variant = 0; variant < 8; ++variant)
+        {
+            std::int32_t x = (variant & 1) ? -bx : bx, y = (variant & 2) ? -by : by;
+            if (variant & 4)
+                std::swap(x, y);
+            // The generator returns the samples that map to (x, y): flip the top bit back.
+            auto next = [&] { return std::pair<std::uint32_t, std::uint32_t>{std::uint32_t(x) ^ 0x8000'0000u, std::uint32_t(y) ^ 0x8000'0000u}; };
+
+            const disc_point p = unit_disc_rejection(next);
+            ASSERT_EQ(p.x, x);
+            ASSERT_EQ(p.y, y);
+            ASSERT_EQ(p.r2, r2max);
+            ASSERT_TRUE(p.valid());
+            ASSERT_EQ(p.u(), 0xffff'ffffu); // not wrapped to 0
+
+            const double cx = x * 0x1p-31, cy = y * 0x1p-31; // the exact coordinates
+
+            // Normal pairs: the kernel at u = 1 − 2⁻³², the largest input.
+            const normal_pair m = normal_polar_modified_pair(p);
+            const double km = std::sqrt(-2.0 * std::log(0x1p-32) / (1 - 0x1p-32));
+            EXPECT_NEAR(m.x, cx * km, 1e-6 * km);
+            EXPECT_NEAR(m.y, cy * km, 1e-6 * km);
+            const normal_pair c = normal_polar_pair(p);
+            const double kc = std::sqrt(-2.0 * std::log1p(-0x1p-32) / (1 - 0x1p-32));
+            ASSERT_TRUE(std::isfinite(c.x) && std::isfinite(c.y));
+            EXPECT_NEAR(c.x, cx * kc, 1e-6 * kc);
+            EXPECT_NEAR(c.y, cy * kc, 1e-6 * kc);
+
+            // Directions use the full r2, so 1 − r² = 3 · 2⁻⁶² is exact.
+            const unit_vector ch = cosine_hemisphere_direction(p);
+            EXPECT_FLOAT_EQ(ch.z, float(std::sqrt(tiny)));
+            EXPECT_FLOAT_EQ(ch.x, float(cx));
+            EXPECT_FLOAT_EQ(ch.y, float(cy));
+            const unit_vector uh = uniform_hemisphere_direction(p);
+            EXPECT_FLOAT_EQ(uh.z, float(tiny));
+            EXPECT_FLOAT_EQ(uh.x, float(cx * std::sqrt(1 + tiny)));
+            const unit_vector us = uniform_sphere_direction(p);
+            EXPECT_EQ(us.z, -1.0f); // −1 + 6 · 2⁻⁶² rounds to −1 in float
+            EXPECT_FLOAT_EQ(us.x, float(2 * cx * std::sqrt(tiny)));
+            EXPECT_FLOAT_EQ(us.y, float(2 * cy * std::sqrt(tiny)));
+            for (const unit_vector& v : {ch, uh, us})
+                EXPECT_NEAR(double(v.x) * v.x + double(v.y) * v.y + double(v.z) * v.z, 1.0, 5e-7);
+        }
 }
