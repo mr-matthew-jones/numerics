@@ -9,6 +9,7 @@
 /// mapping can form 1 − r² or 2 − r² exactly before anything is rounded.
 #pragma once
 
+#include <cassert>
 #include <cmath>
 #include <concepts>
 #include <cstdint>
@@ -31,10 +32,23 @@ struct disc_point
 
     /// @brief The squared radius as a 0.32 fixed-point input u, rounded down.
     ///
-    /// @pre r2 < 2⁶². A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
-    ///      fit in 32 bits and wraps to 0.
+    /// @pre valid(). A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
+    ///      fit in 32 bits and wraps to 0. Debug builds assert this.
     /// @return ⌊r² · 2³²⌋, the input that the polar-method kernels take.
-    constexpr std::uint32_t u() const noexcept { return static_cast<std::uint32_t>(r2 >> 30); }
+    constexpr std::uint32_t u() const noexcept
+    {
+        assert(valid());
+        return static_cast<std::uint32_t>(r2 >> 30);
+    }
+
+    /// @brief Whether the squared radius is strictly inside the disc, r2 < 2⁶².
+    ///
+    /// @return `true` for every point from unit_disc_rejection(), which uses this as its accept
+    ///         test.
+    ///
+    /// It checks only r2. It does not check that r2 equals x² + y², so a point built by hand with a
+    /// wrong r2 can still pass.
+    constexpr bool valid() const noexcept { return r2 < (std::uint64_t{1} << 62); }
 };
 
 /// @brief Draws pairs from `next` until one lands strictly inside the unit disc.
@@ -48,8 +62,8 @@ struct disc_point
 /// candidate coordinate 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone, so neighbouring samples
 /// stay neighbours. The accept test x² + y² < 2⁶² is an exact 64-bit integer compare. It is
 /// strict, so candidates on the rim, including those with a coordinate of exactly −1, are
-/// rejected. A candidate
-/// is accepted with probability π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
+/// rejected. The test is disc_point::valid(). A candidate is accepted with probability
+/// π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
 template <class Generator>
     requires std::invocable<Generator&>
 disc_point unit_disc_rejection(Generator&& next)
@@ -59,10 +73,11 @@ disc_point unit_disc_rejection(Generator&& next)
         auto [a, b] = next();
         const auto x = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
         const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
-        const auto r2 = static_cast<std::uint64_t>(std::int64_t{x} * x) +
-                        static_cast<std::uint64_t>(std::int64_t{y} * y);
-        if (r2 < (std::uint64_t{1} << 62))
-            return {x, y, r2};
+        const disc_point p{x, y,
+                           static_cast<std::uint64_t>(std::int64_t{x} * x) +
+                               static_cast<std::uint64_t>(std::int64_t{y} * y)};
+        if (p.valid())
+            return p;
     }
 }
 

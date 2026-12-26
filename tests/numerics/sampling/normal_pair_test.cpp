@@ -81,6 +81,19 @@ TEST(UnitDiscRejection, LargestAcceptedRadius)
     EXPECT_EQ(p.u(), 0xffff'fffcu);
 }
 
+TEST(DiscPoint, Valid)
+{
+    static_assert(disc_point{0, 0, 0}.valid());
+    static_assert(disc_point{0, 0, (std::uint64_t{1} << 62) - 1}.valid());
+    static_assert(!disc_point{-0x7fff'ffff - 1, 0, std::uint64_t{1} << 62}.valid()); // (−1, 0), on the rim
+    static_assert(!disc_point{0, 0, ~std::uint64_t{0}}.valid());
+
+    // Every accepted point is valid.
+    splitmix sm{5};
+    for (int i = 0; i < 100'000; ++i)
+        ASSERT_TRUE(unit_disc_rejection(sm).valid());
+}
+
 TEST(UnitDiscRejection, CentreAndAcceptRate)
 {
     replay gen{{{0x8000'0000u, 0x8000'0000u}}};
