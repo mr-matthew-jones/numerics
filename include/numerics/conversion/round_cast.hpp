@@ -21,6 +21,12 @@
 //       requires narrowing_conversion<Int, Float>
 //    Float round_down(Int input);
 //
+// round_down_limited — toward negative infinity, for 0 <= input < 2^Bits
+//    Round Down | Unsigned -> Float | Caller promises the range
+//    template<supported_float Float, int Bits, supported_unsigned_int Int>
+//       requires (Bits >= 1 && Bits <= digits<Int>)
+//    Float round_down_limited(Int input);
+//
 // round_up — toward positive infinity
 //    Round Up | Int -> Float | Exact
 //    template<supported_float Float, supported_int Int>
@@ -72,6 +78,7 @@
 #pragma once
 
 #include <bit>
+#include <cassert>
 #include <cmath>
 #include <concepts>
 #include <cstdint>
@@ -289,6 +296,53 @@ Float round_down(Int input) {
    Int mask      = magnitude >> detail::digits<Float>;
    Int lower     = input & ~mask;
    return Float(lower);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// round_down_limited — toward negative infinity, for inputs of known range
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Knowing that 0 <= input < 2^Bits allows two savings over round_down:
+//   - no mask, if every such value fits in the significand;
+//   - the conversion from int32_t, whatever the input type, if Bits < 32. Before AVX-512, x86 has
+//     no vector instruction for converting any other integer type.
+
+/// @brief Rounds down an unsigned integer that the caller knows is in [0, 2^Bits).
+///
+/// Gives the same result as `round_down<Float>(input)`, usually faster in a vectorised loop. The
+/// largest gain is for 64-bit inputs with `Bits` ≤ 32.
+///
+/// @tparam Float The result type, a binary floating-point type.
+/// @tparam Bits The number of value bits, from 1 to the number that `Int` can hold.
+/// @tparam Int The unsigned integer type.
+/// @param input The value to convert.
+/// @pre 0 ≤ `input` < 2^Bits. This is checked by `assert`; without it, the result for any other
+///      input is unspecified.
+/// @return `input` rounded towards negative infinity, as `Float`.
+///
+/// @code
+/// std::uint64_t n = bits >> 33;               // below 2^31
+/// float lo = round_down_limited<float, 31>(n);  // the same as round_down<float>(n)
+/// @endcode
+template<detail::supported_float Float, int Bits, detail::supported_unsigned_int Int>
+   requires (Bits >= 1 && Bits <= detail::digits<Int>)
+Float round_down_limited(Int input) {
+   [[maybe_unused]] constexpr Int max = std::numeric_limits<Int>::max() >> (detail::digits<Int> - Bits);
+   assert(input <= max && "round_down_limited: input is outside [0, 2^Bits)");
+
+   if constexpr (Bits < 32) {
+      const auto narrow = static_cast<std::uint32_t>(input);
+      if constexpr (Bits <= detail::digits<Float>)
+         return Float(static_cast<std::int32_t>(narrow));
+      else
+         return Float(static_cast<std::int32_t>(narrow & ~(narrow >> detail::digits<Float>)));
+   } else if constexpr (Bits == 32) {
+      return round_down<Float>(static_cast<std::uint32_t>(input));
+   } else if constexpr (Bits < 64 && Bits <= detail::digits<Float>) {
+      return Float(static_cast<std::int64_t>(input));
+   } else {
+      return round_down<Float>(input);
+   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
