@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <limits>
 #include <random>
+#include <utility>
 #include <vector>
 
 #include "numerics/conversion/round_cast.hpp"
@@ -132,6 +133,57 @@ TYPED_TEST(RoundCastTest, BracketsInput) {
       }
    }
 }
+
+namespace {
+
+// Compares round_down_range<Float, Bits> with round_down on [0, 2^Bits): every value up to 16 bits,
+// and above that both sides of every power of two, the largest values and a random sample.
+template<typename Float, int Bits, typename Int>
+void check_round_down_range() {
+   constexpr Int max = std::numeric_limits<Int>::max() >> (detail::digits<Int> - Bits);
+   auto check = [](Int x) {
+      EXPECT_ROUNDING((round_down_range<Float, Bits>(x)), round_down<Float>(x), x);
+   };
+
+   if constexpr (Bits <= 16) {
+      for (long long i = 0; i <= static_cast<long long>(max); ++i)
+         check(static_cast<Int>(i));
+   } else {
+      for (int shift = 0; shift < Bits; ++shift)
+         for (Int delta = 0; delta <= 3; ++delta) {
+            const Int power = Int(1) << shift;
+            check((power + delta) & max);
+            check((power - delta) & max);
+            check(max - (power - 1));
+            check(max - delta);
+         }
+      std::mt19937_64 rng(Bits);
+      for (int i = 0; i < 2000; ++i)
+         check(static_cast<Int>(static_cast<Int>(rng()) & max));
+   }
+}
+
+} // namespace
+
+TYPED_TEST(RoundCastTest, RoundDownRangeMatchesRoundDown) {
+   using Int   = typename TypeParam::int_type;
+   using Float = typename TypeParam::float_type;
+
+   if constexpr (std::is_signed_v<Int>) {
+      GTEST_SKIP() << "round_down_range takes unsigned integers";
+   } else {
+      [&]<int... I>(std::integer_sequence<int, I...>) {
+         (check_round_down_range<Float, I + 1, Int>(), ...);
+      }(std::make_integer_sequence<int, detail::digits<Int>>{});
+   }
+}
+
+#ifndef NDEBUG
+TEST(RoundDownRangeDeathTest, ChecksTheRange) {
+   EXPECT_DEATH((void)(round_down_range<float, 31>(std::uint32_t{1} << 31)), "round_down_range");
+   EXPECT_DEATH((void)(round_down_range<float, 31>(std::uint64_t{1} << 40)), "round_down_range");
+}
+#endif
 
 TEST(RoundCastConcepts, SupportedTypes) {
    static_assert(detail::supported_int<int8_t> && detail::supported_int<uint8_t>);

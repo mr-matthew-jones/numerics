@@ -6,7 +6,7 @@ own.
 
 | Header | Contents |
 |---|---|
-| `numerics/conversion/round_cast.hpp` | `round_down`, `round_up`, `round_truncate`, `round_nearest`, and `round_cast<Float, round_direction>` as a single entry point. These cover every signed and unsigned integer type from 8 to 64 bits, to `float` or `double`. |
+| `numerics/conversion/round_cast.hpp` | `round_down`, `round_up`, `round_truncate`, `round_nearest`, and `round_cast<Float, round_direction>` as a single entry point. These cover every signed and unsigned integer type from 8 to 64 bits, to `float` or `double`. Also `round_down_range<Float, Bits>`, for unsigned inputs known to be below 2^Bits. |
 | `numerics/conversion/fixed_point.hpp` | `fixed_point_cast<Float, fixed_range, round_direction>`, which maps an unsigned fixed-point sample to a float in one of four ranges. It includes `round_cast.hpp`. |
 
 Everything is in namespace `mmj::numerics`.
@@ -42,6 +42,21 @@ float d  = round_down<float>(n);                          // the same as lo, by 
 The functions assume the default rounding mode, round to nearest, because each one ends in an
 ordinary cast. A conversion that needs no rounding, such as `uint16_t` to `float`, is a plain cast
 in every direction.
+
+### When the input's range is known
+
+If you know that an unsigned input is in [0, 2^Bits), `round_down_range<Float, Bits>` gives the
+same result as `round_down`, usually faster in a vectorised loop:
+
+```cpp
+std::uint64_t n = 0x1234'5678'9abc'def1 >> 33;   // below 2^31
+float lo = round_down_range<float, 31>(n);       // the same as round_down<float>(n)
+```
+
+`Bits` is the number of value bits, so 31 covers any value that also fits in an `int32_t`.
+An `assert` checks the range in debug builds. In release builds, the result for an input outside
+the range is unspecified. The largest gain is for 64-bit inputs of at most 32 bits, which are
+narrowed first.
 
 ### How it works
 
