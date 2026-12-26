@@ -600,11 +600,12 @@ sequence: each output depends only on its one input, with no extra random bits, 
 the input carries through to the output.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
-<tr><td><code>numerics/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_direction</code></td></tr>
-<tr><td><code>numerics/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>fixed_range</code></td></tr>
+<tr><td><code>numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_direction</code></td></tr>
+<tr><td><code>numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>fixed_range</code></td></tr>
 <tr><td><code>numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
+<tr><td><code>numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
 </tbody></table>
-{example('''#include "numerics/round_cast.hpp"
+{example('''#include "numerics/conversion/round_cast.hpp"
 #include "numerics/distribution/exponential.hpp"
 using namespace mmj::numerics;
 

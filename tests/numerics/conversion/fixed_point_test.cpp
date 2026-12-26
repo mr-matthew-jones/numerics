@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <cmath>
 
-#include "numerics/fixed_point.hpp"
+#include "numerics/conversion/fixed_point.hpp"
 
 using namespace mmj::numerics;
 

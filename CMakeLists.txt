@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Copyright (c) 2025-2026 Matthew Jones
-# mmj::numerics: directed-rounding integer-to-float casts and fixed-point conversion.
+# mmj::numerics: accurate sampling, and integer to floating-point conversion.
 #
 #   cmake --preset asan     && cmake --build --preset asan     && ctest --preset asan
 #   cmake --preset release  && cmake --build --preset release  && ctest --preset release
@@ -8,8 +8,8 @@
 #   cmake --preset bench    && cmake --build --preset bench      (the benchmarks; see benchmarks/README.md)
 #
 # Header-only library:
-#   mmj::numerics         round_cast, fixed_point_cast and the distributions
-#                         (include/numerics/; #include "numerics/round_cast.hpp")
+#   mmj::numerics         the conversion, distribution and sampling headers
+#                         (include/numerics/; #include "numerics/conversion/round_cast.hpp")
 #
 # Options:
 #   MMJ_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
@@ -26,7 +26,7 @@
 #              and checking stated limits (minutes; run in Release only)
 cmake_minimum_required(VERSION 3.21)
 project(mmj_numerics
-        DESCRIPTION "Numerics: directed-rounding casts and fixed-point conversion (Apache-2.0 WITH LLVM-exception)"
+        DESCRIPTION "Numerics: accurate sampling, and integer to floating-point conversion (Apache-2.0 WITH LLVM-exception)"
         LANGUAGES CXX)
 
 # The headers need C++20. Tests build as C++20 unless CMAKE_CXX_STANDARD is given, e.g.
@@ -159,9 +159,9 @@ endfunction()
 set(TS ${CMAKE_CURRENT_SOURCE_DIR}/tests/numerics)
 
 # Fast tests: the public API, edge cases, and exact agreement with the reference rounding.
-mmj_gtest(round_cast.round_cast_test SOURCES ${TS}/round_cast_test.cpp LABELS unit)
-mmj_gtest(round_cast.boundaries_test SOURCES ${TS}/round_cast_boundaries_test.cpp LABELS unit)
-mmj_gtest(fixed_point.fixed_point_test SOURCES ${TS}/fixed_point_test.cpp LABELS unit)
+mmj_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cast_test.cpp LABELS unit)
+mmj_gtest(round_cast.boundaries_test SOURCES ${TS}/conversion/round_cast_boundaries_test.cpp LABELS unit)
+mmj_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_point_test.cpp LABELS unit)
 mmj_gtest(sampling.normal_pair_test SOURCES ${TS}/sampling/normal_pair_test.cpp LABELS unit)
 mmj_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 

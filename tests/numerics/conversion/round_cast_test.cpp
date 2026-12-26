@@ -5,8 +5,8 @@
 #include <random>
 #include <vector>
 
-#include "numerics/round_cast.hpp"
-#include "support/round_cast_reference.hpp"
+#include "numerics/conversion/round_cast.hpp"
+#include "../support/round_cast_reference.hpp"
 
 using namespace mmj::numerics;
 

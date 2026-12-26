@@ -4,8 +4,8 @@
 #include <cstdint>
 #include <limits>
 
-#include "numerics/fixed_point.hpp"
-#include "numerics/round_cast.hpp"
+#include "numerics/conversion/fixed_point.hpp"
+#include "numerics/conversion/round_cast.hpp"
 
 // Boundary tests for round_cast and fixed_point_cast, ported from the tests
 // of the earlier convert.hh API (uint_to_float_*, fixed_to_float_*).

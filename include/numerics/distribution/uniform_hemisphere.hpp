@@ -6,8 +6,8 @@
 /// @brief Uniform hemisphere sampling: sin θ = √(1 − u²) for z = u.
 #pragma once
 
-#include "numerics/round_cast.hpp"
-#include "numerics/fixed_point.hpp"
+#include "numerics/conversion/round_cast.hpp"
+#include "numerics/conversion/fixed_point.hpp"
 
 namespace mmj::numerics::distribution {
 

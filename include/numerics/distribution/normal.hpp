@@ -6,8 +6,8 @@
 /// @brief Scale factors for the Marsaglia polar method for normal variates.
 #pragma once
 
-#include "numerics/round_cast.hpp"
-#include "numerics/fixed_point.hpp"
+#include "numerics/conversion/round_cast.hpp"
+#include "numerics/conversion/fixed_point.hpp"
 
 namespace mmj::numerics::distribution {
 
