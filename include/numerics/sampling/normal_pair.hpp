@@ -18,13 +18,13 @@
 namespace mmj::numerics::sampling {
 
 /// @brief Two independent standard normal variates.
-struct normal_pair
+struct NormalPair
 {
     float x; ///< The first variate.
     float y; ///< The second variate.
 };
 
-/// @brief Scales a disc point by the forward polar kernel, `normal_polar_modified::accurate`.
+/// @brief Scales a disc point by the forward polar kernel, `NormalPolarModified::accurate`.
 ///
 /// @param p A point inside the unit disc. Debug builds assert p.valid(), through u().
 /// @return The point times √(−2 ln(1 − r²) / r²): two independent standard normal variates.
@@ -33,14 +33,14 @@ struct normal_pair
 /// radius of the result has the resolution of the 32-bit kernel, and the direction is exact.
 /// Where u rounds to 0, the kernel is evaluated at the smallest input, which is √2 to `float`
 /// precision, so points near the centre keep their resolution.
-inline normal_pair normal_polar_modified_pair(disc_point p)
+inline NormalPair normal_polar_modified_pair(DiscPoint p)
 {
     const std::uint32_t u = p.u() == 0 ? 1u : p.u();
-    const float k = distribution::normal_polar_modified::accurate(u) * 0x1p-31f;
+    const float k = distribution::NormalPolarModified::accurate(u) * 0x1p-31f;
     return {static_cast<float>(p.x) * k, static_cast<float>(p.y) * k};
 }
 
-/// @brief Scales a disc point by the classic polar kernel, `normal_polar::accurate`.
+/// @brief Scales a disc point by the classic polar kernel, `NormalPolar::accurate`.
 ///
 /// @param p A point inside the unit disc, with p.u() ≥ 1. Debug builds assert p.valid(), through u().
 /// @pre p.u() ≥ 1. The classic kernel maps the centre to infinity.
@@ -49,10 +49,10 @@ inline normal_pair normal_polar_modified_pair(disc_point p)
 /// The kernel is evaluated at u = ⌊r² · 2³²⌋. Near the centre that rounding is a large part of
 /// r², so for u below 2²⁴ the result is rescaled to have exactly the kernel's radius at u,
 /// √(−2 ln u), in the direction of p. That keeps the radius at the resolution of the 32-bit kernel.
-inline normal_pair normal_polar_pair(disc_point p)
+inline NormalPair normal_polar_pair(DiscPoint p)
 {
     const std::uint32_t u = p.u();
-    double k = distribution::normal_polar::accurate(u);
+    double k = distribution::NormalPolar::accurate(u);
     if (u < (1u << 24))
         k *= std::sqrt(static_cast<double>(u) * 0x1p30 / static_cast<double>(p.r2));
     const double scale = k * 0x1p-31;
@@ -70,7 +70,7 @@ inline normal_pair normal_polar_pair(disc_point p)
 /// extra random bits, so a structured generator keeps its structure among the accepted points.
 template <class Generator>
     requires std::invocable<Generator&>
-normal_pair normal_polar_modified_pair(Generator&& next)
+NormalPair normal_polar_modified_pair(Generator&& next)
 {
     return normal_polar_modified_pair(unit_disc_rejection(next));
 }
@@ -86,11 +86,11 @@ normal_pair normal_polar_modified_pair(Generator&& next)
 /// infinity. That excludes radii beyond about 6.66, with probability about 2⁻³².
 template <class Generator>
     requires std::invocable<Generator&>
-normal_pair normal_polar_pair(Generator&& next)
+NormalPair normal_polar_pair(Generator&& next)
 {
     for (;;)
     {
-        const disc_point p = unit_disc_rejection(next);
+        const DiscPoint p = unit_disc_rejection(next);
         if (p.u() != 0)
             return normal_polar_pair(p);
     }

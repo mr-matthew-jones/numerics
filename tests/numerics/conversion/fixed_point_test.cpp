@@ -25,25 +25,25 @@ void CheckRange()
     auto mid = min + (max - min) / 2 + 1;
     auto mid_ = mid - 1;
 
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::unit>(min)), +0.0f);
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::unit>(mid_)), FloatBefore(+0.5f));
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::unit>(mid)), +0.5f);
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::unit>(max)), FloatBefore(+1.0f));
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Unit>(min)), +0.0f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Unit>(mid_)), FloatBefore(+0.5f));
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Unit>(mid)), +0.5f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Unit>(max)), FloatBefore(+1.0f));
 
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::full>(min)), -1.0f);
-    EXPECT_LT((fixed_point_cast<Float, fixed_range::full>(mid_)),-0.0f);
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::full>(mid)), +0.0f);
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::full>(max)), FloatBefore(+1.0f));
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Full>(min)), -1.0f);
+    EXPECT_LT((fixed_point_cast<Float, FixedRange::Full>(mid_)),-0.0f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Full>(mid)), +0.0f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Full>(max)), FloatBefore(+1.0f));
 
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::half>(min)), -0.5f);
-    EXPECT_LT((fixed_point_cast<Float, fixed_range::half>(mid_)),-0.0f);
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::half>(mid)), +0.0f);
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::half>(max)), FloatBefore(+0.5f));
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Half>(min)), -0.5f);
+    EXPECT_LT((fixed_point_cast<Float, FixedRange::Half>(mid_)),-0.0f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Half>(mid)), +0.0f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Half>(max)), FloatBefore(+0.5f));
 
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::split>(min)),+0.0f);
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::split>(mid_)), FloatBefore(+0.5f));
-    EXPECT_EQ((fixed_point_cast<Float, fixed_range::split>(mid)), -0.5f);
-    EXPECT_LT((fixed_point_cast<Float, fixed_range::split>(max)), -0.0f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Split>(min)),+0.0f);
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Split>(mid_)), FloatBefore(+0.5f));
+    EXPECT_EQ((fixed_point_cast<Float, FixedRange::Split>(mid)), -0.5f);
+    EXPECT_LT((fixed_point_cast<Float, FixedRange::Split>(max)), -0.0f);
 }
 
 TEST(FixedPoint, Range32)

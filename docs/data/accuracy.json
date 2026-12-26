@@ -5,7 +5,7 @@
   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
  },
  "functions": {
-  "cosine_hemisphere.accurate": {
+  "CosineHemisphere.accurate": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -727,7 +727,7 @@
     ]
    }
   },
-  "cosine_hemisphere.improved": {
+  "CosineHemisphere.improved": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -1449,7 +1449,7 @@
     ]
    }
   },
-  "cosine_hemisphere.standard": {
+  "CosineHemisphere.standard": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -2171,7 +2171,7 @@
     ]
    }
   },
-  "exponential.accurate": {
+  "Exponential.accurate": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -2893,7 +2893,7 @@
     ]
    }
   },
-  "exponential.standard": {
+  "Exponential.standard": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -3615,7 +3615,7 @@
     ]
    }
   },
-  "normal_polar.accurate": {
+  "NormalPolar.accurate": {
    "begin": 1,
    "end": 4294967295,
    "count": 4294967291,
@@ -4337,7 +4337,7 @@
     ]
    }
   },
-  "normal_polar.standard": {
+  "NormalPolar.standard": {
    "begin": 4026531841,
    "end": 4294967295,
    "count": 268435451,
@@ -4687,7 +4687,7 @@
     ]
    }
   },
-  "normal_polar_modified.accurate": {
+  "NormalPolarModified.accurate": {
    "begin": 1,
    "end": 4294967295,
    "count": 4294967291,
@@ -5409,7 +5409,7 @@
     ]
    }
   },
-  "normal_polar_modified.standard": {
+  "NormalPolarModified.standard": {
    "begin": 1,
    "end": 2147483647,
    "count": 2147483643,
@@ -5789,7 +5789,7 @@
     "tail": []
    }
   },
-  "uniform_hemisphere.accurate": {
+  "UniformHemisphere.accurate": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -6511,7 +6511,7 @@
     ]
    }
   },
-  "uniform_hemisphere.improved": {
+  "UniformHemisphere.improved": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -7233,7 +7233,7 @@
     ]
    }
   },
-  "uniform_hemisphere.standard": {
+  "UniformHemisphere.standard": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -7955,7 +7955,7 @@
     ]
    }
   },
-  "uniform_hemisphere_float.accurate": {
+  "UniformHemisphereFloat.accurate": {
    "begin": 1,
    "end": 1065353216,
    "count": 1065353212,
@@ -7985,7 +7985,7 @@
     "max": 1
    }
   },
-  "uniform_hemisphere_float.standard": {
+  "UniformHemisphereFloat.standard": {
    "begin": 1,
    "end": 1065353216,
    "count": 1065353212,
@@ -8015,7 +8015,7 @@
     "max": 512
    }
   },
-  "uniform_hemisphere_reverse_float.accurate": {
+  "UniformHemisphereReverseFloat.accurate": {
    "begin": 1,
    "end": 1065353216,
    "count": 1065353212,
@@ -8045,7 +8045,7 @@
     "max": 1
    }
   },
-  "uniform_hemisphere_reverse_float.standard": {
+  "UniformHemisphereReverseFloat.standard": {
    "begin": 1,
    "end": 1065353216,
    "count": 1065353212,
@@ -8075,7 +8075,7 @@
     "max": 16777215
    }
   },
-  "uniform_sphere.accurate": {
+  "UniformSphere.accurate": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -8797,7 +8797,7 @@
     ]
    }
   },
-  "uniform_sphere.improved": {
+  "UniformSphere.improved": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,
@@ -9519,7 +9519,7 @@
     ]
    }
   },
-  "uniform_sphere.standard": {
+  "UniformSphere.standard": {
    "begin": 0,
    "end": 4294967295,
    "count": 4294967292,

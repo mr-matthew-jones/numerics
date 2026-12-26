@@ -17,7 +17,7 @@ using namespace mmj::numerics::sampling;
 namespace {
 
 // Replays a fixed list of pairs, then fails the test if more are asked for.
-struct replay
+struct Replay
 {
     std::vector<std::pair<std::uint32_t, std::uint32_t>> pairs;
     std::size_t next = 0;
@@ -29,7 +29,7 @@ struct replay
 };
 
 // SplitMix64, returning two 32-bit halves as a std::array.
-struct splitmix
+struct SplitMix
 {
     std::uint64_t state;
     std::array<std::uint32_t, 2> operator()()
@@ -50,8 +50,8 @@ double classic_kernel(double s) { return std::sqrt(-2.0 * std::log(s) / s); }
 TEST(UnitDiscRejection, RejectsOutsideAndRim)
 {
     // (−1, −1) is outside; (−1, 0) is on the rim, r² = 1; (1 − 2⁻³¹, 0) is inside.
-    replay gen{{{0u, 0u}, {0u, 0x8000'0000u}, {0xffff'ffffu, 0x8000'0000u}}};
-    const disc_point p = unit_disc_rejection(gen);
+    Replay gen{{{0u, 0u}, {0u, 0x8000'0000u}, {0xffff'ffffu, 0x8000'0000u}}};
+    const DiscPoint p = unit_disc_rejection(gen);
     EXPECT_EQ(gen.next, 3u);
     EXPECT_EQ(p.x, 0x7fff'ffff);
     EXPECT_EQ(p.y, 0);
@@ -63,8 +63,8 @@ TEST(UnitDiscRejection, RejectsCoordinateOfMinusOne)
 {
     // A sample of 0 maps to the coordinate −1 (−2³¹). With the other coordinate 0, r² = 1 exactly;
     // with any other value, r² > 1. Every such candidate is rejected.
-    replay gen{{{0u, 0x8000'0000u}, {0x8000'0000u, 0u}, {0u, 0x8000'0001u}, {0u, 0xffff'ffffu}, {0x8000'0001u, 0x8000'0000u}}};
-    const disc_point p = unit_disc_rejection(gen);
+    Replay gen{{{0u, 0x8000'0000u}, {0x8000'0000u, 0u}, {0u, 0x8000'0001u}, {0u, 0xffff'ffffu}, {0x8000'0001u, 0x8000'0000u}}};
+    const DiscPoint p = unit_disc_rejection(gen);
     EXPECT_EQ(gen.next, 5u);
     EXPECT_EQ(p.x, 1);
     EXPECT_EQ(p.y, 0);
@@ -74,8 +74,8 @@ TEST(UnitDiscRejection, RejectsCoordinateOfMinusOne)
 TEST(UnitDiscRejection, LargestAcceptedRadiusOnAxis)
 {
     // The largest r² accepted on an axis is (2³¹ − 1)², from a sample of 1 (coordinate −1 + 2⁻³¹).
-    replay gen{{{1u, 0x8000'0000u}}};
-    const disc_point p = unit_disc_rejection(gen);
+    Replay gen{{{1u, 0x8000'0000u}}};
+    const DiscPoint p = unit_disc_rejection(gen);
     EXPECT_EQ(p.x, -0x7fff'ffff);
     EXPECT_LT(p.r2, std::uint64_t{1} << 62);
     EXPECT_EQ(p.u(), 0xffff'fffcu);
@@ -83,26 +83,26 @@ TEST(UnitDiscRejection, LargestAcceptedRadiusOnAxis)
 
 TEST(DiscPoint, Valid)
 {
-    static_assert(disc_point{0, 0, 0}.valid());
-    static_assert(disc_point{0, 0, (std::uint64_t{1} << 62) - 1}.valid());
-    static_assert(!disc_point{-0x7fff'ffff - 1, 0, std::uint64_t{1} << 62}.valid()); // (−1, 0), on the rim
-    static_assert(!disc_point{0, 0, ~std::uint64_t{0}}.valid());
+    static_assert(DiscPoint{0, 0, 0}.valid());
+    static_assert(DiscPoint{0, 0, (std::uint64_t{1} << 62) - 1}.valid());
+    static_assert(!DiscPoint{-0x7fff'ffff - 1, 0, std::uint64_t{1} << 62}.valid()); // (−1, 0), on the rim
+    static_assert(!DiscPoint{0, 0, ~std::uint64_t{0}}.valid());
 
     // Every accepted point is valid.
-    splitmix sm{5};
+    SplitMix sm{5};
     for (int i = 0; i < 100'000; ++i)
         ASSERT_TRUE(unit_disc_rejection(sm).valid());
 }
 
 TEST(UnitDiscRejection, CentreAndAcceptRate)
 {
-    replay gen{{{0x8000'0000u, 0x8000'0000u}}};
-    const disc_point p = unit_disc_rejection(gen);
+    Replay gen{{{0x8000'0000u, 0x8000'0000u}}};
+    const DiscPoint p = unit_disc_rejection(gen);
     EXPECT_EQ(p.x, 0);
     EXPECT_EQ(p.y, 0);
     EXPECT_EQ(p.r2, 0u);
 
-    splitmix sm{1};
+    SplitMix sm{1};
     std::size_t drawn = 0;
     auto counting = [&] { ++drawn; return sm(); };
     constexpr int n = 200'000;
@@ -113,25 +113,25 @@ TEST(UnitDiscRejection, CentreAndAcceptRate)
 
 TEST(NormalPolarModifiedPair, CentreMapsToOrigin)
 {
-    const normal_pair g = normal_polar_modified_pair(disc_point{0, 0, 0});
+    const NormalPair g = normal_polar_modified_pair(DiscPoint{0, 0, 0});
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 
     // A point with r² below 2⁻³² keeps its resolution: it is scaled by √2.
-    const normal_pair h = normal_polar_modified_pair(disc_point{3, -4, 25});
+    const NormalPair h = normal_polar_modified_pair(DiscPoint{3, -4, 25});
     EXPECT_FLOAT_EQ(h.x, float(3 * 0x1p-31 * std::sqrt(2.0)));
     EXPECT_FLOAT_EQ(h.y, float(-4 * 0x1p-31 * std::sqrt(2.0)));
 }
 
 TEST(NormalPolarModifiedPair, MatchesDoubleReference)
 {
-    splitmix sm{2};
+    SplitMix sm{2};
     for (int i = 0; i < 1'000'000; ++i)
     {
-        const disc_point p = unit_disc_rejection(sm);
+        const DiscPoint p = unit_disc_rejection(sm);
         const double s = double(p.r2) * 0x1p-62;
         const double sq = double(p.u()) * 0x1p-32;
-        const normal_pair g = normal_polar_modified_pair(p);
+        const NormalPair g = normal_polar_modified_pair(p);
         // The kernel is evaluated at the rounded-down u, so compare with that; the direction is exact.
         const double k = modified_kernel(p.u() == 0 ? 0x1p-32 : sq);
         const double rx = p.x * 0x1p-31 * k, ry = p.y * 0x1p-31 * k;
@@ -143,14 +143,14 @@ TEST(NormalPolarModifiedPair, MatchesDoubleReference)
 
 TEST(NormalPolarPair, RadiusIsKernelRadiusNearCentre)
 {
-    const disc_point p{0, 0x8000, std::uint64_t{0x8000} * 0x8000}; // r² = 2⁻³², u = 1
-    const normal_pair g = normal_polar_pair(p);
+    const DiscPoint p{0, 0x8000, std::uint64_t{0x8000} * 0x8000}; // r² = 2⁻³², u = 1
+    const NormalPair g = normal_polar_pair(p);
     EXPECT_NEAR(std::hypot(g.x, g.y), std::sqrt(-2.0 * std::log(0x1p-32)), 1e-5);
 
     // r² = 1.9 · 2⁻³², which also rounds down to u = 1: the radius is still the kernel's radius at u = 1.
-    const disc_point q{0, 0xb06e, std::uint64_t{0xb06e} * 0xb06e};
+    const DiscPoint q{0, 0xb06e, std::uint64_t{0xb06e} * 0xb06e};
     ASSERT_EQ(q.u(), 1u);
-    const normal_pair h = normal_polar_pair(q);
+    const NormalPair h = normal_polar_pair(q);
     EXPECT_NEAR(std::hypot(h.x, h.y), std::sqrt(-2.0 * std::log(0x1p-32)), 1e-5);
     EXPECT_EQ(h.x, 0.0f);
     EXPECT_GT(h.y, 0.0f);
@@ -158,8 +158,8 @@ TEST(NormalPolarPair, RadiusIsKernelRadiusNearCentre)
 
 TEST(NormalPolarPair, GeneratorFormSkipsCentre)
 {
-    replay gen{{{0x8000'0000u, 0x8000'0000u}, {0xc000'0000u, 0x8000'0000u}}};
-    const normal_pair g = normal_polar_pair(gen);
+    Replay gen{{{0x8000'0000u, 0x8000'0000u}, {0xc000'0000u, 0x8000'0000u}}};
+    const NormalPair g = normal_polar_pair(gen);
     EXPECT_EQ(gen.next, 2u);
     // Second point: (½, 0), r² = ¼.
     EXPECT_NEAR(g.x, 0.5 * classic_kernel(0.25), 1e-6);
@@ -168,15 +168,15 @@ TEST(NormalPolarPair, GeneratorFormSkipsCentre)
 
 TEST(NormalPolarPair, MatchesDoubleReference)
 {
-    splitmix sm{3};
+    SplitMix sm{3};
     for (int i = 0; i < 1'000'000; ++i)
     {
-        const disc_point p = unit_disc_rejection(sm);
+        const DiscPoint p = unit_disc_rejection(sm);
         if (p.u() < (1u << 24))
             continue; // covered by RadiusIsKernelRadiusNearCentre
         const double k = classic_kernel(double(p.u()) * 0x1p-32);
         const double rx = p.x * 0x1p-31 * k, ry = p.y * 0x1p-31 * k;
-        const normal_pair g = normal_polar_pair(p);
+        const NormalPair g = normal_polar_pair(p);
         const double tol = 4e-7 * std::hypot(rx, ry) + 1e-30;
         ASSERT_NEAR(g.x, rx, tol);
         ASSERT_NEAR(g.y, ry, tol);
@@ -187,12 +187,12 @@ TEST(NormalPair, Moments)
 {
     for (int classic = 0; classic < 2; ++classic)
     {
-        splitmix sm{4};
+        SplitMix sm{4};
         constexpr int n = 1'000'000;
         double m1 = 0, m2 = 0, m4 = 0, xy = 0;
         for (int i = 0; i < n; ++i)
         {
-            const normal_pair g = classic ? normal_polar_pair(sm) : normal_polar_modified_pair(sm);
+            const NormalPair g = classic ? normal_polar_pair(sm) : normal_polar_modified_pair(sm);
             ASSERT_TRUE(std::isfinite(g.x) && std::isfinite(g.y));
             for (double v : {double(g.x), double(g.y)})
             {

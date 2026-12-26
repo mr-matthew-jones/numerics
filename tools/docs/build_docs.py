@@ -32,33 +32,33 @@ DIST_DIR = os.path.join(ROOT, 'include', 'numerics', 'distribution')
 
 # Each distribution class: header, what it computes, and how to use it.
 CLASSES = [
-    ('cosine_hemisphere', 'cosine_hemisphere.hpp', 'cos θ = √(1 − u)',
+    ('CosineHemisphere', 'cosine_hemisphere.hpp', 'cos θ = √(1 − u)',
      'The cosine of the polar angle for cosine-weighted directions on a hemisphere, as used for '
      'diffuse reflection. With u uniform on [0, 1), cos θ = √(1 − u). The accurate version '
      'works from the complement of the input in integers, so no precision is lost forming 1 − u.'),
-    ('exponential', 'exponential.hpp', 'x = −ln(1 − u)',
+    ('Exponential', 'exponential.hpp', 'x = −ln(1 − u)',
      'An exponential variate with rate 1, by inverting the distribution function. The standard '
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
      'longest tail. The accurate version splits the input range in two, using log1p(−s) for the '
      'lower half and log(−s) for the upper half, so both ends keep full precision.'),
-    ('normal_polar', 'normal.hpp', 'r = √(−2 ln s / s)',
+    ('NormalPolar', 'normal.hpp', 'r = √(−2 ln s / s)',
      'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
      'squared radius s, times r gives two independent standard normal variates.'),
-    ('normal_polar_modified', 'normal.hpp', 'r = √(−2 ln(1 − s) / s)',
+    ('NormalPolarModified', 'normal.hpp', 'r = √(−2 ln(1 − s) / s)',
      'A modified polar method that reverses the radial mapping, so the centre of the disc maps '
      'to the centre of the normal distribution and the rim maps to infinity. This keeps the '
      'low-discrepancy or blue-noise structure of the input points over most of the '
      'distribution, particularly near the origin.'),
-    ('uniform_hemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²)',
+    ('UniformHemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²)',
      'The sine of the polar angle for directions uniform on a hemisphere, where cos θ = u is '
      'uniform. The accurate version forms 1 − u² exactly in 64-bit integers.'),
-    ('uniform_hemisphere_float', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
+    ('UniformHemisphereFloat', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
      'The same function for a float input u in (0, 1]. The accurate version factors 1 − u² as '
      '(1 + u)(1 − u), which is exact near u = 1.'),
-    ('uniform_hemisphere_reverse_float', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
+    ('UniformHemisphereReverseFloat', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
      'The hemisphere function with the input reversed, u′ = 1 − u, for a float input in (0, 1]. '
      'The accurate version uses the factored form u (2 − u) directly.'),
-    ('uniform_sphere', 'uniform_sphere.hpp', 'sin θ, cos θ = 1 − 2u',
+    ('UniformSphere', 'uniform_sphere.hpp', 'sin θ, cos θ = 1 − 2u',
      'The sine of the polar angle for directions uniform on the whole sphere, where '
      'cos θ = 1 − 2u. The accurate version forms 1 − cos² θ exactly in 64-bit integers.'),
 ]
@@ -483,8 +483,8 @@ const LIMITED = [['down', 'Round down', true], ['limited', 'Limited', true],
   ['cast', 'Round nearest', false]];
 const LIMITED_PAIRS = ['u32b24_to_f32', 'u32b31_to_f32', 'u64b31_to_f32', 'u64b32_to_f32', 'u64b31_to_f64', 'u64b53_to_f64'];
 const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup> (can give 1.0)', false],
-  ['unit.down', '<code>fixed_point_cast</code>, unit, down', true], ['unit.nearest', '<code>fixed_point_cast</code>, unit, nearest', true],
-  ['split.nearest', '<code>fixed_point_cast</code>, split, nearest', true]];
+  ['unit.down', '<code>fixed_point_cast</code>, Unit, Down', true], ['unit.nearest', '<code>fixed_point_cast</code>, Unit, Nearest', true],
+  ['split.nearest', '<code>fixed_point_cast</code>, Split, Nearest', true]];
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 // ---- set up ----
@@ -603,8 +603,8 @@ sequence: each output depends only on its one input, with no extra random bits, 
 the input carries through to the output.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
-<tr><td><code>numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>round_direction</code></td></tr>
-<tr><td><code>numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>fixed_range</code></td></tr>
+<tr><td><code>numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>RoundDirection</code></td></tr>
+<tr><td><code>numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>FixedRange</code></td></tr>
 <tr><td><code>numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
 <tr><td><code>numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
 </tbody></table>
@@ -617,7 +617,7 @@ float lo = round_down<float>(n);   // largest float <= n
 float hi = round_up<float>(n);     // smallest float >= n
 
 std::uint32_t bits = 0x8000'0000;  // one stratified sample
-float x = distribution::exponential::accurate(bits);''')}
+float x = distribution::Exponential::accurate(bits);''')}
 </section>""")
 
     # ---- round_cast ----
@@ -625,7 +625,7 @@ float x = distribution::exponential::accurate(bits);''')}
 <section class="page" id="round-cast">
 <div class="crumb">Numerics &rsaquo; mmj::numerics &rsaquo; round_cast</div>
 <h1>round_cast</h1>
-<p><code>round_cast&lt;Float, round_direction&gt;(integer)</code> converts any integer type to <code>float</code> or
+<p><code>round_cast&lt;Float, RoundDirection&gt;(integer)</code> converts any integer type to <code>float</code> or
 <code>double</code>, rounding down, up, to nearest or towards zero. It works on the integer bits, so it neither reads nor
 changes the floating-point environment, and it is safe to call among other floating-point code.
 <code>round_down</code>, <code>round_up</code> and <code>round_truncate</code> are shorthands.</p>
@@ -652,9 +652,9 @@ else runs in between. <code>round_cast</code> needs neither.</p></div>
 <section class="page" id="fixed-point">
 <div class="crumb">Numerics &rsaquo; mmj::numerics &rsaquo; fixed_point_cast</div>
 <h1>fixed_point_cast</h1>
-<p><code>fixed_point_cast&lt;Float, fixed_range, round_direction&gt;(integer)</code> reads an unsigned integer as a fixed-point
-fraction. <code>fixed_range::unit</code> maps to [0, 1), <code>full</code> to [−1, 1), <code>half</code> to [−½, ½) by translation, and
-<code>split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
+<p><code>fixed_point_cast&lt;Float, FixedRange, RoundDirection&gt;(integer)</code> reads an unsigned integer as a fixed-point
+fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [−1, 1), <code>Half</code> to [−½, ½) by translation, and
+<code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
 after a <code>static_cast</code> can round up to exactly 1.0; rounding down cannot.</p>
 <h2>Performance</h2>
 <div class="ctl" id="fp-ctl"></div>
@@ -667,7 +667,7 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 <section class="page" id="distributions">
 <div class="crumb">Numerics &rsaquo; mmj::numerics::distribution</div>
 <h1>Distributions</h1>
-<p>Each class maps one 32-bit input (or one float, for the <code>_float</code> classes) to one float. Most offer a
+<p>Each class maps one 32-bit input (or one float, for the <code>Float</code> classes) to one float. Most offer a
 <strong>standard</strong> version, the textbook formula in float; an <strong>accurate</strong> version that keeps
 precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Each is
 measured against a double-precision <strong>reference</strong> over every input in its range.</p>

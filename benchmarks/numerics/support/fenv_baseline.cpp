@@ -15,11 +15,11 @@
 namespace mmj_bench::fenv {
 
 namespace {
-int to_fe(mode m) { return m == mode::down ? FE_DOWNWARD : FE_UPWARD; }
+int to_fe(Mode m) { return m == Mode::Down ? FE_DOWNWARD : FE_UPWARD; }
 }  // namespace
 
 template <class Float, class Int>
-void cast_batch(const Int* in, Float* out, std::size_t n, mode m) {
+void cast_batch(const Int* in, Float* out, std::size_t n, Mode m) {
     const int saved = std::fegetround();
     std::fesetround(to_fe(m));
     for (std::size_t i = 0; i < n; ++i) {
@@ -29,7 +29,7 @@ void cast_batch(const Int* in, Float* out, std::size_t n, mode m) {
 }
 
 template <class Float, class Int>
-void cast_each(const Int* in, Float* out, std::size_t n, mode m) {
+void cast_each(const Int* in, Float* out, std::size_t n, Mode m) {
     const int saved = std::fegetround();
     const int wanted = to_fe(m);
     for (std::size_t i = 0; i < n; ++i) {
@@ -40,8 +40,8 @@ void cast_each(const Int* in, Float* out, std::size_t n, mode m) {
 }
 
 #define MMJ_FENV_INSTANTIATE(Float, Int)                                         \
-    template void cast_batch<Float, Int>(const Int*, Float*, std::size_t, mode); \
-    template void cast_each<Float, Int>(const Int*, Float*, std::size_t, mode);
+    template void cast_batch<Float, Int>(const Int*, Float*, std::size_t, Mode); \
+    template void cast_each<Float, Int>(const Int*, Float*, std::size_t, Mode);
 
 MMJ_FENV_INSTANTIATE(float, std::uint32_t)
 MMJ_FENV_INSTANTIATE(float, std::int32_t)

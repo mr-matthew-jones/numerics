@@ -20,8 +20,8 @@ namespace mmj::numerics::distribution {
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#normal_polar)
-class normal_polar
+/// @see [Accuracy and timing results](results.html#NormalPolar)
+class NormalPolar
 {
 public:
     /// @brief √(−2 ln u / u), with u rounded to `float` and the logarithm in `double`.
@@ -32,7 +32,7 @@ public:
     /// Loses precision near the mode (u → 1). The accuracy test covers only u ≥ 15/16, where its maximum error is about 1.7 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
+        auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 
@@ -44,7 +44,7 @@ public:
     /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
+        auto s = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
         if (s >= 0.0)
             return static_cast<float>(std::sqrt(-2.0 * std::log(s) / s));
 
@@ -60,7 +60,7 @@ public:
     /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
-        auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);
+        auto u = fixed_point_cast<double, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 };
@@ -75,8 +75,8 @@ public:
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#normal_polar_modified)
-class normal_polar_modified
+/// @see [Accuracy and timing results](results.html#NormalPolarModified)
+class NormalPolarModified
 {
 public:
     /// @brief √(−2 ln(1 − u) / u), with u and 1 − u in `float` and the logarithm in `double`.
@@ -87,7 +87,7 @@ public:
     /// Loses precision near the mode (u → 0) and cuts off the tail (u → 1). The accuracy test covers only u < ½, where its maximum error is about 1.2 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
+        auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0f - u) / u));
     }
 
@@ -99,7 +99,7 @@ public:
     /// Measured over every input except x = 0: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
+        auto s = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
         if (s >= 0.0)
             return static_cast<float>(std::sqrt(-2.0 * std::log1p(-s) / s));
 
@@ -115,7 +115,7 @@ public:
     /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
-        auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);
+        auto u = fixed_point_cast<double, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0 - u) / u));
     }
 };

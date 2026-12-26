@@ -16,8 +16,8 @@ namespace {
 
 constexpr float oneMinusEpsilon = 0x1.fffffep-1f;
 
-float fixed_to_float_down(uint32_t x) { return fixed_point_cast<float, fixed_range::unit, round_direction::down>(x); }
-float fixed_to_float_up(uint32_t x)   { return fixed_point_cast<float, fixed_range::unit, round_direction::up>(x); }
+float fixed_to_float_down(uint32_t x) { return fixed_point_cast<float, FixedRange::Unit, RoundDirection::Down>(x); }
+float fixed_to_float_up(uint32_t x)   { return fixed_point_cast<float, FixedRange::Unit, RoundDirection::Up>(x); }
 
 } // namespace
 
@@ -149,8 +149,8 @@ TEST(FloatTest, High)
 TEST(FloatTest, High64)
 {
 	constexpr double oneMinusEpsilon64 = 0x1.fffffffffffffp-1;
-	auto down = [](uint64_t x) { return fixed_point_cast<double, fixed_range::unit, round_direction::down>(x); };
-	auto up   = [](uint64_t x) { return fixed_point_cast<double, fixed_range::unit, round_direction::up>(x); };
+	auto down = [](uint64_t x) { return fixed_point_cast<double, FixedRange::Unit, RoundDirection::Down>(x); };
+	auto up   = [](uint64_t x) { return fixed_point_cast<double, FixedRange::Unit, RoundDirection::Up>(x); };
 
 	EXPECT_LT(down(0xffffffff'fffff7ffull), oneMinusEpsilon64);
 	EXPECT_EQ(down(0xffffffff'fffff800ull), oneMinusEpsilon64);

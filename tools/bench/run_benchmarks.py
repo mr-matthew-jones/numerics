@@ -129,15 +129,15 @@ LIMITED_PAIRS = ['u32b24_to_f32', 'u32b31_to_f32', 'u64b31_to_f32', 'u64b32_to_f
                  'u64b31_to_f64', 'u64b53_to_f64']
 FIXED_VARIANTS = [
     ('multiply.nearest', '`static_cast` × 2<sup>-N</sup> (can give 1.0)'),
-    ('unit.down', '`fixed_point_cast`, unit, down'),
-    ('unit.nearest', '`fixed_point_cast`, unit, nearest'),
-    ('split.nearest', '`fixed_point_cast`, split, nearest'),
+    ('unit.down', '`fixed_point_cast`, Unit, Down'),
+    ('unit.nearest', '`fixed_point_cast`, Unit, Nearest'),
+    ('split.nearest', '`fixed_point_cast`, Split, Nearest'),
 ]
 FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64']
 SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memory')]
-DIST_CLASSES = ['cosine_hemisphere', 'exponential', 'normal_polar', 'normal_polar_modified',
-                'uniform_hemisphere', 'uniform_hemisphere_float', 'uniform_hemisphere_reverse_float',
-                'uniform_sphere']
+DIST_CLASSES = ['CosineHemisphere', 'Exponential', 'NormalPolar', 'NormalPolarModified',
+                'UniformHemisphere', 'UniformHemisphereFloat', 'UniformHemisphereReverseFloat',
+                'UniformSphere']
 DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']
 DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
               ('large', 'one thread, 4M elements'),

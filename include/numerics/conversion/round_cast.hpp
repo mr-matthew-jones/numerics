@@ -7,69 +7,69 @@
 //
 // round_down — toward negative infinity
 //    Round Down | Int -> Float | Exact
-//    template<supported_float Float, supported_int Int>
-//       requires exact_conversion<Int, Float>
+//    template<SupportedFloat Float, SupportedInt Int>
+//       requires ExactConversion<Int, Float>
 //    Float round_down(Int input);
 //
 //    Round Down | Unsigned -> Float | Inexact
-//    template<supported_float Float, supported_unsigned_int Int>
-//       requires narrowing_conversion<Int, Float>
+//    template<SupportedFloat Float, SupportedUnsignedInt Int>
+//       requires NarrowingConversion<Int, Float>
 //    Float round_down(Int input);
 //
 //    Round Down | Signed -> Float | Inexact
-//    template<supported_float Float, supported_signed_int Int>
-//       requires narrowing_conversion<Int, Float>
+//    template<SupportedFloat Float, SupportedSignedInt Int>
+//       requires NarrowingConversion<Int, Float>
 //    Float round_down(Int input);
 //
 // round_down_limited — toward negative infinity, for 0 <= input < 2^Bits
 //    Round Down | Unsigned -> Float | Caller promises the range
-//    template<supported_float Float, int Bits, supported_unsigned_int Int>
+//    template<SupportedFloat Float, int Bits, SupportedUnsignedInt Int>
 //       requires (Bits >= 1 && Bits <= digits<Int>)
 //    Float round_down_limited(Int input);
 //
 // round_up — toward positive infinity
 //    Round Up | Int -> Float | Exact
-//    template<supported_float Float, supported_int Int>
-//       requires exact_conversion<Int, Float>
+//    template<SupportedFloat Float, SupportedInt Int>
+//       requires ExactConversion<Int, Float>
 //    Float round_up(Int input);
 //
 //    Round Up | Unsigned -> Float | Inexact | Has wider type
-//    template<supported_float Float, supported_unsigned_int Int>
-//       requires narrowing_conversion<Int, Float> && has_wider_type<Int>
+//    template<SupportedFloat Float, SupportedUnsignedInt Int>
+//       requires NarrowingConversion<Int, Float> && HasWiderType<Int>
 //    Float round_up(Int input);
 //
 //    Round Up | Unsigned -> Float | Inexact | No wider type (uses countl_zero + ldexp)
-//    template<supported_float Float, supported_unsigned_int Int>
-//       requires narrowing_conversion<Int, Float> && (!has_wider_type<Int>)
+//    template<SupportedFloat Float, SupportedUnsignedInt Int>
+//       requires NarrowingConversion<Int, Float> && (!HasWiderType<Int>)
 //    Float round_up(Int input);
 //
 //    Round Up | Signed -> Float | Inexact | Has wider type
-//    template<supported_float Float, supported_signed_int Int>
-//       requires narrowing_conversion<Int, Float> && has_wider_type<Int>
+//    template<SupportedFloat Float, SupportedSignedInt Int>
+//       requires NarrowingConversion<Int, Float> && HasWiderType<Int>
 //    Float round_up(Int input);
 //
 //    Round Up | Signed -> Float | Inexact | No wider type (INT64_MIN special-cased)
-//    template<supported_float Float, supported_signed_int Int>
-//       requires narrowing_conversion<Int, Float> && (!has_wider_type<Int>)
+//    template<SupportedFloat Float, SupportedSignedInt Int>
+//       requires NarrowingConversion<Int, Float> && (!HasWiderType<Int>)
 //    Float round_up(Int input);
 //
 // round_truncate — toward zero (truncation)
 //    Round Truncate | Unsigned -> Float
-//    template<supported_float Float, supported_unsigned_int Int>
+//    template<SupportedFloat Float, SupportedUnsignedInt Int>
 //    Float round_truncate(Int input);
 //
 //    Round Truncate | Signed -> Float
-//    template<supported_float Float, supported_signed_int Int>
+//    template<SupportedFloat Float, SupportedSignedInt Int>
 //    Float round_truncate(Int input);
 //
 // round_nearest — nearest, ties undefined
 //    Round Nearest | Int -> Float
-//    template<supported_float Float, supported_int Int>
+//    template<SupportedFloat Float, SupportedInt Int>
 //    Float round_nearest(Int input);
 //
 // round_cast — single entry point
 //    Round Cast | Int -> Float | Down, Up, Nearest, or Truncate
-//    template<supported_float Float, round_direction Direction, supported_int Int>
+//    template<SupportedFloat Float, RoundDirection Direction, SupportedInt Int>
 //    Float round_cast(Int input);
 //
 // ═════════════════════════════════════════════════════════════════════════════
@@ -101,18 +101,18 @@ namespace detail {
 /// `void` for 64-bit and wider types, which have no portable wider
 /// counterpart.
 template<typename T>
-struct wider {
+struct Wider {
 private:
-   using signed_type =
+   using SignedType =
       std::conditional_t<(sizeof(T) == 1), int16_t,
       std::conditional_t<(sizeof(T) == 2), int32_t,
       std::conditional_t<(sizeof(T) == 4), int64_t, void>>>;
-   template<typename S> struct with_sign {
+   template<typename S> struct WithSign {
       using type = std::conditional_t<std::is_signed_v<T>, S, std::make_unsigned_t<S>>;
    };
 public:
-   using type = typename std::conditional_t<std::is_void_v<signed_type>,
-      std::type_identity<void>, with_sign<signed_type>>::type;
+   using type = typename std::conditional_t<std::is_void_v<SignedType>,
+      std::type_identity<void>, WithSign<SignedType>>::type;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -124,15 +124,15 @@ template<typename T>
 inline constexpr int digits = std::numeric_limits<T>::digits;
 
 /// The next-larger integer type of the same signedness as `T`, or `void`
-/// if none exists (see `wider`).
+/// if none exists (see `Wider`).
 template<typename T>
-using widen_t = typename wider<T>::type;
+using Widen = typename Wider<T>::type;
 
-/// The signed version of `widen_t<T>`. Only valid when `has_wider_type<T>`;
-/// use `widen_t<T>` to test for a wider type, since `make_signed<void>` is a
+/// The signed version of `Widen<T>`. Only valid when `HasWiderType<T>`;
+/// use `Widen<T>` to test for a wider type, since `make_signed<void>` is a
 /// hard error rather than a substitution failure.
 template<typename T>
-using widen_signed_t = std::make_signed_t<widen_t<T>>;
+using WidenSigned = std::make_signed_t<Widen<T>>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Concepts
@@ -146,7 +146,7 @@ using widen_signed_t = std::make_signed_t<widen_t<T>>;
 /// equals `uint8_t(-1)`, and every 8 and 16-bit type would be rejected.
 /// `bool` is excluded explicitly, since it otherwise satisfies both checks.
 template<typename T>
-concept twos_complement =
+concept TwosComplement =
    std::integral<T> &&
    !std::same_as<std::remove_cv_t<T>, bool> &&
    (T(-1) == static_cast<T>(~T(0))) &&
@@ -154,46 +154,46 @@ concept twos_complement =
 
 /// An integer type supported by this library.
 template<typename T>
-concept supported_int =
-   twos_complement<T>;
+concept SupportedInt =
+   TwosComplement<T>;
 
 /// A supported signed integer type.
 template<typename T>
-concept supported_signed_int =
-   supported_int<T> &&
+concept SupportedSignedInt =
+   SupportedInt<T> &&
    std::signed_integral<T>;
 
 /// A supported unsigned integer type.
 template<typename T>
-concept supported_unsigned_int =
-   supported_int<T> &&
+concept SupportedUnsignedInt =
+   SupportedInt<T> &&
    std::unsigned_integral<T>;
 
 /// Binary floating point — excludes decimal float types where digits is base-10.
 template<typename T>
-concept supported_float =
+concept SupportedFloat =
    std::floating_point<T> &&
    (std::numeric_limits<T>::radix == 2);
 
 /// Conversion is always exact — int precision fits within float significand.
 template<typename Int, typename Float>
-concept exact_conversion =
-   supported_int<Int> &&
-   supported_float<Float> &&
+concept ExactConversion =
+   SupportedInt<Int> &&
+   SupportedFloat<Float> &&
    (digits<Int> <= digits<Float>);
 
 /// Conversion requires rounding — int has more precision bits than float significand.
 template<typename Int, typename Float>
-concept narrowing_conversion =
-   supported_int<Int> &&
-   supported_float<Float> &&
+concept NarrowingConversion =
+   SupportedInt<Int> &&
+   SupportedFloat<Float> &&
    (digits<Int> > digits<Float>);
 
 /// Whether `Int` has a portable wider integer type available (i.e. not `(u)int64_t`).
 template<typename Int>
-concept has_wider_type =
-   supported_int<Int> &&
-   !std::is_void_v<widen_t<Int>>;
+concept HasWiderType =
+   SupportedInt<Int> &&
+   !std::is_void_v<Widen<Int>>;
 
 } // namespace detail
 
@@ -263,16 +263,16 @@ concept has_wider_type =
 /// @tparam Int The integer type.
 /// @param input The value to convert.
 /// @return `input` rounded towards negative infinity, as `Float`.
-template<detail::supported_float Float, detail::supported_int Int>
-   requires detail::exact_conversion<Int, Float>
+template<detail::SupportedFloat Float, detail::SupportedInt Int>
+   requires detail::ExactConversion<Int, Float>
 Float round_down(Int input) {
    return Float(input);
 }
 
 /// Round Down | Unsigned -> Float | Inexact
 /// Converts `input` to `Float`, rounding toward negative infinity.
-template<detail::supported_float Float, detail::supported_unsigned_int Int>
-   requires detail::narrowing_conversion<Int, Float>
+template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
+   requires detail::NarrowingConversion<Int, Float>
 Float round_down(Int input) {
    Int mask  = input >> detail::digits<Float>;
    Int lower = input & ~mask;
@@ -286,8 +286,8 @@ Float round_down(Int input) {
 /// @tparam Int The integer type.
 /// @param input The value to convert.
 /// @return `input` rounded towards negative infinity, as `Float`.
-template<detail::supported_float Float, detail::supported_signed_int Int>
-   requires detail::narrowing_conversion<Int, Float>
+template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
+   requires detail::NarrowingConversion<Int, Float>
 Float round_down(Int input) {
    // magnitude is |input| for positive, |input|-1 for negative.
    // ~input avoids overflow at INT_MIN; the approximation is sufficient
@@ -324,7 +324,7 @@ Float round_down(Int input) {
 /// std::uint64_t n = bits >> 33;               // below 2^31
 /// float lo = round_down_limited<float, 31>(n);  // the same as round_down<float>(n)
 /// @endcode
-template<detail::supported_float Float, int Bits, detail::supported_unsigned_int Int>
+template<detail::SupportedFloat Float, int Bits, detail::SupportedUnsignedInt Int>
    requires (Bits >= 1 && Bits <= detail::digits<Int>)
 Float round_down_limited(Int input) {
    [[maybe_unused]] constexpr Int max = std::numeric_limits<Int>::max() >> (detail::digits<Int> - Bits);
@@ -356,18 +356,18 @@ Float round_down_limited(Int input) {
 /// @tparam Int The integer type.
 /// @param input The value to convert.
 /// @return `input` rounded towards positive infinity, as `Float`.
-template<detail::supported_float Float, detail::supported_int Int>
-   requires detail::exact_conversion<Int, Float>
+template<detail::SupportedFloat Float, detail::SupportedInt Int>
+   requires detail::ExactConversion<Int, Float>
 Float round_up(Int input) {
    return Float(input);
 }
 
 /// Round Up | Unsigned -> Float | Inexact | Has wider type
 /// Converts `input` to `Float`, rounding toward positive infinity.
-template<detail::supported_float Float, detail::supported_unsigned_int Int>
-   requires detail::narrowing_conversion<Int, Float> && detail::has_wider_type<Int>
+template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
+   requires detail::NarrowingConversion<Int, Float> && detail::HasWiderType<Int>
 Float round_up(Int input) {
-   using Wide = detail::widen_signed_t<Int>;
+   using Wide = detail::WidenSigned<Int>;
 
    Wide negative = -Wide(input);
    Wide mask     = Wide(input) >> detail::digits<Float>;
@@ -381,8 +381,8 @@ Float round_up(Int input) {
 /// Truncates to the significand width, adds one if any discarded bit was
 /// set, and scales back with `ldexp`. Inputs that already fit in the
 /// significand (including zero) are converted directly.
-template<detail::supported_float Float, detail::supported_unsigned_int Int>
-   requires detail::narrowing_conversion<Int, Float> && (!detail::has_wider_type<Int>)
+template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
+   requires detail::NarrowingConversion<Int, Float> && (!detail::HasWiderType<Int>)
 Float round_up(Int input) {
    constexpr int Precision = detail::digits<Float>;
 
@@ -410,10 +410,10 @@ Float round_up(Int input) {
 /// @tparam Int The integer type.
 /// @param input The value to convert.
 /// @return `input` rounded towards positive infinity, as `Float`.
-template<detail::supported_float Float, detail::supported_signed_int Int>
-   requires detail::narrowing_conversion<Int, Float> && detail::has_wider_type<Int>
+template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
+   requires detail::NarrowingConversion<Int, Float> && detail::HasWiderType<Int>
 Float round_up(Int input) {
-   using Wide = detail::widen_signed_t<Int>;
+   using Wide = detail::WidenSigned<Int>;
 
    Wide negative  = -Wide(input);
    Wide magnitude = input >= 0 ? Wide(input) : Wide(~input);
@@ -433,8 +433,8 @@ Float round_up(Int input) {
 /// @tparam Int The integer type.
 /// @param input The value to convert.
 /// @return `input` rounded towards positive infinity, as `Float`.
-template<detail::supported_float Float, detail::supported_signed_int Int>
-   requires detail::narrowing_conversion<Int, Float> && (!detail::has_wider_type<Int>)
+template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
+   requires detail::NarrowingConversion<Int, Float> && (!detail::HasWiderType<Int>)
 Float round_up(Int input) {
    constexpr auto min = std::numeric_limits<Int>::min();
    if (input == min)
@@ -460,7 +460,7 @@ Float round_up(Int input) {
 /// @tparam Int The integer type.
 /// @param input The value to convert.
 /// @return `input` rounded towards zero, as `Float`.
-template<detail::supported_float Float, detail::supported_unsigned_int Int>
+template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
 Float round_truncate(Int input) {
    return round_down<Float>(input);
 }
@@ -469,7 +469,7 @@ Float round_truncate(Int input) {
 /// Converts `input` to `Float`, truncating toward zero: toward negative
 /// infinity for non-negative `input`, toward positive infinity for
 /// negative `input`.
-template<detail::supported_float Float, detail::supported_signed_int Int>
+template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
 Float round_truncate(Int input) {
    return input >= 0 ? round_down<Float>(input) : round_up<Float>(input);
 }
@@ -492,7 +492,7 @@ Float round_truncate(Int input) {
 /// @tparam Int The integer type.
 /// @param input The value to convert.
 /// @return `input` rounded to nearest, as `Float`.
-template<detail::supported_float Float, detail::supported_int Int>
+template<detail::SupportedFloat Float, detail::SupportedInt Int>
 Float round_nearest(Int input) {
    static_assert(std::numeric_limits<Float>::round_style == std::round_to_nearest,
                   "round_nearest assumes a round-to-nearest floating point type");
@@ -504,15 +504,15 @@ Float round_nearest(Int input) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// @brief Rounding direction for `round_cast`.
-enum class round_direction {
+enum class RoundDirection {
     /// Towards negative infinity: the largest float not above the input.
-    down,
+    Down,
     /// Towards positive infinity: the smallest float not below the input.
-    up,
+    Up,
     /// To nearest, using the platform's conversion (ties are implementation-defined).
-    nearest,
+    Nearest,
     /// Towards zero.
-    truncate
+    Truncate
 };
 
 /// @brief Converts an integer to `Float`, rounding in the direction `Direction`.
@@ -529,26 +529,26 @@ enum class round_direction {
 ///
 /// @code
 /// std::uint64_t n = 0x1234'5678'9abc'def1;
-/// float lo = round_cast<float, round_direction::down>(n);   // largest float <= n
-/// float hi = round_cast<float, round_direction::up>(n);     // smallest float >= n
+/// float lo = round_cast<float, RoundDirection::Down>(n);   // largest float <= n
+/// float hi = round_cast<float, RoundDirection::Up>(n);     // smallest float >= n
 /// @endcode
 ///
 /// @see [Timings](results.html#round-cast)
-template<detail::supported_float Float, round_direction Direction, detail::supported_int Int>
+template<detail::SupportedFloat Float, RoundDirection Direction, detail::SupportedInt Int>
 Float round_cast(Int input) {
-   if constexpr (Direction == round_direction::down) {
+   if constexpr (Direction == RoundDirection::Down) {
        return round_down<Float>(input);
    }
 
-   if constexpr (Direction == round_direction::up) {
+   if constexpr (Direction == RoundDirection::Up) {
        return round_up<Float>(input);
    }
 
-   if constexpr (Direction == round_direction::nearest) {
+   if constexpr (Direction == RoundDirection::Nearest) {
        return round_nearest<Float>(input);
    }
 
-   if constexpr (Direction == round_direction::truncate) {
+   if constexpr (Direction == RoundDirection::Truncate) {
        return round_truncate<Float>(input);
    }
 }

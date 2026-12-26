@@ -110,10 +110,10 @@ TYPED_TEST(RoundCastTest, DispatchesByDirection) {
    using Float = typename TypeParam::float_type;
 
    for (Int x : test_inputs<Int>()) {
-      EXPECT_ROUNDING((round_cast<Float, round_direction::down>(x)),     round_down<Float>(x),     x);
-      EXPECT_ROUNDING((round_cast<Float, round_direction::up>(x)),       round_up<Float>(x),       x);
-      EXPECT_ROUNDING((round_cast<Float, round_direction::truncate>(x)), round_truncate<Float>(x), x);
-      EXPECT_ROUNDING((round_cast<Float, round_direction::nearest>(x)),  round_nearest<Float>(x),  x);
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Down>(x)),     round_down<Float>(x),     x);
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Up>(x)),       round_up<Float>(x),       x);
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Truncate>(x)), round_truncate<Float>(x), x);
+      EXPECT_ROUNDING((round_cast<Float, RoundDirection::Nearest>(x)),  round_nearest<Float>(x),  x);
    }
 }
 
@@ -186,11 +186,11 @@ TEST(RoundDownLimitedDeathTest, ChecksTheRange) {
 #endif
 
 TEST(RoundCastConcepts, SupportedTypes) {
-   static_assert(detail::supported_int<int8_t> && detail::supported_int<uint8_t>);
-   static_assert(detail::supported_int<int16_t> && detail::supported_int<uint16_t>);
-   static_assert(detail::supported_int<long> && detail::supported_int<long long>);
-   static_assert(detail::supported_int<unsigned long> && detail::supported_int<unsigned long long>);
-   static_assert(!detail::supported_int<bool>);
-   static_assert(detail::has_wider_type<uint32_t> && !detail::has_wider_type<uint64_t>);
-   static_assert(detail::has_wider_type<int32_t> && !detail::has_wider_type<int64_t>);
+   static_assert(detail::SupportedInt<int8_t> && detail::SupportedInt<uint8_t>);
+   static_assert(detail::SupportedInt<int16_t> && detail::SupportedInt<uint16_t>);
+   static_assert(detail::SupportedInt<long> && detail::SupportedInt<long long>);
+   static_assert(detail::SupportedInt<unsigned long> && detail::SupportedInt<unsigned long long>);
+   static_assert(!detail::SupportedInt<bool>);
+   static_assert(detail::HasWiderType<uint32_t> && !detail::HasWiderType<uint64_t>);
+   static_assert(detail::HasWiderType<int32_t> && !detail::HasWiderType<int64_t>);
 }

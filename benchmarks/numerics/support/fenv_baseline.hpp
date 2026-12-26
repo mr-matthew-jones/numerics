@@ -12,16 +12,16 @@
 
 namespace mmj_bench::fenv {
 
-enum class mode { down, up };
+enum class Mode { Down, Up };
 
 /// Sets the rounding mode once, converts all n inputs, then restores the mode: the best case
 /// for fesetround, when many conversions can share one mode change.
 template <class Float, class Int>
-void cast_batch(const Int* in, Float* out, std::size_t n, mode m);
+void cast_batch(const Int* in, Float* out, std::size_t n, Mode m);
 
 /// Sets and restores the rounding mode around every conversion: the cost for code that converts
 /// one value at a time among other floating-point work.
 template <class Float, class Int>
-void cast_each(const Int* in, Float* out, std::size_t n, mode m);
+void cast_each(const Int* in, Float* out, std::size_t n, Mode m);
 
 }  // namespace mmj_bench::fenv

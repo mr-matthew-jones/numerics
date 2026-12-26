@@ -20,8 +20,8 @@ namespace mmj::numerics::distribution {
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#uniform_hemisphere)
-class uniform_hemisphere
+/// @see [Accuracy and timing results](results.html#UniformHemisphere)
+class UniformHemisphere
 {
 public:
     /// @brief √(1 − u²) in `float`.
@@ -32,7 +32,7 @@ public:
     /// Loses precision near the rim (u → 1). Measured maximum error about 1.7 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(x);
+        auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         return std::sqrt(1.0f - u * u);
     }
 
@@ -45,7 +45,7 @@ public:
     static float improved(uint32_t x)
     {
         uint32_t xc = ~x;
-        auto uc = fixed_point_cast<float, fixed_range::unit, round_direction::nearest>(xc);
+        auto uc = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(xc);
         return static_cast<float>(std::sqrt(uc * (2.0 - uc)));
     }
 
@@ -86,8 +86,8 @@ public:
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#uniform_hemisphere_float)
-class uniform_hemisphere_float
+/// @see [Accuracy and timing results](results.html#UniformHemisphereFloat)
+class UniformHemisphereFloat
 {
 public:
     /// @brief √(1 − u²) in `float`.
@@ -132,8 +132,8 @@ public:
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#uniform_hemisphere_reverse_float)
-class uniform_hemisphere_reverse_float
+/// @see [Accuracy and timing results](results.html#UniformHemisphereReverseFloat)
+class UniformHemisphereReverseFloat
 {
 public:
     /// @brief √(1 − (1 − u)²) in `float`.

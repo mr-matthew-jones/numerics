@@ -28,7 +28,7 @@ namespace mmj::numerics::sampling {
 /// The largest accepted r2 is 2⁶² − 3, a squared radius of 1 − 3 · 2⁻⁶², for example at
 /// x = 337817755, y = 2120746374. Neither 2⁶² − 1 nor 2⁶² − 2 is a sum of two squares. So u() is
 /// at most 2³² − 1.
-struct disc_point
+struct DiscPoint
 {
     std::int32_t x;   ///< x coordinate, in units of 2⁻³¹.
     std::int32_t y;   ///< y coordinate, in units of 2⁻³¹.
@@ -66,20 +66,20 @@ struct disc_point
 /// candidate coordinate 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone, so neighbouring samples
 /// stay neighbours. The accept test x² + y² < 2⁶² is an exact 64-bit integer compare. It is
 /// strict, so candidates on the rim, including those with a coordinate of exactly −1, are
-/// rejected. The test is disc_point::valid(). A candidate is accepted with probability
+/// rejected. The test is DiscPoint::valid(). A candidate is accepted with probability
 /// π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
 template <class Generator>
     requires std::invocable<Generator&>
-disc_point unit_disc_rejection(Generator&& next)
+DiscPoint unit_disc_rejection(Generator&& next)
 {
     for (;;)
     {
         auto [a, b] = next();
         const auto x = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
         const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
-        const disc_point p{x, y,
-                           static_cast<std::uint64_t>(std::int64_t{x} * x) +
-                               static_cast<std::uint64_t>(std::int64_t{y} * y)};
+        const DiscPoint p{x, y,
+                          static_cast<std::uint64_t>(std::int64_t{x} * x) +
+                              static_cast<std::uint64_t>(std::int64_t{y} * y)};
         if (p.valid())
             return p;
     }

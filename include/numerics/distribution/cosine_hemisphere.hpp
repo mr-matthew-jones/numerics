@@ -24,8 +24,8 @@ namespace mmj::numerics::distribution {
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#cosine_hemisphere)
-class cosine_hemisphere
+/// @see [Accuracy and timing results](results.html#CosineHemisphere)
+class CosineHemisphere
 {
 public:
     /// @brief √(1 − u) with u rounded down to `float`: the textbook formula.
