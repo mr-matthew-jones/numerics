@@ -48,7 +48,7 @@ concentrated.
 | **Bitwise complement, `~x`** | 2³² − 1 − x, which as fixed point is ū − 2⁻³², in [0, 1). See [technique 1](#1-take-the-complement-in-integer-arithmetic). |
 | **Forward and reversed** | The direction: a forward transform uses Q(u), a reversed one Q(ū). See [Forward and reversed quantiles](#forward-and-reversed-quantiles). |
 | **Endpoint convention** | Which end of the unit interval is included: [0, 1) or (0, 1]. See [Endpoint convention](#endpoint-convention). |
-| **Split representation, s** | `fixed_range::split`: s = u below ½ and s = −ū from ½, in [−½, ½). See [technique 4](#4-the-split-representation-with-log1p). |
+| **Split representation, s** | `FixedRange::Split`: s = u below ½ and s = −ū from ½, in [−½, ½). See [technique 4](#4-the-split-representation-with-log1p). |
 
 In formulas ū and 1 − u are equal. In the description of a version's method, ū means the exact
 value and 1 − u means a subtraction in floating point, which rounds.
@@ -67,14 +67,14 @@ with the same signature:
 
 | Class | Header | Input | Returns |
 |---|---|---|---|
-| `cosine_hemisphere` | `cosine_hemisphere.hpp` | `uint32_t` | cos θ = √ū, the z component of a cosine-weighted direction on the hemisphere |
-| `uniform_hemisphere` | `uniform_hemisphere.hpp` | `uint32_t` | sin θ = √(1 − u²), the distance from the axis of a uniformly distributed direction with z = u |
-| `uniform_hemisphere_float` | `uniform_hemisphere.hpp` | `float` u | √(1 − u²) |
-| `uniform_hemisphere_reverse_float` | `uniform_hemisphere.hpp` | `float` u | √(u(2 − u)) = √(1 − (1 − u)²), the same with z = 1 − u, so the caller supplies the complement |
-| `uniform_sphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
-| `exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
-| `normal_polar` | `normal.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
-| `normal_polar_modified` | `normal.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
+| `CosineHemisphere` | `cosine_hemisphere.hpp` | `uint32_t` | cos θ = √ū, the z component of a cosine-weighted direction on the hemisphere |
+| `UniformHemisphere` | `uniform_hemisphere.hpp` | `uint32_t` | sin θ = √(1 − u²), the distance from the axis of a uniformly distributed direction with z = u |
+| `UniformHemisphereFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − u²) |
+| `UniformHemisphereReverseFloat` | `uniform_hemisphere.hpp` | `float` u | √(u(2 − u)) = √(1 − (1 − u)²), the same with z = 1 − u, so the caller supplies the complement |
+| `UniformSphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
+| `Exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
+| `NormalPolar` | `normal.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
+| `NormalPolarModified` | `normal.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
 ## Density, distribution and quantile functions
 
@@ -137,19 +137,19 @@ What each class returns is in the [Quick reference](#quick-reference).
 
 | Class | Direction | x = 0 | x = 2³² − 1 | Why this direction |
 |---|---|---|---|---|
-| `exponential` | Forward | 0 | ≈ 22.18 | Finite at x = 0, and keeps the order of the input |
-| `cosine_hemisphere` | Reversed | 1, the pole | 2⁻¹⁶ | Malley's method: z partners the disc radius √u from the same input |
-| `uniform_hemisphere` | Reversed | 1, the rim | 2⁻¹⁵·⁵ | Partners z = u, which is uniform (Archimedes' theorem) |
-| `uniform_hemisphere_float` | Reversed | – | – | Same geometry, for a `float` input |
-| `uniform_hemisphere_reverse_float` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
-| `uniform_sphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
-| `normal_polar` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
-| `normal_polar_modified` | Forward, Q(u) / √u | NaN (limit √2) | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
+| `Exponential` | Forward | 0 | ≈ 22.18 | Finite at x = 0, and keeps the order of the input |
+| `CosineHemisphere` | Reversed | 1, the pole | 2⁻¹⁶ | Malley's method: z partners the disc radius √u from the same input |
+| `UniformHemisphere` | Reversed | 1, the rim | 2⁻¹⁵·⁵ | Partners z = u, which is uniform (Archimedes' theorem) |
+| `UniformHemisphereFloat` | Reversed | – | – | Same geometry, for a `float` input |
+| `UniformHemisphereReverseFloat` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
+| `UniformSphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
+| `NormalPolar` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
+| `NormalPolarModified` | Forward, Q(u) / √u | NaN (limit √2) | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
 
 The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes have no
 x.
 
-Only `uniform_hemisphere_reverse_float` chose its direction for precision. Elsewhere precision
+Only `UniformHemisphereReverseFloat` chose its direction for precision. Elsewhere precision
 does not depend on the direction. It comes from the next two sections: obtaining ū, or the product
 that contains it, exactly, or using the split representation.
 
@@ -173,7 +173,7 @@ problem is computing ū as 1 − u in floating point:
 - **Near u = 1**, the subtraction 1 − u is exact, but u has already been rounded to a float
   spacing of 2<sup>−24</sup>. In the top 1/4096 of the range, about a million inputs give only 4096
   distinct values of 1 − u, and those small values are the ones a tail is built from. For
-  `exponential` this cuts the tail off. The largest output of `standard` is
+  `Exponential` this cuts the tail off. The largest output of `standard` is
   −ln 2<sup>−24</sup> ≈ 16.64, where the input could support −ln 2<sup>−32</sup> ≈ 22.18.
 - **Near u = 0**, the result of 1 − u is close to 1, so it is rounded to a float spacing of
   2<sup>−24</sup>. The small differences that u carried are lost. Every input below
@@ -208,23 +208,23 @@ instead of trying to repair it afterwards.
 ### 1. Take the complement in integer arithmetic
 
 The complement ū = (2³² − x) · 2⁻³² is computed with an exact integer subtraction, so it is
-rounded to `float` once, with full relative precision at every size. `cosine_hemisphere::accurate`
+rounded to `float` once, with full relative precision at every size. `CosineHemisphere::accurate`
 does this.
 
 The bitwise complement `~x` = 2³² − 1 − x is cheaper, since it needs no 64-bit value. Read as
 fixed point it is ū − 2⁻³², which has the same values as u in the opposite order. So it keeps the
 resolution of ū, but it is one input step away from it and has the endpoint convention of u:
-it reaches the end that u reaches. The `improved` versions of `cosine_hemisphere` and
-`uniform_hemisphere` use it, so part of their reported error is that one-step offset.
+it reaches the end that u reaches. The `improved` versions of `CosineHemisphere` and
+`UniformHemisphere` use it, so part of their reported error is that one-step offset.
 
 ### 2. Compute polynomials exactly in 64-bit integers
 
 The product of two 32-bit values fits in 64 bits, so some formulas can be evaluated exactly
 before anything is rounded:
 
-- 1 − u² = (2<sup>64</sup> − x²) / 2<sup>64</sup>, in `uniform_hemisphere::accurate`.
+- 1 − u² = (2<sup>64</sup> − x²) / 2<sup>64</sup>, in `UniformHemisphere::accurate`.
 - 1 − (1 − 2u)² = (2<sup>62</sup> − (x − 2<sup>31</sup>)²) / 2<sup>62</sup>, in
-  `uniform_sphere::accurate`. Here x − 2<sup>31</sup> is computed as a signed 32-bit value, so
+  `UniformSphere::accurate`. Here x − 2<sup>31</sup> is computed as a signed 32-bit value, so
   both poles, x = 0 and x = 2<sup>32</sup> − 1, are represented exactly.
 
 The exact integer is then rounded to `float` once, scaled by a power of two and passed to the
@@ -238,12 +238,12 @@ cancels is exact:
 - 1 − u² = (1 + u)(1 − u). For u ≥ ½, 1 − u is exact (Sterbenz's lemma).
 - 1 − (1 − u)² = u(2 − u). This avoids forming 1 − u at all.
 - 1 − (1 − 2u)² = 4uū. With the split representation below, this becomes
-  4a(1 − a) with a = |s| ≤ ½, which is well conditioned at both poles. `uniform_sphere::improved`
+  4a(1 − a) with a = |s| ≤ ½, which is well conditioned at both poles. `UniformSphere::improved`
   uses this.
 
 ### 4. The split representation, with log1p
 
-`fixed_point_cast<float, fixed_range::split>` reads the 32-bit input as a signed value. That gives
+`fixed_point_cast<float, FixedRange::Split>` reads the 32-bit input as a signed value. That gives
 the split representation s in [−½, ½):
 
 - For u < ½, s = u, with full precision near 0.
@@ -285,13 +285,13 @@ constexpr float two_pi = 6.28318530718f;
 
 ### Cosine-weighted hemisphere
 
-`cosine_hemisphere` turns a uniform sample into cos θ, the z component of a direction on the
+`CosineHemisphere` turns a uniform sample into cos θ, the z component of a direction on the
 hemisphere drawn with density proportional to cos θ (Malley's method). With u uniform, the
 direction has z = √ū and distance from the axis r = √u.
 
 ```cpp
 // x0, x1: two uniform 32-bit samples, for example one 2D point of a stratified set
-float z   = cosine_hemisphere::accurate(x0);                 // cos θ = √ū
+float z   = CosineHemisphere::accurate(x0);                  // cos θ = √ū
 float r   = std::sqrt(fixed_point_cast<float>(x0));         // sin θ = √u
 float phi = two_pi * fixed_point_cast<float>(x1);
 float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
@@ -305,13 +305,13 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 
 ### Uniform hemisphere
 
-`uniform_hemisphere` is for directions distributed uniformly over the hemisphere, where z = u
+`UniformHemisphere` is for directions distributed uniformly over the hemisphere, where z = u
 and the distance from the axis is sin θ = √(1 − u²) = √(ū(1 + u)). The class returns sin θ. Use
 the sample itself for z.
 
 ```cpp
 float z   = fixed_point_cast<float>(x0);
-float r   = uniform_hemisphere::accurate(x0);                // √(1 − u²)
+float r   = UniformHemisphere::accurate(x0);                // √(1 − u²)
 float phi = two_pi * fixed_point_cast<float>(x1);
 float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 ```
@@ -322,19 +322,19 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 | `improved` | √(v(2 − v)) with v the bitwise complement `~x` | Resolution near u → 1, one input step from the reference. |
 | `accurate` | √((2<sup>64</sup> − 1 − x²) · 2<sup>−64</sup>), exact integer product | One rounding before the square root. Subtracting from 2<sup>64</sup> − 1 avoids overflow and changes the result by 2<sup>−64</sup>, which is negligible. |
 
-`uniform_hemisphere_float` and `uniform_hemisphere_reverse_float` do the same for a `float` input
+`UniformHemisphereFloat` and `UniformHemisphereReverseFloat` do the same for a `float` input
 in [0, 1]. The first computes √((1 + u)(1 − u)) for z = u (technique 3). The second computes
 √(u(2 − u)) for z = 1 − u.
 
 ### Uniform sphere
 
-`uniform_sphere` is for points distributed uniformly over the whole sphere, where z = 1 − 2u and
+`UniformSphere` is for points distributed uniformly over the whole sphere, where z = 1 − 2u and
 the distance from the axis is sin θ = √(1 − z²). Both poles are sensitive, so this is where the
 textbook formula does worst. The class returns sin θ.
 
 ```cpp
-float z   = -fixed_point_cast<float, fixed_range::full>(x0);  // 1 − 2u, exact around the equator
-float r   = uniform_sphere::accurate(x0);                      // √(1 − z²)
+float z   = -fixed_point_cast<float, FixedRange::Full>(x0);  // 1 − 2u, exact around the equator
+float r   = UniformSphere::accurate(x0);                     // √(1 − z²)
 float phi = two_pi * fixed_point_cast<float>(x1);
 float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 ```
@@ -347,12 +347,12 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 
 ### Exponential
 
-`exponential` returns an exponential variate with rate 1, using the inverse of its cumulative
+`Exponential` returns an exponential variate with rate 1, using the inverse of its cumulative
 distribution, −ln ū. Divide by the rate λ for other rates. Exponential sampling is used, for
 example, for free-flight distances in participating media.
 
 ```cpp
-float distance = exponential::accurate(x) / sigma_t;
+float distance = Exponential::accurate(x) / sigma_t;
 ```
 
 | Version | Method | Behaviour |
@@ -367,9 +367,9 @@ pair of independent standard normal variates. No angle is needed. The squared ra
 r² = x² + y² is uniform on [0, 1), so it serves as u. The kernel is the scale factor
 k = r′ / r, where r′ is the radius of the result, and the method returns (k x, k y):
 
-- `normal_polar`: r′ = √(−2 ln r²), so k = √(−2 ln u / u). The radius r′ has the Rayleigh
+- `NormalPolar`: r′ = √(−2 ln r²), so k = √(−2 ln u / u). The radius r′ has the Rayleigh
   distribution.
-- `normal_polar_modified`: r′ = √(−2 ln(1 − r²)), so k = √(−2 ln ū / u). This is the same
+- `NormalPolarModified`: r′ = √(−2 ln(1 − r²)), so k = √(−2 ln ū / u). This is the same
   distribution in the opposite direction.
 
 Both classes return k. They take u as a 32-bit fixed-point input, so a disc point is converted
@@ -379,7 +379,7 @@ first:
 // (px, py): a point inside the unit disc, for example from a concentric square-to-disc map
 double   s = double(px) * px + double(py) * py;                       // r² = u, one rounding
 uint32_t x = uint32_t(std::min(s * 0x1p32, 0x1p32 - 1));            // u as 0.32 fixed point
-float    k = normal_polar_modified::accurate(std::max(x, 1u));      // r′ / r
+float    k = NormalPolarModified::accurate(std::max(x, 1u));        // r′ / r
 float   g0 = px * k;                                                // two independent
 float   g1 = py * k;                                                // standard normal variates
 ```
@@ -396,11 +396,11 @@ The conversion has these effects:
   rounded. Near the rim, ū is small, so that step is a noticeable part of ū. The result there
   is accurate to a relative error of about 2⁻³³ / (ū |ln ū|), for example about 10⁻⁴ at
   ū = 2⁻²⁴, rather than to `float` precision.
-- **r² = 0, and r² below 2⁻³².** These give x = 0, where k is 0/0. For `normal_polar_modified` the
+- **r² = 0, and r² below 2⁻³².** These give x = 0, where k is 0/0. For `NormalPolarModified` the
   limit is √2, and `std::max(x, 1u)` uses k at the smallest input, which is √2 to `float`
   precision. So points near the centre keep their resolution, and the centre maps to the origin.
 
-For `normal_polar`, the centre maps to infinity. x = 0 gives ∞, and near the centre k grows like
+For `NormalPolar`, the centre maps to infinity. x = 0 gives ∞, and near the centre k grows like
 1/√u, so the truncation to the input step gives a relative error of up to about 2⁻³³ / u. Reject
 or clamp points with r² below the input step, and expect lower accuracy in the far tail.
 
@@ -412,16 +412,16 @@ no conversion is needed:
 float u   = fixed_point_cast<float>(x0);
 float r   = std::sqrt(u);
 float phi = two_pi * fixed_point_cast<float>(x1);
-float k   = normal_polar_modified::accurate(x0);
+float k   = NormalPolarModified::accurate(x0);
 float g0  = r * std::cos(phi) * k;   // two independent standard normal variates
 float g1  = r * std::sin(phi) * k;
 ```
 
-`normal_polar` is the classic, reversed mapping. The centre of the disc goes to infinity and the
+`NormalPolar` is the classic, reversed mapping. The centre of the disc goes to infinity and the
 rim goes to the origin, so the outermost part of the disc becomes the most probable region, near
 the mode.
 
-`normal_polar_modified` is the forward mapping. The origin stays at the origin, the rim goes to
+`NormalPolarModified` is the forward mapping. The origin stays at the origin, the rim goes to
 infinity, and the mapping grows steadily outward. Low-discrepancy or blue-noise structure in the disc carries over to most of the distribution, and especially to
 the region near the mode.
 
@@ -442,10 +442,10 @@ gives the background and illustrations.
 
 | Version | Method | Behaviour |
 |---|---|---|
-| `normal_polar::standard` | √(−2 ln u / u) | Loses precision near the mode, where u → 1 and ln u → 0. |
-| `normal_polar::accurate` | split representation s: ln s for s ≥ 0, log1p(s) for s < 0 | Accurate at both ends. |
-| `normal_polar_modified::standard` | √(−2 ln(1 − u) / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
-| `normal_polar_modified::accurate` | split representation s: log1p(−s) for s ≥ 0, ln(−s) for s < 0 | Accurate at both ends. |
+| `NormalPolar::standard` | √(−2 ln u / u) | Loses precision near the mode, where u → 1 and ln u → 0. |
+| `NormalPolar::accurate` | split representation s: ln s for s ≥ 0, log1p(s) for s < 0 | Accurate at both ends. |
+| `NormalPolarModified::standard` | √(−2 ln(1 − u) / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
+| `NormalPolarModified::accurate` | split representation s: log1p(−s) for s ≥ 0, ln(−s) for s < 0 | Accurate at both ends. |
 
 For normal pairs straight from a generator of 32-bit pairs, see
 [Sampling from a generator of pairs](#sampling-from-a-generator-of-pairs).
@@ -462,16 +462,16 @@ The layer is built in two steps:
 1. **A point of the unit disc.** `disc.hpp` provides `unit_disc_rejection(next)`. It flips the
    top bit of each sample to get a signed coordinate in [−1, 1), and draws pairs until
    x² + y² < 1. The test is an exact 64-bit integer compare, and a pair is accepted with
-   probability π/4, so 1.27 pairs are drawn on average. The result is a `disc_point`, which holds
+   probability π/4, so 1.27 pairs are drawn on average. The result is a `DiscPoint`, which holds
    x, y and r² = x² + y² exactly in integers.
 2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated. Each
-   mapping can also be called directly with a `disc_point`.
+   mapping can also be called directly with a `DiscPoint`.
 
 | Function | Header | Result | Formula, with s = r² | Uses |
 |---|---|---|---|---|
-| `normal_polar_modified_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `normal_polar_modified::accurate` |
-| `normal_polar_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln s / s) | `normal_polar::accurate` |
-| `cosine_hemisphere_direction` | `directions.hpp` | A cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `cosine_hemisphere::accurate` |
+| `normal_polar_modified_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `NormalPolarModified::accurate` |
+| `normal_polar_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln s / s) | `NormalPolar::accurate` |
+| `cosine_hemisphere_direction` | `directions.hpp` | A cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `uniform_hemisphere_direction` | `directions.hpp` | A uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
 | `uniform_sphere_direction` | `directions.hpp` | A uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
 
@@ -484,14 +484,14 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-normal_pair g = normal_polar_modified_pair(next);    // g.x, g.y
-unit_vector c = cosine_hemisphere_direction(next);   // c.x, c.y, c.z
-unit_vector h = uniform_hemisphere_direction(next);
-unit_vector d = uniform_sphere_direction(next);
+NormalPair g = normal_polar_modified_pair(next);    // g.x, g.y
+UnitVector c = cosine_hemisphere_direction(next);   // c.x, c.y, c.z
+UnitVector h = uniform_hemisphere_direction(next);
+UnitVector d = uniform_sphere_direction(next);
 
-disc_point  p = unit_disc_rejection(next);           // or one disc point, mapped two ways
-unit_vector a = cosine_hemisphere_direction(p);
-normal_pair b = normal_polar_modified_pair(p);
+DiscPoint  p = unit_disc_rejection(next);           // or one disc point, mapped two ways
+UnitVector a = cosine_hemisphere_direction(p);
+NormalPair b = normal_polar_modified_pair(p);
 ```
 
 - **Normal pairs reuse the scalar kernels.** They evaluate the kernel at u = ⌊s · 2³²⌋, so the
@@ -535,21 +535,21 @@ below 2 ulp.
 
 | Version | Input range | Exact | Distinct outputs | Entropy (bits) | Mean ulp | Max ulp |
 |---|---|---:|---:|---:|---:|---:|
-| `cosine_hemisphere::standard` | all | 59.1% | 12,582,912 | 23.49 | 3.53 | 122,354,445 |
-| `cosine_hemisphere::improved` | all | 73.0% | 46,137,343 | 24.01 | 0.29 | 3,474,675 |
-| `cosine_hemisphere::accurate` | all | 86.8% | 46,137,343 | 24.01 | 0.13 | 1 |
-| `uniform_hemisphere::standard` | all | 70.5% | 9,267,494 | 22.64 | 2.00 | 16,711,551 |
-| `uniform_hemisphere::improved` | all | 91.0% | 41,951,216 | 23.16 | 0.11 | 2,456,966 |
-| `uniform_hemisphere::accurate` | all | 86.6% | 41,945,938 | 23.14 | 0.13 | 1 |
-| `uniform_sphere::standard` | all | 55.5% | 15,583,521 | 23.44 | 4.39 | 122,354,445 |
-| `uniform_sphere::improved` | all | 72.3% | 78,436,629 | 24.61 | 0.28 | 2 |
-| `uniform_sphere::accurate` | all | 86.6% | 75,505,679 | 24.14 | 0.13 | 1 |
-| `exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 4.70 | 16,646,144 |
-| `exponential::accurate` | all | 76.2% | 104,316,569 | 25.59 | 0.24 | 2 |
-| `normal_polar::standard` | 0xf0000001 to 0xffffffff (28 bits) | 8.8% | 1,048,577 | 20.00 | 27.0 | 16,711,552 |
-| `normal_polar::accurate` | 1 to 0xffffffff | 74.8% | 97,732,359 | 25.44 | 0.25 | 2 |
-| `normal_polar_modified::standard` | 1 to 0x7fffffff (31 bits) | 44.3% | 44,953,634 | 24.21 | 3.78 | 11,863,283 |
-| `normal_polar_modified::accurate` | 1 to 0xffffffff | 82.3% | 20,673,036 | 23.34 | 0.18 | 1 |
+| `CosineHemisphere::standard` | all | 59.1% | 12,582,912 | 23.49 | 3.53 | 122,354,445 |
+| `CosineHemisphere::improved` | all | 73.0% | 46,137,343 | 24.01 | 0.29 | 3,474,675 |
+| `CosineHemisphere::accurate` | all | 86.8% | 46,137,343 | 24.01 | 0.13 | 1 |
+| `UniformHemisphere::standard` | all | 70.5% | 9,267,494 | 22.64 | 2.00 | 16,711,551 |
+| `UniformHemisphere::improved` | all | 91.0% | 41,951,216 | 23.16 | 0.11 | 2,456,966 |
+| `UniformHemisphere::accurate` | all | 86.6% | 41,945,938 | 23.14 | 0.13 | 1 |
+| `UniformSphere::standard` | all | 55.5% | 15,583,521 | 23.44 | 4.39 | 122,354,445 |
+| `UniformSphere::improved` | all | 72.3% | 78,436,629 | 24.61 | 0.28 | 2 |
+| `UniformSphere::accurate` | all | 86.6% | 75,505,679 | 24.14 | 0.13 | 1 |
+| `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 4.70 | 16,646,144 |
+| `Exponential::accurate` | all | 76.2% | 104,316,569 | 25.59 | 0.24 | 2 |
+| `NormalPolar::standard` | 0xf0000001 to 0xffffffff (28 bits) | 8.8% | 1,048,577 | 20.00 | 27.0 | 16,711,552 |
+| `NormalPolar::accurate` | 1 to 0xffffffff | 74.8% | 97,732,359 | 25.44 | 0.25 | 2 |
+| `NormalPolarModified::standard` | 1 to 0x7fffffff (31 bits) | 44.3% | 44,953,634 | 24.21 | 3.78 | 11,863,283 |
+| `NormalPolarModified::accurate` | 1 to 0xffffffff | 82.3% | 20,673,036 | 23.34 | 0.18 | 1 |
 
 The very large maximum errors of the `standard` versions are where the reference is close to zero,
 at the rim or the poles, and the standard formula returns zero or a value many times too large.
@@ -557,28 +557,28 @@ at the rim or the poles, and the standard formula returns zero or a value many t
 Two cases need care when reading the table:
 
 - The polar normal classes return a scale factor, not the sample itself. For small u the scale
-  factor of `normal_polar_modified` is close to √2 and changes slowly, so many inputs round to the
+  factor of `NormalPolarModified` is close to √2 and changes slowly, so many inputs round to the
   same float even when every result is correctly rounded. The sample itself, √u times the scale
   factor, keeps the resolution. The `standard` version shows more distinct outputs only because
   its errors scatter neighbouring results.
 - The `float`-input classes are tested over every float bit pattern from the smallest subnormal up
   to 1, so their entropy counts are not comparable with the 32-bit classes. There,
-  `uniform_hemisphere_float::accurate` and `uniform_hemisphere_reverse_float::accurate` have a
+  `UniformHemisphereFloat::accurate` and `UniformHemisphereReverseFloat::accurate` have a
   maximum error below 2 ulp, against 512 ulp and 16,777,215 ulp for their `standard` versions.
 
 ## Known limitations
 
-- `normal_polar::accurate(0)` and `normal_polar::standard(0)` return infinity, because u = 0 has
-  no finite image under the classic polar method. `normal_polar_modified::accurate(0)` and
-  `normal_polar_modified::standard(0)` return NaN, because they compute 0/0 where the limit is √2.
+- `NormalPolar::accurate(0)` and `NormalPolar::standard(0)` return infinity, because u = 0 has
+  no finite image under the classic polar method. `NormalPolarModified::accurate(0)` and
+  `NormalPolarModified::standard(0)` return NaN, because they compute 0/0 where the limit is √2.
   Exclude x = 0, or handle it, when using these classes. The accuracy tests start at x = 1.
-- `normal_polar::standard` and `normal_polar_modified::standard` round u to nearest, so inputs of
+- `NormalPolar::standard` and `NormalPolarModified::standard` round u to nearest, so inputs of
   0xffffff80 and above give u = 1 and an infinite or NaN result. They are baselines only.
 - Some versions compute part of the formula in `double`: the polar normal transforms, the scaling
-  in `uniform_hemisphere::accurate` and `uniform_sphere::accurate`, and
-  `uniform_hemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
+  in `UniformHemisphere::accurate` and `UniformSphere::accurate`, and
+  `UniformHemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
   GPUs, timing and accuracy will differ from the figures here.
-- The `improved` versions of `cosine_hemisphere` and `uniform_hemisphere` use the bitwise
+- The `improved` versions of `CosineHemisphere` and `UniformHemisphere` use the bitwise
   complement `~x`, so they are one input step away from the reference. They are valid samplers,
   but part of their reported error comes from that offset.
 
@@ -615,7 +615,7 @@ that gives two things together:
 **Also in this library.**
 
 - The exact 64-bit integer forms of 1 − u² and 1 − (1 − 2u)² for the hemisphere and sphere.
-- The origin-preserving polar mapping, `normal_polar_modified`
+- The origin-preserving polar mapping, `NormalPolarModified`
   ([background](https://observablehq.com/@workspace-zero/marsaglia-modified)), combined with the
   split. This keeps the structure near the mode and the accuracy in both tails together.
 - Each version is checked against a reference for all 2<sup>32</sup> inputs, with output entropy

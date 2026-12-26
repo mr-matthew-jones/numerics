@@ -25,8 +25,8 @@ inline double sqr(double x) { return x * x; }
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#uniform_sphere)
-class uniform_sphere
+/// @see [Accuracy and timing results](results.html#UniformSphere)
+class UniformSphere
 {
 public:
     /// @brief z = 1 − 2u, √(1 − z²) in `float`.
@@ -51,7 +51,7 @@ public:
     /// Measured over all 2³² inputs: maximum error under 3 ulp against `reference`. Symmetric about the equator.
     static float improved(uint32_t x)
     {
-        auto s = fixed_point_cast<float, fixed_range::split>(x);
+        auto s = fixed_point_cast<float, FixedRange::Split>(x);
         auto a = std::abs(s);
         float sin = 2.0f * std::sqrt(a * (1.0f - a));
         return sin;

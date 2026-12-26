@@ -12,7 +12,7 @@
 //
 // Inputs are stratified over the range the variant's accuracy test sweeps (see
 // tests/numerics/distribution/) and shuffled; see inputs() below. The
-// reference is timed over the widest of its class's ranges. The *_float classes take a float in
+// reference is timed over the widest of its class's ranges. The *Float classes take a float in
 // (0, 1]; their inputs are bit patterns from the smallest denormal up to 1.0, as in their tests.
 //
 // Metric names: distribution.<class>.<standard|improved|accurate|reference>.<small|large|parallel>
@@ -43,18 +43,18 @@ namespace {
 constexpr std::size_t small_n = 4096;
 constexpr std::size_t large_n = std::size_t(1) << 22;
 
-struct range {
+struct Range {
     std::uint32_t begin = 0;
     std::uint32_t end = std::numeric_limits<std::uint32_t>::max();
 };
 
-const range full{};
+const Range full{};
 
 // Stratified 32-bit inputs over [r.begin, r.end], the way these functions are meant to be fed (one
 // sample from each of n equal strata, as from a jittered or low-discrepancy sequence), then put in
 // random order, so no variant gains from a predictable branch pattern. Each output is a function
 // of its one input only. The same array is returned for the same arguments.
-const std::vector<std::uint32_t>& inputs(std::size_t n, range r) {
+const std::vector<std::uint32_t>& inputs(std::size_t n, Range r) {
     static std::map<std::tuple<std::size_t, std::uint32_t, std::uint32_t>, std::vector<std::uint32_t>> cache;
     auto& v = cache[{n, r.begin, r.end}];
     if (v.empty()) {
@@ -80,7 +80,7 @@ void apply(F f, const std::uint32_t* in, float* out, std::size_t begin, std::siz
 }
 
 template <class F>
-void run(state& s, std::size_t n, range r, unsigned threads, F f) {
+void run(state& s, std::size_t n, Range r, unsigned threads, F f) {
     const auto& in = inputs(n, r);
     std::vector<float> out(n);
     for (auto _ : s) {
@@ -103,7 +103,7 @@ void run(state& s, std::size_t n, range r, unsigned threads, F f) {
 }
 
 template <class F>
-void add(const std::string& name, range r, F f) {
+void add(const std::string& name, Range r, F f) {
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     mmj_bench::reg(name + ".small", [r, f](state& s) { run(s, small_n, r, 1, f); });
     mmj_bench::reg(name + ".large", [r, f](state& s) { run(s, large_n, r, 1, f); });
@@ -116,7 +116,7 @@ float from_bits(std::uint32_t x) {
     return F(std::bit_cast<float>(x));
 }
 
-const range unit_float{std::bit_cast<std::uint32_t>(std::numeric_limits<float>::denorm_min()),
+const Range unit_float{std::bit_cast<std::uint32_t>(std::numeric_limits<float>::denorm_min()),
                        std::bit_cast<std::uint32_t>(1.0f)};
 
 }  // namespace
@@ -124,43 +124,43 @@ const range unit_float{std::bit_cast<std::uint32_t>(std::numeric_limits<float>::
 int main(int argc, char** argv) {
     const std::string p = "distribution.";
 
-    add(p + "cosine_hemisphere.standard", full, dist::cosine_hemisphere::standard);
-    add(p + "cosine_hemisphere.improved", full, dist::cosine_hemisphere::improved);
-    add(p + "cosine_hemisphere.accurate", full, dist::cosine_hemisphere::accurate);
-    add(p + "cosine_hemisphere.reference", full, dist::cosine_hemisphere::reference);
+    add(p + "CosineHemisphere.standard", full, dist::CosineHemisphere::standard);
+    add(p + "CosineHemisphere.improved", full, dist::CosineHemisphere::improved);
+    add(p + "CosineHemisphere.accurate", full, dist::CosineHemisphere::accurate);
+    add(p + "CosineHemisphere.reference", full, dist::CosineHemisphere::reference);
 
-    add(p + "exponential.standard", full, dist::exponential::standard);
-    add(p + "exponential.accurate", full, dist::exponential::accurate);
-    add(p + "exponential.reference", full, dist::exponential::reference);
+    add(p + "Exponential.standard", full, dist::Exponential::standard);
+    add(p + "Exponential.accurate", full, dist::Exponential::accurate);
+    add(p + "Exponential.reference", full, dist::Exponential::reference);
 
-    add(p + "normal_polar.standard", {0xf000'0001u, 0xffff'ffffu}, dist::normal_polar::standard);
-    add(p + "normal_polar.accurate", {0x0000'0001u, 0xffff'ffffu}, dist::normal_polar::accurate);
-    add(p + "normal_polar.reference", {0x0000'0001u, 0xffff'ffffu}, dist::normal_polar::reference);
+    add(p + "NormalPolar.standard", {0xf000'0001u, 0xffff'ffffu}, dist::NormalPolar::standard);
+    add(p + "NormalPolar.accurate", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolar::accurate);
+    add(p + "NormalPolar.reference", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolar::reference);
 
-    add(p + "normal_polar_modified.standard", {0x0000'0001u, 0x7fff'ffffu}, dist::normal_polar_modified::standard);
-    add(p + "normal_polar_modified.accurate", {0x0000'0001u, 0xffff'ffffu}, dist::normal_polar_modified::accurate);
-    add(p + "normal_polar_modified.reference", {0x0000'0001u, 0xffff'ffffu}, dist::normal_polar_modified::reference);
+    add(p + "NormalPolarModified.standard", {0x0000'0001u, 0x7fff'ffffu}, dist::NormalPolarModified::standard);
+    add(p + "NormalPolarModified.accurate", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolarModified::accurate);
+    add(p + "NormalPolarModified.reference", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolarModified::reference);
 
-    add(p + "uniform_hemisphere.standard", full, dist::uniform_hemisphere::standard);
-    add(p + "uniform_hemisphere.improved", full, dist::uniform_hemisphere::improved);
-    add(p + "uniform_hemisphere.accurate", full, dist::uniform_hemisphere::accurate);
-    add(p + "uniform_hemisphere.reference", full, dist::uniform_hemisphere::reference);
+    add(p + "UniformHemisphere.standard", full, dist::UniformHemisphere::standard);
+    add(p + "UniformHemisphere.improved", full, dist::UniformHemisphere::improved);
+    add(p + "UniformHemisphere.accurate", full, dist::UniformHemisphere::accurate);
+    add(p + "UniformHemisphere.reference", full, dist::UniformHemisphere::reference);
 
-    add(p + "uniform_hemisphere_float.standard", unit_float, from_bits<dist::uniform_hemisphere_float::standard>);
-    add(p + "uniform_hemisphere_float.accurate", unit_float, from_bits<dist::uniform_hemisphere_float::accurate>);
-    add(p + "uniform_hemisphere_float.reference", unit_float, from_bits<dist::uniform_hemisphere_float::reference>);
+    add(p + "UniformHemisphereFloat.standard", unit_float, from_bits<dist::UniformHemisphereFloat::standard>);
+    add(p + "UniformHemisphereFloat.accurate", unit_float, from_bits<dist::UniformHemisphereFloat::accurate>);
+    add(p + "UniformHemisphereFloat.reference", unit_float, from_bits<dist::UniformHemisphereFloat::reference>);
 
-    add(p + "uniform_hemisphere_reverse_float.standard", unit_float,
-        from_bits<dist::uniform_hemisphere_reverse_float::standard>);
-    add(p + "uniform_hemisphere_reverse_float.accurate", unit_float,
-        from_bits<dist::uniform_hemisphere_reverse_float::accurate>);
-    add(p + "uniform_hemisphere_reverse_float.reference", unit_float,
-        from_bits<dist::uniform_hemisphere_reverse_float::reference>);
+    add(p + "UniformHemisphereReverseFloat.standard", unit_float,
+        from_bits<dist::UniformHemisphereReverseFloat::standard>);
+    add(p + "UniformHemisphereReverseFloat.accurate", unit_float,
+        from_bits<dist::UniformHemisphereReverseFloat::accurate>);
+    add(p + "UniformHemisphereReverseFloat.reference", unit_float,
+        from_bits<dist::UniformHemisphereReverseFloat::reference>);
 
-    add(p + "uniform_sphere.standard", full, dist::uniform_sphere::standard);
-    add(p + "uniform_sphere.improved", full, dist::uniform_sphere::improved);
-    add(p + "uniform_sphere.accurate", full, dist::uniform_sphere::accurate);
-    add(p + "uniform_sphere.reference", full, dist::uniform_sphere::reference);
+    add(p + "UniformSphere.standard", full, dist::UniformSphere::standard);
+    add(p + "UniformSphere.improved", full, dist::UniformSphere::improved);
+    add(p + "UniformSphere.accurate", full, dist::UniformSphere::accurate);
+    add(p + "UniformSphere.reference", full, dist::UniformSphere::reference);
 
     benchmark::Initialize(&argc, argv);
     if (benchmark::ReportUnrecognizedArguments(argc, argv)) {

@@ -12,327 +12,327 @@
   }
  },
  "metrics": {
-  "distribution.cosine_hemisphere.accurate.large": {
+  "distribution.CosineHemisphere.accurate.large": {
    "value": 2.789,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.accurate.parallel": {
+  "distribution.CosineHemisphere.accurate.parallel": {
    "value": 0.4002,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.accurate.small": {
+  "distribution.CosineHemisphere.accurate.small": {
    "value": 1.312,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.improved.large": {
+  "distribution.CosineHemisphere.improved.large": {
    "value": 1.323,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.improved.parallel": {
+  "distribution.CosineHemisphere.improved.parallel": {
    "value": 0.377,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.improved.small": {
+  "distribution.CosineHemisphere.improved.small": {
    "value": 1.049,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.reference.large": {
+  "distribution.CosineHemisphere.reference.large": {
    "value": 1.687,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.reference.parallel": {
+  "distribution.CosineHemisphere.reference.parallel": {
    "value": 0.4377,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.reference.small": {
+  "distribution.CosineHemisphere.reference.small": {
    "value": 1.572,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.standard.large": {
+  "distribution.CosineHemisphere.standard.large": {
    "value": 1.28,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.standard.parallel": {
+  "distribution.CosineHemisphere.standard.parallel": {
    "value": 0.3835,
    "unit": "ns"
   },
-  "distribution.cosine_hemisphere.standard.small": {
+  "distribution.CosineHemisphere.standard.small": {
    "value": 1.045,
    "unit": "ns"
   },
-  "distribution.exponential.accurate.large": {
+  "distribution.Exponential.accurate.large": {
    "value": 10.69,
    "unit": "ns"
   },
-  "distribution.exponential.accurate.parallel": {
+  "distribution.Exponential.accurate.parallel": {
    "value": 2.722,
    "unit": "ns"
   },
-  "distribution.exponential.accurate.small": {
+  "distribution.Exponential.accurate.small": {
    "value": 5.041,
    "unit": "ns"
   },
-  "distribution.exponential.reference.large": {
+  "distribution.Exponential.reference.large": {
    "value": 5.433,
    "unit": "ns"
   },
-  "distribution.exponential.reference.parallel": {
+  "distribution.Exponential.reference.parallel": {
    "value": 1.325,
    "unit": "ns"
   },
-  "distribution.exponential.reference.small": {
+  "distribution.Exponential.reference.small": {
    "value": 4.968,
    "unit": "ns"
   },
-  "distribution.exponential.standard.large": {
+  "distribution.Exponential.standard.large": {
    "value": 3.864,
    "unit": "ns"
   },
-  "distribution.exponential.standard.parallel": {
+  "distribution.Exponential.standard.parallel": {
    "value": 0.9744,
    "unit": "ns"
   },
-  "distribution.exponential.standard.small": {
+  "distribution.Exponential.standard.small": {
    "value": 3.607,
    "unit": "ns"
   },
-  "distribution.normal_polar.accurate.large": {
+  "distribution.NormalPolar.accurate.large": {
    "value": 11.08,
    "unit": "ns"
   },
-  "distribution.normal_polar.accurate.parallel": {
+  "distribution.NormalPolar.accurate.parallel": {
    "value": 2.904,
    "unit": "ns"
   },
-  "distribution.normal_polar.accurate.small": {
+  "distribution.NormalPolar.accurate.small": {
    "value": 7.563,
    "unit": "ns"
   },
-  "distribution.normal_polar.reference.large": {
+  "distribution.NormalPolar.reference.large": {
    "value": 5.802,
    "unit": "ns"
   },
-  "distribution.normal_polar.reference.parallel": {
+  "distribution.NormalPolar.reference.parallel": {
    "value": 1.456,
    "unit": "ns"
   },
-  "distribution.normal_polar.reference.small": {
+  "distribution.NormalPolar.reference.small": {
    "value": 5.394,
    "unit": "ns"
   },
-  "distribution.normal_polar.standard.large": {
+  "distribution.NormalPolar.standard.large": {
    "value": 5.176,
    "unit": "ns"
   },
-  "distribution.normal_polar.standard.parallel": {
+  "distribution.NormalPolar.standard.parallel": {
    "value": 1.256,
    "unit": "ns"
   },
-  "distribution.normal_polar.standard.small": {
+  "distribution.NormalPolar.standard.small": {
    "value": 4.651,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.accurate.large": {
+  "distribution.NormalPolarModified.accurate.large": {
    "value": 11.32,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.accurate.parallel": {
+  "distribution.NormalPolarModified.accurate.parallel": {
    "value": 2.94,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.accurate.small": {
+  "distribution.NormalPolarModified.accurate.small": {
    "value": 7.808,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.reference.large": {
+  "distribution.NormalPolarModified.reference.large": {
    "value": 5.91,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.reference.parallel": {
+  "distribution.NormalPolarModified.reference.parallel": {
    "value": 1.505,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.reference.small": {
+  "distribution.NormalPolarModified.reference.small": {
    "value": 5.624,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.standard.large": {
+  "distribution.NormalPolarModified.standard.large": {
    "value": 5.273,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.standard.parallel": {
+  "distribution.NormalPolarModified.standard.parallel": {
    "value": 1.306,
    "unit": "ns"
   },
-  "distribution.normal_polar_modified.standard.small": {
+  "distribution.NormalPolarModified.standard.small": {
    "value": 4.846,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.accurate.large": {
+  "distribution.UniformHemisphere.accurate.large": {
    "value": 4.146,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.accurate.parallel": {
+  "distribution.UniformHemisphere.accurate.parallel": {
    "value": 1.037,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.accurate.small": {
+  "distribution.UniformHemisphere.accurate.small": {
    "value": 2.045,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.improved.large": {
+  "distribution.UniformHemisphere.improved.large": {
    "value": 2.514,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.improved.parallel": {
+  "distribution.UniformHemisphere.improved.parallel": {
    "value": 0.4411,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.improved.small": {
+  "distribution.UniformHemisphere.improved.small": {
    "value": 1.527,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.reference.large": {
+  "distribution.UniformHemisphere.reference.large": {
    "value": 1.69,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.reference.parallel": {
+  "distribution.UniformHemisphere.reference.parallel": {
    "value": 0.445,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.reference.small": {
+  "distribution.UniformHemisphere.reference.small": {
    "value": 1.562,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.standard.large": {
+  "distribution.UniformHemisphere.standard.large": {
    "value": 1.131,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.standard.parallel": {
+  "distribution.UniformHemisphere.standard.parallel": {
    "value": 0.3719,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere.standard.small": {
+  "distribution.UniformHemisphere.standard.small": {
    "value": 1.04,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.accurate.large": {
+  "distribution.UniformHemisphereFloat.accurate.large": {
    "value": 1.113,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.accurate.parallel": {
+  "distribution.UniformHemisphereFloat.accurate.parallel": {
    "value": 0.3133,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.accurate.small": {
+  "distribution.UniformHemisphereFloat.accurate.small": {
    "value": 1.039,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.reference.large": {
+  "distribution.UniformHemisphereFloat.reference.large": {
    "value": 1.365,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.reference.parallel": {
+  "distribution.UniformHemisphereFloat.reference.parallel": {
    "value": 0.377,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.reference.small": {
+  "distribution.UniformHemisphereFloat.reference.small": {
    "value": 1.284,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.standard.large": {
+  "distribution.UniformHemisphereFloat.standard.large": {
    "value": 5.529,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.standard.parallel": {
+  "distribution.UniformHemisphereFloat.standard.parallel": {
    "value": 1.43,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_float.standard.small": {
+  "distribution.UniformHemisphereFloat.standard.small": {
    "value": 5.43,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.accurate.large": {
+  "distribution.UniformHemisphereReverseFloat.accurate.large": {
    "value": 1.484,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.accurate.parallel": {
+  "distribution.UniformHemisphereReverseFloat.accurate.parallel": {
    "value": 0.3964,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.accurate.small": {
+  "distribution.UniformHemisphereReverseFloat.accurate.small": {
    "value": 1.422,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.reference.large": {
+  "distribution.UniformHemisphereReverseFloat.reference.large": {
    "value": 1.662,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.reference.parallel": {
+  "distribution.UniformHemisphereReverseFloat.reference.parallel": {
    "value": 0.4335,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.reference.small": {
+  "distribution.UniformHemisphereReverseFloat.reference.small": {
    "value": 1.547,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.standard.large": {
+  "distribution.UniformHemisphereReverseFloat.standard.large": {
    "value": 1.116,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.standard.parallel": {
+  "distribution.UniformHemisphereReverseFloat.standard.parallel": {
    "value": 0.318,
    "unit": "ns"
   },
-  "distribution.uniform_hemisphere_reverse_float.standard.small": {
+  "distribution.UniformHemisphereReverseFloat.standard.small": {
    "value": 1.046,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.accurate.large": {
+  "distribution.UniformSphere.accurate.large": {
    "value": 2.7,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.accurate.parallel": {
+  "distribution.UniformSphere.accurate.parallel": {
    "value": 0.4426,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.accurate.small": {
+  "distribution.UniformSphere.accurate.small": {
    "value": 1.573,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.improved.large": {
+  "distribution.UniformSphere.improved.large": {
    "value": 1.42,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.improved.parallel": {
+  "distribution.UniformSphere.improved.parallel": {
    "value": 0.4278,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.improved.small": {
+  "distribution.UniformSphere.improved.small": {
    "value": 1.307,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.reference.large": {
+  "distribution.UniformSphere.reference.large": {
    "value": 2.549,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.reference.parallel": {
+  "distribution.UniformSphere.reference.parallel": {
    "value": 0.4481,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.reference.small": {
+  "distribution.UniformSphere.reference.small": {
    "value": 1.578,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.standard.large": {
+  "distribution.UniformSphere.standard.large": {
    "value": 1.331,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.standard.parallel": {
+  "distribution.UniformSphere.standard.parallel": {
    "value": 0.3748,
    "unit": "ns"
   },
-  "distribution.uniform_sphere.standard.small": {
+  "distribution.UniformSphere.standard.small": {
    "value": 1.303,
    "unit": "ns"
   },

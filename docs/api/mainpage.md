@@ -35,5 +35,5 @@ float lo = round_down<float>(n);   // largest float <= n
 float hi = round_up<float>(n);     // smallest float >= n
 
 std::uint32_t bits = 0x8000'0000;  // one stratified sample
-float x = distribution::exponential::accurate(bits);
+float x = distribution::Exponential::accurate(bits);
 ```

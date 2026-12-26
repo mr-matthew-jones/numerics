@@ -24,7 +24,7 @@
 //     limited            round_down_limited<to, bits>
 //   fixed_point.<range>.<rounding>.<from>_to_<to>.<size>
 //     multiply.nearest   static_cast then multiply by 2^-N (can round up to exactly 1.0)
-//     unit, split        fixed_point_cast with fixed_range::unit or split
+//     unit, split        fixed_point_cast with FixedRange::Unit or Split
 //
 // Before it is timed, every variant other than cast is checked against round_cast's result for
 // the same inputs; a benchmark that disagrees reports an error instead of a time.
@@ -121,10 +121,10 @@ void register_round_cast() {
     auto down = each<Float, Int>([](Int x) { return round_down<Float>(x); });
     auto up = each<Float, Int>([](Int x) { return round_up<Float>(x); });
     auto truncate = each<Float, Int>([](Int x) { return round_truncate<Float>(x); });
-    auto fenv_batch = [](fenv::mode m) {
+    auto fenv_batch = [](fenv::Mode m) {
         return [m](const Int* in, Float* out, std::size_t n) { fenv::cast_batch(in, out, n, m); };
     };
-    auto fenv_each = [](fenv::mode m) {
+    auto fenv_each = [](fenv::Mode m) {
         return [m](const Int* in, Float* out, std::size_t n) { fenv::cast_each(in, out, n, m); };
     };
 
@@ -139,10 +139,10 @@ void register_round_cast() {
         add("down", down, nullptr);
         add("up", up, nullptr);
         add("truncate", truncate, nullptr);
-        add("fenv_batch_down", fenv_batch(fenv::mode::down), down);
-        add("fenv_batch_up", fenv_batch(fenv::mode::up), up);
-        add("fenv_each_down", fenv_each(fenv::mode::down), down);
-        add("fenv_each_up", fenv_each(fenv::mode::up), up);
+        add("fenv_batch_down", fenv_batch(fenv::Mode::Down), down);
+        add("fenv_batch_up", fenv_batch(fenv::Mode::Up), up);
+        add("fenv_each_down", fenv_each(fenv::Mode::Down), down);
+        add("fenv_each_up", fenv_each(fenv::Mode::Up), up);
     }
 }
 
@@ -171,15 +171,15 @@ void register_limited() {
 template <class Float, class Fixed>
 void register_fixed_point() {
     const std::string pair = std::string(type_name<Fixed>()) + "_to_" + type_name<Float>();
-    constexpr Float scale = detail::scale_fixed<Float, Fixed>::Value;
+    constexpr Float scale = detail::ScaleFixed<Float, Fixed>::Value;
 
     auto multiply = each<Float, Fixed>([](Fixed x) { return static_cast<Float>(x) * scale; });
     auto unit_down = each<Float, Fixed>(
-        [](Fixed x) { return fixed_point_cast<Float, fixed_range::unit, round_direction::down>(x); });
+        [](Fixed x) { return fixed_point_cast<Float, FixedRange::Unit, RoundDirection::Down>(x); });
     auto unit_nearest = each<Float, Fixed>(
-        [](Fixed x) { return fixed_point_cast<Float, fixed_range::unit, round_direction::nearest>(x); });
+        [](Fixed x) { return fixed_point_cast<Float, FixedRange::Unit, RoundDirection::Nearest>(x); });
     auto split_nearest = each<Float, Fixed>(
-        [](Fixed x) { return fixed_point_cast<Float, fixed_range::split, round_direction::nearest>(x); });
+        [](Fixed x) { return fixed_point_cast<Float, FixedRange::Split, RoundDirection::Nearest>(x); });
 
     for (std::size_t n : {small_n, large_n}) {
         const std::string tail = "." + pair + "." + size_name(n);

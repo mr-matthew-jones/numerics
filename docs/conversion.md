@@ -6,8 +6,8 @@ own.
 
 | Header | Contents |
 |---|---|
-| `numerics/conversion/round_cast.hpp` | `round_down`, `round_up`, `round_truncate`, `round_nearest`, and `round_cast<Float, round_direction>` as a single entry point. These cover every signed and unsigned integer type from 8 to 64 bits, to `float` or `double`. Also `round_down_limited<Float, Bits>`, for unsigned inputs known to be below 2^Bits. |
-| `numerics/conversion/fixed_point.hpp` | `fixed_point_cast<Float, fixed_range, round_direction>`, which maps an unsigned fixed-point sample to a float in one of four ranges. It includes `round_cast.hpp`. |
+| `numerics/conversion/round_cast.hpp` | `round_down`, `round_up`, `round_truncate`, `round_nearest`, and `round_cast<Float, RoundDirection>` as a single entry point. These cover every signed and unsigned integer type from 8 to 64 bits, to `float` or `double`. Also `round_down_limited<Float, Bits>`, for unsigned inputs known to be below 2^Bits. |
+| `numerics/conversion/fixed_point.hpp` | `fixed_point_cast<Float, FixedRange, RoundDirection>`, which maps an unsigned fixed-point sample to a float in one of four ranges. It includes `round_cast.hpp`. |
 
 Everything is in namespace `mmj::numerics`.
 
@@ -27,17 +27,17 @@ using namespace mmj::numerics;
 
 std::uint64_t n = 0x1234'5678'9abc'def1;
 
-float lo = round_cast<float, round_direction::down>(n);   // lo <= n
-float hi = round_cast<float, round_direction::up>(n);     // hi >= n, and hi is lo or the next float up
-float d  = round_down<float>(n);                          // the same as lo, by name
+float lo = round_cast<float, RoundDirection::Down>(n);   // lo <= n
+float hi = round_cast<float, RoundDirection::Up>(n);     // hi >= n, and hi is lo or the next float up
+float d  = round_down<float>(n);                         // the same as lo, by name
 ```
 
-| Function | `round_direction` | Result |
+| Function | `RoundDirection` | Result |
 |---|---|---|
-| `round_down` | `down` | The largest float no greater than the input |
-| `round_up` | `up` | The smallest float no less than the input |
-| `round_truncate` | `truncate` | Rounded toward zero: down for positive inputs, up for negative ones |
-| `round_nearest` | `nearest` | The same as `static_cast` |
+| `round_down` | `Down` | The largest float no greater than the input |
+| `round_up` | `Up` | The smallest float no less than the input |
+| `round_truncate` | `Truncate` | Rounded toward zero: down for positive inputs, up for negative ones |
+| `round_nearest` | `Nearest` | The same as `static_cast` |
 
 The functions assume the default rounding mode, round to nearest, because each one ends in an
 ordinary cast. A conversion that needs no rounding, such as `uint16_t` to `float`, is a plain cast
@@ -86,24 +86,24 @@ using namespace mmj::numerics;
 std::uint32_t bits = 0xffff'ffffu;
 
 float u = fixed_point_cast<float>(bits);                       // [0, 1): rounds down, so never 1.0f
-float s = fixed_point_cast<float, fixed_range::split>(bits);   // [-0.5, 0.5)
+float s = fixed_point_cast<float, FixedRange::Split>(bits);    // [-0.5, 0.5)
 ```
 
-| `fixed_range` | Result | Mapping | Most precise near |
+| `FixedRange` | Result | Mapping | Most precise near |
 |---|---|---|---|
-| `unit` (default) | [0, 1) | f | f = 0 |
-| `full` | [−1, 1) | 2f − 1 | f = ½ |
-| `half` | [−½, ½) | f − ½ | f = ½ |
-| `split` | [−½, ½) | f below ½, and f − 1 from ½ | both ends, f = 0 and f = 1 |
+| `Unit` (default) | [0, 1) | f | f = 0 |
+| `Full` | [−1, 1) | 2f − 1 | f = ½ |
+| `Half` | [−½, ½) | f − ½ | f = ½ |
+| `Split` | [−½, ½) | f below ½, and f − 1 from ½ | both ends, f = 0 and f = 1 |
 
 Any shift is done in integer arithmetic, so the only rounding is the one conversion to float.
-`split` cuts the interval at its midpoint, so that both ends of the original interval sit next to
+`Split` cuts the interval at its midpoint, so that both ends of the original interval sit next to
 zero, where floats are finest. The distributions use it to
 [keep precision at both ends](distributions.md#4-the-split-representation-with-log1p).
 
-The third template argument is the rounding direction. The default, `down`, keeps the upper end of
-each range open. With `nearest` or `up`, the largest inputs can round to the upper end itself: 1.0
-for `unit` and `full`, and 0.5 for `half` and `split`.
+The third template argument is the rounding direction. The default, `Down`, keeps the upper end of
+each range open. With `Nearest` or `Up`, the largest inputs can round to the upper end itself: 1.0
+for `Unit` and `Full`, and 0.5 for `Half` and `Split`.
 
 ## Timings
 

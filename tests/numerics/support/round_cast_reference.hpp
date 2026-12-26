@@ -41,7 +41,7 @@ namespace mmj::numerics {
 /// Steps `approx` toward `target` (`+infinity` or `-infinity`) one
 /// representable `Float` at a time, while `stop` is not yet satisfied.
 /// Shared by all reference functions below.
-template<detail::supported_float Float>
+template<detail::SupportedFloat Float>
 Float round_step_ref(Float approx, long double exact, long double target,
                       bool (*stop)(Float, long double)) {
    while (!stop(approx, exact)) {
@@ -54,7 +54,7 @@ Float round_step_ref(Float approx, long double exact, long double target,
 /// Converts `input` to `Float`, rounding toward negative infinity. Starts
 /// from the default (round-to-nearest) cast and steps down until the result
 /// is no greater than the exact value.
-template<detail::supported_float Float, detail::supported_int Int>
+template<detail::SupportedFloat Float, detail::SupportedInt Int>
 Float round_down_ref(Int input) {
    static_assert(detail::digits<long double> >= detail::digits<Int>,
                   "round_down_ref requires long double to exactly represent Int");
@@ -68,7 +68,7 @@ Float round_down_ref(Int input) {
 /// Converts `input` to `Float`, rounding toward positive infinity. Starts
 /// from the default (round-to-nearest) cast and steps up until the result
 /// is no less than the exact value.
-template<detail::supported_float Float, detail::supported_int Int>
+template<detail::SupportedFloat Float, detail::SupportedInt Int>
 Float round_up_ref(Int input) {
    static_assert(detail::digits<long double> >= detail::digits<Int>,
                   "round_up_ref requires long double to exactly represent Int");
@@ -82,9 +82,9 @@ Float round_up_ref(Int input) {
 /// Converts `input` to `Float`, truncating toward zero: rounds down for
 /// non-negative `input`, up for negative `input`. Delegates to the down/up
 /// references above, exactly as the fast `round_truncate` does.
-template<detail::supported_float Float, detail::supported_int Int>
+template<detail::SupportedFloat Float, detail::SupportedInt Int>
 Float round_truncate_ref(Int input) {
-   if constexpr (detail::supported_unsigned_int<Int>) {
+   if constexpr (detail::SupportedUnsignedInt<Int>) {
        return round_down_ref<Float>(input);
    } else {
        return input >= 0 ? round_down_ref<Float>(input) : round_up_ref<Float>(input);
@@ -96,7 +96,7 @@ Float round_truncate_ref(Int input) {
 /// (ties resolved to whichever candidate the platform's native cast picks,
 /// same caveat as `round_nearest`). Picks between the down/up neighbors by
 /// comparing their exact distance to `input` in `long double`.
-template<detail::supported_float Float, detail::supported_int Int>
+template<detail::SupportedFloat Float, detail::SupportedInt Int>
 Float round_nearest_ref(Int input) {
    static_assert(detail::digits<long double> >= detail::digits<Int>,
                   "round_nearest_ref requires long double to exactly represent Int");
@@ -114,21 +114,21 @@ Float round_nearest_ref(Int input) {
 /// Reference equivalent of `round_cast`, forwarding to the reference
 /// functions above per `Direction`. Intended for testing `round_cast`
 /// against, matching its four-way dispatch shape exactly.
-template<detail::supported_float Float, round_direction Direction, detail::supported_int Int>
+template<detail::SupportedFloat Float, RoundDirection Direction, detail::SupportedInt Int>
 Float round_cast_ref(Int input) {
-   if constexpr (Direction == round_direction::down) {
+   if constexpr (Direction == RoundDirection::Down) {
        return round_down_ref<Float>(input);
    }
 
-   if constexpr (Direction == round_direction::up) {
+   if constexpr (Direction == RoundDirection::Up) {
        return round_up_ref<Float>(input);
    }
 
-   if constexpr (Direction == round_direction::nearest) {
+   if constexpr (Direction == RoundDirection::Nearest) {
        return round_nearest_ref<Float>(input);
    }
 
-   if constexpr (Direction == round_direction::truncate) {
+   if constexpr (Direction == RoundDirection::Truncate) {
        return round_truncate_ref<Float>(input);
    }
 }

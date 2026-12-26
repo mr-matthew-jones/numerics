@@ -23,7 +23,7 @@
 namespace mmj::numerics::sampling {
 
 /// @brief A unit vector.
-struct unit_vector
+struct UnitVector
 {
     float x; ///< x component.
     float y; ///< y component.
@@ -36,9 +36,9 @@ struct unit_vector
 /// @return The disc point lifted onto the hemisphere (Malley's method). Its density is
 ///         proportional to cos θ = z.
 ///
-/// z is the same value as `distribution::cosine_hemisphere`, √(1 − u) with u = s, computed from the
+/// z is the same value as `distribution::CosineHemisphere`, √(1 − u) with u = s, computed from the
 /// exact 62-bit complement.
-inline unit_vector cosine_hemisphere_direction(disc_point p)
+inline UnitVector cosine_hemisphere_direction(DiscPoint p)
 {
     assert(p.valid());
     const float z = detail::sqrt_fixed62((std::uint64_t{1} << 62) - p.r2);
@@ -51,8 +51,8 @@ inline unit_vector cosine_hemisphere_direction(disc_point p)
 /// @return A unit vector with z = 1 − s, which is uniform in (0, 1].
 ///
 /// The distance from the axis, √(s(2 − s)), is the value of
-/// `distribution::uniform_hemisphere_reverse_float` for u = s.
-inline unit_vector uniform_hemisphere_direction(disc_point p)
+/// `distribution::UniformHemisphereReverseFloat` for u = s.
+inline UnitVector uniform_hemisphere_direction(DiscPoint p)
 {
     assert(p.valid());
     const float k = detail::sqrt_fixed62((std::uint64_t{1} << 63) - p.r2) * 0x1p-31f;
@@ -65,10 +65,10 @@ inline unit_vector uniform_hemisphere_direction(disc_point p)
 /// @param p A point inside the unit disc. Debug builds assert p.valid().
 /// @return A unit vector with z = 1 − 2s, which is uniform in (−1, 1] (Marsaglia, 1972).
 ///
-/// The distance from the axis, 2√(s(1 − s)), is the value of `distribution::uniform_sphere` for
+/// The distance from the axis, 2√(s(1 − s)), is the value of `distribution::UniformSphere` for
 /// u = s. Both 1 − s and 1 − 2s are exact integers before rounding, so every component is
 /// correctly rounded or close to it, and near both poles x and y keep their resolution.
-inline unit_vector uniform_sphere_direction(disc_point p)
+inline UnitVector uniform_sphere_direction(DiscPoint p)
 {
     assert(p.valid());
     const float k = detail::sqrt_fixed62((std::uint64_t{1} << 62) - p.r2) * 0x1p-30f;
@@ -83,7 +83,7 @@ inline unit_vector uniform_sphere_direction(disc_point p)
 /// @return A cosine-weighted direction on the hemisphere.
 template <class Generator>
     requires std::invocable<Generator&>
-unit_vector cosine_hemisphere_direction(Generator&& next)
+UnitVector cosine_hemisphere_direction(Generator&& next)
 {
     return cosine_hemisphere_direction(unit_disc_rejection(next));
 }
@@ -94,7 +94,7 @@ unit_vector cosine_hemisphere_direction(Generator&& next)
 /// @return A uniformly distributed direction on the hemisphere.
 template <class Generator>
     requires std::invocable<Generator&>
-unit_vector uniform_hemisphere_direction(Generator&& next)
+UnitVector uniform_hemisphere_direction(Generator&& next)
 {
     return uniform_hemisphere_direction(unit_disc_rejection(next));
 }
@@ -105,7 +105,7 @@ unit_vector uniform_hemisphere_direction(Generator&& next)
 /// @return A uniformly distributed direction on the sphere.
 template <class Generator>
     requires std::invocable<Generator&>
-unit_vector uniform_sphere_direction(Generator&& next)
+UnitVector uniform_sphere_direction(Generator&& next)
 {
     return uniform_sphere_direction(unit_disc_rejection(next));
 }

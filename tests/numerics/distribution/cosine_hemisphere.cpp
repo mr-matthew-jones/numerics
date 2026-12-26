@@ -11,17 +11,17 @@ using namespace mmj::numerics;
 
 TEST(CosineHemisphere, Standard)
 {
-    analyse_parallel("Cosine Hemisphere Standard", distribution::cosine_hemisphere::standard, distribution::cosine_hemisphere::reference);
+    analyse_parallel("Cosine Hemisphere Standard", distribution::CosineHemisphere::standard, distribution::CosineHemisphere::reference);
 }
 
 TEST(CosineHemisphere, Improved)
 {
-    analyse_parallel("Cosine Hemisphere Improved", distribution::cosine_hemisphere::improved, distribution::cosine_hemisphere::reference);
+    analyse_parallel("Cosine Hemisphere Improved", distribution::CosineHemisphere::improved, distribution::CosineHemisphere::reference);
 }
 
 TEST(CosineHemisphere, Accurate)
 {
-    auto result = analyse_parallel("Cosine Hemisphere Accurate", distribution::cosine_hemisphere::accurate, distribution::cosine_hemisphere::reference);
+    auto result = analyse_parallel("Cosine Hemisphere Accurate", distribution::CosineHemisphere::accurate, distribution::CosineHemisphere::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }

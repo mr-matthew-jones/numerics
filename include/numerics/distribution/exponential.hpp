@@ -20,8 +20,8 @@ namespace mmj::numerics::distribution {
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#exponential)
-class exponential
+/// @see [Accuracy and timing results](results.html#Exponential)
+class Exponential
 {
 public:
     /// @brief −ln(1 − u) in `float`, with u rounded down so that 1 − u is never 0.
@@ -32,7 +32,7 @@ public:
     /// Small outputs lose resolution (u → 0) and the tail stops early (u → 1). Measured maximum error about 1.7 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
-        auto u = fixed_point_cast<float, fixed_range::unit, round_direction::down>(x);
+        auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Down>(x);
         return -std::log(1.0f - u);
     }
 
@@ -44,7 +44,7 @@ public:
     /// Full resolution at both ends; the half is picked by the input's top bit, not by an extra random bit. Measured over all 2³² inputs: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, fixed_range::split, round_direction::nearest>(x);
+        auto s = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
         if (s >= 0.0)
             return -std::log1p(-s);
         else
@@ -59,7 +59,7 @@ public:
     /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
-        auto u = fixed_point_cast<double, fixed_range::unit, round_direction::nearest>(x);
+        auto u = fixed_point_cast<double, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(-std::log(1.0 - u));
     }
 };

@@ -55,18 +55,18 @@ Inputs are uniformly random below the limit in each column.
 | Variant | `u32 → f32` | `u64 → f64` |
 |---|---:|---:|
 | `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.16 ns | 0.60 ns |
-| `fixed_point_cast`, unit, down | 0.21 ns | 0.69 ns |
-| `fixed_point_cast`, unit, nearest | 0.16 ns | 0.69 ns |
-| `fixed_point_cast`, split, nearest | 0.07 ns | 0.29 ns |
+| `fixed_point_cast`, Unit, Down | 0.21 ns | 0.69 ns |
+| `fixed_point_cast`, Unit, Nearest | 0.16 ns | 0.69 ns |
+| `fixed_point_cast`, Split, Nearest | 0.07 ns | 0.29 ns |
 
 ## fixed_point_cast, large (4M elements, from memory)
 
 | Variant | `u32 → f32` | `u64 → f64` |
 |---|---:|---:|
 | `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.33 ns | 4.07 ns |
-| `fixed_point_cast`, unit, down | 0.33 ns | 4.37 ns |
-| `fixed_point_cast`, unit, nearest | 0.32 ns | 4.00 ns |
-| `fixed_point_cast`, split, nearest | 0.31 ns | 1.02 ns |
+| `fixed_point_cast`, Unit, Down | 0.33 ns | 4.37 ns |
+| `fixed_point_cast`, Unit, Nearest | 0.32 ns | 4.00 ns |
+| `fixed_point_cast`, Split, Nearest | 0.31 ns | 1.02 ns |
 
 ## Distributions
 
@@ -76,37 +76,37 @@ Measured 20 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 | Class | standard | improved | accurate | reference |
 |---|---:|---:|---:|---:|
-| `cosine_hemisphere` | 1.04 ns | 1.05 ns | 1.31 ns | 1.57 ns |
-| `exponential` | 3.61 ns | – | 5.04 ns | 4.97 ns |
-| `normal_polar` | 4.65 ns | – | 7.56 ns | 5.39 ns |
-| `normal_polar_modified` | 4.85 ns | – | 7.81 ns | 5.62 ns |
-| `uniform_hemisphere` | 1.04 ns | 1.53 ns | 2.04 ns | 1.56 ns |
-| `uniform_hemisphere_float` | 5.43 ns | – | 1.04 ns | 1.28 ns |
-| `uniform_hemisphere_reverse_float` | 1.05 ns | – | 1.42 ns | 1.55 ns |
-| `uniform_sphere` | 1.30 ns | 1.31 ns | 1.57 ns | 1.58 ns |
+| `CosineHemisphere` | 1.04 ns | 1.05 ns | 1.31 ns | 1.57 ns |
+| `Exponential` | 3.61 ns | – | 5.04 ns | 4.97 ns |
+| `NormalPolar` | 4.65 ns | – | 7.56 ns | 5.39 ns |
+| `NormalPolarModified` | 4.85 ns | – | 7.81 ns | 5.62 ns |
+| `UniformHemisphere` | 1.04 ns | 1.53 ns | 2.04 ns | 1.56 ns |
+| `UniformHemisphereFloat` | 5.43 ns | – | 1.04 ns | 1.28 ns |
+| `UniformHemisphereReverseFloat` | 1.05 ns | – | 1.42 ns | 1.55 ns |
+| `UniformSphere` | 1.30 ns | 1.31 ns | 1.57 ns | 1.58 ns |
 
 ### large (one thread, 4M elements)
 
 | Class | standard | improved | accurate | reference |
 |---|---:|---:|---:|---:|
-| `cosine_hemisphere` | 1.28 ns | 1.32 ns | 2.79 ns | 1.69 ns |
-| `exponential` | 3.86 ns | – | 10.69 ns | 5.43 ns |
-| `normal_polar` | 5.18 ns | – | 11.08 ns | 5.80 ns |
-| `normal_polar_modified` | 5.27 ns | – | 11.32 ns | 5.91 ns |
-| `uniform_hemisphere` | 1.13 ns | 2.51 ns | 4.15 ns | 1.69 ns |
-| `uniform_hemisphere_float` | 5.53 ns | – | 1.11 ns | 1.36 ns |
-| `uniform_hemisphere_reverse_float` | 1.12 ns | – | 1.48 ns | 1.66 ns |
-| `uniform_sphere` | 1.33 ns | 1.42 ns | 2.70 ns | 2.55 ns |
+| `CosineHemisphere` | 1.28 ns | 1.32 ns | 2.79 ns | 1.69 ns |
+| `Exponential` | 3.86 ns | – | 10.69 ns | 5.43 ns |
+| `NormalPolar` | 5.18 ns | – | 11.08 ns | 5.80 ns |
+| `NormalPolarModified` | 5.27 ns | – | 11.32 ns | 5.91 ns |
+| `UniformHemisphere` | 1.13 ns | 2.51 ns | 4.15 ns | 1.69 ns |
+| `UniformHemisphereFloat` | 5.53 ns | – | 1.11 ns | 1.36 ns |
+| `UniformHemisphereReverseFloat` | 1.12 ns | – | 1.48 ns | 1.66 ns |
+| `UniformSphere` | 1.33 ns | 1.42 ns | 2.70 ns | 2.55 ns |
 
 ### parallel (4M elements on every hardware thread, wall-clock)
 
 | Class | standard | improved | accurate | reference |
 |---|---:|---:|---:|---:|
-| `cosine_hemisphere` | 0.38 ns | 0.38 ns | 0.40 ns | 0.44 ns |
-| `exponential` | 0.97 ns | – | 2.72 ns | 1.32 ns |
-| `normal_polar` | 1.26 ns | – | 2.90 ns | 1.46 ns |
-| `normal_polar_modified` | 1.31 ns | – | 2.94 ns | 1.50 ns |
-| `uniform_hemisphere` | 0.37 ns | 0.44 ns | 1.04 ns | 0.45 ns |
-| `uniform_hemisphere_float` | 1.43 ns | – | 0.31 ns | 0.38 ns |
-| `uniform_hemisphere_reverse_float` | 0.32 ns | – | 0.40 ns | 0.43 ns |
-| `uniform_sphere` | 0.37 ns | 0.43 ns | 0.44 ns | 0.45 ns |
+| `CosineHemisphere` | 0.38 ns | 0.38 ns | 0.40 ns | 0.44 ns |
+| `Exponential` | 0.97 ns | – | 2.72 ns | 1.32 ns |
+| `NormalPolar` | 1.26 ns | – | 2.90 ns | 1.46 ns |
+| `NormalPolarModified` | 1.31 ns | – | 2.94 ns | 1.50 ns |
+| `UniformHemisphere` | 0.37 ns | 0.44 ns | 1.04 ns | 0.45 ns |
+| `UniformHemisphereFloat` | 1.43 ns | – | 0.31 ns | 0.38 ns |
+| `UniformHemisphereReverseFloat` | 0.32 ns | – | 0.40 ns | 0.43 ns |
+| `UniformSphere` | 0.37 ns | 0.43 ns | 0.44 ns | 0.45 ns |
