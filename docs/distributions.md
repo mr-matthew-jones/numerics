@@ -441,12 +441,15 @@ jittered grids. For independent random samples both mappings give the same distr
 notebook [Marsaglia Polar Method for Structured Random Sequences](https://observablehq.com/@workspace-zero/marsaglia-modified)
 gives the background and illustrations.
 
+Below, u = r² is the squared radius and ū = 1 − u its complement (`u_bar` in code). Every function
+here takes u as its 32-bit input, for both mappings.
+
 | Version | Method | Behaviour |
 |---|---|---|
 | `NormalPolarClassical::standard` | √(−2 ln u / u) | Loses precision near the mode, where u → 1 and ln u → 0. |
-| `NormalPolarClassical::accurate` | split representation s: ln s for s ≥ 0, log1p(s) for s < 0 | Accurate at both ends. |
-| `NormalPolarModified::standard` | √(−2 ln(1 − u) / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
-| `NormalPolarModified::accurate` | split representation s: log1p(−s) for s ≥ 0, ln(−s) for s < 0 | Accurate at both ends. |
+| `NormalPolarClassical::accurate` | ln u for u < ½, log1p(−ū) for u ≥ ½, from the split representation | Accurate at both ends. |
+| `NormalPolarModified::standard` | √(−2 ln ū / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
+| `NormalPolarModified::accurate` | log1p(−u) for u < ½, ln ū for u ≥ ½, from the split representation | Accurate at both ends. |
 
 For normal pairs straight from a generator of 32-bit pairs, see
 [Sampling from a generator of pairs](#sampling-from-a-generator-of-pairs).
@@ -468,15 +471,15 @@ The layer is built in two steps:
 2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated.
 
 Every sampler has the same two static functions: `sample(next)` draws from a generator, and
-`from_disc(p)` maps a `UnitDisc::Point` that you already have.
+`transform(p)` maps a `UnitDisc::Point` that you already have.
 
-| Sampler | Header | Returns | Formula, with s = r² | Uses |
+| Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
-| `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `NormalPolarModified::scale(1 − s)`, with 1 − s formed exactly in integers |
-| `NormalPair<PolarMapping::Classical>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln s / s), Marsaglia and Bray (1964) | `NormalPolarClassical::scale(s)`, the formula as published |
-| `CosineHemisphereDirection` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
-| `UniformHemisphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
-| `UniformSphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
+| `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarModified::scale_from_complement(ū)`, with ū formed exactly in integers |
+| `NormalPair<PolarMapping::Classical>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarClassical::scale(u)`, the formula as published |
+| `CosineHemisphereDirection` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √ū), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
+| `UniformHemisphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − u), y√(2 − u), ū) | Exact integers for 2 − u and ū |
+| `UniformSphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√ū, 2y√ū, 1 − 2u), Marsaglia (1972) | Exact integers for ū and 1 − 2u |
 
 Use the modified mapping for normal pairs unless you need the classical one. It keeps the structure of
 the generator near the mode.
@@ -490,7 +493,7 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-using Normal = NormalPair<PolarMapping::Modified>;
+using Normal = NormalPair<PolarMapping::Modified>;   // or NormalPair<PolarMapping::Modified, float>
 
 NormalVariates g = Normal::sample(next);                       // g.x, g.y
 UnitVector     c = CosineHemisphereDirection::sample(next);    // c.x, c.y, c.z
@@ -498,8 +501,8 @@ UnitVector     h = UniformHemisphereDirection::sample(next);
 UnitVector     d = UniformSphereDirection::sample(next);
 
 UnitDisc::Point p = UnitDisc::sample(next);                    // or one disc point, mapped two ways
-UnitVector      a = CosineHemisphereDirection::from_disc(p);
-NormalVariates  b = Normal::from_disc(p);
+UnitVector      a = CosineHemisphereDirection::transform(p);
+NormalVariates  b = Normal::transform(p);
 ```
 
 Generic code can take the sampler as a template parameter:
@@ -512,18 +515,30 @@ fill<NormalPair<PolarMapping::Classical>>(next, normals);
 ```
 
 - **Normal pairs use the full squared radius.** The formulas are in the distribution layer, as
-  `NormalPolarClassical::scale` and `NormalPolarModified::scale`. They work in `double` on the point's own s,
+  `NormalPolarClassical::scale` and `NormalPolarModified::scale_from_complement`. By default they work in `double` on the point's own u or ū,
   rather than on the 32-bit input of `accurate`, so the results are correctly rounded or very close
   to it. The sampling layer does the rejection and handles the centre.
   - *Classical* is the textbook method. The radius can reach √(−2 ln 2⁻⁶²) ≈ 9.27. Only the exact
-    centre is skipped, because it maps to infinity. Within about 2⁻³⁰ of the rim, s is rounded to
+    centre is skipped, because it maps to infinity. Within about 2⁻³⁰ of the rim, u is rounded to
     53 bits. The result there is near 0 and its absolute error is below 2 × 10⁻⁸.
-  - *Modified* evaluates √(−2 ln c / (1 − c)), where c is 1 − s, formed exactly from the integer r²
-    and then rounded to `double`. Using the same rounded c twice keeps the ratio accurate near the
+  - *Modified* evaluates √(−2 ln ū / (1 − ū)), where ū is formed exactly from the integer r²
+    and then rounded to `double`. Using the same rounded ū twice keeps the ratio accurate near the
     centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15, and the
     centre maps to the origin.
+- **Normal pairs without `double`.** `NormalPair<Mapping, float>` uses only integers and `float`, for
+  code that runs in `float` throughout. The result type, the range and the treatment of the centre
+  are the same.
+  - u and ū are each formed exactly in integers and rounded once to `float`, so both tails
+    keep their precision.
+  - *Classical* uses both: √(−2 ln t · ū / ((1 − t) u)), where t is u in `float`, limited to just
+    below 1. *Modified* needs only ū, by the same formula as in `double`. Neither uses `log1p` or a
+    branch.
+  - Measured over 240 million random points, the error of each variate is about 0.5 ulp on average,
+    and at most 3.9 ulp (classical) or 3.1 ulp (modified). The `double` version is correctly rounded
+    or very close to it. This is with a `std::log(float)` accurate to 1 ulp. Some standard libraries,
+    glibc among them, use `double` inside that function.
 - **Directions use the full squared radius.** The scalar classes take a 32-bit input, which would
-  round s to a multiple of 2⁻³². The direction mappings need only square roots of 1 − s and 2 − s,
+  round u to a multiple of 2⁻³². The direction mappings need only square roots of ū and 2 − u,
   so they form those exactly from the 62-bit integer r² and round once. This is the integer
   complement of [technique 1](#1-take-the-complement-in-integer-arithmetic) at full width. Near the
   poles and the rim, the small components keep their resolution.
