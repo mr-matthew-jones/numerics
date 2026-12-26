@@ -94,8 +94,42 @@ public:
     ///
     /// t is kept below 1, because at 1 the product would be 0 · (ū / 0). Its error is then up to 2⁻²⁴
     /// instead of 2⁻²⁵, which step 2 allows for. No `log1p` or branch is needed.
+    ///
+    /// **Reference.** This is a known way to compute log1p(x) from a plain `log`, credited to William
+    /// Kahan: with w = 1 + x rounded, log1p(x) ≈ ln w · x / (w − 1). Here x = −ū and w = t. See
+    /// D. Goldberg,
+    /// [What Every Computer Scientist Should Know About Floating-Point Arithmetic](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html),
+    /// ACM Computing Surveys 23(1), 1991, Theorem 4. Two things differ here:
+    ///
+    /// - Goldberg's error bound is stated for 0 ≤ x < ¾, and here x is negative. The explanation above
+    ///   still holds, but the accuracy stated for `sampling::NormalPair` is measured, not taken from
+    ///   the theorem.
+    /// - Where w rounds to 1, the usual method returns x. Here t is kept below 1 instead, which gives
+    ///   the same result to within rounding, without a branch.
+    ///
+    /// **Why not simply `log1p`?** `log1p(-u_bar)` is accurate near the rim, but as u → 0, ū rounds to
+    /// 1 and the small u is lost. That is the tail of the distribution, and at ū = 1 the result is
+    /// infinite. Covering both ends takes a split: `log(u)` for u < ½ and `log1p(-u_bar)` above. The
+    /// split is simpler to follow and slightly more accurate, but slower, so it is kept only as a
+    /// comment in the function body. Measured for this function alone:
+    ///
+    /// | | This version | Split | `log1p` only |
+    /// |---|---|---|---|
+    /// | Largest error, u < ½ | 2.2 ulp | 1.7 ulp | infinite |
+    /// | Largest error, u ≥ ½ | 2.3 ulp | 1.7 ulp | 1.8 ulp |
+    /// | Time, scalar | 3.1 ns | 6.0 ns | 6.9 ns |
+    /// | Time, vectorised (AVX2) | 0.7 ns | 1.2 ns | 0.8 ns |
+    ///
+    /// Errors are over 16 million points, spread evenly in the logarithm of the smaller of u and ū.
+    /// Times are per call on uniform random u, with GCC 13 and glibc 2.39 on a 2.3 GHz Xeon: scalar at
+    /// `-O2`, vectorised at `-O3 -mavx2 -mfma -ffast-math`. Errors were measured in the scalar build.
     static float scale(float u, float u_bar)
     {
+        // Alternative: split at the median. Slightly more accurate, but about half the speed (see above).
+        //
+        //   const float ln_u = u < 0.5f ? std::log(u) : std::log1p(-u_bar);
+        //   return std::sqrt(-2.0f * ln_u / u);
+
         const float t = std::min(u, 1.0f - 0x1p-24f);  // u, kept below 1
         const float correction = u_bar / (1.0f - t);   // 1 if t were exactly u
         const float ln_u = std::log(t) * correction;
@@ -180,7 +214,7 @@ public:
     /// flat near 1, so evaluating it at the rounded ū is accurate. That only works if the same rounded
     /// ū is in both places. Dividing by a more precise u would be worse, because the errors would no
     /// longer cancel. No `log1p` or branch is needed. The `float` overload of
-    /// NormalPolarClassical::scale uses the same L, and explains why it is flat.
+    /// NormalPolarClassical::scale uses the same L, explains why it is flat, and gives the reference.
     ///
     /// At ū = 1 the ratio would be 0/0. So ū is limited to the largest `double` below 1, which gives
     /// the limit, √2.
@@ -198,8 +232,12 @@ public:
     ///
     /// As in the `double` overload, ln ū / u = L(ū) with L(x) = ln x / (1 − x), which is nearly flat
     /// near 1, so rounding ū to `float` does no harm. The classical `scale(u, u_bar)` has to multiply
-    /// L(u) by ū / u. Here nothing is left over, so ū is enough. ū is limited to the largest `float`
-    /// below 1, which gives the limit, √2.
+    /// L(u) by ū / u. Here nothing is left over, so ū is enough. See there for the reference, to Goldberg
+    /// and Kahan. ū is limited to the largest `float` below 1, which gives the limit, √2.
+    ///
+    /// A split, with ln ū from `log1p(-u)` for u < ½ and `log(u_bar)` above, would need u as well. It
+    /// has the same largest error, 1.6 ulp, and takes about twice the time (scalar 5.5 ns against
+    /// 2.7 ns), so there is no reason to prefer it here. The conditions are those given there.
     static float scale_from_complement(float u_bar)
     {
         u_bar = std::min(u_bar, 1.0f - 0x1p-24f);

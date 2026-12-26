@@ -532,9 +532,14 @@ fill<NormalPair<PolarMapping::Classical>>(next, normals);
     keep their precision.
   - *Classical* uses both. Near the rim, u in `float` is too coarse for ln u, so it computes
     ln u as ln t · [ū / (1 − t)], where t is u in `float`, limited to just below 1. With t = u the
-    bracket is exactly 1. Otherwise it corrects ln t, because ln t / (1 − t) hardly changes near 1.
+    bracket is exactly 1. Otherwise it corrects ln t, because ln t / (1 − t) hardly changes near 1
+    (Goldberg 1991, Theorem 4; see [further reading](#prior-art-and-what-is-new-here)).
     *Modified* needs only ū, by the same formula as in `double`. Neither uses `log1p` or a
     branch.
+  - *Why not `log1p`?* On its own, log1p(−ū) loses the small u in the classical tail. Splitting at
+    u = ½, with `log` on one side and `log1p` on the other, works and is slightly more accurate: at
+    most 1.7 ulp for the classical scale factor, against 2.3. But it takes about twice the time. The
+    comment on `NormalPolarClassical::scale` shows it, with the measurements.
   - Measured over 240 million random points, the error of each variate is about 0.5 ulp on average,
     and at most 3.8 ulp (classical) or 3.1 ulp (modified). The `double` version is correctly rounded
     or very close to it. This is with a `std::log(float)` accurate to 1 ulp. Some standard libraries,
@@ -694,5 +699,9 @@ that gives two things together:
   ACM Transactions on Modeling and Computer Simulation, 2022.
 - P. Shirley et al., *Sampling Transformations Zoo*, Ray Tracing Gems, chapter 16, 2019, for the
   textbook forms of these transforms.
+- D. Goldberg, [*What Every Computer Scientist Should Know About Floating-Point Arithmetic*](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html),
+  ACM Computing Surveys 23(1), 1991. Theorem 4 is the way to compute ln(1 + x) from a plain `log`
+  that `NormalPolarClassical::scale` uses in `float`. N. J. Higham
+  [credits it to William Kahan](https://www.johndcook.com/blog/2012/07/25/trick-for-computing-log1x/).
 - N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd edition, SIAM, 2002, on
   condition numbers.
