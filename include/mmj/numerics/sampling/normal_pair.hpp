@@ -34,8 +34,9 @@ enum class PolarMapping
     /// The Marsaglia–Bray mapping: the rim of the disc maps to the mode and the centre to infinity.
     /// Uses `distribution::NormalPolarClassical`.
     Classical,
-    /// The reversed mapping: the centre maps to the mode and the rim to infinity, so a structured
-    /// input keeps its structure near the mode. The recommended one.
+    /// The complementary mapping: the centre maps to the mode and the rim to infinity. It preserves
+    /// the local structure of a low-discrepancy or blue-noise input around the origin much better.
+    /// The recommended one. See https://observablehq.com/@workspace-zero/marsaglia-modified.
     /// Uses `distribution::NormalPolarModified`.
     Modified,
 };

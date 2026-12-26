@@ -189,9 +189,10 @@ public:
 /// because it cancels the length of the disc point.
 ///
 /// Since ū is also uniform the output is still normal, but the origin stays at the origin and
-/// the rim maps to infinity. Low-discrepancy or blue-noise structure in the disc therefore carries
-/// over to most of the distribution, especially near the mode.
-/// See https://observablehq.com/d/477023cce85ca3ee for background.
+/// the rim maps to infinity. The classical mapping can badly distort the local structure of
+/// low-discrepancy or blue-noise input. This one preserves it much better around the origin, where the
+/// normal distribution is densest.
+/// See https://observablehq.com/@workspace-zero/marsaglia-modified for background.
 ///
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
