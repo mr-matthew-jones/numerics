@@ -136,7 +136,7 @@ FIXED_VARIANTS = [
 ]
 FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64']
 SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memory')]
-DIST_CLASSES = ['CosineHemisphere', 'Exponential', 'NormalPolar', 'NormalPolarModified',
+DIST_CLASSES = ['CosineHemisphere', 'Exponential', 'NormalPolarClassical', 'NormalPolarModified',
                 'UniformHemisphere', 'UniformHemisphereFloat', 'UniformHemisphereReverseFloat',
                 'UniformSphere']
 DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']

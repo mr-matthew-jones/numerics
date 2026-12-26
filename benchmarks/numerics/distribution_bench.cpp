@@ -143,7 +143,7 @@ int main(int argc, char** argv) {
 
     add_class<dist::CosineHemisphere>("CosineHemisphere", full);
     add_class<dist::Exponential>("Exponential", full);
-    add_class<dist::NormalPolar>("NormalPolar", not_zero, {0xf000'0001u, 0xffff'ffffu});
+    add_class<dist::NormalPolarClassical>("NormalPolarClassical", not_zero, {0xf000'0001u, 0xffff'ffffu});
     add_class<dist::NormalPolarModified>("NormalPolarModified", not_zero, {0x0000'0001u, 0x7fff'ffffu});
     add_class<dist::UniformHemisphere>("UniformHemisphere", full);
     add_class<dist::UniformHemisphereFloat>("UniformHemisphereFloat", unit_float);
