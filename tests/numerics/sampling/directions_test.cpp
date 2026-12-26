@@ -9,8 +9,8 @@
 #include <utility>
 #include <vector>
 
-#include "numerics/sampling/directions.hpp"
-#include "numerics/sampling/normal_pair.hpp"
+#include <mmj/numerics/sampling/directions.hpp>
+#include <mmj/numerics/sampling/normal_pair.hpp>
 
 using namespace mmj::numerics::sampling;
 

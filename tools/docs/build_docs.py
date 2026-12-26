@@ -10,7 +10,7 @@ numbers come from two files, embedded in the page as JSON and drawn by its scrip
     benchmarks/results/metrics.json   timings, from tools/bench/run_benchmarks.py
     docs/data/accuracy.json           accuracy sweeps, from tools/docs/run_accuracy.py
 
-The source of each distribution function is copied from include/numerics/distribution/, so the
+The source of each distribution function is copied from include/mmj/numerics/distribution/, so the
 page always shows the code that was measured.
 
     python3 tools/docs/build_docs.py            # write docs/index.html
@@ -28,7 +28,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 METRICS = os.path.join(ROOT, 'benchmarks', 'results', 'metrics.json')
 ACCURACY = os.path.join(ROOT, 'docs', 'data', 'accuracy.json')
 OUT = os.path.join(ROOT, 'docs', 'index.html')
-DIST_DIR = os.path.join(ROOT, 'include', 'numerics', 'distribution')
+DIST_DIR = os.path.join(ROOT, 'include', 'mmj', 'numerics', 'distribution')
 
 # Each distribution class: header, what it computes, and how to use it.
 CLASSES = [
@@ -603,13 +603,13 @@ sequence: each output depends only on its one input, with no extra random bits, 
 the input carries through to the output.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
-<tr><td><code>numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>RoundDirection</code></td></tr>
-<tr><td><code>numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>FixedRange</code></td></tr>
-<tr><td><code>numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
-<tr><td><code>numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
+<tr><td><code>mmj/numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>RoundDirection</code></td></tr>
+<tr><td><code>mmj/numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>FixedRange</code></td></tr>
+<tr><td><code>mmj/numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
+<tr><td><code>mmj/numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
 </tbody></table>
-{example('''#include "numerics/conversion/round_cast.hpp"
-#include "numerics/distribution/exponential.hpp"
+{example('''#include <mmj/numerics/conversion/round_cast.hpp>
+#include <mmj/numerics/distribution/exponential.hpp>
 using namespace mmj::numerics;
 
 std::uint64_t n = 0x1234'5678'9abc'def1;
@@ -694,7 +694,7 @@ measured against a double-precision <strong>reference</strong> over every input 
 <section class="page" id="{name}" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; {name}</div>
 <h1>{name}</h1>
-<p><code>#include "numerics/distribution/{header}"</code> &middot; {esc(formula)}</p>
+<p><code>#include &lt;mmj/numerics/distribution/{header}&gt;</code> &middot; {esc(formula)}</p>
 <p>{esc(text)}</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the

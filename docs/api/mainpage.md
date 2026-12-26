@@ -2,16 +2,16 @@
 
 Header-only C++20, namespace `mmj::numerics`, depending only on the standard library.
 
-- **round_cast** (`numerics/conversion/round_cast.hpp`): integer to `float` or `double`, rounding
-  down, up, to nearest or towards zero, by working on the integer bits. It neither reads nor changes the
-  floating-point environment, and it costs about the same as a `static_cast`.
-- **fixed_point_cast** (`numerics/conversion/fixed_point.hpp`): an unsigned fixed-point sample to a
-  float in [0, 1), [−1, 1) or [−½, ½), with one rounding, so the unit range never returns 1.0.
-- **Distributions** (`numerics/distribution/*.hpp`, namespace `mmj::numerics::distribution`):
+- **round_cast** (`mmj/numerics/conversion/round_cast.hpp`): integer to `float` or `double`,
+  rounding down, up, to nearest or towards zero, by working on the integer bits. It neither reads
+  nor changes the floating-point environment, and it costs about the same as a `static_cast`.
+- **fixed_point_cast** (`mmj/numerics/conversion/fixed_point.hpp`): an unsigned fixed-point sample to
+  a float in [0, 1), [−1, 1) or [−½, ½), with one rounding, so the unit range never returns 1.0.
+- **Distributions** (`mmj/numerics/distribution/*.hpp`, namespace `mmj::numerics::distribution`):
   one uniform sample to the value a sampler needs, such as cos θ for a cosine-weighted hemisphere
   or an exponential variate. Each class has a `standard`, sometimes an `improved`, and an
   `accurate` version, measured against a `double` `reference` over every input.
-- **Sampling** (`numerics/sampling/*.hpp`, namespace `mmj::numerics::sampling`): a generator of
+- **Sampling** (`mmj/numerics/sampling/*.hpp`, namespace `mmj::numerics::sampling`): a generator of
   32-bit pairs to a pair of normal variates, or to a direction on the hemisphere or sphere.
 
 The distribution functions are designed for stratified and low-discrepancy input. Each output is
@@ -26,8 +26,8 @@ exactness, entropy, infinities and NaNs. Each class's documentation links to its
 ## Example
 
 ```cpp
-#include "numerics/conversion/round_cast.hpp"
-#include "numerics/distribution/exponential.hpp"
+#include <mmj/numerics/conversion/round_cast.hpp>
+#include <mmj/numerics/distribution/exponential.hpp>
 using namespace mmj::numerics;
 
 std::uint64_t n = 0x1234'5678'9abc'def1;

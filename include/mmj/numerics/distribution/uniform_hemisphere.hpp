@@ -1,13 +1,12 @@
-//
-// Created by Matthew Jones on 06/09/2026.
-//
-
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// distribution/uniform_hemisphere.hpp
 /// @file
 /// @brief Uniform hemisphere sampling: sin θ = √(1 − u²) for z = u.
 #pragma once
 
-#include "numerics/conversion/round_cast.hpp"
-#include "numerics/conversion/fixed_point.hpp"
+#include "../conversion/round_cast.hpp"
+#include "../conversion/fixed_point.hpp"
 
 namespace mmj::numerics::distribution {
 

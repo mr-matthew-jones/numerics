@@ -1,11 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
 #include <gtest/gtest.h>
 #include <cmath>
 
 #include <cstdint>
 #include <limits>
 
-#include "numerics/conversion/fixed_point.hpp"
-#include "numerics/conversion/round_cast.hpp"
+#include <mmj/numerics/conversion/fixed_point.hpp>
+#include <mmj/numerics/conversion/round_cast.hpp>
 
 // Boundary tests for round_cast and fixed_point_cast, ported from the tests
 // of the earlier convert.hh API (uint_to_float_*, fixed_to_float_*).

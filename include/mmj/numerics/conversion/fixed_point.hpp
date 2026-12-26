@@ -1,10 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// conversion/fixed_point.hpp
 /// @file
 /// @brief `fixed_point_cast`: a fixed-point integer to a float in a chosen range and rounding.
 #pragma once
 
 #include <cstdint>
 #include <type_traits>
-#include "numerics/conversion/round_cast.hpp"
+#include "round_cast.hpp"
 
 namespace mmj::numerics {
 

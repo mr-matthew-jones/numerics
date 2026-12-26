@@ -86,13 +86,13 @@ sequence: each output depends only on its one input, with no extra random bits, 
 the input carries through to the output.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
-<tr><td><code>numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>RoundDirection</code></td></tr>
-<tr><td><code>numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>FixedRange</code></td></tr>
-<tr><td><code>numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
-<tr><td><code>numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
+<tr><td><code>mmj/numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>RoundDirection</code></td></tr>
+<tr><td><code>mmj/numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>FixedRange</code></td></tr>
+<tr><td><code>mmj/numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
+<tr><td><code>mmj/numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
 </tbody></table>
-<div class="ex"><div class="lbl">Example<button type="button" data-copy>Copy</button></div><pre><code>#include &quot;numerics/conversion/round_cast.hpp&quot;
-#include &quot;numerics/distribution/exponential.hpp&quot;
+<div class="ex"><div class="lbl">Example<button type="button" data-copy>Copy</button></div><pre><code>#include &lt;mmj/numerics/conversion/round_cast.hpp&gt;
+#include &lt;mmj/numerics/distribution/exponential.hpp&gt;
 using namespace mmj::numerics;
 
 std::uint64_t n = 0x1234&#x27;5678&#x27;9abc&#x27;def1;
@@ -164,7 +164,7 @@ measured against a double-precision <strong>reference</strong> over every input 
 <section class="page" id="CosineHemisphere" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; CosineHemisphere</div>
 <h1>CosineHemisphere</h1>
-<p><code>#include "numerics/distribution/cosine_hemisphere.hpp"</code> &middot; cos θ = √(1 − u)</p>
+<p><code>#include &lt;mmj/numerics/distribution/cosine_hemisphere.hpp&gt;</code> &middot; cos θ = √(1 − u)</p>
 <p>The cosine of the polar angle for cosine-weighted directions on a hemisphere, as used for diffuse reflection. With u uniform on [0, 1), cos θ = √(1 − u). The accurate version works from the complement of the input in integers, so no precision is lost forming 1 − u.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -206,7 +206,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="Exponential" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; Exponential</div>
 <h1>Exponential</h1>
-<p><code>#include "numerics/distribution/exponential.hpp"</code> &middot; x = −ln(1 − u)</p>
+<p><code>#include &lt;mmj/numerics/distribution/exponential.hpp&gt;</code> &middot; x = −ln(1 − u)</p>
 <p>An exponential variate with rate 1, by inverting the distribution function. The standard version computes 1 − u in float, which loses the small values of 1 − u that give the longest tail. The accurate version splits the input range in two, using log1p(−s) for the lower half and log(−s) for the upper half, so both ends keep full precision.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -245,7 +245,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="NormalPolar" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; NormalPolar</div>
 <h1>NormalPolar</h1>
-<p><code>#include "numerics/distribution/normal.hpp"</code> &middot; r = √(−2 ln s / s)</p>
+<p><code>#include &lt;mmj/numerics/distribution/normal.hpp&gt;</code> &middot; r = √(−2 ln s / s)</p>
 <p>The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with squared radius s, times r gives two independent standard normal variates.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -285,7 +285,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="NormalPolarModified" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; NormalPolarModified</div>
 <h1>NormalPolarModified</h1>
-<p><code>#include "numerics/distribution/normal.hpp"</code> &middot; r = √(−2 ln(1 − s) / s)</p>
+<p><code>#include &lt;mmj/numerics/distribution/normal.hpp&gt;</code> &middot; r = √(−2 ln(1 − s) / s)</p>
 <p>A modified polar method that reverses the radial mapping, so the centre of the disc maps to the centre of the normal distribution and the rim maps to infinity. This keeps the low-discrepancy or blue-noise structure of the input points over most of the distribution, particularly near the origin.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -325,7 +325,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="UniformHemisphere" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; UniformHemisphere</div>
 <h1>UniformHemisphere</h1>
-<p><code>#include "numerics/distribution/uniform_hemisphere.hpp"</code> &middot; sin θ = √(1 − u²)</p>
+<p><code>#include &lt;mmj/numerics/distribution/uniform_hemisphere.hpp&gt;</code> &middot; sin θ = √(1 − u²)</p>
 <p>The sine of the polar angle for directions uniform on a hemisphere, where cos θ = u is uniform. The accurate version forms 1 − u² exactly in 64-bit integers.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -371,7 +371,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="UniformHemisphereFloat" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; UniformHemisphereFloat</div>
 <h1>UniformHemisphereFloat</h1>
-<p><code>#include "numerics/distribution/uniform_hemisphere.hpp"</code> &middot; sin θ = √(1 − u²), float u</p>
+<p><code>#include &lt;mmj/numerics/distribution/uniform_hemisphere.hpp&gt;</code> &middot; sin θ = √(1 − u²), float u</p>
 <p>The same function for a float input u in (0, 1]. The accurate version factors 1 − u² as (1 + u)(1 − u), which is exact near u = 1.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -405,7 +405,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="UniformHemisphereReverseFloat" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; UniformHemisphereReverseFloat</div>
 <h1>UniformHemisphereReverseFloat</h1>
-<p><code>#include "numerics/distribution/uniform_hemisphere.hpp"</code> &middot; √(u (2 − u)), float u</p>
+<p><code>#include &lt;mmj/numerics/distribution/uniform_hemisphere.hpp&gt;</code> &middot; √(u (2 − u)), float u</p>
 <p>The hemisphere function with the input reversed, u′ = 1 − u, for a float input in (0, 1]. The accurate version uses the factored form u (2 − u) directly.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -440,7 +440,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="UniformSphere" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; UniformSphere</div>
 <h1>UniformSphere</h1>
-<p><code>#include "numerics/distribution/uniform_sphere.hpp"</code> &middot; sin θ, cos θ = 1 − 2u</p>
+<p><code>#include &lt;mmj/numerics/distribution/uniform_sphere.hpp&gt;</code> &middot; sin θ, cos θ = 1 − 2u</p>
 <p>The sine of the polar angle for directions uniform on the whole sphere, where cos θ = 1 − 2u. The accurate version forms 1 − cos² θ exactly in 64-bit integers.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the

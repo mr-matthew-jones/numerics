@@ -3,7 +3,7 @@
 > **Status:** experimental. These headers are not yet part of the planned first release, and their
 > names and signatures may change.
 
-The headers in `include/numerics/distribution/` turn one uniformly distributed sample into the
+The headers in `include/mmj/numerics/distribution/` turn one uniformly distributed sample into the
 value that a sampling routine needs: the cosine of the polar angle for a cosine-weighted
 hemisphere, the radius of a point on the unit sphere, an exponential variate, and so on. Each
 transform comes in several versions. They differ only in how much precision they keep. The
@@ -275,7 +275,7 @@ The snippets below assume:
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include "numerics/distribution/cosine_hemisphere.hpp"   // and the other headers as needed
+#include <mmj/numerics/distribution/cosine_hemisphere.hpp>   // and the other headers as needed
 
 using namespace mmj::numerics;
 using namespace mmj::numerics::distribution;
@@ -452,9 +452,9 @@ For normal pairs straight from a generator of 32-bit pairs, see
 
 ## Sampling from a generator of pairs
 
-The headers in `include/numerics/sampling/` are a layer above the distribution classes. They take
-a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise sequence,
-and return a finished sample: a pair of normal variates or a direction. The distribution classes
+The headers in `include/mmj/numerics/sampling/` are a layer above the distribution classes. They
+take a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise
+sequence, and return a finished sample: a pair of normal variates or a direction. The distribution classes
 stay as they are, and production code can keep calling them directly.
 
 The layer is built in two steps:
@@ -476,8 +476,8 @@ The layer is built in two steps:
 | `uniform_sphere_direction` | `directions.hpp` | A uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
 
 ```cpp
-#include "numerics/sampling/normal_pair.hpp"
-#include "numerics/sampling/directions.hpp"
+#include <mmj/numerics/sampling/normal_pair.hpp>
+#include <mmj/numerics/sampling/directions.hpp>
 
 using namespace mmj::numerics::sampling;
 

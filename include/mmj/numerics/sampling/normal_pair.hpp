@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-
+// sampling/normal_pair.hpp
 /// @file
 /// @brief Pairs of normal variates from a generator of 32-bit pairs, by the polar method.
 ///
 /// Takes a point of the unit disc from `disc.hpp` and scales it by a polar-method kernel from
-/// `numerics/distribution/normal.hpp`, which this layer reuses unchanged.
+/// `mmj/numerics/distribution/normal.hpp`, which this layer reuses unchanged.
 #pragma once
 
 #include <cmath>
 #include <concepts>
 #include <cstdint>
 
-#include "numerics/distribution/normal.hpp"
-#include "numerics/sampling/disc.hpp"
+#include "../distribution/normal.hpp"
+#include "disc.hpp"
 
 namespace mmj::numerics::sampling {
 

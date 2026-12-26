@@ -29,11 +29,11 @@
 #include <vector>
 
 #include "gbench.hpp"
-#include "numerics/distribution/cosine_hemisphere.hpp"
-#include "numerics/distribution/exponential.hpp"
-#include "numerics/distribution/normal.hpp"
-#include "numerics/distribution/uniform_hemisphere.hpp"
-#include "numerics/distribution/uniform_sphere.hpp"
+#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
+#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
+#include <mmj/numerics/distribution/uniform_sphere.hpp>
 
 namespace dist = mmj::numerics::distribution;
 using mmj_bench::state;

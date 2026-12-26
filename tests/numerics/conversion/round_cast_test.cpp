@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
 #include <gtest/gtest.h>
 
 #include <cstdint>
@@ -6,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-#include "numerics/conversion/round_cast.hpp"
+#include <mmj/numerics/conversion/round_cast.hpp>
 #include "../support/round_cast_reference.hpp"
 
 using namespace mmj::numerics;

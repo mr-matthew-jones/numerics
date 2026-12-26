@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-
+// sampling/directions.hpp
 /// @file
 /// @brief Directions on the hemisphere and sphere from a point of the unit disc.
 ///
@@ -9,7 +9,7 @@
 /// exactly in 64-bit integers and rounds once, so near the poles and the rim the small components
 /// keep their resolution.
 ///
-/// The scalar classes in `numerics/distribution/` take a 32-bit input, which would round s to a
+/// The scalar classes in `mmj/numerics/distribution/` take a 32-bit input, which would round s to a
 /// multiple of 2⁻³² first. These mappings use the same technique, the complement in integer
 /// arithmetic, on the full 62-bit squared radius instead.
 #pragma once
@@ -18,7 +18,7 @@
 #include <concepts>
 #include <cstdint>
 
-#include "numerics/sampling/disc.hpp"
+#include "disc.hpp"
 
 namespace mmj::numerics::sampling {
 

@@ -40,8 +40,8 @@
 #include <vector>
 
 #include "gbench.hpp"
-#include "numerics/conversion/fixed_point.hpp"
-#include "numerics/conversion/round_cast.hpp"
+#include <mmj/numerics/conversion/fixed_point.hpp>
+#include <mmj/numerics/conversion/round_cast.hpp>
 #include "support/fenv_baseline.hpp"
 
 using namespace mmj::numerics;

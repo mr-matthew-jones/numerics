@@ -1,13 +1,13 @@
 # Rounding and conversion
 
-The headers in `include/numerics/conversion/` turn integers into floating point with control over
-the rounding. The [distributions](distributions.md) are built on them, and they are useful on their
-own.
+The headers in `include/mmj/numerics/conversion/` turn integers into floating point with control
+over the rounding. The [distributions](distributions.md) are built on them, and they are useful on
+their own.
 
 | Header | Contents |
 |---|---|
-| `numerics/conversion/round_cast.hpp` | `round_down`, `round_up`, `round_truncate`, `round_nearest`, and `round_cast<Float, RoundDirection>` as a single entry point. These cover every signed and unsigned integer type from 8 to 64 bits, to `float` or `double`. Also `round_down_limited<Float, Bits>`, for unsigned inputs known to be below 2^Bits. |
-| `numerics/conversion/fixed_point.hpp` | `fixed_point_cast<Float, FixedRange, RoundDirection>`, which maps an unsigned fixed-point sample to a float in one of four ranges. It includes `round_cast.hpp`. |
+| `mmj/numerics/conversion/round_cast.hpp` | `round_down`, `round_up`, `round_truncate`, `round_nearest`, and `round_cast<Float, RoundDirection>` as a single entry point. These cover every signed and unsigned integer type from 8 to 64 bits, to `float` or `double`. Also `round_down_limited<Float, Bits>`, for unsigned inputs known to be below 2^Bits. |
+| `mmj/numerics/conversion/fixed_point.hpp` | `fixed_point_cast<Float, FixedRange, RoundDirection>`, which maps an unsigned fixed-point sample to a float in one of four ranges. It includes `round_cast.hpp`. |
 
 Everything is in namespace `mmj::numerics`.
 
@@ -21,7 +21,7 @@ changes the floating-point environment.
 
 ```cpp
 #include <cstdint>
-#include "numerics/conversion/round_cast.hpp"
+#include <mmj/numerics/conversion/round_cast.hpp>
 
 using namespace mmj::numerics;
 
@@ -79,7 +79,7 @@ ranges.
 
 ```cpp
 #include <cstdint>
-#include "numerics/conversion/fixed_point.hpp"
+#include <mmj/numerics/conversion/fixed_point.hpp>
 
 using namespace mmj::numerics;
 

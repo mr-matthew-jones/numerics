@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "numerics/sampling/normal_pair.hpp"
+#include <mmj/numerics/sampling/normal_pair.hpp>
 
 using namespace mmj::numerics::sampling;
 
