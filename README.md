@@ -44,9 +44,9 @@ std::mt19937 rng;
 auto bits = [&] { return static_cast<std::uint32_t>(rng()); };
 auto pair = [&] { return std::array{bits(), bits()}; };
 
-float u = fixed_point_cast<float>(bits());                   // uniform in [0, 1), never 1.0f
-float x = distribution::Exponential::accurate(bits());       // exponential variate, rate 1
-auto  d = sampling::cosine_hemisphere_direction(pair);       // unit vector d.x, d.y, d.z
+float u = fixed_point_cast<float>(bits());                    // uniform in [0, 1), never 1.0f
+float x = distribution::Exponential::accurate(bits());        // exponential variate, rate 1
+auto  d = sampling::CosineHemisphereDirection::sample(pair);  // unit vector d.x, d.y, d.z
 ```
 
 ## What's included

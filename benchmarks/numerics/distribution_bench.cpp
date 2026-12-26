@@ -29,6 +29,7 @@
 #include <vector>
 
 #include "gbench.hpp"
+#include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
 #include <mmj/numerics/distribution/normal.hpp>
@@ -110,57 +111,44 @@ void add(const std::string& name, Range r, F f) {
     mmj_bench::reg(name + ".parallel", [r, f, hw](state& s) { run(s, large_n, r, hw, f); });
 }
 
-// Adapts a float(float) function to the uint32_t inputs: they are the float's bit pattern.
-template <float (*F)(float)>
+// The version A of the class D as a float(uint32_t) function. For a class that takes a float, the
+// uint32_t is the float's bit pattern.
+template <class D, dist::Accuracy A>
 float from_bits(std::uint32_t x) {
-    return F(std::bit_cast<float>(x));
+    return dist::evaluate<D, A>(std::bit_cast<dist::InputType<D>>(x));
 }
 
 const Range unit_float{std::bit_cast<std::uint32_t>(std::numeric_limits<float>::denorm_min()),
                        std::bit_cast<std::uint32_t>(1.0f)};
 
+// Adds every version the class D has. `standard` can have a narrower range than the others, where
+// its accuracy test does.
+template <class D>
+void add_class(const std::string& name, Range r, Range standard) {
+    dist::for_each_accuracy<D>([&]<dist::Accuracy A>(dist::AccuracyConstant<A>) {
+        add("distribution." + name + "." + dist::to_string(A),
+            A == dist::Accuracy::Standard ? standard : r, from_bits<D, A>);
+    });
+}
+
+template <class D>
+void add_class(const std::string& name, Range r) {
+    add_class<D>(name, r, r);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-    const std::string p = "distribution.";
+    const Range not_zero{0x0000'0001u, 0xffff'ffffu};
 
-    add(p + "CosineHemisphere.standard", full, dist::CosineHemisphere::standard);
-    add(p + "CosineHemisphere.improved", full, dist::CosineHemisphere::improved);
-    add(p + "CosineHemisphere.accurate", full, dist::CosineHemisphere::accurate);
-    add(p + "CosineHemisphere.reference", full, dist::CosineHemisphere::reference);
-
-    add(p + "Exponential.standard", full, dist::Exponential::standard);
-    add(p + "Exponential.accurate", full, dist::Exponential::accurate);
-    add(p + "Exponential.reference", full, dist::Exponential::reference);
-
-    add(p + "NormalPolar.standard", {0xf000'0001u, 0xffff'ffffu}, dist::NormalPolar::standard);
-    add(p + "NormalPolar.accurate", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolar::accurate);
-    add(p + "NormalPolar.reference", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolar::reference);
-
-    add(p + "NormalPolarModified.standard", {0x0000'0001u, 0x7fff'ffffu}, dist::NormalPolarModified::standard);
-    add(p + "NormalPolarModified.accurate", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolarModified::accurate);
-    add(p + "NormalPolarModified.reference", {0x0000'0001u, 0xffff'ffffu}, dist::NormalPolarModified::reference);
-
-    add(p + "UniformHemisphere.standard", full, dist::UniformHemisphere::standard);
-    add(p + "UniformHemisphere.improved", full, dist::UniformHemisphere::improved);
-    add(p + "UniformHemisphere.accurate", full, dist::UniformHemisphere::accurate);
-    add(p + "UniformHemisphere.reference", full, dist::UniformHemisphere::reference);
-
-    add(p + "UniformHemisphereFloat.standard", unit_float, from_bits<dist::UniformHemisphereFloat::standard>);
-    add(p + "UniformHemisphereFloat.accurate", unit_float, from_bits<dist::UniformHemisphereFloat::accurate>);
-    add(p + "UniformHemisphereFloat.reference", unit_float, from_bits<dist::UniformHemisphereFloat::reference>);
-
-    add(p + "UniformHemisphereReverseFloat.standard", unit_float,
-        from_bits<dist::UniformHemisphereReverseFloat::standard>);
-    add(p + "UniformHemisphereReverseFloat.accurate", unit_float,
-        from_bits<dist::UniformHemisphereReverseFloat::accurate>);
-    add(p + "UniformHemisphereReverseFloat.reference", unit_float,
-        from_bits<dist::UniformHemisphereReverseFloat::reference>);
-
-    add(p + "UniformSphere.standard", full, dist::UniformSphere::standard);
-    add(p + "UniformSphere.improved", full, dist::UniformSphere::improved);
-    add(p + "UniformSphere.accurate", full, dist::UniformSphere::accurate);
-    add(p + "UniformSphere.reference", full, dist::UniformSphere::reference);
+    add_class<dist::CosineHemisphere>("CosineHemisphere", full);
+    add_class<dist::Exponential>("Exponential", full);
+    add_class<dist::NormalPolar>("NormalPolar", not_zero, {0xf000'0001u, 0xffff'ffffu});
+    add_class<dist::NormalPolarModified>("NormalPolarModified", not_zero, {0x0000'0001u, 0x7fff'ffffu});
+    add_class<dist::UniformHemisphere>("UniformHemisphere", full);
+    add_class<dist::UniformHemisphereFloat>("UniformHemisphereFloat", unit_float);
+    add_class<dist::UniformHemisphereReverseFloat>("UniformHemisphereReverseFloat", unit_float);
+    add_class<dist::UniformSphere>("UniformSphere", full);
 
     benchmark::Initialize(&argc, argv);
     if (benchmark::ReportUnrecognizedArguments(argc, argv)) {

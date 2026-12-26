@@ -12,41 +12,41 @@ using namespace mmj::numerics;
 
 TEST(UniformHemisphere, Standard)
 {
-    analyse_parallel("Uniform Hemisphere Standard", distribution::UniformHemisphere::standard, distribution::UniformHemisphere::reference);
+    sweep<distribution::UniformHemisphere, distribution::Accuracy::Standard>("Uniform Hemisphere Standard");
 }
 
 TEST(UniformHemisphere, Improved)
 {
-    analyse_parallel("Uniform Hemisphere Improved", distribution::UniformHemisphere::improved, distribution::UniformHemisphere::reference);
+    sweep<distribution::UniformHemisphere, distribution::Accuracy::Improved>("Uniform Hemisphere Improved");
 }
 
 TEST(UniformHemisphere, Accurate)
 {
-    auto result = analyse_parallel("Uniform Hemisphere Accurate", distribution::UniformHemisphere::accurate, distribution::UniformHemisphere::reference);
+    auto result = sweep<distribution::UniformHemisphere, distribution::Accuracy::Accurate>("Uniform Hemisphere Accurate");
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }
 
 TEST(UniformHemisphereFloat, Standard)
 {
-    analyse_parallel_float("Uniform Hemisphere Standard (Float Input)", distribution::UniformHemisphereFloat::standard, distribution::UniformHemisphereFloat::reference);
+    sweep<distribution::UniformHemisphereFloat, distribution::Accuracy::Standard>("Uniform Hemisphere Standard (Float Input)");
 }
 
 TEST(UniformHemisphereFloat, Accurate)
 {
-    auto result = analyse_parallel_float("Uniform Hemisphere Accurate (Float Input)", distribution::UniformHemisphereFloat::accurate, distribution::UniformHemisphereFloat::reference);
+    auto result = sweep<distribution::UniformHemisphereFloat, distribution::Accuracy::Accurate>("Uniform Hemisphere Accurate (Float Input)");
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }
 
 TEST(UniformHemisphereReverseFloat, Standard)
 {
-    analyse_parallel_float("Reverse Circle Standard Float Input", distribution::UniformHemisphereReverseFloat::standard, distribution::UniformHemisphereReverseFloat::reference);
+    sweep<distribution::UniformHemisphereReverseFloat, distribution::Accuracy::Standard>("Reverse Circle Standard Float Input");
 }
 
 TEST(UniformHemisphereReverseFloat, Accurate)
 {
-    auto result = analyse_parallel_float("Reverse Circle Accurate Float Input", distribution::UniformHemisphereReverseFloat::accurate, distribution::UniformHemisphereReverseFloat::reference);
+    auto result = sweep<distribution::UniformHemisphereReverseFloat, distribution::Accuracy::Accurate>("Reverse Circle Accurate Float Input");
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }

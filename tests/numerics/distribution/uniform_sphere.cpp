@@ -17,12 +17,12 @@ TEST(UniformSphere, Standard)
     uint32_t rangeEnd = 0xffff'ffff;
 
 
-    analyse_parallel("Uniform Sphere Standard", distribution::UniformSphere::standard, distribution::UniformSphere::reference, rangeStart, rangeEnd);
+    sweep<distribution::UniformSphere, distribution::Accuracy::Standard>("Uniform Sphere Standard", rangeStart, rangeEnd);
 }
 
 TEST(UniformSphere, Improved)
 {
-    auto result = analyse_parallel("Uniform Sphere Improved", distribution::UniformSphere::improved, distribution::UniformSphere::reference);
+    auto result = sweep<distribution::UniformSphere, distribution::Accuracy::Improved>("Uniform Sphere Improved");
 
     EXPECT_GT(result.quality, 75.0);
     EXPECT_GT(result.exactness, 70.0);
@@ -37,7 +37,7 @@ TEST(UniformSphere, Accurate)
     uint32_t rangeStart = 0x0000'0000;
     uint32_t rangeEnd = 0xffff'ffff;
 
-    auto result = analyse_parallel("Uniform Sphere Accurate", distribution::UniformSphere::accurate, distribution::UniformSphere::reference, rangeStart, rangeEnd);
+    auto result = sweep<distribution::UniformSphere, distribution::Accuracy::Accurate>("Uniform Sphere Accurate", rangeStart, rangeEnd);
     EXPECT_LE(result.ulp_err.max, 2.0);
     EXPECT_TRUE(result.finite);
 }

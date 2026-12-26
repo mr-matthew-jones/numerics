@@ -12,12 +12,12 @@ using namespace mmj::numerics;
 
 TEST(Exponential, Standard)
 {
-    analyse_parallel("Exponential Standard", distribution::Exponential::standard, distribution::Exponential::reference);
+    sweep<distribution::Exponential, distribution::Accuracy::Standard>("Exponential Standard");
 }
 
 TEST(Exponential, Accurate)
 {
-    auto result = analyse_parallel("Exponential Accurate", distribution::Exponential::accurate, distribution::Exponential::reference);
+    auto result = sweep<distribution::Exponential, distribution::Accuracy::Accurate>("Exponential Accurate");
 
     EXPECT_GT(result.quality, 79.0);
     EXPECT_GT(result.exactness, 73.0);
