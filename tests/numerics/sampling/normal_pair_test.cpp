@@ -149,23 +149,34 @@ TEST(NormalPairModified, MatchesDoubleReference)
     }
 }
 
-TEST(NormalPairClassic, RadiusIsKernelRadiusNearCentre)
+TEST(NormalPairClassic, NearCentre)
 {
-    const UnitDisc::Point p{0, 0x8000, std::uint64_t{0x8000} * 0x8000}; // r² = 2⁻³², u = 1
-    const NormalVariates g = NormalPair<PolarMapping::Classic>::from_disc(p);
-    EXPECT_NEAR(std::hypot(g.x, g.y), std::sqrt(-2.0 * std::log(0x1p-32)), 1e-5);
+    // The point next to the centre has the largest radius, √(−2 ln 2⁻⁶²) ≈ 9.27.
+    const NormalVariates g = NormalPair<PolarMapping::Classic>::from_disc(UnitDisc::Point{0, -1, 1});
+    EXPECT_EQ(g.x, 0.0f);
+    EXPECT_FLOAT_EQ(g.y, float(-std::sqrt(-2.0 * std::log(0x1p-62))));
 
-    // r² = 1.9 · 2⁻³², which also rounds down to u = 1: the radius is still the kernel's radius at u = 1.
-    const UnitDisc::Point q{0, 0xb06e, std::uint64_t{0xb06e} * 0xb06e};
-    ASSERT_EQ(q.u(), 1u);
-    const NormalVariates h = NormalPair<PolarMapping::Classic>::from_disc(q);
-    EXPECT_NEAR(std::hypot(h.x, h.y), std::sqrt(-2.0 * std::log(0x1p-32)), 1e-5);
-    EXPECT_EQ(h.x, 0.0f);
-    EXPECT_GT(h.y, 0.0f);
+    // r² = 25 · 2⁻⁶²: the direction is kept, (3, −4) / 5.
+    const NormalVariates h = NormalPair<PolarMapping::Classic>::from_disc(UnitDisc::Point{3, -4, 25});
+    const double r = std::sqrt(-2.0 * std::log(25 * 0x1p-62));
+    EXPECT_FLOAT_EQ(h.x, float(0.6 * r));
+    EXPECT_FLOAT_EQ(h.y, float(-0.8 * r));
+}
+
+TEST(NormalPairClassic, NearRim)
+{
+    // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶², the innermost rim point on an axis.
+    const UnitDisc::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
+    const double om = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
+    const NormalVariates g = NormalPair<PolarMapping::Classic>::from_disc(p);
+    const double r = std::sqrt(-2.0 * std::log1p(-om));
+    EXPECT_NEAR(g.x, r, 3e-7 * r);
+    EXPECT_EQ(g.y, 0.0f);
 }
 
 TEST(NormalPairClassic, GeneratorFormSkipsCentre)
 {
+    // Only the exact centre is rejected; NearCentre covers the points next to it.
     Replay gen{{{0x8000'0000u, 0x8000'0000u}, {0xc000'0000u, 0x8000'0000u}}};
     const NormalVariates g = NormalPair<PolarMapping::Classic>::sample(gen);
     EXPECT_EQ(gen.next, 2u);
@@ -174,21 +185,26 @@ TEST(NormalPairClassic, GeneratorFormSkipsCentre)
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairClassic, MatchesDoubleReference)
+TEST(NormalPairClassic, MatchesReference)
 {
+    // Whole disc, then ever closer to the centre. The reference takes the logarithm as log1p of the
+    // exact complement in the outer half, so it does not lose precision near the rim.
     SplitMix sm{3};
-    for (int i = 0; i < 1'000'000; ++i)
-    {
-        const UnitDisc::Point p = UnitDisc::sample(sm);
-        if (p.u() < (1u << 24))
-            continue; // covered by RadiusIsKernelRadiusNearCentre
-        const double k = classic_kernel(double(p.u()) * 0x1p-32);
-        const double rx = p.x * 0x1p-31 * k, ry = p.y * 0x1p-31 * k;
-        const NormalVariates g = NormalPair<PolarMapping::Classic>::from_disc(p);
-        const double tol = 4e-7 * std::hypot(rx, ry) + 1e-30;
-        ASSERT_NEAR(g.x, rx, tol);
-        ASSERT_NEAR(g.y, ry, tol);
-    }
+    for (int shift = 0; shift <= 28; shift += 7)
+        for (int i = 0; i < 200'000; ++i)
+        {
+            const UnitDisc::Point q = UnitDisc::sample(sm);
+            const std::int64_t x = q.x >> shift, y = q.y >> shift;
+            const UnitDisc::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
+            if (p.r2 == 0)
+                continue;
+            const double s = double(p.r2) * 0x1p-62, om = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
+            const double k = std::sqrt(-2.0 * (s > 0.5 ? std::log1p(-om) : std::log(s)) / s) * 0x1p-31;
+            const NormalVariates g = NormalPair<PolarMapping::Classic>::from_disc(p);
+            // Within 1 ulp, relative to each component's own size.
+            ASSERT_NEAR(g.x, p.x * k, 1.2e-7 * std::abs(p.x * k)) << p.x << ", " << p.y;
+            ASSERT_NEAR(g.y, p.y * k, 1.2e-7 * std::abs(p.y * k)) << p.x << ", " << p.y;
+        }
 }
 
 template <PolarMapping Mapping>
