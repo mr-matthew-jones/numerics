@@ -389,8 +389,8 @@ The conversion has these effects:
 
 - **r² in `double`.** The products of two `float` values are exact in `double`, and the sum is
   rounded once, so r² keeps its resolution near the rim, where 1 − r² is small. Computed in `float`, r² would be rounded to a
-  float spacing of 2⁻²⁴ there, and the modified tail would stop at √(−2 ln 2⁻²⁴) ≈ 5.77 instead
-  of ≈ 6.66.
+  float spacing of 2⁻²⁴ there, and the modified tail would stop at √(−2 ln 2⁻²⁴) ≈ 5.77σ instead
+  of ≈ 6.66σ.
 - **r² close to 1.** A point on or very near the rim can give s ≥ 1 after rounding. The `std::min`
   keeps x at 2³² − 1, the largest input, rather than overflowing.
 - **Rounding down to the input step.** x truncates r² to a multiple of 2⁻³², while (px, py) is not
@@ -518,12 +518,15 @@ fill<NormalPair<PolarMapping::Classical>>(next, normals);
   `NormalPolarClassical::scale` and `NormalPolarModified::scale_from_complement`. By default they work in `double` on the point's own u or ū,
   rather than on the 32-bit input of `accurate`, so the results are correctly rounded or very close
   to it. The sampling layer does the rejection and handles the centre.
-  - *Classical* is the textbook method. The radius can reach √(−2 ln 2⁻⁶²) ≈ 9.27. Only the exact
+  - *Radii are in units of σ*, because each variate has σ = 1. The probability of a radius above r is
+    e^(−r²/2), so the 1σ circle of the output holds 1 − e^(−1/2) ≈ 39% of the pairs. The familiar 68% is
+    for one variate within ±1σ. This circle is not the unit disc that the input point comes from.
+  - *Classical* is the textbook method. The radius can reach √(−2 ln 2⁻⁶²) ≈ 9.27σ. Only the exact
     centre is skipped, because it maps to infinity. Within about 2⁻³⁰ of the rim, u is rounded to
     53 bits. The result there is near 0 and its absolute error is below 2 × 10⁻⁸.
   - *Modified* evaluates √(−2 ln ū / (1 − ū)), where ū is formed exactly from the integer r²
     and then rounded to `double`. Using the same rounded ū twice keeps the ratio accurate near the
-    centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15, and the
+    centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15σ, and the
     centre maps to the origin.
 - **Normal pairs without `double`.** `NormalPair<Mapping, float>` uses only integers and `float`, for
   code that runs in `float` throughout. The result type, the range and the treatment of the centre

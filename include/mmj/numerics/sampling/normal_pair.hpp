@@ -20,6 +20,11 @@
 namespace mmj::numerics::sampling {
 
 /// @brief Two independent standard normal variates.
+///
+/// Each variate has mean 0 and standard deviation σ = 1, so the radius √(x² + y²) is already in units
+/// of σ: a pair at radius 3 is 3σ from the mode. The probability of a radius above r is e^(−r²/2).
+/// So the 1σ circle, the unit circle of the output, holds 1 − e^(−1/2) ≈ 39% of the pairs. The familiar
+/// 68% is for one variate within ±1σ. This circle is not the unit disc that the input point comes from.
 struct NormalVariates
 {
     float x; ///< The first variate.
@@ -72,7 +77,7 @@ public:
     /// radius of √(−2 ln u) in the direction of p.
     ///
     /// - The centre is excluded because ln 0 is infinite. The next point out, u = 2⁻⁶², has the
-    ///   largest radius, about 9.27.
+    ///   largest radius, √(−2 ln 2⁻⁶²) ≈ 9.27σ.
     /// - The results are correctly rounded or very close to it, except within about 2⁻³⁰ of the
     ///   rim. There, rounding u to `double` matters, but the result is near 0 and its absolute error
     ///   is below 2 × 10⁻⁸.
@@ -82,7 +87,7 @@ public:
     ///
     /// - ū is formed exactly in integers and rounded once, so the tail keeps its precision.
     /// - The centre maps to the origin, because k is finite there, √2.
-    /// - The largest radius is about 9.15, at the largest accepted u, 1 − 3 · 2⁻⁶².
+    /// - The largest radius is √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15σ, at the largest accepted u, 1 − 3 · 2⁻⁶².
     /// - The results are correctly rounded or very close to it over the whole disc.
     ///
     /// **In `float`**, both mappings start from the exact integer r² as before. u and ū are each
