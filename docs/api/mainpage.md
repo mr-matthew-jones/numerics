@@ -9,8 +9,9 @@ Header-only C++20, namespace `mmj::numerics`, depending only on the standard lib
   a float in [0, 1), [−1, 1) or [−½, ½), with one rounding, so the unit range never returns 1.0.
 - **Distributions** (`mmj/numerics/distribution/*.hpp`, namespace `mmj::numerics::distribution`):
   one uniform sample to the value a sampler needs, such as cos θ for a cosine-weighted hemisphere
-  or an exponential variate. Each class has a `standard`, sometimes an `improved`, and an
-  `accurate` version, measured against a `double` `reference` over every input.
+  or an exponential variate. Call `transform`, which forwards to the recommended version. Each class
+  also has a `standard`, sometimes an `improved`, and an `accurate` version by name, measured against
+  a `double` `reference` over every input.
 - **Sampling** (`mmj/numerics/sampling/*.hpp`, namespace `mmj::numerics::sampling`): a generator of
   32-bit pairs to a pair of normal variates, or to a direction on the hemisphere or sphere.
 
@@ -35,5 +36,5 @@ float lo = round_down<float>(n);   // largest float <= n
 float hi = round_up<float>(n);     // smallest float >= n
 
 std::uint32_t bits = 0x8000'0000;  // one stratified sample
-float x = distribution::Exponential::accurate(bits);
+float x = distribution::Exponential::transform(bits);
 ```

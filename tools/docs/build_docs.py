@@ -617,7 +617,7 @@ float lo = round_down<float>(n);   // largest float <= n
 float hi = round_up<float>(n);     // smallest float >= n
 
 std::uint32_t bits = 0x8000'0000;  // one stratified sample
-float x = distribution::Exponential::accurate(bits);''')}
+float x = distribution::Exponential::transform(bits);''')}
 </section>""")
 
     # ---- round_cast ----
@@ -670,7 +670,8 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 <p>Each class maps one 32-bit input (or one float, for the <code>Float</code> classes) to one float. Most offer a
 <strong>standard</strong> version, the textbook formula in float; an <strong>accurate</strong> version that keeps
 precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Each is
-measured against a double-precision <strong>reference</strong> over every input in its range.</p>
+measured against a double-precision <strong>reference</strong> over every input in its range. In ordinary code, call
+<code>transform</code>, which forwards to the recommended version, currently <code>accurate</code>.</p>
 <p>Pick a timing and an accuracy measure. Within each class, <span class="good">green</span> is the best variant and
 <span class="bad">red</span> the worst; the reference is not ranked. Click a point or a class name for its page.</p>
 <div class="ctl" id="cmp-ctl"></div>
