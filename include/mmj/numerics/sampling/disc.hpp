@@ -20,7 +20,7 @@ namespace mmj::numerics::sampling {
 /// @brief A uniformly distributed point of the unit disc.
 ///
 /// The other samplers build on this one: each maps a UnitDisc::Point to its own result with
-/// `from_disc(p)`, and draws the point itself with `sample(next)`.
+/// `transform(p)`, and draws the point itself with `sample(next)`.
 class UnitDisc
 {
 public:

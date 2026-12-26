@@ -71,7 +71,7 @@ template <PolarMapping Mapping, class Real>
 void expect_near_reference(UnitDisc::Point p, double tolerance)
 {
     const double k = reference_scale<Mapping>(p);
-    const NormalVariates g = NormalPair<Mapping, Real>::from_disc(p);
+    const NormalVariates g = NormalPair<Mapping, Real>::transform(p);
     ASSERT_NEAR(g.x, p.x * k, tolerance * std::abs(p.x * k)) << p.x << ", " << p.y;
     ASSERT_NEAR(g.y, p.y * k, tolerance * std::abs(p.y * k)) << p.x << ", " << p.y;
 }
@@ -183,12 +183,12 @@ TEST(UnitDisc, CentreAndAcceptRate)
 
 TEST(NormalPairModified, CentreMapsToOrigin)
 {
-    const NormalVariates g = NormalPair<PolarMapping::Modified>::from_disc(UnitDisc::Point{0, 0, 0});
+    const NormalVariates g = NormalPair<PolarMapping::Modified>::transform(UnitDisc::Point{0, 0, 0});
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 
     // A point with r² below 2⁻³² keeps its resolution: it is scaled by √2.
-    const NormalVariates h = NormalPair<PolarMapping::Modified>::from_disc(UnitDisc::Point{3, -4, 25});
+    const NormalVariates h = NormalPair<PolarMapping::Modified>::transform(UnitDisc::Point{3, -4, 25});
     EXPECT_FLOAT_EQ(h.x, float(3 * 0x1p-31 * std::sqrt(2.0)));
     EXPECT_FLOAT_EQ(h.y, float(-4 * 0x1p-31 * std::sqrt(2.0)));
 }
@@ -208,7 +208,7 @@ TEST(NormalPairModified, NearRim)
     // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶² is formed exactly. LargestPossibleRadius in
     // directions_test.cpp covers the outermost points.
     const UnitDisc::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
-    const NormalVariates g = NormalPair<PolarMapping::Modified>::from_disc(p);
+    const NormalVariates g = NormalPair<PolarMapping::Modified>::transform(p);
     EXPECT_FLOAT_EQ(g.x, float(std::sqrt(-2.0 * std::log(0x1p-30 - 0x1p-62))));
     EXPECT_EQ(g.y, 0.0f);
 }
@@ -218,12 +218,12 @@ TEST(NormalPairModified, MatchesReference) { check_against_reference<PolarMappin
 TEST(NormalPairClassical, NearCentre)
 {
     // The point next to the centre has the largest radius, √(−2 ln 2⁻⁶²) ≈ 9.27.
-    const NormalVariates g = NormalPair<PolarMapping::Classical>::from_disc(UnitDisc::Point{0, -1, 1});
+    const NormalVariates g = NormalPair<PolarMapping::Classical>::transform(UnitDisc::Point{0, -1, 1});
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_FLOAT_EQ(g.y, float(-std::sqrt(-2.0 * std::log(0x1p-62))));
 
     // r² = 25 · 2⁻⁶²: the direction is kept, (3, −4) / 5.
-    const NormalVariates h = NormalPair<PolarMapping::Classical>::from_disc(UnitDisc::Point{3, -4, 25});
+    const NormalVariates h = NormalPair<PolarMapping::Classical>::transform(UnitDisc::Point{3, -4, 25});
     const double r = std::sqrt(-2.0 * std::log(25 * 0x1p-62));
     EXPECT_FLOAT_EQ(h.x, float(0.6 * r));
     EXPECT_FLOAT_EQ(h.y, float(-0.8 * r));
@@ -234,7 +234,7 @@ TEST(NormalPairClassical, NearRim)
     // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶², the innermost rim point on an axis.
     const UnitDisc::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
     const double om = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
-    const NormalVariates g = NormalPair<PolarMapping::Classical>::from_disc(p);
+    const NormalVariates g = NormalPair<PolarMapping::Classical>::transform(p);
     const double r = std::sqrt(-2.0 * std::log1p(-om));
     EXPECT_NEAR(g.x, r, 3e-7 * r);
     EXPECT_EQ(g.y, 0.0f);

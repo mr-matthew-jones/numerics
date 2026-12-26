@@ -45,7 +45,7 @@ void check_against_reference(R ref, std::uint64_t seed)
         // r² from the exact integer: long double keeps all 62 bits on x86; double rounds once.
         const double s = static_cast<double>(static_cast<long double>(p.r2) * 0x1p-62L);
         const Ref3 r = ref(p, s);
-        const UnitVector v = Sampler::from_disc(p);
+        const UnitVector v = Sampler::transform(p);
         // Each component is within a few float ulp of the reference, relative to its own size.
         ASSERT_NEAR(v.x, r.x, 3e-7 * std::abs(r.x) + 1e-37);
         ASSERT_NEAR(v.y, r.y, 3e-7 * std::abs(r.y) + 1e-37);
@@ -63,21 +63,21 @@ TEST(Directions, UniformSphereMatchesReference) { check_against_reference<Unifor
 TEST(Directions, CentreAndRim)
 {
     const UnitDisc::Point centre{0, 0, 0};
-    const UnitVector c = CosineHemisphereDirection::from_disc(centre);
+    const UnitVector c = CosineHemisphereDirection::transform(centre);
     EXPECT_EQ(c.z, 1.0f);
-    const UnitVector h = UniformHemisphereDirection::from_disc(centre);
+    const UnitVector h = UniformHemisphereDirection::transform(centre);
     EXPECT_EQ(h.z, 1.0f);
-    const UnitVector s = UniformSphereDirection::from_disc(centre);
+    const UnitVector s = UniformSphereDirection::transform(centre);
     EXPECT_EQ(s.z, 1.0f);
 
     // The innermost rim point, (1 − 2⁻³¹, 0): 1 − r² ≈ 2⁻³⁰ keeps full relative precision.
     const UnitDisc::Point rim{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
     const double om = double((std::uint64_t{1} << 62) - rim.r2) * 0x1p-62; // exact: 2⁻³⁰ − 2⁻⁶²
-    EXPECT_FLOAT_EQ(CosineHemisphereDirection::from_disc(rim).z, float(std::sqrt(om)));
-    EXPECT_FLOAT_EQ(UniformHemisphereDirection::from_disc(rim).z, float(om));
-    EXPECT_FLOAT_EQ(UniformSphereDirection::from_disc(rim).z, float(-1 + 2 * om));
+    EXPECT_FLOAT_EQ(CosineHemisphereDirection::transform(rim).z, float(std::sqrt(om)));
+    EXPECT_FLOAT_EQ(UniformHemisphereDirection::transform(rim).z, float(om));
+    EXPECT_FLOAT_EQ(UniformSphereDirection::transform(rim).z, float(-1 + 2 * om));
     // Near the pole z rounds to −1 in float, but the distance from the axis keeps its resolution.
-    EXPECT_FLOAT_EQ(UniformSphereDirection::from_disc(rim).x, float(2 * (1 - 0x1p-31) * std::sqrt(om)));
+    EXPECT_FLOAT_EQ(UniformSphereDirection::transform(rim).x, float(2 * (1 - 0x1p-31) * std::sqrt(om)));
 }
 
 TEST(Directions, Moments)
@@ -129,11 +129,11 @@ TEST(Directions, LargestPossibleRadius)
             const double cx = x * 0x1p-31, cy = y * 0x1p-31; // the exact coordinates
 
             // The modified normal pair has its largest radius here, √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15.
-            const NormalVariates m = NormalPair<PolarMapping::Modified>::from_disc(p);
+            const NormalVariates m = NormalPair<PolarMapping::Modified>::transform(p);
             const double rm = std::sqrt(-2.0 * std::log(tiny));
             EXPECT_FLOAT_EQ(m.x, float(cx * rm));
             EXPECT_FLOAT_EQ(m.y, float(cy * rm));
-            const NormalVariates c = NormalPair<PolarMapping::Classical>::from_disc(p);
+            const NormalVariates c = NormalPair<PolarMapping::Classical>::transform(p);
             // For the classical pair r² rounds to 1 in `double`, so the exact radius, about 1.1e-9,
             // becomes 0.
             ASSERT_TRUE(std::isfinite(c.x) && std::isfinite(c.y));
@@ -141,14 +141,14 @@ TEST(Directions, LargestPossibleRadius)
             EXPECT_NEAR(c.y, cy * std::sqrt(2 * tiny), 1.2e-9);
 
             // Directions use the full r2, so 1 − r² = 3 · 2⁻⁶² is exact.
-            const UnitVector ch = CosineHemisphereDirection::from_disc(p);
+            const UnitVector ch = CosineHemisphereDirection::transform(p);
             EXPECT_FLOAT_EQ(ch.z, float(std::sqrt(tiny)));
             EXPECT_FLOAT_EQ(ch.x, float(cx));
             EXPECT_FLOAT_EQ(ch.y, float(cy));
-            const UnitVector uh = UniformHemisphereDirection::from_disc(p);
+            const UnitVector uh = UniformHemisphereDirection::transform(p);
             EXPECT_FLOAT_EQ(uh.z, float(tiny));
             EXPECT_FLOAT_EQ(uh.x, float(cx * std::sqrt(1 + tiny)));
-            const UnitVector us = UniformSphereDirection::from_disc(p);
+            const UnitVector us = UniformSphereDirection::transform(p);
             EXPECT_EQ(us.z, -1.0f); // −1 + 6 · 2⁻⁶² rounds to −1 in float
             EXPECT_FLOAT_EQ(us.x, float(2 * cx * std::sqrt(tiny)));
             EXPECT_FLOAT_EQ(us.y, float(2 * cy * std::sqrt(tiny)));

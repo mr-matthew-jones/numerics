@@ -471,7 +471,7 @@ The layer is built in two steps:
 2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated.
 
 Every sampler has the same two static functions: `sample(next)` draws from a generator, and
-`from_disc(p)` maps a `UnitDisc::Point` that you already have.
+`transform(p)` maps a `UnitDisc::Point` that you already have.
 
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
@@ -501,8 +501,8 @@ UnitVector     h = UniformHemisphereDirection::sample(next);
 UnitVector     d = UniformSphereDirection::sample(next);
 
 UnitDisc::Point p = UnitDisc::sample(next);                    // or one disc point, mapped two ways
-UnitVector      a = CosineHemisphereDirection::from_disc(p);
-NormalVariates  b = Normal::from_disc(p);
+UnitVector      a = CosineHemisphereDirection::transform(p);
+NormalVariates  b = Normal::transform(p);
 ```
 
 Generic code can take the sampler as a template parameter:

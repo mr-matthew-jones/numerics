@@ -90,7 +90,7 @@ public:
     /// centre are the same as in `double`. Measured over 240 million random points, the error of each
     /// variate is about 0.5 ulp on average, and at most 3.9 ulp (classical) or 3.1 ulp (modified). It
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
-    static NormalVariates from_disc(UnitDisc::Point p)
+    static NormalVariates transform(UnitDisc::Point p)
     {
         assert(p.valid());
         constexpr std::uint64_t one = std::uint64_t{1} << 62;
@@ -119,7 +119,7 @@ public:
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
 
-    /// @brief from_disc() of the first usable candidate from `next` inside the unit disc.
+    /// @brief transform() of the first usable candidate from `next` inside the unit disc.
     ///
     /// @tparam Generator As for UnitDisc::sample().
     /// @param next The generator.
@@ -138,7 +138,7 @@ public:
             const UnitDisc::Point p = UnitDisc::sample(next);
             if (Mapping == PolarMapping::Classical && p.r2 == 0)
                 continue;
-            return from_disc(p);
+            return transform(p);
         }
     }
 };
