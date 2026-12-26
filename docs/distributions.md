@@ -29,6 +29,7 @@ stratified or low-discrepancy sample set carries through to the output.
 - [How the accurate versions keep precision](#how-the-accurate-versions-keep-precision)
 - [The transforms](#the-transforms)
 - [Sampling from a generator of pairs](#sampling-from-a-generator-of-pairs)
+- [Selecting a version by template argument](#selecting-a-version-by-template-argument)
 - [How accuracy is measured](#how-accuracy-is-measured)
 - [Known limitations](#known-limitations)
 - [Prior art, and what is new here](#prior-art-and-what-is-new-here)
@@ -459,21 +460,26 @@ stay as they are, and production code can keep calling them directly.
 
 The layer is built in two steps:
 
-1. **A point of the unit disc.** `disc.hpp` provides `unit_disc_rejection(next)`. It flips the
+1. **A point of the unit disc.** `disc.hpp` provides `UnitDisc::sample(next)`. It flips the
    top bit of each sample to get a signed coordinate in [−1, 1), and draws pairs until
    x² + y² < 1. The test is an exact 64-bit integer compare, and a pair is accepted with
-   probability π/4, so 1.27 pairs are drawn on average. The result is a `DiscPoint`, which holds
+   probability π/4, so 1.27 pairs are drawn on average. The result is a `UnitDisc::Point`, which holds
    x, y and r² = x² + y² exactly in integers.
-2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated. Each
-   mapping can also be called directly with a `DiscPoint`.
+2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated.
 
-| Function | Header | Result | Formula, with s = r² | Uses |
+Every sampler has the same two static functions: `sample(next)` draws from a generator, and
+`from_disc(p)` maps a `UnitDisc::Point` that you already have.
+
+| Sampler | Header | Returns | Formula, with s = r² | Uses |
 |---|---|---|---|---|
-| `normal_polar_modified_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `NormalPolarModified::accurate` |
-| `normal_polar_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln s / s) | `NormalPolar::accurate` |
-| `cosine_hemisphere_direction` | `directions.hpp` | A cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
-| `uniform_hemisphere_direction` | `directions.hpp` | A uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
-| `uniform_sphere_direction` | `directions.hpp` | A uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
+| `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `NormalPolarModified::accurate` |
+| `NormalPair<PolarMapping::Classic>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln s / s) | `NormalPolar::accurate` |
+| `CosineHemisphereDirection` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
+| `UniformHemisphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
+| `UniformSphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
+
+Use the modified mapping for normal pairs unless you need the classic one. It keeps the structure of
+the generator near the mode.
 
 ```cpp
 #include <mmj/numerics/sampling/normal_pair.hpp>
@@ -484,20 +490,31 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-NormalPair g = normal_polar_modified_pair(next);    // g.x, g.y
-UnitVector c = cosine_hemisphere_direction(next);   // c.x, c.y, c.z
-UnitVector h = uniform_hemisphere_direction(next);
-UnitVector d = uniform_sphere_direction(next);
+using Normal = NormalPair<PolarMapping::Modified>;
 
-DiscPoint  p = unit_disc_rejection(next);           // or one disc point, mapped two ways
-UnitVector a = cosine_hemisphere_direction(p);
-NormalPair b = normal_polar_modified_pair(p);
+NormalVariates g = Normal::sample(next);                       // g.x, g.y
+UnitVector     c = CosineHemisphereDirection::sample(next);    // c.x, c.y, c.z
+UnitVector     h = UniformHemisphereDirection::sample(next);
+UnitVector     d = UniformSphereDirection::sample(next);
+
+UnitDisc::Point p = UnitDisc::sample(next);                    // or one disc point, mapped two ways
+UnitVector      a = CosineHemisphereDirection::from_disc(p);
+NormalVariates  b = Normal::from_disc(p);
+```
+
+Generic code can take the sampler as a template parameter:
+
+```cpp
+template <class Sampler>
+void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next); }
+
+fill<NormalPair<PolarMapping::Classic>>(next, normals);
 ```
 
 - **Normal pairs reuse the scalar kernels.** They evaluate the kernel at u = ⌊s · 2³²⌋, so the
   radius has the resolution of the 32-bit kernel and the direction is exact. For the modified
   kernel, u = 0 uses the smallest input, √2 to `float` precision, so the centre maps to the
-  origin. For the classic kernel, the generator form also rejects u = 0, and for small u the
+  origin. For the classic kernel, `sample` also rejects u = 0, and for small u the
   result is rescaled to the kernel's radius at u.
 - **Directions use the full squared radius.** The scalar classes take a 32-bit input, which would
   round s to a multiple of 2⁻³². The direction mappings need only square roots of 1 − s and 2 − s,
@@ -508,6 +525,27 @@ NormalPair b = normal_polar_modified_pair(p);
   bits, and each output is a fixed function of the accepted pair.
 
 The exponential needs only one input, so it has no disc form.
+
+## Selecting a version by template argument
+
+To use one version, call it by name, such as `NormalPolar::accurate(x)`. Code that runs over several
+versions, such as a test or a benchmark, can select them with `distribution/accuracy.hpp` instead:
+
+```cpp
+#include <mmj/numerics/distribution/accuracy.hpp>
+
+float y = evaluate<NormalPolar, Accuracy::Accurate>(x);        // NormalPolar::accurate(x)
+
+static_assert(!HasAccuracy<NormalPolar, Accuracy::Improved>);  // not every class has every version
+
+for_each_accuracy<UniformSphere>([&]<Accuracy A>(AccuracyConstant<A>) {
+    run(to_string(A), evaluate<UniformSphere, A>);             // each version the class has
+});
+```
+
+`Accuracy` is `Standard`, `Improved`, `Accurate` or `Reference`. It works with any class that has static
+functions of those names, so your own classes can use it too. Asking for a version that a class does
+not have is a compile error.
 
 ## How accuracy is measured
 

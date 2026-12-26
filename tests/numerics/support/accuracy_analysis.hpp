@@ -15,6 +15,8 @@
 #include <thread>
 #include <vector>
 
+#include <mmj/numerics/distribution/accuracy.hpp>
+
 using Function = float (*)(uint32_t);
 
 // Broken: attempt to skip inputs for faster preview statistics
@@ -692,4 +694,16 @@ inline AnalyseResult analyse_parallel_float(
     };
 
     return analyse_parallel(name, candidateWrapped, referenceWrapped, floatDenomMinBits, floatOneBits, false);
+}
+
+// Sweeps the version A of the distribution class D against its reference: every input from begin
+// to end, or every float in (0, 1] for the classes that take a float.
+template <class D, mmj::numerics::distribution::Accuracy A>
+AnalyseResult sweep(std::string name, uint32_t begin = 0, uint32_t end = 0xffff'ffff)
+{
+    using namespace mmj::numerics::distribution;
+    if constexpr (std::is_same_v<InputType<D>, float>)
+        return analyse_parallel_float(name, evaluate<D, A>, evaluate<D, Accuracy::Reference>);
+    else
+        return analyse_parallel(name, evaluate<D, A>, evaluate<D, Accuracy::Reference>, begin, end);
 }

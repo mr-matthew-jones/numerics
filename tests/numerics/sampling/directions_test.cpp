@@ -31,21 +31,21 @@ struct SplitMix
 
 struct Ref3 { double x, y, z; };
 
-Ref3 cosine_ref(DiscPoint p, double s) { return {p.x * 0x1p-31, p.y * 0x1p-31, std::sqrt(1 - s)}; }
-Ref3 hemi_ref(DiscPoint p, double s) { double k = std::sqrt(2 - s); return {p.x * 0x1p-31 * k, p.y * 0x1p-31 * k, 1 - s}; }
-Ref3 sphere_ref(DiscPoint p, double s) { double k = 2 * std::sqrt(1 - s); return {p.x * 0x1p-31 * k, p.y * 0x1p-31 * k, 1 - 2 * s}; }
+Ref3 cosine_ref(UnitDisc::Point p, double s) { return {p.x * 0x1p-31, p.y * 0x1p-31, std::sqrt(1 - s)}; }
+Ref3 hemi_ref(UnitDisc::Point p, double s) { double k = std::sqrt(2 - s); return {p.x * 0x1p-31 * k, p.y * 0x1p-31 * k, 1 - s}; }
+Ref3 sphere_ref(UnitDisc::Point p, double s) { double k = 2 * std::sqrt(1 - s); return {p.x * 0x1p-31 * k, p.y * 0x1p-31 * k, 1 - 2 * s}; }
 
-template <class F, class R>
-void check_against_reference(F f, R ref, std::uint64_t seed)
+template <class Sampler, class R>
+void check_against_reference(R ref, std::uint64_t seed)
 {
     SplitMix sm{seed};
     for (int i = 0; i < 1'000'000; ++i)
     {
-        const DiscPoint p = unit_disc_rejection(sm);
+        const UnitDisc::Point p = UnitDisc::sample(sm);
         // r² from the exact integer: long double keeps all 62 bits on x86; double rounds once.
         const double s = static_cast<double>(static_cast<long double>(p.r2) * 0x1p-62L);
         const Ref3 r = ref(p, s);
-        const UnitVector v = f(p);
+        const UnitVector v = Sampler::from_disc(p);
         // Each component is within a few float ulp of the reference, relative to its own size.
         ASSERT_NEAR(v.x, r.x, 3e-7 * std::abs(r.x) + 1e-37);
         ASSERT_NEAR(v.y, r.y, 3e-7 * std::abs(r.y) + 1e-37);
@@ -56,28 +56,28 @@ void check_against_reference(F f, R ref, std::uint64_t seed)
 
 } // namespace
 
-TEST(Directions, CosineHemisphereMatchesReference) { check_against_reference([](DiscPoint p) { return cosine_hemisphere_direction(p); }, cosine_ref, 11); }
-TEST(Directions, UniformHemisphereMatchesReference) { check_against_reference([](DiscPoint p) { return uniform_hemisphere_direction(p); }, hemi_ref, 12); }
-TEST(Directions, UniformSphereMatchesReference) { check_against_reference([](DiscPoint p) { return uniform_sphere_direction(p); }, sphere_ref, 13); }
+TEST(Directions, CosineHemisphereMatchesReference) { check_against_reference<CosineHemisphereDirection>(cosine_ref, 11); }
+TEST(Directions, UniformHemisphereMatchesReference) { check_against_reference<UniformHemisphereDirection>(hemi_ref, 12); }
+TEST(Directions, UniformSphereMatchesReference) { check_against_reference<UniformSphereDirection>(sphere_ref, 13); }
 
 TEST(Directions, CentreAndRim)
 {
-    const DiscPoint centre{0, 0, 0};
-    const UnitVector c = cosine_hemisphere_direction(centre);
+    const UnitDisc::Point centre{0, 0, 0};
+    const UnitVector c = CosineHemisphereDirection::from_disc(centre);
     EXPECT_EQ(c.z, 1.0f);
-    const UnitVector h = uniform_hemisphere_direction(centre);
+    const UnitVector h = UniformHemisphereDirection::from_disc(centre);
     EXPECT_EQ(h.z, 1.0f);
-    const UnitVector s = uniform_sphere_direction(centre);
+    const UnitVector s = UniformSphereDirection::from_disc(centre);
     EXPECT_EQ(s.z, 1.0f);
 
     // The innermost rim point, (1 − 2⁻³¹, 0): 1 − r² ≈ 2⁻³⁰ keeps full relative precision.
-    const DiscPoint rim{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
+    const UnitDisc::Point rim{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
     const double om = double((std::uint64_t{1} << 62) - rim.r2) * 0x1p-62; // exact: 2⁻³⁰ − 2⁻⁶²
-    EXPECT_FLOAT_EQ(cosine_hemisphere_direction(rim).z, float(std::sqrt(om)));
-    EXPECT_FLOAT_EQ(uniform_hemisphere_direction(rim).z, float(om));
-    EXPECT_FLOAT_EQ(uniform_sphere_direction(rim).z, float(-1 + 2 * om));
+    EXPECT_FLOAT_EQ(CosineHemisphereDirection::from_disc(rim).z, float(std::sqrt(om)));
+    EXPECT_FLOAT_EQ(UniformHemisphereDirection::from_disc(rim).z, float(om));
+    EXPECT_FLOAT_EQ(UniformSphereDirection::from_disc(rim).z, float(-1 + 2 * om));
     // Near the pole z rounds to −1 in float, but the distance from the axis keeps its resolution.
-    EXPECT_FLOAT_EQ(uniform_sphere_direction(rim).x, float(2 * (1 - 0x1p-31) * std::sqrt(om)));
+    EXPECT_FLOAT_EQ(UniformSphereDirection::from_disc(rim).x, float(2 * (1 - 0x1p-31) * std::sqrt(om)));
 }
 
 TEST(Directions, Moments)
@@ -87,9 +87,9 @@ TEST(Directions, Moments)
     double cz = 0, hz = 0, sz = 0, sz2 = 0, sx = 0;
     for (int i = 0; i < n; ++i)
     {
-        cz += cosine_hemisphere_direction(sm).z;
-        hz += uniform_hemisphere_direction(sm).z;
-        const UnitVector v = uniform_sphere_direction(sm);
+        cz += CosineHemisphereDirection::sample(sm).z;
+        hz += UniformHemisphereDirection::sample(sm).z;
+        const UnitVector v = UniformSphereDirection::sample(sm);
         sz += v.z;
         sz2 += double(v.z) * v.z;
         sx += v.x;
@@ -119,7 +119,7 @@ TEST(Directions, LargestPossibleRadius)
             // The generator returns the samples that map to (x, y): flip the top bit back.
             auto next = [&] { return std::pair<std::uint32_t, std::uint32_t>{std::uint32_t(x) ^ 0x8000'0000u, std::uint32_t(y) ^ 0x8000'0000u}; };
 
-            const DiscPoint p = unit_disc_rejection(next);
+            const UnitDisc::Point p = UnitDisc::sample(next);
             ASSERT_EQ(p.x, x);
             ASSERT_EQ(p.y, y);
             ASSERT_EQ(p.r2, r2max);
@@ -129,25 +129,25 @@ TEST(Directions, LargestPossibleRadius)
             const double cx = x * 0x1p-31, cy = y * 0x1p-31; // the exact coordinates
 
             // Normal pairs: the kernel at u = 1 − 2⁻³², the largest input.
-            const NormalPair m = normal_polar_modified_pair(p);
+            const NormalVariates m = NormalPair<PolarMapping::Modified>::from_disc(p);
             const double km = std::sqrt(-2.0 * std::log(0x1p-32) / (1 - 0x1p-32));
             EXPECT_NEAR(m.x, cx * km, 1e-6 * km);
             EXPECT_NEAR(m.y, cy * km, 1e-6 * km);
-            const NormalPair c = normal_polar_pair(p);
+            const NormalVariates c = NormalPair<PolarMapping::Classic>::from_disc(p);
             const double kc = std::sqrt(-2.0 * std::log1p(-0x1p-32) / (1 - 0x1p-32));
             ASSERT_TRUE(std::isfinite(c.x) && std::isfinite(c.y));
             EXPECT_NEAR(c.x, cx * kc, 1e-6 * kc);
             EXPECT_NEAR(c.y, cy * kc, 1e-6 * kc);
 
             // Directions use the full r2, so 1 − r² = 3 · 2⁻⁶² is exact.
-            const UnitVector ch = cosine_hemisphere_direction(p);
+            const UnitVector ch = CosineHemisphereDirection::from_disc(p);
             EXPECT_FLOAT_EQ(ch.z, float(std::sqrt(tiny)));
             EXPECT_FLOAT_EQ(ch.x, float(cx));
             EXPECT_FLOAT_EQ(ch.y, float(cy));
-            const UnitVector uh = uniform_hemisphere_direction(p);
+            const UnitVector uh = UniformHemisphereDirection::from_disc(p);
             EXPECT_FLOAT_EQ(uh.z, float(tiny));
             EXPECT_FLOAT_EQ(uh.x, float(cx * std::sqrt(1 + tiny)));
-            const UnitVector us = uniform_sphere_direction(p);
+            const UnitVector us = UniformSphereDirection::from_disc(p);
             EXPECT_EQ(us.z, -1.0f); // −1 + 6 · 2⁻⁶² rounds to −1 in float
             EXPECT_FLOAT_EQ(us.x, float(2 * cx * std::sqrt(tiny)));
             EXPECT_FLOAT_EQ(us.y, float(2 * cy * std::sqrt(tiny)));

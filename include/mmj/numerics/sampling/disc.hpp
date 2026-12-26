@@ -17,73 +17,84 @@
 /// @brief Sampling built on the distribution classes: values from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
 
-/// @brief A point of the open unit disc, x² + y² < 1, held exactly in integers.
+/// @brief A uniformly distributed point of the unit disc.
 ///
-/// The coordinates are x · 2⁻³¹ and y · 2⁻³¹, and the squared radius is r2 · 2⁻⁶² = x² + y²,
-/// computed exactly. For a point from unit_disc_rejection(), r2 < 2⁶², so the point is strictly
-/// inside the disc and both coordinates are in (−1, 1). Candidates can have a coordinate of
-/// exactly −1 (x = −2³¹), but then r2 ≥ 2⁶², so they are rejected. The rim itself is excluded
-/// because it has probability zero and because u() needs r2 < 2⁶².
-///
-/// The largest accepted r2 is 2⁶² − 3, a squared radius of 1 − 3 · 2⁻⁶², for example at
-/// x = 337817755, y = 2120746374. Neither 2⁶² − 1 nor 2⁶² − 2 is a sum of two squares. So u() is
-/// at most 2³² − 1.
-struct DiscPoint
+/// The other samplers build on this one: each maps a UnitDisc::Point to its own result with
+/// `from_disc(p)`, and draws the point itself with `sample(next)`.
+class UnitDisc
 {
-    std::int32_t x;   ///< x coordinate, in units of 2⁻³¹.
-    std::int32_t y;   ///< y coordinate, in units of 2⁻³¹.
-    std::uint64_t r2; ///< Squared radius x² + y², in units of 2⁻⁶²; below 2⁶² for an accepted point.
-
-    /// @brief The squared radius as a 0.32 fixed-point input u, rounded down.
+public:
+    /// @brief A point of the open unit disc, x² + y² < 1, held exactly in integers.
     ///
-    /// @pre valid(). A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
-    ///      fit in 32 bits and wraps to 0. Debug builds assert this.
-    /// @return ⌊r² · 2³²⌋, the input that the polar-method kernels take.
-    constexpr std::uint32_t u() const noexcept
+    /// The coordinates are x · 2⁻³¹ and y · 2⁻³¹, and the squared radius is r2 · 2⁻⁶² = x² + y²,
+    /// computed exactly. For a point from UnitDisc::sample(), r2 < 2⁶², so the point is strictly
+    /// inside the disc and both coordinates are in (−1, 1). Candidates can have a coordinate of
+    /// exactly −1 (x = −2³¹), but then r2 ≥ 2⁶², so they are rejected. The rim itself is excluded
+    /// because it has probability zero and because u() needs r2 < 2⁶².
+    ///
+    /// The largest accepted r2 is 2⁶² − 3, a squared radius of 1 − 3 · 2⁻⁶², for example at
+    /// x = 337817755, y = 2120746374. Neither 2⁶² − 1 nor 2⁶² − 2 is a sum of two squares. So u() is
+    /// at most 2³² − 1.
+    struct Point
     {
-        assert(valid());
-        return static_cast<std::uint32_t>(r2 >> 30);
-    }
+        std::int32_t x;   ///< x coordinate, in units of 2⁻³¹.
+        std::int32_t y;   ///< y coordinate, in units of 2⁻³¹.
+        std::uint64_t r2; ///< Squared radius x² + y², in units of 2⁻⁶²; below 2⁶² for an accepted point.
 
-    /// @brief Whether the squared radius is strictly inside the disc, r2 < 2⁶².
-    ///
-    /// @return `true` for every point from unit_disc_rejection(), which uses this as its accept
-    ///         test.
-    ///
-    /// It checks only r2. It does not check that r2 equals x² + y², so a point built by hand with a
-    /// wrong r2 can still pass.
-    constexpr bool valid() const noexcept { return r2 < (std::uint64_t{1} << 62); }
-};
+        /// @brief The squared radius as a 0.32 fixed-point input u, rounded down.
+        ///
+        /// @pre valid(). A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
+        ///      fit in 32 bits and wraps to 0. Debug builds assert this.
+        /// @return ⌊r² · 2³²⌋, the input that the polar-method kernels take.
+        constexpr std::uint32_t u() const noexcept
+        {
+            assert(valid());
+            return static_cast<std::uint32_t>(r2 >> 30);
+        }
 
-/// @brief Draws pairs from `next` until one lands strictly inside the unit disc.
-///
-/// @tparam Generator A callable with no arguments that returns two `uint32_t` values, as a
-///         `std::pair`, a `std::array` or any type that a structured binding can split in two.
-/// @param next The generator. Each call is one candidate point.
-/// @return The first candidate inside the disc.
-///
-/// Each 32-bit sample a is read as the fixed-point value a · 2⁻³² in [0, 1) and mapped to the
-/// candidate coordinate 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone, so neighbouring samples
-/// stay neighbours. The accept test x² + y² < 2⁶² is an exact 64-bit integer compare. It is
-/// strict, so candidates on the rim, including those with a coordinate of exactly −1, are
-/// rejected. The test is DiscPoint::valid(). A candidate is accepted with probability
-/// π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
-template <class Generator>
-    requires std::invocable<Generator&>
-DiscPoint unit_disc_rejection(Generator&& next)
-{
-    for (;;)
+        /// @brief Whether the squared radius is strictly inside the disc, r2 < 2⁶².
+        ///
+        /// @return `true` for every point from UnitDisc::sample(), which uses this as its accept
+        ///         test.
+        ///
+        /// It checks only r2. It does not check that r2 equals x² + y², so a point built by hand with a
+        /// wrong r2 can still pass.
+        constexpr bool valid() const noexcept { return r2 < (std::uint64_t{1} << 62); }
+    };
+
+    /// @brief Draws pairs from `next` until one lands strictly inside the unit disc.
+    ///
+    /// This is rejection sampling, so one call can use several pairs. That matters for a structured
+    /// generator, whose pairs are not all used.
+    ///
+    /// @tparam Generator A callable with no arguments that returns two `uint32_t` values, as a
+    ///         `std::pair`, a `std::array` or any type that a structured binding can split in two.
+    /// @param next The generator. Each call is one candidate point.
+    /// @return The first candidate inside the disc.
+    ///
+    /// Each 32-bit sample a is read as the fixed-point value a · 2⁻³² in [0, 1) and mapped to the
+    /// candidate coordinate 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone,
+    /// so neighbouring samples stay neighbours. The accept test x² + y² < 2⁶² is an exact 64-bit integer compare. It is
+    /// strict, so candidates on the rim, including those with a coordinate of exactly −1, are
+    /// rejected. The test is Point::valid(). A candidate is accepted with probability
+    /// π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
+    template <class Generator>
+        requires std::invocable<Generator&>
+    static Point sample(Generator&& next)
     {
-        auto [a, b] = next();
-        const auto x = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
-        const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
-        const DiscPoint p{x, y,
+        for (;;)
+        {
+            auto [a, b] = next();
+            const auto x = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
+            const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
+            const Point p{x, y,
                           static_cast<std::uint64_t>(std::int64_t{x} * x) +
                               static_cast<std::uint64_t>(std::int64_t{y} * y)};
-        if (p.valid())
-            return p;
+            if (p.valid())
+                return p;
+        }
     }
-}
+};
 
 namespace detail {
 
