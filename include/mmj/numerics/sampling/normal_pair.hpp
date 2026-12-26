@@ -99,27 +99,26 @@ public:
     static NormalVariates transform(UnitDisc::Point p)
     {
         assert(p.valid());
-        constexpr std::uint64_t one = std::uint64_t{1} << 62;
         if constexpr (Mapping == PolarMapping::Classical)
             assert(p.r2 != 0);
 
         Real k;
         if constexpr (std::is_same_v<Real, float>)
         {
-            const float u_bar = detail::fixed62_to_float(one - p.r2);
+            const float u_bar = detail::fixed62::to_float(detail::fixed62::one - p.r2);
             if constexpr (Mapping == PolarMapping::Classical)
-                k = distribution::NormalPolarClassical::scale(detail::fixed62_to_float(p.r2), u_bar) * 0x1p-31f;
+                k = distribution::NormalPolarClassical::scale(detail::fixed62::to_float(p.r2), u_bar) * 0x1p-31f;
             else
                 k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31f;
         }
         else if constexpr (Mapping == PolarMapping::Classical)
         {
-            const double u = static_cast<double>(p.r2) * 0x1p-62;
+            const double u = static_cast<double>(p.r2) * detail::fixed62::scale;
             k = distribution::NormalPolarClassical::scale(u) * 0x1p-31;
         }
         else
         {
-            const double u_bar = static_cast<double>(one - p.r2) * 0x1p-62;
+            const double u_bar = static_cast<double>(detail::fixed62::one - p.r2) * detail::fixed62::scale;
             k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31;
         }
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};

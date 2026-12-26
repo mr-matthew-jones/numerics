@@ -45,7 +45,7 @@ public:
     static UnitVector transform(UnitDisc::Point p)
     {
         assert(p.valid());
-        const float z = detail::sqrt_fixed62((std::uint64_t{1} << 62) - p.r2);
+        const float z = detail::fixed62::sqrt(detail::fixed62::one - p.r2);
         return {static_cast<float>(p.x) * 0x1p-31f, static_cast<float>(p.y) * 0x1p-31f, z};
     }
 
@@ -75,8 +75,8 @@ public:
     static UnitVector transform(UnitDisc::Point p)
     {
         assert(p.valid());
-        const float k = detail::sqrt_fixed62((std::uint64_t{1} << 63) - p.r2) * 0x1p-31f;
-        const float z = static_cast<float>((std::uint64_t{1} << 62) - p.r2) * 0x1p-62f;
+        const float k = detail::fixed62::sqrt(2 * detail::fixed62::one - p.r2) * 0x1p-31f;
+        const float z = static_cast<float>(detail::fixed62::one - p.r2) * detail::fixed62::scale;
         return {static_cast<float>(p.x) * k, static_cast<float>(p.y) * k, z};
     }
 
@@ -107,9 +107,9 @@ public:
     static UnitVector transform(UnitDisc::Point p)
     {
         assert(p.valid());
-        const float k = detail::sqrt_fixed62((std::uint64_t{1} << 62) - p.r2) * 0x1p-30f;
-        const auto zi = static_cast<std::int64_t>(std::uint64_t{1} << 62) - 2 * static_cast<std::int64_t>(p.r2);
-        const float z = static_cast<float>(zi) * 0x1p-62f;
+        const float k = detail::fixed62::sqrt(detail::fixed62::one - p.r2) * 0x1p-30f;
+        const auto zi = static_cast<std::int64_t>(detail::fixed62::one) - 2 * static_cast<std::int64_t>(p.r2);
+        const float z = static_cast<float>(zi) * detail::fixed62::scale;
         return {static_cast<float>(p.x) * k, static_cast<float>(p.y) * k, z};
     }
 
