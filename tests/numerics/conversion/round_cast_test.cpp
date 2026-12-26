@@ -136,13 +136,13 @@ TYPED_TEST(RoundCastTest, BracketsInput) {
 
 namespace {
 
-// Compares round_down_range<Float, Bits> with round_down on [0, 2^Bits): every value up to 16 bits,
+// Compares round_down_limited<Float, Bits> with round_down on [0, 2^Bits): every value up to 16 bits,
 // and above that both sides of every power of two, the largest values and a random sample.
 template<typename Float, int Bits, typename Int>
-void check_round_down_range() {
+void check_round_down_limited() {
    constexpr Int max = std::numeric_limits<Int>::max() >> (detail::digits<Int> - Bits);
    auto check = [](Int x) {
-      EXPECT_ROUNDING((round_down_range<Float, Bits>(x)), round_down<Float>(x), x);
+      EXPECT_ROUNDING((round_down_limited<Float, Bits>(x)), round_down<Float>(x), x);
    };
 
    if constexpr (Bits <= 16) {
@@ -165,23 +165,23 @@ void check_round_down_range() {
 
 } // namespace
 
-TYPED_TEST(RoundCastTest, RoundDownRangeMatchesRoundDown) {
+TYPED_TEST(RoundCastTest, RoundDownLimitedMatchesRoundDown) {
    using Int   = typename TypeParam::int_type;
    using Float = typename TypeParam::float_type;
 
    if constexpr (std::is_signed_v<Int>) {
-      GTEST_SKIP() << "round_down_range takes unsigned integers";
+      GTEST_SKIP() << "round_down_limited takes unsigned integers";
    } else {
       [&]<int... I>(std::integer_sequence<int, I...>) {
-         (check_round_down_range<Float, I + 1, Int>(), ...);
+         (check_round_down_limited<Float, I + 1, Int>(), ...);
       }(std::make_integer_sequence<int, detail::digits<Int>>{});
    }
 }
 
 #ifndef NDEBUG
-TEST(RoundDownRangeDeathTest, ChecksTheRange) {
-   EXPECT_DEATH((void)(round_down_range<float, 31>(std::uint32_t{1} << 31)), "round_down_range");
-   EXPECT_DEATH((void)(round_down_range<float, 31>(std::uint64_t{1} << 40)), "round_down_range");
+TEST(RoundDownLimitedDeathTest, ChecksTheRange) {
+   EXPECT_DEATH((void)(round_down_limited<float, 31>(std::uint32_t{1} << 31)), "round_down_limited");
+   EXPECT_DEATH((void)(round_down_limited<float, 31>(std::uint64_t{1} << 40)), "round_down_limited");
 }
 #endif
 

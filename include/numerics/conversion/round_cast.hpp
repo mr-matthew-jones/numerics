@@ -21,11 +21,11 @@
 //       requires narrowing_conversion<Int, Float>
 //    Float round_down(Int input);
 //
-// round_down_range — toward negative infinity, for 0 <= input < 2^Bits
+// round_down_limited — toward negative infinity, for 0 <= input < 2^Bits
 //    Round Down | Unsigned -> Float | Caller promises the range
 //    template<supported_float Float, int Bits, supported_unsigned_int Int>
 //       requires (Bits >= 1 && Bits <= digits<Int>)
-//    Float round_down_range(Int input);
+//    Float round_down_limited(Int input);
 //
 // round_up — toward positive infinity
 //    Round Up | Int -> Float | Exact
@@ -299,7 +299,7 @@ Float round_down(Int input) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// round_down_range — toward negative infinity, for inputs of known range
+// round_down_limited — toward negative infinity, for inputs of known range
 // ─────────────────────────────────────────────────────────────────────────────
 //
 // Knowing that 0 <= input < 2^Bits allows two savings over round_down:
@@ -322,13 +322,13 @@ Float round_down(Int input) {
 ///
 /// @code
 /// std::uint64_t n = bits >> 33;               // below 2^31
-/// float lo = round_down_range<float, 31>(n);  // the same as round_down<float>(n)
+/// float lo = round_down_limited<float, 31>(n);  // the same as round_down<float>(n)
 /// @endcode
 template<detail::supported_float Float, int Bits, detail::supported_unsigned_int Int>
    requires (Bits >= 1 && Bits <= detail::digits<Int>)
-Float round_down_range(Int input) {
+Float round_down_limited(Int input) {
    [[maybe_unused]] constexpr Int max = std::numeric_limits<Int>::max() >> (detail::digits<Int> - Bits);
-   assert(input <= max && "round_down_range: input is outside [0, 2^Bits)");
+   assert(input <= max && "round_down_limited: input is outside [0, 2^Bits)");
 
    if constexpr (Bits < 32) {
       const auto narrow = static_cast<std::uint32_t>(input);

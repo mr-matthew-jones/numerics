@@ -479,6 +479,9 @@ const ROUND = [['down', 'Round down', true], ['up', 'Round up', true],
 const FENV = [['fenv_batch_down', 'Round down, mode set once per batch', false], ['fenv_batch_up', 'Round up, mode set once per batch', false],
   ['fenv_each_down', 'Round down, mode set around each element', false], ['fenv_each_up', 'Round up, mode set around each element', false]];
 const ROUND_PAIRS = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'];
+const LIMITED = [['down', 'Round down', true], ['limited', 'Limited', true],
+  ['cast', 'Round nearest', false]];
+const LIMITED_PAIRS = ['u32b24_to_f32', 'u32b31_to_f32', 'u64b31_to_f32', 'u64b32_to_f32', 'u64b31_to_f64', 'u64b53_to_f64'];
 const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup> (can give 1.0)', false],
   ['unit.down', '<code>fixed_point_cast</code>, unit, down', true], ['unit.nearest', '<code>fixed_point_cast</code>, unit, nearest', true],
   ['split.nearest', '<code>fixed_point_cast</code>, split, nearest', true]];
@@ -490,7 +493,7 @@ seg(document.getElementById('cmp-ctl'), 'Accuracy:', Object.fromEntries(Object.e
 drawComparison();
 for (const [cls] of DATA.classes) { drawClass(cls); drawEnds(cls); }
 const CAST_SIZES = {small: 'In cache (4096)', large: 'From memory (4M)'};
-const drawRound = (k) => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, k); };
+const drawRound = (k) => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k); drawCast('ltd-table', 'limited', LIMITED, LIMITED_PAIRS, k); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, k); };
 seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
 drawRound('small');
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
@@ -600,7 +603,7 @@ sequence: each output depends only on its one input, with no extra random bits, 
 the input carries through to the output.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
-<tr><td><code>numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_range</code>, <code>round_direction</code></td></tr>
+<tr><td><code>numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>round_direction</code></td></tr>
 <tr><td><code>numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>fixed_range</code></td></tr>
 <tr><td><code>numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
 <tr><td><code>numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
@@ -631,6 +634,10 @@ changes the floating-point environment, and it is safe to call among other float
 of the four modes in each column. Round nearest is the hardware's default mode, so it is the floor for the others.</p>
 <div class="ctl" id="rc-ctl"></div>
 <div class="scroll"><table class="num" id="rc-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{p.replace("_to_", " → ")}</code></th>' for p in ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'])}</tr></thead><tbody></tbody></table></div>
+<h3>When the input's range is known</h3>
+<p><code>round_down_limited&lt;Float, Bits&gt;</code> gives the same result as <code>round_down</code> for unsigned inputs that the
+caller knows are below 2<sup>Bits</sup>. The inputs here are below the limit in each column.</p>
+<div class="scroll"><table class="num" id="ltd-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{a}</code> &lt; 2<sup>{b}</sup> → <code>{c}</code></th>' for a, b, c in [('u32', 24, 'f32'), ('u32', 31, 'f32'), ('u64', 31, 'f32'), ('u64', 32, 'f32'), ('u64', 31, 'f64'), ('u64', 53, 'f64')])}</tr></thead><tbody></tbody></table></div>
 <h3>For comparison: changing the floating-point environment</h3>
 <div class="note"><p>The usual alternative is to change the rounding mode with <code>fesetround</code>, convert, and restore it.
 That is rarely workable in real code: the surrounding arithmetic expects round to nearest, so the mode has to be set and restored

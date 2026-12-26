@@ -39,7 +39,7 @@ TABLES = os.path.join(RESULTS, 'RESULTS.md')
 
 # Each benchmark, the executable it runs, and the metric names it owns (replaced on a rerun).
 BENCHES = {
-    'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'fixed_point.'))),
+    'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'limited.', 'fixed_point.'))),
     'distribution': ('distribution_bench', lambda i: i.startswith('distribution.')),
 }
 DEFAULT = ['round_cast', 'distribution']
@@ -120,6 +120,13 @@ ROUND_VARIANTS = [
     ('fenv_each_up', '`fesetround` per element, up'),
 ]
 ROUND_PAIRS = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64']
+LIMITED_VARIANTS = [
+    ('cast', 'Round nearest (`static_cast`)'),
+    ('down', '`round_down`'),
+    ('limited', '`round_down_limited`'),
+]
+LIMITED_PAIRS = ['u32b24_to_f32', 'u32b31_to_f32', 'u64b31_to_f32', 'u64b32_to_f32',
+                 'u64b31_to_f64', 'u64b53_to_f64']
 FIXED_VARIANTS = [
     ('multiply.nearest', '`static_cast` × 2<sup>-N</sup> (can give 1.0)'),
     ('unit.down', '`fixed_point_cast`, unit, down'),
@@ -144,8 +151,15 @@ def _cell(metrics, key):
     return f"{m['value']:.2f} {m['unit']}"
 
 
+def _pair(p):
+    """u32_to_f32 as `u32 → f32`; u64b31_to_f32, whose inputs are limited to 31 bits, as `u64` < 2^31 → `f32`."""
+    a, b = p.split('_to_')
+    a, _, bits = a.partition('b')
+    return f'`{a}` < 2<sup>{bits}</sup> → `{b}`' if bits else f'`{a} → {b}`'
+
+
 def _table(metrics, prefix, variants, pairs, size):
-    head = '| Variant | ' + ' | '.join(f'`{p.replace("_to_", " → ")}`' for p in pairs) + ' |'
+    head = '| Variant | ' + ' | '.join(_pair(p) for p in pairs) + ' |'
     rule = '|---|' + '---:|' * len(pairs)
     rows = [head, rule]
     for key, label in variants:
@@ -162,10 +176,14 @@ def write_tables(data):
            f"Measured {meta.get('date', '?')} with {meta.get('compiler', '?')} on "
            f"{meta.get('machine', '?')}. Time per element converted, best of 5 repetitions; "
            'lower is better. Inputs are uniformly random over the whole integer type, so almost '
-           'every conversion needs rounding. See benchmarks/README.md for what each variant does.', '']
+           'every conversion needs rounding, unless a table says otherwise. See benchmarks/README.md for what each variant does.', '']
     for size, desc in SIZES:
         out += [f'## round_cast, {size} ({desc})', '',
                 _table(m, 'round_cast', ROUND_VARIANTS, ROUND_PAIRS, size), '']
+    for size, desc in SIZES:
+        out += [f'## round_down_limited, {size} ({desc})', '',
+                'Inputs are uniformly random below the limit in each column.', '',
+                _table(m, 'limited', LIMITED_VARIANTS, LIMITED_PAIRS, size), '']
     for size, desc in SIZES:
         out += [f'## fixed_point_cast, {size} ({desc})', '',
                 _table(m, 'fixed_point', FIXED_VARIANTS, FIXED_PAIRS, size), '']
