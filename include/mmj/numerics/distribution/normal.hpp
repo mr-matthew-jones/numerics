@@ -94,6 +94,18 @@ public:
     ///
     /// t is kept below 1, because at 1 the product would be 0 · (ū / 0). Its error is then up to 2⁻²⁴
     /// instead of 2⁻²⁵, which step 2 allows for. No `log1p` or branch is needed.
+    ///
+    /// **Reference.** This is a known way to compute log1p(x) from a plain `log`, credited to William
+    /// Kahan: with w = 1 + x rounded, log1p(x) ≈ ln w · x / (w − 1). Here x = −ū and w = t. See
+    /// D. Goldberg,
+    /// [What Every Computer Scientist Should Know About Floating-Point Arithmetic](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html),
+    /// ACM Computing Surveys 23(1), 1991, Theorem 4. Two things differ here:
+    ///
+    /// - Goldberg's error bound is stated for 0 ≤ x < ¾, and here x is negative. The explanation above
+    ///   still holds, but the accuracy stated for `sampling::NormalPair` is measured, not taken from
+    ///   the theorem.
+    /// - Where w rounds to 1, the usual method returns x. Here t is kept below 1 instead, which gives
+    ///   the same result to within rounding, without a branch.
     static float scale(float u, float u_bar)
     {
         const float t = std::min(u, 1.0f - 0x1p-24f);  // u, kept below 1
@@ -180,7 +192,7 @@ public:
     /// flat near 1, so evaluating it at the rounded ū is accurate. That only works if the same rounded
     /// ū is in both places. Dividing by a more precise u would be worse, because the errors would no
     /// longer cancel. No `log1p` or branch is needed. The `float` overload of
-    /// NormalPolarClassical::scale uses the same L, and explains why it is flat.
+    /// NormalPolarClassical::scale uses the same L, explains why it is flat, and gives the reference.
     ///
     /// At ū = 1 the ratio would be 0/0. So ū is limited to the largest `double` below 1, which gives
     /// the limit, √2.
@@ -198,8 +210,8 @@ public:
     ///
     /// As in the `double` overload, ln ū / u = L(ū) with L(x) = ln x / (1 − x), which is nearly flat
     /// near 1, so rounding ū to `float` does no harm. The classical `scale(u, u_bar)` has to multiply
-    /// L(u) by ū / u. Here nothing is left over, so ū is enough. ū is limited to the largest `float`
-    /// below 1, which gives the limit, √2.
+    /// L(u) by ū / u. Here nothing is left over, so ū is enough. See there for the reference, to Goldberg
+    /// and Kahan. ū is limited to the largest `float` below 1, which gives the limit, √2.
     static float scale_from_complement(float u_bar)
     {
         u_bar = std::min(u_bar, 1.0f - 0x1p-24f);
