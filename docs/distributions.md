@@ -407,6 +407,35 @@ gives the background and illustrations.
 | `normal_polar_modified::standard` | √(−2 ln(1 − u) / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
 | `normal_polar_modified::accurate` | split representation s: log1p(−s) for s ≥ 0, ln(−s) for s < 0 | Accurate at both ends. |
 
+#### From a generator of 32-bit pairs
+
+`numerics/sampling/normal_pair.hpp` is a layer above the distribution classes. It takes a
+generator that returns pairs of `uint32_t`, draws pairs until one lands inside the unit disc, and
+scales that point by the kernel:
+
+```cpp
+#include "numerics/sampling/normal_pair.hpp"
+
+// next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
+auto next = [&] { return sequence.next_pair(); };
+sampling::normal_pair g = sampling::normal_polar_modified_pair(next);   // g.x, g.y
+```
+
+- **Rejection in integers.** Each sample has its top bit flipped and is read as a signed
+  coordinate in [−1, 1). The squared radius x² + y² is exact in 64 bits, and the accept test is a
+  compare with 2⁶². A pair is accepted with probability π/4, so 1.27 pairs are drawn on average.
+- **Separate steps.** `unit_disc_rejection` returns the accepted point as a `disc_point`, and
+  `normal_polar_modified_pair` and `normal_polar_pair` scale a `disc_point`. The disc point can be
+  used on its own.
+- **Input to the kernel.** The kernel takes u = ⌊r² · 2³²⌋, so the radius of the result has the
+  resolution of the 32-bit kernel, and the direction is exact. For the modified kernel, u = 0 uses
+  the smallest input, √2 to `float` precision, so the centre maps to the origin. For the classic
+  kernel, the generator form also rejects u = 0, and for small u the result is rescaled to the
+  kernel's radius at u.
+
+Rejection skips candidates but draws no extra random bits, and the output is a fixed function of
+the accepted pair.
+
 ## How accuracy is measured
 
 The accuracy tests in `tests/numerics/distribution/` evaluate each version for every one of the
