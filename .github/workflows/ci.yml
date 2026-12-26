@@ -33,7 +33,7 @@ jobs:
       - name: Configure (Debug, ASan/UBSan)
         run: >
           cmake -S . -B build-asan -G Ninja -DCMAKE_CXX_COMPILER=clang++-18
-          -DCMAKE_CXX_STANDARD=20 -DCMAKE_BUILD_TYPE=Debug -DMMJ_SANITIZE=address,undefined
+          -DCMAKE_CXX_STANDARD=20 -DCMAKE_BUILD_TYPE=Debug -DMMJ_NUMERICS_SANITIZE=address,undefined
       - name: Build (Debug, ASan/UBSan)
         run: cmake --build build-asan
       - name: Unit tests (Debug, ASan/UBSan)
@@ -49,9 +49,11 @@ jobs:
       - name: Install Doxygen
         run: sudo apt-get update && sudo apt-get install -y doxygen ninja-build
       - name: Configure
-        run: cmake -S . -B build-docs -G Ninja -DMMJ_BUILD_DOCS=ON -DBUILD_TESTING=OFF
+        run: >
+          cmake -S . -B build-docs -G Ninja
+          -DMMJ_NUMERICS_BUILD_DOCS=ON -DMMJ_NUMERICS_BUILD_TESTS=OFF
       - name: Build (Doxygen warnings are errors)
-        run: cmake --build build-docs --target docs
+        run: cmake --build build-docs --target mmj_numerics_docs
       - name: Upload the HTML
         uses: actions/upload-artifact@v4
         with:

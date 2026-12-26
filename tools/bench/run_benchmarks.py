@@ -6,8 +6,8 @@
     python3 tools/bench/run_benchmarks.py --benchmark_filter='\\.small$'   # rerun some
     python3 tools/bench/run_benchmarks.py --tables-only      # rewrite RESULTS.md from metrics.json
 
-or, from a CMake build configured with -DMMJ_BUILD_BENCHMARKS=ON,
-cmake --build <dir> --target benchmarks.
+or, from a CMake build configured with -DMMJ_NUMERICS_BUILD_BENCHMARKS=ON,
+cmake --build <dir> --target mmj_numerics_benchmarks.
 
 The benchmarks are Google Benchmark programs (benchmarks/gbench.hpp gives the conventions); each
 writes JSON with --benchmark_out, which gbench_json.py turns into named metrics. Arguments that
@@ -92,8 +92,9 @@ def compiler(build_dir):
 
 def configure_and_build(build_dir, targets):
     sh(['cmake', '-S', ROOT, '-B', build_dir, '-DCMAKE_BUILD_TYPE=Release',
-        '-DMMJ_BUILD_BENCHMARKS=ON', '-DBUILD_TESTING=OFF'])
-    sh(['cmake', '--build', build_dir, '--target', *targets, '-j', str(os.cpu_count() or 2)])
+        '-DMMJ_NUMERICS_BUILD_BENCHMARKS=ON', '-DMMJ_NUMERICS_BUILD_TESTS=OFF'])
+    sh(['cmake', '--build', build_dir, '--target', *(f'mmj_numerics_{t}' for t in targets),
+        '-j', str(os.cpu_count() or 2)])
 
 
 def run_gbench(exe, bench_args):

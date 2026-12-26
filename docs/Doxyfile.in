@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-# Doxygen configuration for the API reference, configured by CMake (target `docs`, option
-# MMJ_BUILD_DOCS). Comments in the headers use only Javadoc-style commands (@brief, @param,
-# @tparam, @return, @code, @see) and Markdown, which MrDocs also reads.
+# Doxygen configuration for the API reference, configured by CMake (target `mmj_numerics_docs`,
+# option MMJ_NUMERICS_BUILD_DOCS). Comments in the headers use only Javadoc-style commands
+# (@brief, @param, @tparam, @return, @code, @see) and Markdown, which MrDocs also reads.
 PROJECT_NAME           = "Numerics"
 PROJECT_BRIEF          = "Directed-rounding casts, fixed-point casts and accurate distribution sampling"
 PROJECT_NUMBER         = "@PROJECT_VERSION@"
