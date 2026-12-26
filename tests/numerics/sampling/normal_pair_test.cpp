@@ -252,6 +252,30 @@ void check_moments()
 TEST(NormalPairClassic, Moments) { check_moments<PolarMapping::Classic>(); }
 TEST(NormalPairModified, Moments) { check_moments<PolarMapping::Modified>(); }
 
+// ---- the polar formulas in double (distribution/normal.hpp) ----
+
+TEST(NormalPolarScale, MatchesScalarReference)
+{
+    using mmj::numerics::distribution::NormalPolar;
+    using mmj::numerics::distribution::NormalPolarModified;
+    // Every 32-bit input is exact in double, and so is its complement.
+    for (std::uint64_t x = 1; x < (std::uint64_t{1} << 32); x += 65'521)
+    {
+        const double u = double(x) * 0x1p-32;
+        ASSERT_EQ(float(NormalPolar::scale(u)), NormalPolar::reference(std::uint32_t(x))) << x;
+        ASSERT_EQ(float(NormalPolarModified::scale(1.0 - u)), NormalPolarModified::reference(std::uint32_t(x))) << x;
+    }
+}
+
+TEST(NormalPolarScale, Ends)
+{
+    using mmj::numerics::distribution::NormalPolar;
+    using mmj::numerics::distribution::NormalPolarModified;
+    EXPECT_TRUE(std::isinf(NormalPolar::scale(0.0)));
+    EXPECT_DOUBLE_EQ(NormalPolarModified::scale(1.0), std::sqrt(2.0)); // the limit, not 0/0
+    EXPECT_DOUBLE_EQ(NormalPolarModified::scale(1.0 - 0x1p-53), std::sqrt(2.0));
+}
+
 // ---- selecting a version of a distribution class (distribution/accuracy.hpp) ----
 
 namespace {

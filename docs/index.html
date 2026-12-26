@@ -278,7 +278,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 }</code></pre></div><div class="ex"><div class="lbl">NormalPolar::reference<button type="button" data-copy>Copy</button></div><pre><code>static float reference(uint32_t x)
 {
     auto u = fixed_point_cast&lt;double, FixedRange::Unit, RoundDirection::Nearest&gt;(x);
-    return static_cast&lt;float&gt;(std::sqrt(-2.0 * std::log(u) / u));
+    return static_cast&lt;float&gt;(scale(u));
 }</code></pre></div>
 </section>
 

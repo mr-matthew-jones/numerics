@@ -6,7 +6,7 @@ Sampling code usually starts with random or quasi-random bits and ends with a fl
 [0, 1), a normal variate, a direction on a hemisphere. The textbook formulas for that lose
 precision, most of all near the ends of the range, and a careless conversion can return exactly 1.0
 where the code expects less. This library provides those steps with the rounding under control and
-the error measured. It has three layers, each usable on its own:
+the error measured. It has three layers, each built on the one before and usable on its own:
 
 - **Conversion:** integers and fixed-point samples to `float` or `double`, with a chosen rounding
   direction.

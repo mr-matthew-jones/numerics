@@ -3,7 +3,14 @@
 // distribution/normal.hpp
 /// @file
 /// @brief Scale factors for the Marsaglia polar method for normal variates.
+///
+/// Each class has the usual versions for a 32-bit input, and `scale`, the formula itself in `double`,
+/// for code that has the squared radius to higher precision. `sampling::NormalPair` uses `scale`.
 #pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
 
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
@@ -23,6 +30,15 @@ namespace mmj::numerics::distribution {
 class NormalPolar
 {
 public:
+    /// @brief √(−2 ln s / s) in `double`: Marsaglia's formula as published.
+    ///
+    /// @param s The squared radius of the disc point, in (0, 1).
+    /// @return The scale factor. It grows without limit as s → 0 and is infinite at 0.
+    ///
+    /// Accurate to a few `double` ulp for the s it is given. Near the rim, ln s is close to 0, so
+    /// any rounding already in s is magnified by about 1 / (1 − s).
+    static double scale(double s) { return std::sqrt(-2.0 * std::log(s) / s); }
+
     /// @brief √(−2 ln u / u), with u rounded to `float` and the logarithm in `double`.
     ///
     /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
@@ -60,7 +76,7 @@ public:
     static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, FixedRange::Unit, RoundDirection::Nearest>(x);
-        return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
+        return static_cast<float>(scale(u));
     }
 };
 
@@ -78,6 +94,24 @@ public:
 class NormalPolarModified
 {
 public:
+    /// @brief √(−2 ln(1 − s) / s) in `double`, from the complement c = 1 − s: √(−2 ln c / (1 − c)).
+    ///
+    /// @param c One minus the squared radius of the disc point, in (0, 1]. Form it exactly and round
+    ///        it once, so that the tail, c → 0, keeps its precision.
+    /// @return The scale factor, at least √2.
+    ///
+    /// Near the centre, rounding c to `double` loses most of s. But ln c and 1 − c use the same
+    /// rounded c, and their ratio hardly changes with c there, so the ratio stays accurate where
+    /// ln c / s would not. No `log1p` or branch is needed.
+    ///
+    /// At c = 1 the ratio would be 0/0. So c is limited to the largest `double` below 1, which gives
+    /// the limit, √2.
+    static double scale(double c)
+    {
+        c = std::min(c, 1.0 - 0x1p-53);
+        return std::sqrt(-2.0 * std::log(c) / (1.0 - c));
+    }
+
     /// @brief √(−2 ln(1 − u) / u), with u and 1 − u in `float` and the logarithm in `double`.
     ///
     /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).

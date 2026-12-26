@@ -453,7 +453,7 @@ For normal pairs straight from a generator of 32-bit pairs, see
 
 ## Sampling from a generator of pairs
 
-The headers in `include/mmj/numerics/sampling/` turn random points into finished samples. They
+The headers in `include/mmj/numerics/sampling/` are a layer above the distribution classes. They
 take a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise
 sequence, and return a finished sample: a pair of normal variates or a direction. The distribution classes
 stay as they are, and production code can keep calling them directly.
@@ -472,8 +472,8 @@ Every sampler has the same two static functions: `sample(next)` draws from a gen
 
 | Sampler | Header | Returns | Formula, with s = r² | Uses |
 |---|---|---|---|---|
-| `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | The formula in `double`, with 1 − s formed exactly in integers |
-| `NormalPair<PolarMapping::Classic>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln s / s), Marsaglia and Bray (1964) | The formula as published, in `double` |
+| `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `NormalPolarModified::scale(1 − s)`, with 1 − s formed exactly in integers |
+| `NormalPair<PolarMapping::Classic>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln s / s), Marsaglia and Bray (1964) | `NormalPolar::scale(s)`, the formula as published |
 | `CosineHemisphereDirection` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
 | `UniformSphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
@@ -511,9 +511,10 @@ void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next)
 fill<NormalPair<PolarMapping::Classic>>(next, normals);
 ```
 
-- **Normal pairs use the full squared radius.** Both mappings evaluate their formula in `double` on
-  the point's own s, rather than on the 32-bit input of the scalar classes, so the results are
-  correctly rounded or very close to it.
+- **Normal pairs use the full squared radius.** The formulas are in the distribution layer, as
+  `NormalPolar::scale` and `NormalPolarModified::scale`. They work in `double` on the point's own s,
+  rather than on the 32-bit input of `accurate`, so the results are correctly rounded or very close
+  to it. The sampling layer does the rejection and handles the centre.
   - *Classic* is the textbook method. The radius can reach √(−2 ln 2⁻⁶²) ≈ 9.27. Only the exact
     centre is skipped, because it maps to infinity. Within about 2⁻³⁰ of the rim, s is rounded to
     53 bits. The result there is near 0 and its absolute error is below 2 × 10⁻⁸.
