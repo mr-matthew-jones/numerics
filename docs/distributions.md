@@ -473,7 +473,7 @@ Every sampler has the same two static functions: `sample(next)` draws from a gen
 | Sampler | Header | Returns | Formula, with s = r² | Uses |
 |---|---|---|---|---|
 | `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `NormalPolarModified::accurate` |
-| `NormalPair<PolarMapping::Classic>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln s / s) | `NormalPolar::accurate` |
+| `NormalPair<PolarMapping::Classic>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln s / s), Marsaglia and Bray (1964) | The formula as published, in `double` |
 | `CosineHemisphereDirection` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
 | `UniformSphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
@@ -511,11 +511,14 @@ void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next)
 fill<NormalPair<PolarMapping::Classic>>(next, normals);
 ```
 
-- **Normal pairs reuse the scalar kernels.** They evaluate the kernel at u = ⌊s · 2³²⌋, so the
-  radius has the resolution of the 32-bit kernel and the direction is exact. For the modified
-  kernel, u = 0 uses the smallest input, √2 to `float` precision, so the centre maps to the
-  origin. For the classic kernel, `sample` also rejects u = 0, and for small u the
-  result is rescaled to the kernel's radius at u.
+- **The classic normal pair is the textbook method.** It evaluates the formula in `double` on the
+  point's own s, so the results are correctly rounded or very close to it, and the radius can reach
+  √(−2 ln 2⁻⁶²) ≈ 9.27. Only the exact centre is rejected, because it maps to infinity. Within
+  about 2⁻³⁰ of the rim, s is rounded to 53 bits. The result there is near 0 and its absolute error
+  is below 2 × 10⁻⁸.
+- **The modified normal pair reuses the scalar kernel.** It evaluates the kernel at u = ⌊s · 2³²⌋,
+  so the radius has the resolution of the 32-bit kernel, up to ≈ 6.66, and the direction is exact.
+  u = 0 uses the smallest input, √2 to `float` precision, so the centre maps to the origin.
 - **Directions use the full squared radius.** The scalar classes take a 32-bit input, which would
   round s to a multiple of 2⁻³². The direction mappings need only square roots of 1 − s and 2 − s,
   so they form those exactly from the 62-bit integer r² and round once. This is the integer

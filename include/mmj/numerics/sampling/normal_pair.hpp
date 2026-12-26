@@ -4,14 +4,15 @@
 /// @file
 /// @brief Pairs of normal variates from a generator of 32-bit pairs, by the polar method.
 ///
-/// Takes a point of the unit disc from `disc.hpp` and scales it by a polar-method kernel from
-/// `mmj/numerics/distribution/normal.hpp`, which this layer reuses unchanged.
+/// Takes a point of the unit disc from `disc.hpp` and scales it. The classic mapping is Marsaglia's
+/// method as published, in `double`. The modified mapping uses the kernel from
+/// `mmj/numerics/distribution/normal.hpp`.
 #pragma once
 
+#include <cassert>
 #include <cmath>
 #include <concepts>
 #include <cstdint>
-#include <type_traits>
 
 #include "../distribution/normal.hpp"
 #include "disc.hpp"
@@ -31,7 +32,6 @@ struct NormalVariates
 enum class PolarMapping
 {
     /// The Marsaglia–Bray mapping: the rim of the disc maps to the mode and the centre to infinity.
-    /// Uses `distribution::NormalPolar`.
     Classic,
     /// The reversed mapping: the centre maps to the mode and the rim to infinity, so a structured
     /// input keeps its structure near the mode. The recommended one.
@@ -51,42 +51,43 @@ template <PolarMapping Mapping>
 class NormalPair
 {
 public:
-    /// @brief The scalar class that gives the scale factor. Its `accurate` version is used.
-    using Kernel = std::conditional_t<Mapping == PolarMapping::Classic, distribution::NormalPolar,
-                                      distribution::NormalPolarModified>;
-
-    /// @brief Scales a disc point by the kernel.
+    /// @brief Scales a disc point to a pair of normal variates.
     ///
-    /// @param p A point inside the unit disc. Debug builds assert p.valid(), through u().
-    /// @pre For the classic mapping, p.u() ≥ 1, because it maps the centre to infinity.
-    /// @return The point times √(−2 ln(1 − r²) / r²) for the modified mapping, or
-    ///         √(−2 ln r² / r²) for the classic one: two independent standard normal variates.
+    /// @param p A point inside the unit disc. Debug builds assert p.valid().
+    /// @pre For the classic mapping, p is not the exact centre (p.r2 ≠ 0). Debug builds assert this.
+    /// @return Two independent standard normal variates: p times a scale factor k, which depends
+    ///         only on the squared radius s = r².
     ///
-    /// The kernel is evaluated at u = ⌊r² · 2³²⌋, so the radius of the result has the resolution of
-    /// the 32-bit kernel, and the direction is exact. The mappings treat points near the centre
-    /// differently:
+    /// **Classic**, k = √(−2 ln s / s). This is Marsaglia's method as published. The 1/√s in k
+    /// cancels the length of p, which leaves a radius of √(−2 ln s) in the direction of p.
     ///
-    /// - Modified: the centre maps to the origin. Where u rounds to 0, the kernel is evaluated at
-    ///   the smallest input, which is √2 to `float` precision, so points near the centre keep
-    ///   their resolution.
-    /// - Classic: rounding r² to u is a large part of r² there, so for u below 2²⁴ the result is
-    ///   rescaled to have exactly the kernel's radius at u, √(−2 ln u), in the direction of p.
-    ///   That keeps the radius at the resolution of the 32-bit kernel.
+    /// - The centre is excluded because ln 0 is infinite. The next point out, s = 2⁻⁶², has the
+    ///   largest radius, about 9.27.
+    /// - The results are correctly rounded or very close to it, except within about 2⁻³⁰ of the
+    ///   rim. There, rounding s to `double` matters, but the result is near 0 and its absolute error
+    ///   is below 2 × 10⁻⁸.
+    ///
+    /// **Modified**, k = √(−2 ln(1 − s) / s). It takes k from the scalar kernel
+    /// `distribution::NormalPolarModified::accurate`, whose input u is s rounded down to 32 bits.
+    ///
+    /// - The radius has the resolution of that 32-bit input, up to about 6.66. The direction is
+    ///   exact.
+    /// - Near the centre u can be 0, where the kernel would compute 0/0. The limit of k there is √2,
+    ///   and the kernel gives √2 to `float` precision at u = 1, so 1 is used instead. The centre
+    ///   itself maps to the origin.
     static NormalVariates from_disc(UnitDisc::Point p)
     {
         if constexpr (Mapping == PolarMapping::Classic)
         {
-            const std::uint32_t u = p.u();
-            double k = Kernel::accurate(u);
-            if (u < (1u << 24))
-                k *= std::sqrt(static_cast<double>(u) * 0x1p30 / static_cast<double>(p.r2));
-            const double scale = k * 0x1p-31;
-            return {static_cast<float>(p.x * scale), static_cast<float>(p.y * scale)};
+            assert(p.valid() && p.r2 != 0);
+            const double s = static_cast<double>(p.r2) * 0x1p-62;
+            const double k = std::sqrt(-2.0 * std::log(s) / s) * 0x1p-31;
+            return {static_cast<float>(p.x * k), static_cast<float>(p.y * k)};
         }
         else
         {
             const std::uint32_t u = p.u() == 0 ? 1u : p.u();
-            const float k = Kernel::accurate(u) * 0x1p-31f;
+            const float k = distribution::NormalPolarModified::accurate(u) * 0x1p-31f;
             return {static_cast<float>(p.x) * k, static_cast<float>(p.y) * k};
         }
     }
@@ -100,8 +101,7 @@ public:
     /// The output is a fixed function of the accepted pair. Rejection skips candidates but draws no
     /// extra random bits, so a structured generator keeps its structure among the accepted points.
     ///
-    /// The classic mapping also rejects candidates with r² below 2⁻³², since it maps the centre to
-    /// infinity. That excludes radii beyond about 6.66, with probability about 2⁻³².
+    /// The classic mapping also rejects the exact centre, which it maps to infinity.
     template <class Generator>
         requires std::invocable<Generator&>
     static NormalVariates sample(Generator&& next)
@@ -109,7 +109,7 @@ public:
         for (;;)
         {
             const UnitDisc::Point p = UnitDisc::sample(next);
-            if (Mapping == PolarMapping::Modified || p.u() != 0)
+            if (Mapping == PolarMapping::Modified || p.r2 != 0)
                 return from_disc(p);
         }
     }

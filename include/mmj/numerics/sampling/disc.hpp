@@ -45,7 +45,7 @@ public:
         ///
         /// @pre valid(). A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
         ///      fit in 32 bits and wraps to 0. Debug builds assert this.
-        /// @return ⌊r² · 2³²⌋, the input that the polar-method kernels take.
+        /// @return ⌊r² · 2³²⌋, the input that the scalar polar-method kernels take.
         constexpr std::uint32_t u() const noexcept
         {
             assert(valid());
