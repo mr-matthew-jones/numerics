@@ -271,6 +271,7 @@ round where they need ln u rather than ln ū: ln s for s ≥ 0, and log1p(s) for
 The snippets below assume:
 
 ```cpp
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include "numerics/distribution/cosine_hemisphere.hpp"   // and the other headers as needed
@@ -360,12 +361,51 @@ float distance = exponential::accurate(x) / sigma_t;
 
 ### Normal distribution by the polar method
 
-The Marsaglia–Bray polar method maps a point p of the unit disc to a pair of independent normal
-variates p · √(−2 ln |p|² / |p|²). The squared radius |p|² is uniform, so the library takes it to
-be u. The radius of the result is √(−2 ln u), which has the Rayleigh distribution. Both classes
-in `normal.hpp` return the scale factor. The caller supplies the disc point. For stratified
-input, build the point from the same sample, for example with r = √u and an angle from a second
-sample.
+The Marsaglia–Bray polar method takes a point p = (x, y) inside the unit disc and scales it to a
+pair of independent standard normal variates. No angle is needed. The squared radius
+r² = x² + y² is uniform on [0, 1), so it serves as u. The kernel is the scale factor
+k = r′ / r, where r′ is the radius of the result, and the method returns (k x, k y):
+
+- `normal_polar`: r′ = √(−2 ln r²), so k = √(−2 ln u / u). The radius r′ has the Rayleigh
+  distribution.
+- `normal_polar_modified`: r′ = √(−2 ln(1 − r²)), so k = √(−2 ln ū / u). This is the same
+  distribution in the opposite direction.
+
+Both classes return k. They take u as a 32-bit fixed-point input, so a disc point is converted
+first:
+
+```cpp
+// (px, py): a point inside the unit disc, for example from a concentric square-to-disc map
+double   s = double(px) * px + double(py) * py;                       // r² = u, one rounding
+uint32_t x = uint32_t(std::min(s * 0x1p32, 0x1p32 - 1));            // u as 0.32 fixed point
+float    k = normal_polar_modified::accurate(std::max(x, 1u));      // r′ / r
+float   g0 = px * k;                                                // two independent
+float   g1 = py * k;                                                // standard normal variates
+```
+
+The conversion has these effects:
+
+- **r² in `double`.** The products of two `float` values are exact in `double`, and the sum is
+  rounded once, so r² keeps its resolution near the rim, where 1 − r² is small. Computed in `float`, r² would be rounded to a
+  float spacing of 2⁻²⁴ there, and the modified tail would stop at √(−2 ln 2⁻²⁴) ≈ 5.77 instead
+  of ≈ 6.66.
+- **r² close to 1.** A point on or very near the rim can give s ≥ 1 after rounding. The `std::min`
+  keeps x at 2³² − 1, the largest input, rather than overflowing.
+- **Rounding down to the input step.** x truncates r² to a multiple of 2⁻³², while (px, py) is not
+  rounded. Near the rim, ū is small, so that step is a noticeable part of ū. The result there
+  is accurate to a relative error of about 2⁻³³ / (ū |ln ū|), for example about 10⁻⁴ at
+  ū = 2⁻²⁴, rather than to `float` precision.
+- **r² = 0, and r² below 2⁻³².** These give x = 0, where k is 0/0. For `normal_polar_modified` the
+  limit is √2, and `std::max(x, 1u)` uses k at the smallest input, which is √2 to `float`
+  precision. So points near the centre keep their resolution, and the centre maps to the origin.
+
+For `normal_polar`, the centre maps to infinity. x = 0 gives ∞, and near the centre k grows like
+1/√u, so the truncation to the input step gives a relative error of up to about 2⁻³³ / u. Reject
+or clamp points with r² below the input step, and expect lower accuracy in the far tail.
+
+If the input starts as two uniform samples rather than a disc point, build the disc point from
+them, with r = √u from one and an angle from the other. Then u is already the 32-bit input, and
+no conversion is needed:
 
 ```cpp
 float u   = fixed_point_cast<float>(x0);
@@ -380,10 +420,8 @@ float g1  = r * std::sin(phi) * k;
 rim goes to the origin, so the outermost part of the disc becomes the most probable region, near
 the mode.
 
-`normal_polar_modified` is the forward mapping: it uses ū in place of u inside the logarithm,
-√(−2 ln ū / u). The output is still normal. The origin stays at the origin, the rim goes to
-infinity, and the mapping grows steadily outward. Low-discrepancy
-or blue-noise structure in the disc carries over to most of the distribution, and especially to
+`normal_polar_modified` is the forward mapping. The origin stays at the origin, the rim goes to
+infinity, and the mapping grows steadily outward. Low-discrepancy or blue-noise structure in the disc carries over to most of the distribution, and especially to
 the region near the mode.
 
 One way to see the difference is the local anisotropy of the radial map, α = (r / r′)(dr′/dr),
