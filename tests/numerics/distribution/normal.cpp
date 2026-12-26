@@ -10,20 +10,20 @@
 
 using namespace mmj::numerics;
 
-TEST(NormalPolar, Standard)
+TEST(NormalPolarClassical, Standard)
 {
     uint32_t rangeStart = 0xf000'0001;
     uint32_t rangeEnd = 0xffff'ffff;
 
-    sweep<distribution::NormalPolar, distribution::Accuracy::Standard>("Normal Polar Standard", rangeStart, rangeEnd);
+    sweep<distribution::NormalPolarClassical, distribution::Accuracy::Standard>("Normal Polar Classical Standard", rangeStart, rangeEnd);
 }
 
-TEST(NormalPolar, Accurate)
+TEST(NormalPolarClassical, Accurate)
 {
     uint32_t rangeStart = 0x0000'0001;
     uint32_t rangeEnd = 0xffff'ffff;
 
-    auto result = sweep<distribution::NormalPolar, distribution::Accuracy::Accurate>("Normal Polar Accurate", rangeStart, rangeEnd);
+    auto result = sweep<distribution::NormalPolarClassical, distribution::Accuracy::Accurate>("Normal Polar Classical Accurate", rangeStart, rangeEnd);
     EXPECT_LE(result.ulp_err.max, 2.0);
     EXPECT_TRUE(result.finite);
 }

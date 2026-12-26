@@ -3615,7 +3615,7 @@
     ]
    }
   },
-  "NormalPolar.accurate": {
+  "NormalPolarClassical.accurate": {
    "begin": 1,
    "end": 4294967295,
    "count": 4294967291,
@@ -4337,7 +4337,7 @@
     ]
    }
   },
-  "NormalPolar.standard": {
+  "NormalPolarClassical.standard": {
    "begin": 4026531841,
    "end": 4294967295,
    "count": 268435451,

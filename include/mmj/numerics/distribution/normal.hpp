@@ -26,8 +26,8 @@ namespace mmj::numerics::distribution {
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#NormalPolar)
-class NormalPolar
+/// @see [Accuracy and timing results](results.html#NormalPolarClassical)
+class NormalPolarClassical
 {
 public:
     /// @brief √(−2 ln s / s) in `double`: Marsaglia's formula as published.

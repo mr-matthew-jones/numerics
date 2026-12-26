@@ -31,8 +31,8 @@ struct NormalVariates
 enum class PolarMapping
 {
     /// The Marsaglia–Bray mapping: the rim of the disc maps to the mode and the centre to infinity.
-    /// Uses `distribution::NormalPolar`.
-    Classic,
+    /// Uses `distribution::NormalPolarClassical`.
+    Classical,
     /// The reversed mapping: the centre maps to the mode and the rim to infinity, so a structured
     /// input keeps its structure near the mode. The recommended one.
     /// Uses `distribution::NormalPolarModified`.
@@ -46,7 +46,7 @@ enum class PolarMapping
 /// ```
 ///
 /// @tparam Mapping The mapping from the disc. There is no default, so that each use shows which
-///         one it relies on. Use `PolarMapping::Modified` unless you need the classic one.
+///         one it relies on. Use `PolarMapping::Modified` unless you need the classical one.
 template <PolarMapping Mapping>
 class NormalPair
 {
@@ -54,13 +54,14 @@ public:
     /// @brief Scales a disc point to a pair of normal variates.
     ///
     /// @param p A point inside the unit disc. Debug builds assert p.valid().
-    /// @pre For the classic mapping, p is not the exact centre (p.r2 ≠ 0). Debug builds assert this.
+    /// @pre For the classical mapping, p is not the exact centre (p.r2 ≠ 0). Debug builds assert
+    ///      this.
     /// @return Two independent standard normal variates: p times a scale factor k, which depends
     ///         only on the squared radius s = r².
     ///
-    /// **Classic**, k = √(−2 ln s / s), from `distribution::NormalPolar::scale(s)`. This is
-    /// Marsaglia's method as published. The 1/√s in k cancels the length of p, which leaves a radius
-    /// of √(−2 ln s) in the direction of p.
+    /// **Classical**, k = √(−2 ln s / s), from `distribution::NormalPolarClassical::scale(s)`.
+    /// This is Marsaglia's method as published. The 1/√s in k cancels the length of p, which leaves a
+    /// radius of √(−2 ln s) in the direction of p.
     ///
     /// - The centre is excluded because ln 0 is infinite. The next point out, s = 2⁻⁶², has the
     ///   largest radius, about 9.27.
@@ -79,11 +80,11 @@ public:
     {
         assert(p.valid());
         double k;
-        if constexpr (Mapping == PolarMapping::Classic)
+        if constexpr (Mapping == PolarMapping::Classical)
         {
             assert(p.r2 != 0);
             const double s = static_cast<double>(p.r2) * 0x1p-62;
-            k = distribution::NormalPolar::scale(s) * 0x1p-31;
+            k = distribution::NormalPolarClassical::scale(s) * 0x1p-31;
         }
         else
         {
@@ -102,7 +103,7 @@ public:
     /// The output is a fixed function of the accepted pair. Rejection skips candidates but draws no
     /// extra random bits, so a structured generator keeps its structure among the accepted points.
     ///
-    /// The classic mapping skips the exact centre, which it would map to infinity.
+    /// The classical mapping skips the exact centre, which it would map to infinity.
     template <class Generator>
         requires std::invocable<Generator&>
     static NormalVariates sample(Generator&& next)
@@ -110,7 +111,7 @@ public:
         for (;;)
         {
             const UnitDisc::Point p = UnitDisc::sample(next);
-            if (Mapping == PolarMapping::Classic && p.r2 == 0)
+            if (Mapping == PolarMapping::Classical && p.r2 == 0)
                 continue;
             return from_disc(p);
         }

@@ -133,8 +133,8 @@ TEST(Directions, LargestPossibleRadius)
             const double rm = std::sqrt(-2.0 * std::log(tiny));
             EXPECT_FLOAT_EQ(m.x, float(cx * rm));
             EXPECT_FLOAT_EQ(m.y, float(cy * rm));
-            const NormalVariates c = NormalPair<PolarMapping::Classic>::from_disc(p);
-            // For the classic pair r² rounds to 1 in `double`, so the exact radius, about 1.1e-9,
+            const NormalVariates c = NormalPair<PolarMapping::Classical>::from_disc(p);
+            // For the classical pair r² rounds to 1 in `double`, so the exact radius, about 1.1e-9,
             // becomes 0.
             ASSERT_TRUE(std::isfinite(c.x) && std::isfinite(c.y));
             EXPECT_NEAR(c.x, cx * std::sqrt(2 * tiny), 1.2e-9);
