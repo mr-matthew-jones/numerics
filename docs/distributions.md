@@ -530,11 +530,13 @@ fill<NormalPair<PolarMapping::Classical>>(next, normals);
   are the same.
   - u and ū are each formed exactly in integers and rounded once to `float`, so both tails
     keep their precision.
-  - *Classical* uses both: √(−2 ln t · ū / ((1 − t) u)), where t is u in `float`, limited to just
-    below 1. *Modified* needs only ū, by the same formula as in `double`. Neither uses `log1p` or a
+  - *Classical* uses both. Near the rim, u in `float` is too coarse for ln u, so it computes
+    ln u as ln t · [ū / (1 − t)], where t is u in `float`, limited to just below 1. With t = u the
+    bracket is exactly 1. Otherwise it corrects ln t, because ln t / (1 − t) hardly changes near 1.
+    *Modified* needs only ū, by the same formula as in `double`. Neither uses `log1p` or a
     branch.
   - Measured over 240 million random points, the error of each variate is about 0.5 ulp on average,
-    and at most 3.9 ulp (classical) or 3.1 ulp (modified). The `double` version is correctly rounded
+    and at most 3.8 ulp (classical) or 3.1 ulp (modified). The `double` version is correctly rounded
     or very close to it. This is with a `std::log(float)` accurate to 1 ulp. Some standard libraries,
     glibc among them, use `double` inside that function.
 - **Directions use the full squared radius.** The scalar classes take a 32-bit input, which would

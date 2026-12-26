@@ -60,17 +60,46 @@ public:
     ///        not compute it as `1.0f - u`, which has already lost the digits that matter near the rim.
     /// @return The scale factor. It grows without limit as u → 0 and is infinite at 0.
     ///
-    /// Near the rim, a `float` u has lost most of 1 − u, and with it ln u. So this evaluates
-    /// ln u as ū · (ln t / (1 − t)), where t is u rounded to `float`. The ratio in brackets hardly
-    /// changes with t near 1, so the rounding of t does no harm there, and ū supplies the small
-    /// factor to full precision. Far from the rim, 1 − t and ū agree and cancel. One `log` covers
-    /// both tails, with no `log1p` or branch.
+    /// This is √(−2 ln u / u). The only difficulty is ln u near the rim. There ln u ≈ −ū, a tiny
+    /// number, but the nearest `float` to u is a multiple of 2⁻²⁴ away from 1, so `log(u)` is far off
+    /// or 0. ū is still precise, so the code gets the size of ln u from ū instead, in three steps.
     ///
-    /// t is limited to the largest `float` below 1, because the ratio would be 0/0 at 1.
+    /// 1. **An exact identity.** Multiply and divide by the same number, written as 1 − u below the
+    ///    line and as ū above it:
+    ///
+    ///        ln u = ln u · ū / (1 − u) = L(u) · ū,   where L(x) = ln x / (1 − x)
+    ///
+    /// 2. **An approximation.** Replace u with its `float` value t, but only inside L:
+    ///
+    ///        ln u ≈ L(t) · ū
+    ///
+    ///    This is safe because L is nearly flat near 1: L(x) = −(1 + (1 − x)/2 + (1 − x)²/3 + …), so
+    ///    an error of 2⁻²⁴ in x changes L by a factor of only about 1 + 2⁻²⁵. The numerator ln t and
+    ///    the denominator 1 − t are each far off, but by the same factor, which cancels.
+    ///
+    /// 3. **The same product, regrouped** as the code has it:
+    ///
+    ///        ln u ≈ ln t · [ū / (1 − t)]
+    ///
+    ///    The bracket is `correction`: the true distance from the rim over the distance that t has. It
+    ///    would be exactly 1 if t were u, and it is 1 to within rounding away from the rim.
+    ///
+    /// For example, at ū = 10⁻⁸, t is 1 − 5.96 × 10⁻⁸:
+    ///
+    /// | Quantity | Value |
+    /// |---|---|
+    /// | ln t | −5.96 × 10⁻⁸, about 6 times too large |
+    /// | correction = 10⁻⁸ / (5.96 × 10⁻⁸) | 0.168 |
+    /// | ln t · correction | −1.00 × 10⁻⁸, which is ln u |
+    ///
+    /// t is kept below 1, because at 1 the product would be 0 · (ū / 0). Its error is then up to 2⁻²⁴
+    /// instead of 2⁻²⁵, which step 2 allows for. No `log1p` or branch is needed.
     static float scale(float u, float u_bar)
     {
-        const float t = std::min(u, 1.0f - 0x1p-24f);
-        return std::sqrt(-2.0f * std::log(t) * u_bar / ((1.0f - t) * u));
+        const float t = std::min(u, 1.0f - 0x1p-24f);  // u, kept below 1
+        const float correction = u_bar / (1.0f - t);   // 1 if t were exactly u
+        const float ln_u = std::log(t) * correction;
+        return std::sqrt(-2.0f * ln_u / u);
     }
 
     /// @brief √(−2 ln u / u), with u rounded to `float` and the logarithm in `double`.
@@ -143,9 +172,15 @@ public:
     ///        exactly and round it once, so that the tail, ū → 0, keeps its precision.
     /// @return The scale factor, at least √2.
     ///
-    /// Near the centre, rounding ū to `double` loses most of u. But ln ū and 1 − ū use the same
-    /// rounded ū, and their ratio hardly changes with ū there, so the ratio stays accurate where
-    /// ln ū / u would not. No `log1p` or branch is needed.
+    /// The divisor u is not a parameter, because u = 1 − ū exactly:
+    ///
+    ///     ln ū / u = ln ū / (1 − ū) = L(ū),   where L(x) = ln x / (1 − x)
+    ///
+    /// Near the centre, ū is close to 1, and rounding it to `double` loses most of u. But L is nearly
+    /// flat near 1, so evaluating it at the rounded ū is accurate. That only works if the same rounded
+    /// ū is in both places. Dividing by a more precise u would be worse, because the errors would no
+    /// longer cancel. No `log1p` or branch is needed. The `float` overload of
+    /// NormalPolarClassical::scale uses the same L, and explains why it is flat.
     ///
     /// At ū = 1 the ratio would be 0/0. So ū is limited to the largest `double` below 1, which gives
     /// the limit, √2.
@@ -161,9 +196,10 @@ public:
     ///        once from its exact value.
     /// @return The scale factor, at least √2.
     ///
-    /// The `double` overload's reasoning holds in `float` too: ln ū and 1 − ū use the same rounded ū,
-    /// so u itself is not needed, even near the centre. ū is limited to the largest `float` below 1,
-    /// which gives the limit, √2.
+    /// As in the `double` overload, ln ū / u = L(ū) with L(x) = ln x / (1 − x), which is nearly flat
+    /// near 1, so rounding ū to `float` does no harm. The classical `scale(u, u_bar)` has to multiply
+    /// L(u) by ū / u. Here nothing is left over, so ū is enough. ū is limited to the largest `float`
+    /// below 1, which gives the limit, √2.
     static float scale_from_complement(float u_bar)
     {
         u_bar = std::min(u_bar, 1.0f - 0x1p-24f);

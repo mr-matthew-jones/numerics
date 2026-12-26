@@ -88,7 +88,7 @@ public:
     /// formed exactly and rounded once to `float`, so neither tail loses precision. The classical
     /// mapping uses both, and the modified one needs only ū. The range and the treatment of the
     /// centre are the same as in `double`. Measured over 240 million random points, the error of each
-    /// variate is about 0.5 ulp on average, and at most 3.9 ulp (classical) or 3.1 ulp (modified). It
+    /// variate is about 0.5 ulp on average, and at most 3.8 ulp (classical) or 3.1 ulp (modified). It
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
     static NormalVariates transform(UnitDisc::Point p)
     {
