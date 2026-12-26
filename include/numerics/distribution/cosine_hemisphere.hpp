@@ -6,8 +6,8 @@
 /// @brief Cosine-weighted hemisphere sampling: cos θ = √(1 − u).
 #pragma once
 
-#include "numerics/round_cast.hpp"
-#include "numerics/fixed_point.hpp"
+#include "numerics/conversion/round_cast.hpp"
+#include "numerics/conversion/fixed_point.hpp"
 
 /// @brief Transforms from one uniform sample to the value a sampler needs.
 ///

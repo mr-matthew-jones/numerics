@@ -12,7 +12,8 @@ transform comes in several versions. They differ only in how much precision they
 The input is usually a 32-bit unsigned integer `x`. It is read as a 0.32 fixed-point number, so
 it stands for the uniform value u = x · 2⁻³² in [0, 1) (see [Terms](#terms)). This is the natural
 output of a random number generator, a low-discrepancy sequence or a blue-noise table. Two classes
-take a `float` in [0, 1] instead.
+take a `float` in [0, 1] instead. The conversions underneath are described in
+[Rounding and conversion](conversion.md).
 
 The transforms are designed for stratified and quasi-random input. Every version is a fixed
 function of its one input. None of them draws an extra random bit, so the structure of a

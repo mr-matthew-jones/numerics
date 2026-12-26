@@ -6,8 +6,8 @@
 /// @brief Uniform sphere sampling: sin θ for z = 1 − 2u.
 #pragma once
 
-#include "numerics/round_cast.hpp"
-#include "numerics/fixed_point.hpp"
+#include "numerics/conversion/round_cast.hpp"
+#include "numerics/conversion/fixed_point.hpp"
 
 namespace mmj::numerics::distribution {
 

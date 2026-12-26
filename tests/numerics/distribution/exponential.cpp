@@ -2,8 +2,8 @@
 #include <cmath>
 
 #include "../support/accuracy_analysis.hpp"
-#include "numerics/round_cast.hpp"
-#include "numerics/fixed_point.hpp"
+#include "numerics/conversion/round_cast.hpp"
+#include "numerics/conversion/fixed_point.hpp"
 #include "numerics/distribution/exponential.hpp"
 
 using namespace mmj::numerics;
