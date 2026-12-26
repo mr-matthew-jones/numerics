@@ -67,9 +67,8 @@ with the same signature:
 | `accurate` | Keeps precision across the whole range. Currently the recommended version. |
 | `reference` | The same formula evaluated in `double` and rounded to `float`. The tests compare every version with it. It is not meant for production use. |
 
-If a better version is added, `transform` may forward to that instead, so its results can change
-between releases. The other functions each name one fixed method. Call `accurate` by name if you need
-the method to stay the same.
+`transform` always gives the recommended function for the current release of the library. No function
+is guaranteed to return the same results in every release, including the versions called by name.
 
 | Class | Header | Input | Returns |
 |---|---|---|---|

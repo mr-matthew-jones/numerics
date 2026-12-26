@@ -178,8 +178,8 @@ public:
     /// The result is a scale factor, not a normal variate. Multiply both coordinates of the disc point by
     /// it to get two independent standard normal variates.
     ///
-    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
-    /// results can change between releases. To keep one fixed method, call it by name.
+    /// This is always the recommended function in the current release of the library. At present it
+    /// forwards to `accurate`.
     static float transform(uint32_t x)
     {
         return accurate(x);
@@ -303,8 +303,8 @@ public:
     /// The result is a scale factor, not a normal variate. Multiply both coordinates of the disc point by
     /// it to get two independent standard normal variates.
     ///
-    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
-    /// results can change between releases. To keep one fixed method, call it by name.
+    /// This is always the recommended function in the current release of the library. At present it
+    /// forwards to `accurate`.
     static float transform(uint32_t x)
     {
         return accurate(x);

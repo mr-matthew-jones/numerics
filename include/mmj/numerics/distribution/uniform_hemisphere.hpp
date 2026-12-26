@@ -70,8 +70,8 @@ public:
     /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
     /// @return sin θ in (0, 1].
     ///
-    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
-    /// results can change between releases. To keep one fixed method, call it by name.
+    /// This is always the recommended function in the current release of the library. At present it
+    /// forwards to `accurate`.
     static float transform(uint32_t x)
     {
         return accurate(x);
@@ -128,8 +128,8 @@ public:
     /// @param u A uniform sample in [0, 1].
     /// @return √(1 − u²) in [0, 1].
     ///
-    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
-    /// results can change between releases. To keep one fixed method, call it by name.
+    /// This is always the recommended function in the current release of the library. At present it
+    /// forwards to `accurate`.
     static float transform(float u)
     {
         return accurate(u);
@@ -187,8 +187,8 @@ public:
     /// @param u A uniform sample in [0, 1].
     /// @return √(u (2 − u)) in [0, 1].
     ///
-    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
-    /// results can change between releases. To keep one fixed method, call it by name.
+    /// This is always the recommended function in the current release of the library. At present it
+    /// forwards to `accurate`.
     static float transform(float u)
     {
         return accurate(u);
