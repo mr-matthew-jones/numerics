@@ -26,7 +26,7 @@ namespace mmj::numerics {
 //   FixedRange::Half  : [-0.5, 0.5)   f' = f - 0.5            (translate)
 //   FixedRange::Split : [-0.5, 0.5)   f' = f < 0.5 ? f : f-1  (branch cut / wrap)
 //
-// Down, Nearest, Up select the round mode mode used
+// Down, Nearest, Up select the rounding mode used
 // when the source integer is converted to the float mantissa.
 // ============================================================================
 
