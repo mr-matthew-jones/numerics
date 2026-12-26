@@ -27,6 +27,7 @@ stratified or low-discrepancy sample set carries through to the output.
 - [Why precision is lost: subtracting from one](#why-precision-is-lost-subtracting-from-one)
 - [How the accurate versions keep precision](#how-the-accurate-versions-keep-precision)
 - [The transforms](#the-transforms)
+- [Sampling from a generator of pairs](#sampling-from-a-generator-of-pairs)
 - [How accuracy is measured](#how-accuracy-is-measured)
 - [Known limitations](#known-limitations)
 - [Prior art, and what is new here](#prior-art-and-what-is-new-here)
@@ -444,6 +445,68 @@ gives the background and illustrations.
 | `normal_polar::accurate` | split representation s: ln s for s ≥ 0, log1p(s) for s < 0 | Accurate at both ends. |
 | `normal_polar_modified::standard` | √(−2 ln(1 − u) / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
 | `normal_polar_modified::accurate` | split representation s: log1p(−s) for s ≥ 0, ln(−s) for s < 0 | Accurate at both ends. |
+
+For normal pairs straight from a generator of 32-bit pairs, see
+[Sampling from a generator of pairs](#sampling-from-a-generator-of-pairs).
+
+## Sampling from a generator of pairs
+
+The headers in `include/numerics/sampling/` are a layer above the distribution classes. They take
+a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise sequence,
+and return a finished sample: a pair of normal variates or a direction. The distribution classes
+stay as they are, and production code can keep calling them directly.
+
+The layer is built in two steps:
+
+1. **A point of the unit disc.** `disc.hpp` provides `unit_disc_rejection(next)`. It flips the
+   top bit of each sample to get a signed coordinate in [−1, 1), and draws pairs until
+   x² + y² < 1. The test is an exact 64-bit integer compare, and a pair is accepted with
+   probability π/4, so 1.27 pairs are drawn on average. The result is a `disc_point`, which holds
+   x, y and r² = x² + y² exactly in integers.
+2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated. Each
+   mapping can also be called directly with a `disc_point`.
+
+| Function | Header | Result | Formula, with s = r² | Uses |
+|---|---|---|---|---|
+| `normal_polar_modified_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `normal_polar_modified::accurate` |
+| `normal_polar_pair` | `normal_pair.hpp` | Two standard normal variates | (x, y) · √(−2 ln s / s) | `normal_polar::accurate` |
+| `cosine_hemisphere_direction` | `directions.hpp` | A cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `cosine_hemisphere::accurate` |
+| `uniform_hemisphere_direction` | `directions.hpp` | A uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
+| `uniform_sphere_direction` | `directions.hpp` | A uniform direction on the sphere | (2x√(1 − s), 2y√(1 − s), 1 − 2s), Marsaglia (1972) | Exact integers for 1 − s and 1 − 2s |
+
+```cpp
+#include "numerics/sampling/normal_pair.hpp"
+#include "numerics/sampling/directions.hpp"
+
+using namespace mmj::numerics::sampling;
+
+// next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
+auto next = [&] { return sequence.next_pair(); };
+
+normal_pair g = normal_polar_modified_pair(next);    // g.x, g.y
+unit_vector c = cosine_hemisphere_direction(next);   // c.x, c.y, c.z
+unit_vector h = uniform_hemisphere_direction(next);
+unit_vector d = uniform_sphere_direction(next);
+
+disc_point  p = unit_disc_rejection(next);           // or one disc point, mapped two ways
+unit_vector a = cosine_hemisphere_direction(p);
+normal_pair b = normal_polar_modified_pair(p);
+```
+
+- **Normal pairs reuse the scalar kernels.** They evaluate the kernel at u = ⌊s · 2³²⌋, so the
+  radius has the resolution of the 32-bit kernel and the direction is exact. For the modified
+  kernel, u = 0 uses the smallest input, √2 to `float` precision, so the centre maps to the
+  origin. For the classic kernel, the generator form also rejects u = 0, and for small u the
+  result is rescaled to the kernel's radius at u.
+- **Directions use the full squared radius.** The scalar classes take a 32-bit input, which would
+  round s to a multiple of 2⁻³². The direction mappings need only square roots of 1 − s and 2 − s,
+  so they form those exactly from the 62-bit integer r² and round once. This is the integer
+  complement of [technique 1](#1-take-the-complement-in-integer-arithmetic) at full width. Near the
+  poles and the rim, the small components keep their resolution.
+- **The structure of the input is kept.** Rejection skips candidates but draws no extra random
+  bits, and each output is a fixed function of the accepted pair.
+
+The exponential needs only one input, so it has no disc form.
 
 ## How accuracy is measured
 
