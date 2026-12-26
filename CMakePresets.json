@@ -14,7 +14,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_FLAGS": "-O1",
-        "MMJ_SANITIZE": "address,undefined"
+        "MMJ_NUMERICS_SANITIZE": "address,undefined"
       }
     },
     {
@@ -31,8 +31,8 @@
       "displayName": "Release, the benchmarks only (Google Benchmark)",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "MMJ_BUILD_BENCHMARKS": "ON",
-        "BUILD_TESTING": "OFF"
+        "MMJ_NUMERICS_BUILD_BENCHMARKS": "ON",
+        "MMJ_NUMERICS_BUILD_TESTS": "OFF"
       }
     }
   ],

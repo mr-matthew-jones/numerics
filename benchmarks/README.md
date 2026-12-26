@@ -7,10 +7,10 @@ edited by hand.
 ## Running them
 
 The benchmarks are [Google Benchmark](https://github.com/google/benchmark) programs. They are
-built only when CMake is configured with `-DMMJ_BUILD_BENCHMARKS=ON`. The option is off by default,
-so a project using the library never downloads Google Benchmark. If Google Benchmark is installed,
-the build uses that package. Otherwise it downloads it at configure time, pinned to one release
-(see `benchmarks/CMakeLists.txt`).
+built only when CMake is configured with `-DMMJ_NUMERICS_BUILD_BENCHMARKS=ON`. The option is off by
+default, so a project using the library never downloads Google Benchmark. If Google Benchmark is
+installed, the build uses that package. Otherwise it downloads it at configure time, pinned to one
+release (see `benchmarks/CMakeLists.txt`).
 
 ```sh
 python3 tools/bench/run_benchmarks.py                   # build in build/bench, run all, update results/
@@ -18,22 +18,22 @@ python3 tools/bench/run_benchmarks.py --benchmark_filter='\.small$'   # rerun so
 python3 tools/bench/run_benchmarks.py --tables-only     # rewrite RESULTS.md from metrics.json
 ```
 
-You can also use `cmake --build <dir> --target benchmarks` from a CMake build configured with
-`-DMMJ_BUILD_BENCHMARKS=ON`. A full run takes about 10 minutes. Every argument starting with
-`--benchmark_` is passed on to each benchmark program. With a filter, only the metrics measured are
-replaced.
+You can also use `cmake --build <dir> --target mmj_numerics_benchmarks` from a CMake build configured
+with `-DMMJ_NUMERICS_BUILD_BENCHMARKS=ON`. A full run takes about 10 minutes. Every argument starting
+with `--benchmark_` is passed on to each benchmark program. With a filter, only the metrics
+measured are replaced.
 
 Each program also runs on its own, with the usual Google Benchmark options:
 
 ```sh
-cmake --preset bench && cmake --build --preset bench    # = Release, -DMMJ_BUILD_BENCHMARKS=ON
+cmake --preset bench && cmake --build --preset bench    # = Release, -DMMJ_NUMERICS_BUILD_BENCHMARKS=ON
 build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 ```
 
 | Benchmark | Target | Source | Measures |
 | --- | --- | --- | --- |
-| `round_cast` | `round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
-| `distribution` | `distribution_bench` | `numerics/distribution_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, on one thread and on all threads. |
+| `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
+| `distribution` | `mmj_numerics_distribution_bench` | `numerics/distribution_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, on one thread and on all threads. |
 
 ### What is compared
 

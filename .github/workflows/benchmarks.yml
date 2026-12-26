@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-# Builds the benchmarks (Google Benchmark, -DMMJ_BUILD_BENCHMARKS=ON) and runs each once, at one
-# iteration (--benchmark_dry_run): this checks that they compile, run, and that the fesetround
+# Builds the benchmarks (Google Benchmark, -DMMJ_NUMERICS_BUILD_BENCHMARKS=ON) and runs each once,
+# at one iteration (--benchmark_dry_run): this checks that they compile, run, and that the fesetround
 # baselines agree with round_cast, not their timings. Separate from ci.yml, whose builds never
 # download Google Benchmark. One Clang job only, like ci.yml, to save CI minutes.
 name: Benchmarks
@@ -24,7 +24,8 @@ jobs:
       - name: Configure
         run: >
           cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++-18
-          -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DMMJ_BUILD_BENCHMARKS=ON
+          -DCMAKE_BUILD_TYPE=Release
+          -DMMJ_NUMERICS_BUILD_TESTS=OFF -DMMJ_NUMERICS_BUILD_BENCHMARKS=ON
       - name: Build
         run: cmake --build build
       - name: Run once

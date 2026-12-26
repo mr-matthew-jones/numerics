@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Copyright (c) 2025-2026 Matthew Jones
-# Benchmarks, on Google Benchmark. Only added with -DMMJ_BUILD_BENCHMARKS=ON, so projects that use
-# the library never download or build Google Benchmark.
+# Benchmarks, on Google Benchmark. Only added with -DMMJ_NUMERICS_BUILD_BENCHMARKS=ON, so
+# projects that use the library never download or build Google Benchmark.
 #
 #   cmake --preset bench && cmake --build --preset bench
 #   python3 tools/bench/run_benchmarks.py      # build, run, and update benchmarks/results/
@@ -9,8 +9,9 @@
 # Google Benchmark comes from an installed package (find_package(benchmark)) when there is one,
 # else it is downloaded at configure time, pinned to one release.
 #
-#   round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
-#   distribution_bench  benchmarks/numerics/distribution_bench.cpp
+# Target                             Program             Source
+#   mmj_numerics_round_cast_bench    round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
+#   mmj_numerics_distribution_bench  distribution_bench  benchmarks/numerics/distribution_bench.cpp
 
 set(MMJ_GOOGLE_BENCHMARK_TAG v1.9.5)
 set(MMJ_GOOGLE_BENCHMARK_COMMIT 192ef10025eb2c4cdd392bc502f0c852196baa48)  # = v1.9.5
@@ -41,36 +42,39 @@ else()
     set(MMJ_FENV_FLAGS -frounding-math)
 endif()
 
-# mmj_bench(<target> SOURCES <file>... LIBS ...)
-function(mmj_bench name)
+# mmj_numerics_bench(<name> SOURCES <file>... LIBS ...)
+#   The target is mmj_numerics_<name>; the program file is <name>.
+function(mmj_numerics_bench name)
     cmake_parse_arguments(B "" "" "SOURCES;LIBS" ${ARGN})
-    add_executable(${name} ${B_SOURCES})
-    target_link_libraries(${name} PRIVATE ${B_LIBS} benchmark::benchmark)
-    target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_compile_options(${name} PRIVATE ${MMJ_BENCH_WARNINGS})
+    set(target mmj_numerics_${name})
+    add_executable(${target} ${B_SOURCES})
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME ${name})
+    target_link_libraries(${target} PRIVATE ${B_LIBS} benchmark::benchmark)
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(${target} PRIVATE ${MMJ_BENCH_WARNINGS})
 endfunction()
 
 set(BM ${CMAKE_CURRENT_SOURCE_DIR}/numerics)
 
-mmj_bench(round_cast_bench
+mmj_numerics_bench(round_cast_bench
     SOURCES ${BM}/round_cast_bench.cpp ${BM}/support/fenv_baseline.cpp
     LIBS mmj::numerics)
-target_include_directories(round_cast_bench PRIVATE ${BM})
+target_include_directories(mmj_numerics_round_cast_bench PRIVATE ${BM})
 # The fesetround baseline must honour the changed rounding mode; only its own file gets the flag.
 set_source_files_properties(${BM}/support/fenv_baseline.cpp PROPERTIES COMPILE_OPTIONS "${MMJ_FENV_FLAGS}")
 
-mmj_bench(distribution_bench
+mmj_numerics_bench(distribution_bench
     SOURCES ${BM}/distribution_bench.cpp
     LIBS mmj::numerics)
 find_package(Threads REQUIRED)
-target_link_libraries(distribution_bench PRIVATE Threads::Threads)
+target_link_libraries(mmj_numerics_distribution_bench PRIVATE Threads::Threads)
 
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
-    add_custom_target(benchmarks
+    add_custom_target(mmj_numerics_benchmarks
         COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/bench/run_benchmarks.py
-                --binaries $<TARGET_FILE_DIR:round_cast_bench>
-        DEPENDS round_cast_bench distribution_bench
+                --binaries $<TARGET_FILE_DIR:mmj_numerics_round_cast_bench>
+        DEPENDS mmj_numerics_round_cast_bench mmj_numerics_distribution_bench
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         USES_TERMINAL
         COMMENT "Running the benchmarks and updating benchmarks/results/")

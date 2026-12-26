@@ -60,6 +60,8 @@ auto  d = sampling::cosine_hemisphere_direction(pair);       // unit vector d.x,
 ## Building and testing
 
 The library is header-only. To use it from CMake, add this repository and link `mmj::numerics`.
+The tests, benchmarks and docs are not built in that case unless you ask for them, and every option
+and target is prefixed (`MMJ_NUMERICS_*`, `mmj_numerics_*`), so they can't clash with your own.
 
 ```sh
 cmake --preset release && cmake --build --preset release && ctest --preset release
@@ -79,9 +81,9 @@ function: mean, RMS and maximum ulp error, exactness, infinities and NaNs. It is
 its "How measured" tab for how to rebuild them.
 
 The API reference is built with Doxygen and the doxygen-awesome-css theme, with the results page
-beside it: configure with `-DMMJ_BUILD_DOCS=ON` and build the `docs` target, which writes
-`<build>/docs/html/index.html`. Comments in the headers use only Javadoc-style commands and
-Markdown, so MrDocs can read them too.
+beside it: configure with `-DMMJ_NUMERICS_BUILD_DOCS=ON` and build the `mmj_numerics_docs`
+target, which writes `<build>/docs/html/index.html`. Comments in the headers use only
+Javadoc-style commands and Markdown, so MrDocs can read them too.
 
 ## Licence
 

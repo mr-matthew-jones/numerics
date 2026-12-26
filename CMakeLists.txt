@@ -11,14 +11,20 @@
 #   mmj::numerics         the conversion, distribution and sampling headers
 #                         (include/numerics/; #include "numerics/conversion/round_cast.hpp")
 #
-# Options:
-#   MMJ_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
-#   MMJ_WARNINGS_AS_ERRORS                     treat compiler warnings as errors (default ON)
-#   MMJ_BUILD_BENCHMARKS                       build the benchmarks (benchmarks/), on Google
-#                                              Benchmark, which it downloads
-#   MMJ_BUILD_DOCS                             add the `docs` target: the Doxygen API reference
-#                                              with the doxygen-awesome-css theme, which it
-#                                              downloads, and the results page beside it
+# Options (all prefixed, so they never set or read another library's):
+#   MMJ_NUMERICS_BUILD_TESTS                   build the tests. Default: ON when this is the
+#                                              top-level project, OFF when an application adds it
+#   MMJ_NUMERICS_BUILD_BENCHMARKS              build the benchmarks (benchmarks/), on Google
+#                                              Benchmark, which it downloads (default OFF)
+#   MMJ_NUMERICS_BUILD_DOCS                    add the mmj_numerics_docs target: the Doxygen API
+#                                              reference with the doxygen-awesome-css theme, which
+#                                              it downloads, and the results page beside it
+#                                              (default OFF)
+#   MMJ_NUMERICS_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
+#   MMJ_NUMERICS_WARNINGS_AS_ERRORS            treat compiler warnings as errors (default ON)
+#
+# Every target is named mmj_numerics or mmj_numerics_*, because CMake target names are global
+# across a whole build.
 #
 # Test labels:
 #   unit       fast tests of the public API, edge cases and exact rounding (seconds)
@@ -37,12 +43,17 @@ endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(MMJ_SANITIZE "" CACHE STRING "Sanitizers for tests, e.g. address,undefined or thread")
-option(MMJ_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in the tests" ON)
+set(MMJ_NUMERICS_SANITIZE "" CACHE STRING "Sanitizers for tests, e.g. address,undefined or thread")
+option(MMJ_NUMERICS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in the tests" ON)
+# Tests: on by default only when this is the top-level project, so that an application that adds
+# the library does not build them or download GoogleTest.
+option(MMJ_NUMERICS_BUILD_TESTS "Build the tests (downloads GoogleTest)" ${PROJECT_IS_TOP_LEVEL})
 # Benchmarks, on Google Benchmark: off by default, so that using the library never pulls it in.
-option(MMJ_BUILD_BENCHMARKS "Build the benchmarks (downloads Google Benchmark if not installed)" OFF)
+option(MMJ_NUMERICS_BUILD_BENCHMARKS
+       "Build the benchmarks (downloads Google Benchmark if not installed)" OFF)
 # API reference, on Doxygen: off by default.
-option(MMJ_BUILD_DOCS "Add the docs target (Doxygen API reference; downloads doxygen-awesome-css)" OFF)
+option(MMJ_NUMERICS_BUILD_DOCS
+       "Add the mmj_numerics_docs target (Doxygen API reference; downloads doxygen-awesome-css)" OFF)
 
 # ---- Library -----------------------------------------------------------------
 
@@ -53,15 +64,15 @@ target_compile_features(mmj_numerics INTERFACE cxx_std_20)
 
 # ---- Benchmarks (opt-in) -----------------------------------------------------
 
-if(MMJ_BUILD_BENCHMARKS)
+if(MMJ_NUMERICS_BUILD_BENCHMARKS)
     add_subdirectory(benchmarks)
 endif()
 
 # ---- API reference (opt-in) --------------------------------------------------
-# cmake --build <dir> --target docs writes <dir>/docs/html/index.html, with the interactive
-# results page (docs/index.html) beside it as results.html. Doxygen warnings are errors.
+# cmake --build <dir> --target mmj_numerics_docs writes <dir>/docs/html/index.html, with the
+# interactive results page (docs/index.html) beside it as results.html. Doxygen warnings are errors.
 
-if(MMJ_BUILD_DOCS)
+if(MMJ_NUMERICS_BUILD_DOCS)
     find_package(Doxygen 1.9 REQUIRED)
     include(FetchContent)
     FetchContent_Declare(doxygen_awesome
@@ -73,7 +84,7 @@ if(MMJ_BUILD_DOCS)
     set(MMJ_DOCS_RESULTS ${MMJ_DOCS_OUT}/results.html)
     configure_file(docs/index.html ${MMJ_DOCS_RESULTS} COPYONLY)
     configure_file(docs/Doxyfile.in ${MMJ_DOCS_OUT}/Doxyfile @ONLY)
-    add_custom_target(docs
+    add_custom_target(mmj_numerics_docs
         COMMAND Doxygen::doxygen ${MMJ_DOCS_OUT}/Doxyfile
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
         COMMENT "Building the API reference in ${MMJ_DOCS_OUT}/html"
@@ -82,30 +93,31 @@ endif()
 
 # ---- Tests -------------------------------------------------------------------
 
-include(CTest)
-if(NOT BUILD_TESTING)
+if(NOT MMJ_NUMERICS_BUILD_TESTS)
     return()
 endif()
+enable_testing()
 
 set(MMJ_SAN_FLAGS "")
 if(MSVC)
     # /permissive- and /Zc:__cplusplus: standard conformance and a truthful __cplusplus.
     # /utf-8: the sources contain UTF-8 (box drawing in comments, subscripts in reports).
     set(MMJ_WARNINGS /W4 /permissive- /Zc:__cplusplus /utf-8)
-    if(MMJ_WARNINGS_AS_ERRORS)
+    if(MMJ_NUMERICS_WARNINGS_AS_ERRORS)
         list(APPEND MMJ_WARNINGS /WX)
     endif()
-    if(MMJ_SANITIZE)
+    if(MMJ_NUMERICS_SANITIZE)
         # MSVC has AddressSanitizer only (no UBSan, no TSan).
         set(MMJ_SAN_FLAGS /fsanitize=address)
     endif()
 else()
     set(MMJ_WARNINGS -Wall -Wextra -Wpedantic)
-    if(MMJ_WARNINGS_AS_ERRORS)
+    if(MMJ_NUMERICS_WARNINGS_AS_ERRORS)
         list(APPEND MMJ_WARNINGS -Werror)
     endif()
-    if(MMJ_SANITIZE)
-        set(MMJ_SAN_FLAGS -fsanitize=${MMJ_SANITIZE} -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    if(MMJ_NUMERICS_SANITIZE)
+        set(MMJ_SAN_FLAGS -fsanitize=${MMJ_NUMERICS_SANITIZE} -fno-omit-frame-pointer
+            -fno-sanitize-recover=all)
     endif()
 endif()
 
@@ -129,21 +141,24 @@ if(MMJ_SAN_FLAGS)
     endforeach()
 endif()
 
-# mmj_gtest(<name> SOURCES <file>... [LIBS ...] [LABELS ...])
+# mmj_numerics_gtest(<name> SOURCES <file>... [LIBS ...] [LABELS ...])
 #   A GoogleTest program: each of its tests becomes a CTest test named <name>.<Suite>.<Test>.
-function(mmj_gtest name)
+#   The target is mmj_numerics_<name>; the program file is <name>.
+function(mmj_numerics_gtest name)
     cmake_parse_arguments(T "" "" "SOURCES;LIBS;LABELS" ${ARGN})
-    add_executable(${name} ${T_SOURCES})
-    target_link_libraries(${name} PRIVATE mmj::numerics GTest::gtest_main ${T_LIBS})
-    target_compile_options(${name} PRIVATE ${MMJ_WARNINGS})
+    set(target mmj_numerics_${name})
+    add_executable(${target} ${T_SOURCES})
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME ${name})
+    target_link_libraries(${target} PRIVATE mmj::numerics GTest::gtest_main ${T_LIBS})
+    target_compile_options(${target} PRIVATE ${MMJ_WARNINGS})
     if(MMJ_SAN_FLAGS)
-        target_compile_options(${name} PRIVATE ${MMJ_SAN_FLAGS})
+        target_compile_options(${target} PRIVATE ${MMJ_SAN_FLAGS})
         if(NOT MSVC)
-            target_link_options(${name} PRIVATE ${MMJ_SAN_FLAGS})
+            target_link_options(${target} PRIVATE ${MMJ_SAN_FLAGS})
         endif()
     endif()
     # PRE_TEST: the tests are listed when CTest runs, so a build never runs a test program.
-    gtest_discover_tests(${name}
+    gtest_discover_tests(${target}
         TEST_PREFIX "${name}."
         TEST_LIST ${name}_TESTS
         DISCOVERY_MODE PRE_TEST
@@ -159,15 +174,15 @@ endfunction()
 set(TS ${CMAKE_CURRENT_SOURCE_DIR}/tests/numerics)
 
 # Fast tests: the public API, edge cases, and exact agreement with the reference rounding.
-mmj_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cast_test.cpp LABELS unit)
-mmj_gtest(round_cast.boundaries_test SOURCES ${TS}/conversion/round_cast_boundaries_test.cpp LABELS unit)
-mmj_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_point_test.cpp LABELS unit)
-mmj_gtest(sampling.normal_pair_test SOURCES ${TS}/sampling/normal_pair_test.cpp LABELS unit)
-mmj_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
+mmj_numerics_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cast_test.cpp LABELS unit)
+mmj_numerics_gtest(round_cast.boundaries_test SOURCES ${TS}/conversion/round_cast_boundaries_test.cpp LABELS unit)
+mmj_numerics_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_point_test.cpp LABELS unit)
+mmj_numerics_gtest(sampling.normal_pair_test SOURCES ${TS}/sampling/normal_pair_test.cpp LABELS unit)
+mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.
-mmj_gtest(distribution.accuracy
+mmj_numerics_gtest(distribution.accuracy
     SOURCES
         ${TS}/distribution/cosine_hemisphere.cpp
         ${TS}/distribution/exponential.cpp
