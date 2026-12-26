@@ -650,11 +650,11 @@ Two cases need care when reading the table:
 
 ## Prior art, and what is new here
 
-**The modified polar mapping.** The standard Marsaglia–Bray method is statistically correct for
-independent random samples, but its radial transformation can significantly distort the local
-structure of a low-discrepancy or blue-noise input. `NormalPolarModified` and
-`NormalPair<PolarMapping::Modified>` use the complementary radial mapping, √(−2 ln ū) instead of
-√(−2 ln u), which preserves the local structure around the origin much more effectively. See
+**The modified polar mapping.** The standard Marsaglia–Bray method is correct for independent random
+samples, but its radial mapping can badly distort the local structure of low-discrepancy or blue-noise
+input. The modified method uses the complementary radial mapping, which preserves that structure much
+better around the origin, where the normal distribution is densest. It is `NormalPolarModified` and
+`NormalPair<PolarMapping::Modified>`, with radius √(−2 ln ū) instead of √(−2 ln u). See
 [the polar method](#normal-distribution-by-the-polar-method) for the comparison, and the notebook
 [Marsaglia Polar Method for Structured Random Sequences](https://observablehq.com/@workspace-zero/marsaglia-modified)
 for background and illustrations.

@@ -189,8 +189,9 @@ public:
 /// because it cancels the length of the disc point.
 ///
 /// Since ū is also uniform the output is still normal, but the origin stays at the origin and
-/// the rim maps to infinity. The classical mapping can significantly distort the local structure of a
-/// low-discrepancy or blue-noise input. This one preserves it much better around the origin.
+/// the rim maps to infinity. The classical mapping can badly distort the local structure of
+/// low-discrepancy or blue-noise input. This one preserves it much better around the origin, where the
+/// normal distribution is densest.
 /// See https://observablehq.com/@workspace-zero/marsaglia-modified for background.
 ///
 /// Every version is a fixed function of its one input and draws no extra random bits, so
