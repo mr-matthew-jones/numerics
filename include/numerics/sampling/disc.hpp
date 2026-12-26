@@ -18,16 +18,21 @@ namespace mmj::numerics::sampling {
 
 /// @brief A point inside the unit disc, held exactly in integers.
 ///
-/// The coordinates are x · 2⁻³¹ and y · 2⁻³¹, in [−1, 1). The squared radius is
-/// r2 · 2⁻⁶² = x² + y², computed exactly, and is less than 1.
+/// The coordinates are x · 2⁻³¹ and y · 2⁻³¹, and the squared radius is r2 · 2⁻⁶² = x² + y²,
+/// computed exactly. For a point from unit_disc_rejection(), r2 < 2⁶², so the point is strictly
+/// inside the disc and both coordinates are in (−1, 1). Candidates can have a coordinate of
+/// exactly −1 (x = −2³¹), but then r2 ≥ 2⁶², so they are rejected. The rim itself is excluded
+/// because it has probability zero and because u() needs r2 < 2⁶².
 struct disc_point
 {
     std::int32_t x;   ///< x coordinate, in units of 2⁻³¹.
     std::int32_t y;   ///< y coordinate, in units of 2⁻³¹.
-    std::uint64_t r2; ///< Squared radius x² + y², in units of 2⁻⁶²; always below 2⁶².
+    std::uint64_t r2; ///< Squared radius x² + y², in units of 2⁻⁶²; below 2⁶² for an accepted point.
 
     /// @brief The squared radius as a 0.32 fixed-point input u, rounded down.
     ///
+    /// @pre r2 < 2⁶². A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
+    ///      fit in 32 bits and wraps to 0.
     /// @return ⌊r² · 2³²⌋, the input that the polar-method kernels take.
     constexpr std::uint32_t u() const noexcept { return static_cast<std::uint32_t>(r2 >> 30); }
 };
@@ -39,9 +44,11 @@ struct disc_point
 /// @param next The generator. Each call is one candidate point.
 /// @return The first candidate inside the disc.
 ///
-/// Each 32-bit sample a is read as the fixed-point value a · 2⁻³² in [0, 1) and mapped to
-/// 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone, so neighbouring samples
-/// stay neighbours. The accept test x² + y² < 2⁶² is an exact 64-bit integer compare. A candidate
+/// Each 32-bit sample a is read as the fixed-point value a · 2⁻³² in [0, 1) and mapped to the
+/// candidate coordinate 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone, so neighbouring samples
+/// stay neighbours. The accept test x² + y² < 2⁶² is an exact 64-bit integer compare. It is
+/// strict, so candidates on the rim, including those with a coordinate of exactly −1, are
+/// rejected. A candidate
 /// is accepted with probability π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
 template <class Generator>
     requires std::invocable<Generator&>
