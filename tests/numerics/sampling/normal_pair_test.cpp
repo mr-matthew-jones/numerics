@@ -76,7 +76,7 @@ void expect_near_reference(UnitDisc::Point p, double tolerance)
     ASSERT_NEAR(g.y, p.y * k, tolerance * std::abs(p.y * k)) << p.x << ", " << p.y;
 }
 
-// 1 ulp for double; 4 ulp for float, whose measured maximum is 3.9.
+// 1 ulp for double; 4 ulp for float, whose measured maximum is 3.8.
 template <class Real>
 constexpr double tolerance = std::is_same_v<Real, float> ? 4 * 0x1p-23 : 1.2e-7;
 
