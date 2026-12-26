@@ -106,8 +106,30 @@ public:
     ///   the theorem.
     /// - Where w rounds to 1, the usual method returns x. Here t is kept below 1 instead, which gives
     ///   the same result to within rounding, without a branch.
+    ///
+    /// **Why not simply `log1p`?** `log1p(-u_bar)` is accurate near the rim, but as u → 0, ū rounds to
+    /// 1 and the small u is lost. That is the tail of the distribution, and at ū = 1 the result is
+    /// infinite. Covering both ends takes a split: `log(u)` for u < ½ and `log1p(-u_bar)` above. The
+    /// split is simpler to follow and slightly more accurate, but slower, so it is kept only as a
+    /// comment in the function body. Measured for this function alone:
+    ///
+    /// | | This version | Split | `log1p` only |
+    /// |---|---|---|---|
+    /// | Largest error, u < ½ | 2.2 ulp | 1.7 ulp | infinite |
+    /// | Largest error, u ≥ ½ | 2.3 ulp | 1.7 ulp | 1.8 ulp |
+    /// | Time, scalar | 3.1 ns | 6.0 ns | 6.9 ns |
+    /// | Time, vectorised (AVX2) | 0.7 ns | 1.2 ns | 0.8 ns |
+    ///
+    /// Errors are over 16 million points, spread evenly in the logarithm of the smaller of u and ū.
+    /// Times are per call on uniform random u, with GCC 13 and glibc 2.39 on a 2.3 GHz Xeon: scalar at
+    /// `-O2`, vectorised at `-O3 -mavx2 -mfma -ffast-math`. Errors were measured in the scalar build.
     static float scale(float u, float u_bar)
     {
+        // Alternative: split at the median. Slightly more accurate, but about half the speed (see above).
+        //
+        //   const float ln_u = u < 0.5f ? std::log(u) : std::log1p(-u_bar);
+        //   return std::sqrt(-2.0f * ln_u / u);
+
         const float t = std::min(u, 1.0f - 0x1p-24f);  // u, kept below 1
         const float correction = u_bar / (1.0f - t);   // 1 if t were exactly u
         const float ln_u = std::log(t) * correction;
@@ -212,6 +234,10 @@ public:
     /// near 1, so rounding ū to `float` does no harm. The classical `scale(u, u_bar)` has to multiply
     /// L(u) by ū / u. Here nothing is left over, so ū is enough. See there for the reference, to Goldberg
     /// and Kahan. ū is limited to the largest `float` below 1, which gives the limit, √2.
+    ///
+    /// A split, with ln ū from `log1p(-u)` for u < ½ and `log(u_bar)` above, would need u as well. It
+    /// has the same largest error, 1.6 ulp, and takes about twice the time (scalar 5.5 ns against
+    /// 2.7 ns), so there is no reason to prefer it here. The conditions are those given there.
     static float scale_from_complement(float u_bar)
     {
         u_bar = std::min(u_bar, 1.0f - 0x1p-24f);

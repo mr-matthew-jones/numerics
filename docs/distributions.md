@@ -536,6 +536,10 @@ fill<NormalPair<PolarMapping::Classical>>(next, normals);
     (Goldberg 1991, Theorem 4; see [further reading](#prior-art-and-what-is-new-here)).
     *Modified* needs only ū, by the same formula as in `double`. Neither uses `log1p` or a
     branch.
+  - *Why not `log1p`?* On its own, log1p(−ū) loses the small u in the classical tail. Splitting at
+    u = ½, with `log` on one side and `log1p` on the other, works and is slightly more accurate: at
+    most 1.7 ulp for the classical scale factor, against 2.3. But it takes about twice the time. The
+    comment on `NormalPolarClassical::scale` shows it, with the measurements.
   - Measured over 240 million random points, the error of each variate is about 0.5 ulp on average,
     and at most 3.8 ulp (classical) or 3.1 ulp (modified). The `double` version is correctly rounded
     or very close to it. This is with a `std::log(float)` accurate to 1 ulp. Some standard libraries,
