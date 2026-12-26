@@ -73,7 +73,7 @@ namespace mmj::numerics {
 //     immediately below +0.5, while values immediately above 0.5 become values
 //     immediately above -0.5.
 //
-//     Floating point precision is greatest at the lower abd upper boundarie
+//     Floating point precision is greatest at the lower and upper boundaries
 //     of the original domain, corresponding to the centre of the representation
 //     range.
 //
