@@ -71,7 +71,7 @@ with the same signature:
 | `CosineHemisphere` | `cosine_hemisphere.hpp` | `uint32_t` | cos θ = √ū, the z component of a cosine-weighted direction on the hemisphere |
 | `UniformHemisphere` | `uniform_hemisphere.hpp` | `uint32_t` | sin θ = √(1 − u²), the distance from the axis of a uniformly distributed direction with z = u |
 | `UniformHemisphereFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − u²) |
-| `UniformHemisphereReverseFloat` | `uniform_hemisphere.hpp` | `float` u | √(u(2 − u)) = √(1 − (1 − u)²), the same with z = 1 − u, so the caller supplies the complement |
+| `UniformHemisphereReverseFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − ū²) = √(u(2 − u)) with ū = 1 − u, the same with z = ū, so the caller supplies the complement |
 | `UniformSphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
 | `Exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
 | `NormalPolarClassical` | `normal.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
@@ -319,7 +319,7 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 
 | Version | Method | Behaviour |
 |---|---|---|
-| `standard` | √(1 − u²) in `float` | Precision lost near the rim of the hemisphere's base, u → 1. |
+| `standard` | √(1 − u²) in `float` | Precision lost near the pole, u → 1: absolute error up to 2⁻¹², and no result between 0 and 2⁻¹¹·⁵. |
 | `improved` | √(v(2 − v)) with v the bitwise complement `~x` | Resolution near u → 1, one input step from the reference. |
 | `accurate` | √((2<sup>64</sup> − 1 − x²) · 2<sup>−64</sup>), exact integer product | One rounding before the square root. Subtracting from 2<sup>64</sup> − 1 avoids overflow and changes the result by 2<sup>−64</sup>, which is negligible. |
 
