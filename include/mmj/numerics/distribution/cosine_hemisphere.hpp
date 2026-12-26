@@ -10,8 +10,9 @@
 
 /// @brief Transforms from one uniform sample to the value a sampler needs.
 ///
-/// Each class has static `standard`, sometimes `improved`, `accurate` and `reference` functions.
-/// Use `accurate`. See [the results page](results.html#distributions) for timings and accuracy.
+/// Call `transform`, which forwards to the recommended version of each class, currently `accurate`.
+/// The versions are also there by name, as static `standard`, sometimes `improved`, `accurate` and
+/// `reference` functions. See [the results page](results.html#distributions) for timings and accuracy.
 namespace mmj::numerics::distribution {
 
 /// @brief The cosine of the polar angle for a cosine-weighted direction on the hemisphere.
@@ -63,6 +64,18 @@ public:
         uint64_t xc = (1ull << 32) - x;
         auto uc = float(xc) * 0x1.0p-32f;
         return std::sqrt(uc);
+    }
+
+    /// @brief cos θ = √(1 − u), by the recommended version. Call this one by default.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return cos θ in (0, 1].
+    ///
+    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
+    /// results can change between releases. To keep one fixed method, call it by name.
+    static float transform(uint32_t x)
+    {
+        return accurate(x);
     }
 
     /// @brief The same formula in `double`, rounded once to `float`.

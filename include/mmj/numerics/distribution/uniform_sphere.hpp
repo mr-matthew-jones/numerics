@@ -74,6 +74,18 @@ public:
         return t;
     }
 
+    /// @brief sin θ = √(1 − z²), where z = 1 − 2u, by the recommended version. Call this one by default.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return sin θ in [0, 1].
+    ///
+    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
+    /// results can change between releases. To keep one fixed method, call it by name.
+    static float transform(uint32_t x)
+    {
+        return accurate(x);
+    }
+
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
     /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.

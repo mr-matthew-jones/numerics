@@ -61,10 +61,15 @@ with the same signature:
 
 | Function | What it is |
 |---|---|
+| `transform` | The one to call by default. It forwards to the recommended version, currently `accurate`. |
 | `standard` | The textbook formula, evaluated in `float`. This is the baseline. |
 | `improved` | A cheap rearrangement that fixes one end of the range (only some classes have it). |
-| `accurate` | The recommended version. It keeps precision across the whole range. |
+| `accurate` | Keeps precision across the whole range. Currently the recommended version. |
 | `reference` | The same formula evaluated in `double` and rounded to `float`. The tests compare every version with it. It is not meant for production use. |
+
+If a better version is added, `transform` may forward to that instead, so its results can change
+between releases. The other functions each name one fixed method. Call `accurate` by name if you need
+the method to stay the same.
 
 | Class | Header | Input | Returns |
 |---|---|---|---|
@@ -292,7 +297,7 @@ direction has z = √ū and distance from the axis r = √u.
 
 ```cpp
 // x0, x1: two uniform 32-bit samples, for example one 2D point of a stratified set
-float z   = CosineHemisphere::accurate(x0);                  // cos θ = √ū
+float z   = CosineHemisphere::transform(x0);                 // cos θ = √ū
 float r   = std::sqrt(fixed_point_cast<float>(x0));         // sin θ = √u
 float phi = two_pi * fixed_point_cast<float>(x1);
 float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
@@ -312,7 +317,7 @@ the sample itself for z.
 
 ```cpp
 float z   = fixed_point_cast<float>(x0);
-float r   = UniformHemisphere::accurate(x0);                // √(1 − u²)
+float r   = UniformHemisphere::transform(x0);               // √(1 − u²)
 float phi = two_pi * fixed_point_cast<float>(x1);
 float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 ```
@@ -335,7 +340,7 @@ textbook formula does worst. The class returns sin θ.
 
 ```cpp
 float z   = -fixed_point_cast<float, FixedRange::Full>(x0);  // 1 − 2u, exact around the equator
-float r   = UniformSphere::accurate(x0);                     // √(1 − z²)
+float r   = UniformSphere::transform(x0);                    // √(1 − z²)
 float phi = two_pi * fixed_point_cast<float>(x1);
 float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 ```
@@ -353,7 +358,7 @@ distribution, −ln ū. Divide by the rate λ for other rates. Exponential sampl
 example, for free-flight distances in participating media.
 
 ```cpp
-float distance = Exponential::accurate(x) / sigma_t;
+float distance = Exponential::transform(x) / sigma_t;
 ```
 
 | Version | Method | Behaviour |
@@ -380,7 +385,7 @@ first:
 // (px, py): a point inside the unit disc, for example from a concentric square-to-disc map
 double   s = double(px) * px + double(py) * py;                       // r² = u, one rounding
 uint32_t x = uint32_t(std::min(s * 0x1p32, 0x1p32 - 1));            // u as 0.32 fixed point
-float    k = NormalPolarModified::accurate(std::max(x, 1u));        // r′ / r
+float    k = NormalPolarModified::transform(std::max(x, 1u));       // r′ / r
 float   g0 = px * k;                                                // two independent
 float   g1 = py * k;                                                // standard normal variates
 ```
@@ -413,7 +418,7 @@ no conversion is needed:
 float u   = fixed_point_cast<float>(x0);
 float r   = std::sqrt(u);
 float phi = two_pi * fixed_point_cast<float>(x1);
-float k   = NormalPolarModified::accurate(x0);
+float k   = NormalPolarModified::transform(x0);
 float g0  = r * std::cos(phi) * k;   // two independent standard normal variates
 float g1  = r * std::sin(phi) * k;
 ```

@@ -50,6 +50,18 @@ public:
             return -std::log(-s);
     }
 
+    /// @brief The exponential variate −ln(1 − u), by the recommended version. Call this one by default.
+    ///
+    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @return A value in [0, about 22.18].
+    ///
+    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
+    /// results can change between releases. To keep one fixed method, call it by name.
+    static float transform(uint32_t x)
+    {
+        return accurate(x);
+    }
+
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
     /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.

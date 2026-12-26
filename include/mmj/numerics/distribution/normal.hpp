@@ -170,6 +170,21 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log1p(-u_bar) / u));
     }
 
+    /// @brief The scale factor √(−2 ln u / u), by the recommended version. Call this one by default.
+    ///
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
+    /// @return The scale factor; it grows without limit as u → 0.
+    ///
+    /// The result is a scale factor, not a normal variate. Multiply both coordinates of the disc point by
+    /// it to get two independent standard normal variates.
+    ///
+    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
+    /// results can change between releases. To keep one fixed method, call it by name.
+    static float transform(uint32_t x)
+    {
+        return accurate(x);
+    }
+
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
     /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
@@ -278,6 +293,21 @@ public:
         const float u_bar = -split;
         const float u = static_cast<float>(1.0 - u_bar);
         return static_cast<float>(std::sqrt(-2.0 * std::log(u_bar) / u));
+    }
+
+    /// @brief The scale factor √(−2 ln ū / u), by the recommended version. Call this one by default.
+    ///
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
+    /// @return The scale factor, at least √2. x = 0 gives NaN, so pass at least 1.
+    ///
+    /// The result is a scale factor, not a normal variate. Multiply both coordinates of the disc point by
+    /// it to get two independent standard normal variates.
+    ///
+    /// Forwards to `accurate`. If a better version is added, this function may forward to that instead, so
+    /// results can change between releases. To keep one fixed method, call it by name.
+    static float transform(uint32_t x)
+    {
+        return accurate(x);
     }
 
     /// @brief The same formula in `double`, rounded once to `float`.

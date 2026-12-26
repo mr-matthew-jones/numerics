@@ -4,9 +4,11 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <bit>
 #include <cmath>
 #include <numbers>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -403,6 +405,31 @@ TYPED_TEST(AccuracySelection, EveryVersionIsCloseToReference)
     if (HasAccuracy<TypeParam, Accuracy::Improved>)
         expected.insert(expected.begin() + 1, "improved");
     EXPECT_EQ(versions, expected);
+}
+
+// transform() is the default entry point, and forwards to the recommended version, currently accurate().
+// Compared as bits, because some classes return NaN or infinity at an input of 0.
+TYPED_TEST(AccuracySelection, TransformForwardsToAccurate)
+{
+    using Input = InputType<TypeParam>;
+    static_assert(std::is_same_v<decltype(&TypeParam::transform), float (*)(Input)>);
+
+    std::vector<Input> inputs;
+    if constexpr (std::is_same_v<Input, float>)
+        inputs = {0.0f, std::numeric_limits<float>::min(), 0x1p-24f, 1.0f - 0x1p-24f, 1.0f};
+    else
+        inputs = {0u, 1u, 0x7fff'ffffu, 0x8000'0000u, 0xffff'ff00u, 0xffff'ffffu};
+    for (std::uint32_t i = 1; i < 1024; ++i)
+    {
+        if constexpr (std::is_same_v<Input, float>)
+            inputs.push_back(float(i) / 1024.0f);
+        else
+            inputs.push_back(i * 0x9e37'79b9u);
+    }
+
+    for (const Input x : inputs)
+        ASSERT_EQ(std::bit_cast<std::uint32_t>(TypeParam::transform(x)), std::bit_cast<std::uint32_t>(TypeParam::accurate(x)))
+            << "at " << x;
 }
 
 TEST(AccuracySelection, CallsTheNamedFunction)
