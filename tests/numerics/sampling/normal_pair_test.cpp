@@ -71,7 +71,7 @@ TEST(UnitDiscRejection, RejectsCoordinateOfMinusOne)
     EXPECT_EQ(p.u(), 0u);
 }
 
-TEST(UnitDiscRejection, LargestAcceptedRadius)
+TEST(UnitDiscRejection, LargestAcceptedRadiusOnAxis)
 {
     // The largest r² accepted on an axis is (2³¹ − 1)², from a sample of 1 (coordinate −1 + 2⁻³¹).
     replay gen{{{1u, 0x8000'0000u}}};

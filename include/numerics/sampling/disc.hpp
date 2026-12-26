@@ -17,13 +17,17 @@
 /// @brief Sampling built on the distribution classes: values from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
 
-/// @brief A point inside the unit disc, held exactly in integers.
+/// @brief A point of the open unit disc, x² + y² < 1, held exactly in integers.
 ///
 /// The coordinates are x · 2⁻³¹ and y · 2⁻³¹, and the squared radius is r2 · 2⁻⁶² = x² + y²,
 /// computed exactly. For a point from unit_disc_rejection(), r2 < 2⁶², so the point is strictly
 /// inside the disc and both coordinates are in (−1, 1). Candidates can have a coordinate of
 /// exactly −1 (x = −2³¹), but then r2 ≥ 2⁶², so they are rejected. The rim itself is excluded
 /// because it has probability zero and because u() needs r2 < 2⁶².
+///
+/// The largest accepted r2 is 2⁶² − 3, a squared radius of 1 − 3 · 2⁻⁶², for example at
+/// x = 337817755, y = 2120746374. Neither 2⁶² − 1 nor 2⁶² − 2 is a sum of two squares. So u() is
+/// at most 2³² − 1.
 struct disc_point
 {
     std::int32_t x;   ///< x coordinate, in units of 2⁻³¹.
