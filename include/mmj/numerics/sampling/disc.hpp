@@ -14,7 +14,7 @@
 #include <concepts>
 #include <cstdint>
 
-/// @brief Sampling built on the distribution classes: values from a generator of 32-bit pairs.
+/// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
 
 /// @brief A uniformly distributed point of the unit disc.
@@ -45,7 +45,8 @@ public:
         ///
         /// @pre valid(). A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
         ///      fit in 32 bits and wraps to 0. Debug builds assert this.
-        /// @return ⌊r² · 2³²⌋, the input that the scalar polar-method kernels take.
+        /// @return ⌊r² · 2³²⌋, the input that the scalar classes in `mmj/numerics/distribution/` take.
+        ///         The samplers here use the full r2 instead.
         constexpr std::uint32_t u() const noexcept
         {
             assert(valid());

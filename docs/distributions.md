@@ -453,7 +453,7 @@ For normal pairs straight from a generator of 32-bit pairs, see
 
 ## Sampling from a generator of pairs
 
-The headers in `include/mmj/numerics/sampling/` are a layer above the distribution classes. They
+The headers in `include/mmj/numerics/sampling/` turn random points into finished samples. They
 take a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise
 sequence, and return a finished sample: a pair of normal variates or a direction. The distribution classes
 stay as they are, and production code can keep calling them directly.
@@ -472,7 +472,7 @@ Every sampler has the same two static functions: `sample(next)` draws from a gen
 
 | Sampler | Header | Returns | Formula, with s = r² | Uses |
 |---|---|---|---|---|
-| `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | `NormalPolarModified::accurate` |
+| `NormalPair<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln(1 − s) / s) | The formula in `double`, with 1 − s formed exactly in integers |
 | `NormalPair<PolarMapping::Classic>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln s / s), Marsaglia and Bray (1964) | The formula as published, in `double` |
 | `CosineHemisphereDirection` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √(1 − s)), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereDirection` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − s), y√(2 − s), 1 − s) | Exact integers for 2 − s and 1 − s |
@@ -511,14 +511,16 @@ void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next)
 fill<NormalPair<PolarMapping::Classic>>(next, normals);
 ```
 
-- **The classic normal pair is the textbook method.** It evaluates the formula in `double` on the
-  point's own s, so the results are correctly rounded or very close to it, and the radius can reach
-  √(−2 ln 2⁻⁶²) ≈ 9.27. Only the exact centre is rejected, because it maps to infinity. Within
-  about 2⁻³⁰ of the rim, s is rounded to 53 bits. The result there is near 0 and its absolute error
-  is below 2 × 10⁻⁸.
-- **The modified normal pair reuses the scalar kernel.** It evaluates the kernel at u = ⌊s · 2³²⌋,
-  so the radius has the resolution of the 32-bit kernel, up to ≈ 6.66, and the direction is exact.
-  u = 0 uses the smallest input, √2 to `float` precision, so the centre maps to the origin.
+- **Normal pairs use the full squared radius.** Both mappings evaluate their formula in `double` on
+  the point's own s, rather than on the 32-bit input of the scalar classes, so the results are
+  correctly rounded or very close to it.
+  - *Classic* is the textbook method. The radius can reach √(−2 ln 2⁻⁶²) ≈ 9.27. Only the exact
+    centre is skipped, because it maps to infinity. Within about 2⁻³⁰ of the rim, s is rounded to
+    53 bits. The result there is near 0 and its absolute error is below 2 × 10⁻⁸.
+  - *Modified* evaluates √(−2 ln c / (1 − c)), where c is 1 − s, formed exactly from the integer r²
+    and then rounded to `double`. Using the same rounded c twice keeps the ratio accurate near the
+    centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15, and the
+    centre maps to the origin.
 - **Directions use the full squared radius.** The scalar classes take a 32-bit input, which would
   round s to a multiple of 2⁻³². The direction mappings need only square roots of 1 − s and 2 − s,
   so they form those exactly from the 62-bit integer r² and round once. This is the integer

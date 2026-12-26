@@ -5,16 +5,17 @@
 /// @brief Pairs of normal variates from a generator of 32-bit pairs, by the polar method.
 ///
 /// Takes a point of the unit disc from `disc.hpp` and scales it. The classic mapping is Marsaglia's
-/// method as published, in `double`. The modified mapping uses the kernel from
-/// `mmj/numerics/distribution/normal.hpp`.
+/// method as published, and the modified mapping is the same with r² and 1 − r² exchanged in the
+/// logarithm. Both use the point's own r², in `double`. The scalar classes in
+/// `mmj/numerics/distribution/normal.hpp` take a 32-bit input instead.
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <concepts>
 #include <cstdint>
 
-#include "../distribution/normal.hpp"
 #include "disc.hpp"
 
 namespace mmj::numerics::sampling {
@@ -35,7 +36,6 @@ enum class PolarMapping
     Classic,
     /// The reversed mapping: the centre maps to the mode and the rim to infinity, so a structured
     /// input keeps its structure near the mode. The recommended one.
-    /// Uses `distribution::NormalPolarModified`.
     Modified,
 };
 
@@ -67,14 +67,16 @@ public:
     ///   rim. There, rounding s to `double` matters, but the result is near 0 and its absolute error
     ///   is below 2 × 10⁻⁸.
     ///
-    /// **Modified**, k = √(−2 ln(1 − s) / s). It takes k from the scalar kernel
-    /// `distribution::NormalPolarModified::accurate`, whose input u is s rounded down to 32 bits.
+    /// **Modified**, k = √(−2 ln(1 − s) / s), which leaves a radius of √(−2 ln(1 − s)).
     ///
-    /// - The radius has the resolution of that 32-bit input, up to about 6.66. The direction is
-    ///   exact.
-    /// - Near the centre u can be 0, where the kernel would compute 0/0. The limit of k there is √2,
-    ///   and the kernel gives √2 to `float` precision at u = 1, so 1 is used instead. The centre
-    ///   itself maps to the origin.
+    /// - It is computed as √(−2 ln c / (1 − c)), where c is 1 − s, formed exactly in integers and
+    ///   then rounded to `double`. Near the centre that rounding loses most of s, but ln c and 1 − c
+    ///   use the same rounded c, and their ratio hardly changes with c there. So the ratio stays
+    ///   accurate, where ln c / s would not.
+    /// - At the centre c would be 1 and k would be 0/0. c is limited to the largest `double` below 1,
+    ///   where k is its limit, √2. So the centre maps to the origin.
+    /// - The largest radius is about 9.15, at the largest accepted s, 1 − 3 · 2⁻⁶².
+    /// - The results are correctly rounded or very close to it over the whole disc.
     static NormalVariates from_disc(UnitDisc::Point p)
     {
         if constexpr (Mapping == PolarMapping::Classic)
@@ -86,9 +88,11 @@ public:
         }
         else
         {
-            const std::uint32_t u = p.u() == 0 ? 1u : p.u();
-            const float k = distribution::NormalPolarModified::accurate(u) * 0x1p-31f;
-            return {static_cast<float>(p.x) * k, static_cast<float>(p.y) * k};
+            assert(p.valid());
+            const double c = std::min(static_cast<double>((std::uint64_t{1} << 62) - p.r2) * 0x1p-62,
+                                      1.0 - 0x1p-53);
+            const double k = std::sqrt(-2.0 * std::log(c) / (1.0 - c)) * 0x1p-31;
+            return {static_cast<float>(p.x * k), static_cast<float>(p.y * k)};
         }
     }
 
@@ -101,7 +105,7 @@ public:
     /// The output is a fixed function of the accepted pair. Rejection skips candidates but draws no
     /// extra random bits, so a structured generator keeps its structure among the accepted points.
     ///
-    /// The classic mapping also rejects the exact centre, which it maps to infinity.
+    /// The classic mapping skips the exact centre, which it would map to infinity.
     template <class Generator>
         requires std::invocable<Generator&>
     static NormalVariates sample(Generator&& next)
@@ -109,8 +113,9 @@ public:
         for (;;)
         {
             const UnitDisc::Point p = UnitDisc::sample(next);
-            if (Mapping == PolarMapping::Modified || p.r2 != 0)
-                return from_disc(p);
+            if (Mapping == PolarMapping::Classic && p.r2 == 0)
+                continue;
+            return from_disc(p);
         }
     }
 };

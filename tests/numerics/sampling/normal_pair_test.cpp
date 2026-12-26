@@ -50,8 +50,41 @@ struct SplitMix
     }
 };
 
-double modified_kernel(double s) { return s == 0 ? std::sqrt(2.0) : std::sqrt(-2.0 * std::log1p(-s) / s); }
 double classic_kernel(double s) { return std::sqrt(-2.0 * std::log(s) / s); }
+
+// The scale factor in double, with the logarithm in whichever form is accurate at p.
+template <PolarMapping Mapping>
+double reference_scale(UnitDisc::Point p)
+{
+    const double s = double(p.r2) * 0x1p-62, c = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
+    double l;
+    if (Mapping == PolarMapping::Classic)
+        l = s > 0.5 ? std::log1p(-c) : std::log(s);
+    else
+        l = s > 0.5 ? std::log(c) : std::log1p(-s);
+    return std::sqrt(-2.0 * l / s) * 0x1p-31;
+}
+
+// Whole disc, then ever closer to the centre.
+template <PolarMapping Mapping>
+void check_against_reference()
+{
+    SplitMix sm{3};
+    for (int shift = 0; shift <= 28; shift += 7)
+        for (int i = 0; i < 200'000; ++i)
+        {
+            const UnitDisc::Point q = UnitDisc::sample(sm);
+            const std::int64_t x = q.x >> shift, y = q.y >> shift;
+            const UnitDisc::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
+            if (p.r2 == 0)
+                continue;
+            const double k = reference_scale<Mapping>(p);
+            const NormalVariates g = NormalPair<Mapping>::from_disc(p);
+            // Within 1 ulp, relative to each component's own size.
+            ASSERT_NEAR(g.x, p.x * k, 1.2e-7 * std::abs(p.x * k)) << p.x << ", " << p.y;
+            ASSERT_NEAR(g.y, p.y * k, 1.2e-7 * std::abs(p.y * k)) << p.x << ", " << p.y;
+        }
+}
 
 } // namespace
 
@@ -131,23 +164,27 @@ TEST(NormalPairModified, CentreMapsToOrigin)
     EXPECT_FLOAT_EQ(h.y, float(-4 * 0x1p-31 * std::sqrt(2.0)));
 }
 
-TEST(NormalPairModified, MatchesDoubleReference)
+TEST(NormalPairModified, KeepsTheCentre)
 {
-    SplitMix sm{2};
-    for (int i = 0; i < 1'000'000; ++i)
-    {
-        const UnitDisc::Point p = UnitDisc::sample(sm);
-        const double s = double(p.r2) * 0x1p-62;
-        const double sq = double(p.u()) * 0x1p-32;
-        const NormalVariates g = NormalPair<PolarMapping::Modified>::from_disc(p);
-        // The kernel is evaluated at the rounded-down u, so compare with that; the direction is exact.
-        const double k = modified_kernel(p.u() == 0 ? 0x1p-32 : sq);
-        const double rx = p.x * 0x1p-31 * k, ry = p.y * 0x1p-31 * k;
-        const double tol = 4e-7 * std::hypot(rx, ry) + 1e-30;
-        ASSERT_NEAR(g.x, rx, tol) << "s=" << s;
-        ASSERT_NEAR(g.y, ry, tol) << "s=" << s;
-    }
+    // Unlike the classic mapping, sample() does not skip the exact centre.
+    Replay gen{{{0x8000'0000u, 0x8000'0000u}}};
+    const NormalVariates g = NormalPair<PolarMapping::Modified>::sample(gen);
+    EXPECT_EQ(gen.next, 1u);
+    EXPECT_EQ(g.x, 0.0f);
+    EXPECT_EQ(g.y, 0.0f);
 }
+
+TEST(NormalPairModified, NearRim)
+{
+    // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶² is formed exactly. LargestPossibleRadius in
+    // directions_test.cpp covers the outermost points.
+    const UnitDisc::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
+    const NormalVariates g = NormalPair<PolarMapping::Modified>::from_disc(p);
+    EXPECT_FLOAT_EQ(g.x, float(std::sqrt(-2.0 * std::log(0x1p-30 - 0x1p-62))));
+    EXPECT_EQ(g.y, 0.0f);
+}
+
+TEST(NormalPairModified, MatchesReference) { check_against_reference<PolarMapping::Modified>(); }
 
 TEST(NormalPairClassic, NearCentre)
 {
@@ -185,27 +222,7 @@ TEST(NormalPairClassic, GeneratorFormSkipsCentre)
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairClassic, MatchesReference)
-{
-    // Whole disc, then ever closer to the centre. The reference takes the logarithm as log1p of the
-    // exact complement in the outer half, so it does not lose precision near the rim.
-    SplitMix sm{3};
-    for (int shift = 0; shift <= 28; shift += 7)
-        for (int i = 0; i < 200'000; ++i)
-        {
-            const UnitDisc::Point q = UnitDisc::sample(sm);
-            const std::int64_t x = q.x >> shift, y = q.y >> shift;
-            const UnitDisc::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
-            if (p.r2 == 0)
-                continue;
-            const double s = double(p.r2) * 0x1p-62, om = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
-            const double k = std::sqrt(-2.0 * (s > 0.5 ? std::log1p(-om) : std::log(s)) / s) * 0x1p-31;
-            const NormalVariates g = NormalPair<PolarMapping::Classic>::from_disc(p);
-            // Within 1 ulp, relative to each component's own size.
-            ASSERT_NEAR(g.x, p.x * k, 1.2e-7 * std::abs(p.x * k)) << p.x << ", " << p.y;
-            ASSERT_NEAR(g.y, p.y * k, 1.2e-7 * std::abs(p.y * k)) << p.x << ", " << p.y;
-        }
-}
+TEST(NormalPairClassic, MatchesReference) { check_against_reference<PolarMapping::Classic>(); }
 
 template <PolarMapping Mapping>
 void check_moments()
