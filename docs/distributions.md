@@ -423,8 +423,8 @@ rim goes to the origin, so the outermost part of the disc becomes the most proba
 the mode.
 
 `NormalPolarModified` is the forward mapping. The origin stays at the origin, the rim goes to
-infinity, and the mapping grows steadily outward. Low-discrepancy or blue-noise structure in the disc carries over to most of the distribution, and especially to
-the region near the mode.
+infinity, and the mapping grows steadily outward. This preserves the local structure of a
+low-discrepancy or blue-noise input around the origin much better than the classical mapping does.
 
 One way to see the difference is the local anisotropy of the radial map, α = (r / r′)(dr′/dr),
 the ratio of radial to tangential stretching at disc radius r. An isotropic map has α = 1, which
@@ -650,12 +650,16 @@ Two cases need care when reading the table:
 
 ## Prior art, and what is new here
 
-**The modified polar mapping.** `NormalPolarModified` and `NormalPair<PolarMapping::Modified>` reverse
-the radial map of the Marsaglia–Bray polar method. The radius is √(−2 ln ū) instead of √(−2 ln u), so
-the centre of the disc maps to the origin and the rim to infinity. Low-discrepancy or blue-noise
-structure near the centre of the disc is therefore kept near the mode, where most samples are. See
-[the polar method](#normal-distribution-by-the-polar-method) and the
-[background notebook](https://observablehq.com/@workspace-zero/marsaglia-modified). We do not know of
+**The modified polar mapping.** The standard Marsaglia–Bray method is statistically correct for
+independent random samples, but its radial transformation can significantly distort the local
+structure of a low-discrepancy or blue-noise input. `NormalPolarModified` and
+`NormalPair<PolarMapping::Modified>` use the complementary radial mapping, √(−2 ln ū) instead of
+√(−2 ln u), which preserves the local structure around the origin much more effectively. See
+[the polar method](#normal-distribution-by-the-polar-method) for the comparison, and the notebook
+[Marsaglia Polar Method for Structured Random Sequences](https://observablehq.com/@workspace-zero/marsaglia-modified)
+for background and illustrations.
+
+We do not know of
 a prior reference for this mapping, though one may exist. Replacing u by 1 − u inside the logarithm
 is a common step in Box–Muller code, and is not new in itself. What we have not found elsewhere is its
 use in the polar method, where the direction comes from the same disc point, to keep the structure of
