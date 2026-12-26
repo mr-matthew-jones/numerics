@@ -490,7 +490,7 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-using Normal = NormalPair<PolarMapping::Modified>;
+using Normal = NormalPair<PolarMapping::Modified>;   // or NormalPair<PolarMapping::Modified, float>
 
 NormalVariates g = Normal::sample(next);                       // g.x, g.y
 UnitVector     c = CosineHemisphereDirection::sample(next);    // c.x, c.y, c.z
@@ -512,7 +512,7 @@ fill<NormalPair<PolarMapping::Classical>>(next, normals);
 ```
 
 - **Normal pairs use the full squared radius.** The formulas are in the distribution layer, as
-  `NormalPolarClassical::scale` and `NormalPolarModified::scale`. They work in `double` on the point's own s,
+  `NormalPolarClassical::scale` and `NormalPolarModified::scale`. By default they work in `double` on the point's own s,
   rather than on the 32-bit input of `accurate`, so the results are correctly rounded or very close
   to it. The sampling layer does the rejection and handles the centre.
   - *Classical* is the textbook method. The radius can reach √(−2 ln 2⁻⁶²) ≈ 9.27. Only the exact
@@ -522,6 +522,18 @@ fill<NormalPair<PolarMapping::Classical>>(next, normals);
     and then rounded to `double`. Using the same rounded c twice keeps the ratio accurate near the
     centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15, and the
     centre maps to the origin.
+- **Normal pairs without `double`.** `NormalPair<Mapping, float>` uses only integers and `float`, for
+  code that runs in `float` throughout. The result type, the range and the treatment of the centre
+  are the same.
+  - s and c = 1 − s are each formed exactly in integers and rounded once to `float`, so both tails
+    keep their precision.
+  - *Classical* uses both: √(−2 ln t · c / ((1 − t) s)), where t is s in `float`, limited to just
+    below 1. *Modified* needs only c, by the same formula as in `double`. Neither uses `log1p` or a
+    branch.
+  - Measured over 240 million random points, the error of each variate is about 0.5 ulp on average,
+    and at most 3.9 ulp (classical) or 3.1 ulp (modified). The `double` version is correctly rounded
+    or very close to it. This is with a `std::log(float)` accurate to 1 ulp. Some standard libraries,
+    glibc among them, use `double` inside that function.
 - **Directions use the full squared radius.** The scalar classes take a 32-bit input, which would
   round s to a multiple of 2⁻³². The direction mappings need only square roots of 1 − s and 2 − s,
   so they form those exactly from the 62-bit integer r² and round once. This is the integer

@@ -99,6 +99,14 @@ public:
 
 namespace detail {
 
+/// v · 2⁻⁶² for an exact integer v ≤ 2⁶², rounded once to `float`. The conversion is from the signed
+/// type, which v fits and which is a single instruction on x86-64, unlike the unsigned one.
+inline float fixed62_to_float(std::uint64_t v) noexcept
+{
+    assert(v <= (std::uint64_t{1} << 62));
+    return static_cast<float>(static_cast<std::int64_t>(v)) * 0x1p-62f;
+}
+
 /// √(v · 2⁻⁶²) for an exact integer v: one rounding to `float`, then a correctly rounded square root.
 inline float sqrt_fixed62(std::uint64_t v) noexcept
 {

@@ -4,8 +4,9 @@
 /// @file
 /// @brief Scale factors for the Marsaglia polar method for normal variates.
 ///
-/// Each class has the usual versions for a 32-bit input, and `scale`, the formula itself in `double`,
-/// for code that has the squared radius to higher precision. `sampling::NormalPair` uses `scale`.
+/// Each class has the usual versions for a 32-bit input, and `scale`, the formula itself, for code
+/// that has the squared radius to higher precision. `scale` has a `double` overload and a `float`
+/// one that uses no `double`. `sampling::NormalPair` uses `scale`.
 #pragma once
 
 #include <algorithm>
@@ -38,6 +39,26 @@ public:
     /// Accurate to a few `double` ulp for the s it is given. Near the rim, ln s is close to 0, so
     /// any rounding already in s is magnified by about 1 / (1 − s).
     static double scale(double s) { return std::sqrt(-2.0 * std::log(s) / s); }
+
+    /// @brief √(−2 ln s / s) entirely in `float`, from both tails: s and its complement c = 1 − s.
+    ///
+    /// @param s The squared radius of the disc point, in (0, 1], rounded once from its exact value.
+    /// @param c One minus the squared radius, in (0, 1], also rounded once from its exact value. Do
+    ///        not compute it as `1.0f - s`, which has already lost the digits that matter near the rim.
+    /// @return The scale factor. It grows without limit as s → 0 and is infinite at 0.
+    ///
+    /// Near the rim, a `float` s has lost most of 1 − s, and with it ln s. So this evaluates
+    /// ln s as c · (ln t / (1 − t)), where t is s rounded to `float`. The ratio in brackets hardly
+    /// changes with t near 1, so the rounding of t does no harm there, and c supplies the small
+    /// factor to full precision. Far from the rim, 1 − t and c agree and cancel. One `log` covers
+    /// both tails, with no `log1p` or branch.
+    ///
+    /// t is limited to the largest `float` below 1, because the ratio would be 0/0 at 1.
+    static float scale(float s, float c)
+    {
+        const float t = std::min(s, 1.0f - 0x1p-24f);
+        return std::sqrt(-2.0f * std::log(t) * c / ((1.0f - t) * s));
+    }
 
     /// @brief √(−2 ln u / u), with u rounded to `float` and the logarithm in `double`.
     ///
@@ -110,6 +131,21 @@ public:
     {
         c = std::min(c, 1.0 - 0x1p-53);
         return std::sqrt(-2.0 * std::log(c) / (1.0 - c));
+    }
+
+    /// @brief The same formula entirely in `float`, √(−2 ln c / (1 − c)).
+    ///
+    /// @param c One minus the squared radius of the disc point, in (0, 1], rounded once from its exact
+    ///        value.
+    /// @return The scale factor, at least √2.
+    ///
+    /// The `double` overload's reasoning holds in `float` too: ln c and 1 − c use the same rounded c,
+    /// so the squared radius itself is not needed, even near the centre. c is limited to the largest
+    /// `float` below 1, which gives the limit, √2.
+    static float scale(float c)
+    {
+        c = std::min(c, 1.0f - 0x1p-24f);
+        return std::sqrt(-2.0f * std::log(c) / (1.0f - c));
     }
 
     /// @brief √(−2 ln(1 − u) / u), with u and 1 − u in `float` and the logarithm in `double`.

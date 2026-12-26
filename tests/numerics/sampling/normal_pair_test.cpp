@@ -66,7 +66,21 @@ double reference_scale(UnitDisc::Point p)
 }
 
 // Whole disc, then ever closer to the centre.
-template <PolarMapping Mapping>
+// Within `tolerance`, relative to each component's own size.
+template <PolarMapping Mapping, class Real>
+void expect_near_reference(UnitDisc::Point p, double tolerance)
+{
+    const double k = reference_scale<Mapping>(p);
+    const NormalVariates g = NormalPair<Mapping, Real>::from_disc(p);
+    ASSERT_NEAR(g.x, p.x * k, tolerance * std::abs(p.x * k)) << p.x << ", " << p.y;
+    ASSERT_NEAR(g.y, p.y * k, tolerance * std::abs(p.y * k)) << p.x << ", " << p.y;
+}
+
+// 1 ulp for double; 4 ulp for float, whose measured maximum is 3.9.
+template <class Real>
+constexpr double tolerance = std::is_same_v<Real, float> ? 4 * 0x1p-23 : 1.2e-7;
+
+template <PolarMapping Mapping, class Real = double>
 void check_against_reference()
 {
     SplitMix sm{3};
@@ -78,11 +92,26 @@ void check_against_reference()
             const UnitDisc::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
             if (p.r2 == 0)
                 continue;
-            const double k = reference_scale<Mapping>(p);
-            const NormalVariates g = NormalPair<Mapping>::from_disc(p);
-            // Within 1 ulp, relative to each component's own size.
-            ASSERT_NEAR(g.x, p.x * k, 1.2e-7 * std::abs(p.x * k)) << p.x << ", " << p.y;
-            ASSERT_NEAR(g.y, p.y * k, 1.2e-7 * std::abs(p.y * k)) << p.x << ", " << p.y;
+            ASSERT_NO_FATAL_FAILURE((expect_near_reference<Mapping, Real>(p, tolerance<Real>)));
+        }
+}
+
+// Ever closer to the rim, down to 1 − r² ≈ 2⁻³⁰, in every direction.
+template <PolarMapping Mapping>
+void check_float_near_rim()
+{
+    SplitMix sm{6};
+    for (int e = 1; e <= 30; ++e)
+        for (int i = 0; i < 20'000; ++i)
+        {
+            const auto [a, b] = sm();
+            const double angle = a * 0x1p-32 * 2 * std::numbers::pi;
+            const double r = std::sqrt(1.0 - std::ldexp(1.0 + b * 0x1p-32, -e)) * 0x1p31;
+            const auto x = std::int64_t(r * std::cos(angle)), y = std::int64_t(r * std::sin(angle));
+            const UnitDisc::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
+            if (p.r2 == 0 || !p.valid())
+                continue;
+            ASSERT_NO_FATAL_FAILURE((expect_near_reference<Mapping, float>(p, tolerance<float>)));
         }
 }
 
@@ -224,7 +253,7 @@ TEST(NormalPairClassical, GeneratorFormSkipsCentre)
 
 TEST(NormalPairClassical, MatchesReference) { check_against_reference<PolarMapping::Classical>(); }
 
-template <PolarMapping Mapping>
+template <PolarMapping Mapping, class Real = double>
 void check_moments()
 {
     SplitMix sm{4};
@@ -232,7 +261,7 @@ void check_moments()
     double m1 = 0, m2 = 0, m4 = 0, xy = 0;
     for (int i = 0; i < n; ++i)
     {
-        const NormalVariates g = NormalPair<Mapping>::sample(sm);
+        const NormalVariates g = NormalPair<Mapping, Real>::sample(sm);
         ASSERT_TRUE(std::isfinite(g.x) && std::isfinite(g.y));
         for (double v : {double(g.x), double(g.y)})
         {
@@ -251,6 +280,53 @@ void check_moments()
 
 TEST(NormalPairClassical, Moments) { check_moments<PolarMapping::Classical>(); }
 TEST(NormalPairModified, Moments) { check_moments<PolarMapping::Modified>(); }
+
+// ---- NormalPair in float ----
+
+TEST(NormalPairFloat, ModifiedMatchesReference) { check_against_reference<PolarMapping::Modified, float>(); }
+TEST(NormalPairFloat, ClassicalMatchesReference) { check_against_reference<PolarMapping::Classical, float>(); }
+TEST(NormalPairFloat, ModifiedNearRim) { check_float_near_rim<PolarMapping::Modified>(); }
+TEST(NormalPairFloat, ClassicalNearRim) { check_float_near_rim<PolarMapping::Classical>(); }
+TEST(NormalPairFloat, ModifiedMoments) { check_moments<PolarMapping::Modified, float>(); }
+TEST(NormalPairFloat, ClassicalMoments) { check_moments<PolarMapping::Classical, float>(); }
+
+TEST(NormalPairFloat, OutermostPoint)
+{
+    // The largest accepted r², 2⁶² − 3: s rounds to 1 in float, but the complement is exact.
+    const UnitDisc::Point p{337'817'755, 2'120'746'374, (std::uint64_t{1} << 62) - 3};
+    expect_near_reference<PolarMapping::Modified, float>(p, tolerance<float>);
+    expect_near_reference<PolarMapping::Classical, float>(p, tolerance<float>);
+}
+
+TEST(NormalPairFloat, Centre)
+{
+    // The modified mapping keeps the exact centre; the classical one skips it.
+    Replay modified{{{0x8000'0000u, 0x8000'0000u}}};
+    const NormalVariates g = NormalPair<PolarMapping::Modified, float>::sample(modified);
+    EXPECT_EQ(g.x, 0.0f);
+    EXPECT_EQ(g.y, 0.0f);
+
+    Replay classical{{{0x8000'0000u, 0x8000'0000u}, {0x8000'0000u, 0x7fff'ffffu}}};
+    const NormalVariates h = NormalPair<PolarMapping::Classical, float>::sample(classical);
+    EXPECT_EQ(classical.next, 2u);
+    EXPECT_EQ(h.x, 0.0f);
+    EXPECT_FLOAT_EQ(h.y, float(-std::sqrt(-2.0 * std::log(0x1p-62)))); // the largest radius, about 9.27
+}
+
+// ---- the polar formulas (distribution/normal.hpp) ----
+
+TEST(NormalPolarScale, FloatOverloads)
+{
+    using mmj::numerics::distribution::NormalPolarClassical;
+    using mmj::numerics::distribution::NormalPolarModified;
+    static_assert(std::is_same_v<decltype(NormalPolarClassical::scale(0.5f, 0.5f)), float>);
+    static_assert(std::is_same_v<decltype(NormalPolarModified::scale(0.5f)), float>);
+    static_assert(std::is_same_v<decltype(NormalPolarModified::scale(0.5)), double>);
+    EXPECT_TRUE(std::isinf(NormalPolarClassical::scale(0.0f, 1.0f)));
+    EXPECT_FLOAT_EQ(NormalPolarModified::scale(1.0f), std::sqrt(2.0f)); // the limit, not 0/0
+    // s = 1 − 2⁻⁴⁰ rounds to 1; the complement still gives √(2 · 2⁻⁴⁰).
+    EXPECT_FLOAT_EQ(NormalPolarClassical::scale(1.0f, 0x1p-40f), std::sqrt(2.0f) * 0x1p-20f);
+}
 
 // ---- the polar formulas in double (distribution/normal.hpp) ----
 

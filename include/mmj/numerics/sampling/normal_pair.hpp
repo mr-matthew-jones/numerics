@@ -12,6 +12,7 @@
 #include <cassert>
 #include <concepts>
 #include <cstdint>
+#include <type_traits>
 
 #include "../distribution/normal.hpp"
 #include "disc.hpp"
@@ -43,11 +44,15 @@ enum class PolarMapping
 ///
 /// ```cpp
 /// NormalVariates n = NormalPair<PolarMapping::Modified>::sample(next);
+/// NormalVariates f = NormalPair<PolarMapping::Modified, float>::sample(next);  // no double
 /// ```
 ///
 /// @tparam Mapping The mapping from the disc. There is no default, so that each use shows which
 ///         one it relies on. Use `PolarMapping::Modified` unless you need the classical one.
-template <PolarMapping Mapping>
+/// @tparam Real The type the scale factor is computed in, `double` or `float`. The result is
+///         `float` either way. With `float`, only integers and `float` are used.
+template <PolarMapping Mapping, class Real = double>
+    requires std::same_as<Real, double> || std::same_as<Real, float>
 class NormalPair
 {
 public:
@@ -58,6 +63,8 @@ public:
     ///      this.
     /// @return Two independent standard normal variates: p times a scale factor k, which depends
     ///         only on the squared radius s = r².
+    ///
+    /// Accuracy is stated here for `Real = double`; `float` is described at the end.
     ///
     /// **Classical**, k = √(−2 ln s / s), from `distribution::NormalPolarClassical::scale(s)`.
     /// This is Marsaglia's method as published. The 1/√s in k cancels the length of p, which leaves a
@@ -76,22 +83,40 @@ public:
     /// - The centre maps to the origin, because k is finite there, √2.
     /// - The largest radius is about 9.15, at the largest accepted s, 1 − 3 · 2⁻⁶².
     /// - The results are correctly rounded or very close to it over the whole disc.
+    ///
+    /// **In `float`**, both mappings start from the exact integer r² as before. s and 1 − s are each
+    /// formed exactly and rounded once to `float`, so neither tail loses precision. The classical
+    /// mapping uses both, and the modified one needs only 1 − s. The range and the treatment of the
+    /// centre are the same as in `double`. Measured over 240 million random points, the error of each
+    /// variate is about 0.5 ulp on average, and at most 3.9 ulp (classical) or 3.1 ulp (modified). It
+    /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
     static NormalVariates from_disc(UnitDisc::Point p)
     {
         assert(p.valid());
-        double k;
+        constexpr std::uint64_t one = std::uint64_t{1} << 62;
         if constexpr (Mapping == PolarMapping::Classical)
-        {
             assert(p.r2 != 0);
+
+        Real k;
+        if constexpr (std::is_same_v<Real, float>)
+        {
+            const float c = detail::fixed62_to_float(one - p.r2);
+            if constexpr (Mapping == PolarMapping::Classical)
+                k = distribution::NormalPolarClassical::scale(detail::fixed62_to_float(p.r2), c) * 0x1p-31f;
+            else
+                k = distribution::NormalPolarModified::scale(c) * 0x1p-31f;
+        }
+        else if constexpr (Mapping == PolarMapping::Classical)
+        {
             const double s = static_cast<double>(p.r2) * 0x1p-62;
             k = distribution::NormalPolarClassical::scale(s) * 0x1p-31;
         }
         else
         {
-            const double c = static_cast<double>((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
+            const double c = static_cast<double>(one - p.r2) * 0x1p-62;
             k = distribution::NormalPolarModified::scale(c) * 0x1p-31;
         }
-        return {static_cast<float>(p.x * k), static_cast<float>(p.y * k)};
+        return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
 
     /// @brief from_disc() of the first usable candidate from `next` inside the unit disc.
