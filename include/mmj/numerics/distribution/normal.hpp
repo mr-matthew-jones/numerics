@@ -4,9 +4,22 @@
 /// @file
 /// @brief Scale factors for the Marsaglia polar method for normal variates.
 ///
-/// Each class has the usual versions for a 32-bit input, and `scale`, the formula itself, for code
-/// that has the squared radius to higher precision. `scale` has a `double` overload and a `float`
-/// one that uses no `double`. `sampling::NormalPair` uses `scale`.
+/// Notation, the same in both classes:
+///
+/// - u = r² is the squared radius of the disc point: 0 at the centre and 1 at the rim.
+/// - ū = 1 − u is its complement, `u_bar` in code: 1 at the centre and 0 at the rim.
+///
+/// What each function takes:
+///
+/// | Function | `NormalPolarClassical` | `NormalPolarModified` |
+/// |---|---|---|
+/// | `standard`, `accurate`, `reference` | u, as a 32-bit integer | u, as a 32-bit integer |
+/// | in `double` | `scale(u)` | `scale_from_complement(u_bar)` |
+/// | in `float` only | `scale(u, u_bar)` | `scale_from_complement(u_bar)` |
+///
+/// So the 32-bit input is always u, never ū, and a function that takes ū alone says so in its name.
+/// The `scale` functions are the formula itself, for code that has the squared radius to higher
+/// precision, such as `sampling::NormalPair`.
 #pragma once
 
 #include <algorithm>
@@ -18,11 +31,11 @@
 
 namespace mmj::numerics::distribution {
 
-/// @brief The Marsaglia–Bray polar method scale factor √(−2 ln s / s).
+/// @brief The Marsaglia–Bray polar method scale factor √(−2 ln u / u), where u = r².
 ///
-/// A point p of the unit disc with squared radius s = u, times this factor, gives two independent
+/// A point p of the unit disc with squared radius u, times this factor, gives two independent
 /// standard normal variates. The caller supplies the disc point. The centre of the disc maps to
-/// infinity and the rim to the mode, so precision near the mode needs ln s for s → 1.
+/// infinity and the rim to the mode, so precision near the mode needs ln u for u → 1.
 ///
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
@@ -31,38 +44,38 @@ namespace mmj::numerics::distribution {
 class NormalPolarClassical
 {
 public:
-    /// @brief √(−2 ln s / s) in `double`: Marsaglia's formula as published.
+    /// @brief √(−2 ln u / u) in `double`: Marsaglia's formula as published.
     ///
-    /// @param s The squared radius of the disc point, in (0, 1).
-    /// @return The scale factor. It grows without limit as s → 0 and is infinite at 0.
+    /// @param u The squared radius r² of the disc point, in (0, 1).
+    /// @return The scale factor. It grows without limit as u → 0 and is infinite at 0.
     ///
-    /// Accurate to a few `double` ulp for the s it is given. Near the rim, ln s is close to 0, so
-    /// any rounding already in s is magnified by about 1 / (1 − s).
-    static double scale(double s) { return std::sqrt(-2.0 * std::log(s) / s); }
+    /// Accurate to a few `double` ulp for the u it is given. Near the rim, ln u is close to 0, so
+    /// any rounding already in u is magnified by about 1 / (1 − u).
+    static double scale(double u) { return std::sqrt(-2.0 * std::log(u) / u); }
 
-    /// @brief √(−2 ln s / s) entirely in `float`, from both tails: s and its complement c = 1 − s.
+    /// @brief √(−2 ln u / u) entirely in `float`, from both u and its complement ū = 1 − u.
     ///
-    /// @param s The squared radius of the disc point, in (0, 1], rounded once from its exact value.
-    /// @param c One minus the squared radius, in (0, 1], also rounded once from its exact value. Do
-    ///        not compute it as `1.0f - s`, which has already lost the digits that matter near the rim.
-    /// @return The scale factor. It grows without limit as s → 0 and is infinite at 0.
+    /// @param u The squared radius r² of the disc point, in (0, 1], rounded once from its exact value.
+    /// @param u_bar The complement ū = 1 − r², in (0, 1], also rounded once from its exact value. Do
+    ///        not compute it as `1.0f - u`, which has already lost the digits that matter near the rim.
+    /// @return The scale factor. It grows without limit as u → 0 and is infinite at 0.
     ///
-    /// Near the rim, a `float` s has lost most of 1 − s, and with it ln s. So this evaluates
-    /// ln s as c · (ln t / (1 − t)), where t is s rounded to `float`. The ratio in brackets hardly
-    /// changes with t near 1, so the rounding of t does no harm there, and c supplies the small
-    /// factor to full precision. Far from the rim, 1 − t and c agree and cancel. One `log` covers
+    /// Near the rim, a `float` u has lost most of 1 − u, and with it ln u. So this evaluates
+    /// ln u as ū · (ln t / (1 − t)), where t is u rounded to `float`. The ratio in brackets hardly
+    /// changes with t near 1, so the rounding of t does no harm there, and ū supplies the small
+    /// factor to full precision. Far from the rim, 1 − t and ū agree and cancel. One `log` covers
     /// both tails, with no `log1p` or branch.
     ///
     /// t is limited to the largest `float` below 1, because the ratio would be 0/0 at 1.
-    static float scale(float s, float c)
+    static float scale(float u, float u_bar)
     {
-        const float t = std::min(s, 1.0f - 0x1p-24f);
-        return std::sqrt(-2.0f * std::log(t) * c / ((1.0f - t) * s));
+        const float t = std::min(u, 1.0f - 0x1p-24f);
+        return std::sqrt(-2.0f * std::log(t) * u_bar / ((1.0f - t) * u));
     }
 
     /// @brief √(−2 ln u / u), with u rounded to `float` and the logarithm in `double`.
     ///
-    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The scale factor; it grows without limit as u → 0.
     ///
     /// Loses precision near the mode (u → 1). The accuracy test covers only u ≥ 15/16, where its maximum error is about 1.7 × 10⁷ ulp.
@@ -72,27 +85,33 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 
-    /// @brief Split representation s: ln s for s ≥ 0, log1p(s) for s < 0.
+    /// @brief √(−2 ln u / u), with ln u taken from whichever of u and ū is small.
     ///
-    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// ln u for u < ½, and log1p(−ū) for u ≥ ½. The split representation of x holds u in the first
+    /// case and −ū in the second, so the small one of the two is always precise in `float`.
+    ///
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The scale factor; it grows without limit as u → 0.
     ///
     /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
-        if (s >= 0.0)
-            return static_cast<float>(std::sqrt(-2.0 * std::log(s) / s));
-
-        float u = static_cast<float>(s + 1.0);
-        return static_cast<float>(std::sqrt(-2.0 * std::log1p(s) / u));
+        const float split = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
+        if (split >= 0.0f)
+        {
+            const float u = split;
+            return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
+        }
+        const float u_bar = -split;
+        const float u = static_cast<float>(1.0 - u_bar);
+        return static_cast<float>(std::sqrt(-2.0 * std::log1p(-u_bar) / u));
     }
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
     /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
     ///
-    /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {
@@ -101,9 +120,12 @@ public:
     }
 };
 
-/// @brief A reversed polar method scale factor √(−2 ln(1 − s) / s).
+/// @brief A reversed polar method scale factor √(−2 ln ū / u), where u = r² and ū = 1 − u.
 ///
-/// Since 1 − s is also uniform the output is still normal, but the origin stays at the origin and
+/// This is the classical factor with ū in place of u inside the logarithm. The divisor is still u,
+/// because it cancels the length of the disc point.
+///
+/// Since ū is also uniform the output is still normal, but the origin stays at the origin and
 /// the rim maps to infinity. Low-discrepancy or blue-noise structure in the disc therefore carries
 /// over to most of the distribution, especially near the mode.
 /// See https://observablehq.com/d/477023cce85ca3ee for background.
@@ -115,42 +137,42 @@ public:
 class NormalPolarModified
 {
 public:
-    /// @brief √(−2 ln(1 − s) / s) in `double`, from the complement c = 1 − s: √(−2 ln c / (1 − c)).
+    /// @brief √(−2 ln ū / u) in `double`, from the complement ū = 1 − r² alone: √(−2 ln ū / (1 − ū)).
     ///
-    /// @param c One minus the squared radius of the disc point, in (0, 1]. Form it exactly and round
-    ///        it once, so that the tail, c → 0, keeps its precision.
+    /// @param u_bar The complement ū = 1 − r² of the squared radius, in (0, 1], not r² itself. Form it
+    ///        exactly and round it once, so that the tail, ū → 0, keeps its precision.
     /// @return The scale factor, at least √2.
     ///
-    /// Near the centre, rounding c to `double` loses most of s. But ln c and 1 − c use the same
-    /// rounded c, and their ratio hardly changes with c there, so the ratio stays accurate where
-    /// ln c / s would not. No `log1p` or branch is needed.
+    /// Near the centre, rounding ū to `double` loses most of u. But ln ū and 1 − ū use the same
+    /// rounded ū, and their ratio hardly changes with ū there, so the ratio stays accurate where
+    /// ln ū / u would not. No `log1p` or branch is needed.
     ///
-    /// At c = 1 the ratio would be 0/0. So c is limited to the largest `double` below 1, which gives
+    /// At ū = 1 the ratio would be 0/0. So ū is limited to the largest `double` below 1, which gives
     /// the limit, √2.
-    static double scale(double c)
+    static double scale_from_complement(double u_bar)
     {
-        c = std::min(c, 1.0 - 0x1p-53);
-        return std::sqrt(-2.0 * std::log(c) / (1.0 - c));
+        u_bar = std::min(u_bar, 1.0 - 0x1p-53);
+        return std::sqrt(-2.0 * std::log(u_bar) / (1.0 - u_bar));
     }
 
-    /// @brief The same formula entirely in `float`, √(−2 ln c / (1 − c)).
+    /// @brief The same formula entirely in `float`, √(−2 ln ū / (1 − ū)).
     ///
-    /// @param c One minus the squared radius of the disc point, in (0, 1], rounded once from its exact
-    ///        value.
+    /// @param u_bar The complement ū = 1 − r² of the squared radius, in (0, 1], not r² itself, rounded
+    ///        once from its exact value.
     /// @return The scale factor, at least √2.
     ///
-    /// The `double` overload's reasoning holds in `float` too: ln c and 1 − c use the same rounded c,
-    /// so the squared radius itself is not needed, even near the centre. c is limited to the largest
-    /// `float` below 1, which gives the limit, √2.
-    static float scale(float c)
+    /// The `double` overload's reasoning holds in `float` too: ln ū and 1 − ū use the same rounded ū,
+    /// so u itself is not needed, even near the centre. ū is limited to the largest `float` below 1,
+    /// which gives the limit, √2.
+    static float scale_from_complement(float u_bar)
     {
-        c = std::min(c, 1.0f - 0x1p-24f);
-        return std::sqrt(-2.0f * std::log(c) / (1.0f - c));
+        u_bar = std::min(u_bar, 1.0f - 0x1p-24f);
+        return std::sqrt(-2.0f * std::log(u_bar) / (1.0f - u_bar));
     }
 
-    /// @brief √(−2 ln(1 − u) / u), with u and 1 − u in `float` and the logarithm in `double`.
+    /// @brief √(−2 ln ū / u), with u and ū = 1 − u in `float` and the logarithm in `double`.
     ///
-    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The scale factor, at least √2.
     ///
     /// Loses precision near the mode (u → 0) and cuts off the tail (u → 1). The accuracy test covers only u < ½, where its maximum error is about 1.2 × 10⁷ ulp.
@@ -160,27 +182,34 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0f - u) / u));
     }
 
-    /// @brief Split representation s: log1p(−s) for s ≥ 0, ln(−s) for s < 0.
+    /// @brief √(−2 ln ū / u), with ln ū taken from whichever of u and ū is small.
     ///
-    /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
+    /// log1p(−u) for u < ½, and ln ū for u ≥ ½. The input is still u, not ū. The split representation
+    /// of x holds u in the first case and −ū in the second, so the small one of the two is always
+    /// precise in `float`.
+    ///
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The scale factor, at least √2.
     ///
     /// Measured over every input except x = 0: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        auto s = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
-        if (s >= 0.0)
-            return static_cast<float>(std::sqrt(-2.0 * std::log1p(-s) / s));
-
-        float u = static_cast<float>(s + 1.0);
-        return static_cast<float>(std::sqrt(-2.0 * std::log(-s) / u));
+        const float split = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
+        if (split >= 0.0f)
+        {
+            const float u = split;
+            return static_cast<float>(std::sqrt(-2.0 * std::log1p(-u) / u));
+        }
+        const float u_bar = -split;
+        const float u = static_cast<float>(1.0 - u_bar);
+        return static_cast<float>(std::sqrt(-2.0 * std::log(u_bar) / u));
     }
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
     /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
     ///
-    /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
+    /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
     static float reference(uint32_t x)
     {

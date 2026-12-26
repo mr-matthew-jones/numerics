@@ -320,11 +320,11 @@ TEST(NormalPolarScale, FloatOverloads)
     using mmj::numerics::distribution::NormalPolarClassical;
     using mmj::numerics::distribution::NormalPolarModified;
     static_assert(std::is_same_v<decltype(NormalPolarClassical::scale(0.5f, 0.5f)), float>);
-    static_assert(std::is_same_v<decltype(NormalPolarModified::scale(0.5f)), float>);
-    static_assert(std::is_same_v<decltype(NormalPolarModified::scale(0.5)), double>);
+    static_assert(std::is_same_v<decltype(NormalPolarModified::scale_from_complement(0.5f)), float>);
+    static_assert(std::is_same_v<decltype(NormalPolarModified::scale_from_complement(0.5)), double>);
     EXPECT_TRUE(std::isinf(NormalPolarClassical::scale(0.0f, 1.0f)));
-    EXPECT_FLOAT_EQ(NormalPolarModified::scale(1.0f), std::sqrt(2.0f)); // the limit, not 0/0
-    // s = 1 − 2⁻⁴⁰ rounds to 1; the complement still gives √(2 · 2⁻⁴⁰).
+    EXPECT_FLOAT_EQ(NormalPolarModified::scale_from_complement(1.0f), std::sqrt(2.0f)); // the limit, not 0/0
+    // u = 1 − 2⁻⁴⁰ rounds to 1; the complement still gives √(2 · 2⁻⁴⁰).
     EXPECT_FLOAT_EQ(NormalPolarClassical::scale(1.0f, 0x1p-40f), std::sqrt(2.0f) * 0x1p-20f);
 }
 
@@ -339,7 +339,7 @@ TEST(NormalPolarScale, MatchesScalarReference)
     {
         const double u = double(x) * 0x1p-32;
         ASSERT_EQ(float(NormalPolarClassical::scale(u)), NormalPolarClassical::reference(std::uint32_t(x))) << x;
-        ASSERT_EQ(float(NormalPolarModified::scale(1.0 - u)), NormalPolarModified::reference(std::uint32_t(x))) << x;
+        ASSERT_EQ(float(NormalPolarModified::scale_from_complement(1.0 - u)), NormalPolarModified::reference(std::uint32_t(x))) << x;
     }
 }
 
@@ -348,8 +348,8 @@ TEST(NormalPolarScale, Ends)
     using mmj::numerics::distribution::NormalPolarClassical;
     using mmj::numerics::distribution::NormalPolarModified;
     EXPECT_TRUE(std::isinf(NormalPolarClassical::scale(0.0)));
-    EXPECT_DOUBLE_EQ(NormalPolarModified::scale(1.0), std::sqrt(2.0)); // the limit, not 0/0
-    EXPECT_DOUBLE_EQ(NormalPolarModified::scale(1.0 - 0x1p-53), std::sqrt(2.0));
+    EXPECT_DOUBLE_EQ(NormalPolarModified::scale_from_complement(1.0), std::sqrt(2.0)); // the limit, not 0/0
+    EXPECT_DOUBLE_EQ(NormalPolarModified::scale_from_complement(1.0 - 0x1p-53), std::sqrt(2.0));
 }
 
 // ---- selecting a version of a distribution class (distribution/accuracy.hpp) ----

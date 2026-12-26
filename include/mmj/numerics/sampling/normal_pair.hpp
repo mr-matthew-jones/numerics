@@ -62,31 +62,31 @@ public:
     /// @pre For the classical mapping, p is not the exact centre (p.r2 ≠ 0). Debug builds assert
     ///      this.
     /// @return Two independent standard normal variates: p times a scale factor k, which depends
-    ///         only on the squared radius s = r².
+    ///         only on the squared radius u = r². Below, ū = 1 − u (`u_bar` in code).
     ///
     /// Accuracy is stated here for `Real = double`; `float` is described at the end.
     ///
-    /// **Classical**, k = √(−2 ln s / s), from `distribution::NormalPolarClassical::scale(s)`.
-    /// This is Marsaglia's method as published. The 1/√s in k cancels the length of p, which leaves a
-    /// radius of √(−2 ln s) in the direction of p.
+    /// **Classical**, k = √(−2 ln u / u), from `distribution::NormalPolarClassical::scale(u)`.
+    /// This is Marsaglia's method as published. The 1/√u in k cancels the length of p, which leaves a
+    /// radius of √(−2 ln u) in the direction of p.
     ///
-    /// - The centre is excluded because ln 0 is infinite. The next point out, s = 2⁻⁶², has the
+    /// - The centre is excluded because ln 0 is infinite. The next point out, u = 2⁻⁶², has the
     ///   largest radius, about 9.27.
     /// - The results are correctly rounded or very close to it, except within about 2⁻³⁰ of the
-    ///   rim. There, rounding s to `double` matters, but the result is near 0 and its absolute error
+    ///   rim. There, rounding u to `double` matters, but the result is near 0 and its absolute error
     ///   is below 2 × 10⁻⁸.
     ///
-    /// **Modified**, k = √(−2 ln(1 − s) / s), from `distribution::NormalPolarModified::scale(c)`.
-    /// It leaves a radius of √(−2 ln(1 − s)).
+    /// **Modified**, k = √(−2 ln ū / u), from
+    /// `distribution::NormalPolarModified::scale_from_complement(u_bar)`. It leaves a radius of √(−2 ln ū).
     ///
-    /// - c = 1 − s is formed exactly in integers and rounded once, so the tail keeps its precision.
+    /// - ū is formed exactly in integers and rounded once, so the tail keeps its precision.
     /// - The centre maps to the origin, because k is finite there, √2.
-    /// - The largest radius is about 9.15, at the largest accepted s, 1 − 3 · 2⁻⁶².
+    /// - The largest radius is about 9.15, at the largest accepted u, 1 − 3 · 2⁻⁶².
     /// - The results are correctly rounded or very close to it over the whole disc.
     ///
-    /// **In `float`**, both mappings start from the exact integer r² as before. s and 1 − s are each
+    /// **In `float`**, both mappings start from the exact integer r² as before. u and ū are each
     /// formed exactly and rounded once to `float`, so neither tail loses precision. The classical
-    /// mapping uses both, and the modified one needs only 1 − s. The range and the treatment of the
+    /// mapping uses both, and the modified one needs only ū. The range and the treatment of the
     /// centre are the same as in `double`. Measured over 240 million random points, the error of each
     /// variate is about 0.5 ulp on average, and at most 3.9 ulp (classical) or 3.1 ulp (modified). It
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
@@ -100,21 +100,21 @@ public:
         Real k;
         if constexpr (std::is_same_v<Real, float>)
         {
-            const float c = detail::fixed62_to_float(one - p.r2);
+            const float u_bar = detail::fixed62_to_float(one - p.r2);
             if constexpr (Mapping == PolarMapping::Classical)
-                k = distribution::NormalPolarClassical::scale(detail::fixed62_to_float(p.r2), c) * 0x1p-31f;
+                k = distribution::NormalPolarClassical::scale(detail::fixed62_to_float(p.r2), u_bar) * 0x1p-31f;
             else
-                k = distribution::NormalPolarModified::scale(c) * 0x1p-31f;
+                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31f;
         }
         else if constexpr (Mapping == PolarMapping::Classical)
         {
-            const double s = static_cast<double>(p.r2) * 0x1p-62;
-            k = distribution::NormalPolarClassical::scale(s) * 0x1p-31;
+            const double u = static_cast<double>(p.r2) * 0x1p-62;
+            k = distribution::NormalPolarClassical::scale(u) * 0x1p-31;
         }
         else
         {
-            const double c = static_cast<double>(one - p.r2) * 0x1p-62;
-            k = distribution::NormalPolarModified::scale(c) * 0x1p-31;
+            const double u_bar = static_cast<double>(one - p.r2) * 0x1p-62;
+            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31;
         }
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
