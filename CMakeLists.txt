@@ -163,6 +163,7 @@ mmj_gtest(round_cast.round_cast_test SOURCES ${TS}/round_cast_test.cpp LABELS un
 mmj_gtest(round_cast.boundaries_test SOURCES ${TS}/round_cast_boundaries_test.cpp LABELS unit)
 mmj_gtest(fixed_point.fixed_point_test SOURCES ${TS}/fixed_point_test.cpp LABELS unit)
 mmj_gtest(sampling.normal_pair_test SOURCES ${TS}/sampling/normal_pair_test.cpp LABELS unit)
+mmj_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.
