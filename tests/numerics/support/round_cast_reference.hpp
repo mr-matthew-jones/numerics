@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
 // Slow, obviously-correct reference implementations of the round_cast.hpp
 // functions, used only by the tests to check the fast versions against.
 #pragma once
@@ -5,7 +7,7 @@
 #include <cmath>
 #include <limits>
 
-#include "numerics/conversion/round_cast.hpp"
+#include <mmj/numerics/conversion/round_cast.hpp>
 
 namespace mmj::numerics {
 

@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
 #include <gtest/gtest.h>
 #include <cmath>
 
 #include "../support/accuracy_analysis.hpp"
-#include "numerics/conversion/round_cast.hpp"
-#include "numerics/conversion/fixed_point.hpp"
-#include "numerics/distribution/uniform_hemisphere.hpp"
+#include <mmj/numerics/conversion/round_cast.hpp>
+#include <mmj/numerics/conversion/fixed_point.hpp>
+#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 
 using namespace mmj::numerics;
 

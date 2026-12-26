@@ -34,9 +34,9 @@ and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library
 #include <array>
 #include <cstdint>
 #include <random>
-#include "numerics/conversion/fixed_point.hpp"
-#include "numerics/distribution/exponential.hpp"
-#include "numerics/sampling/directions.hpp"
+#include <mmj/numerics/conversion/fixed_point.hpp>
+#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/sampling/directions.hpp>
 
 using namespace mmj::numerics;
 
@@ -53,9 +53,9 @@ auto  d = sampling::cosine_hemisphere_direction(pair);       // unit vector d.x,
 
 | Headers | Contents | Guide |
 |---|---|---|
-| `numerics/conversion/` | `round_cast`: integer to float, rounding down, up, toward zero or to nearest. `fixed_point_cast`: a fixed-point sample to a float in [0, 1) or a range centred on zero. | [Rounding and conversion](docs/conversion.md) |
-| `numerics/distribution/` | Transforms of one uniform sample: cosine and uniform hemisphere, uniform sphere, exponential, and normal by the polar method. | [Distributions](docs/distributions.md) |
-| `numerics/sampling/` | Normal pairs, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/distributions.md#sampling-from-a-generator-of-pairs) |
+| `mmj/numerics/conversion/` | `round_cast`: integer to float, rounding down, up, toward zero or to nearest. `fixed_point_cast`: a fixed-point sample to a float in [0, 1) or a range centred on zero. | [Rounding and conversion](docs/conversion.md) |
+| `mmj/numerics/distribution/` | Transforms of one uniform sample: cosine and uniform hemisphere, uniform sphere, exponential, and normal by the polar method. | [Distributions](docs/distributions.md) |
+| `mmj/numerics/sampling/` | Normal pairs, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/distributions.md#sampling-from-a-generator-of-pairs) |
 
 ## Building and testing
 

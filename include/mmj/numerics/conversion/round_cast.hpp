@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// conversion/round_cast.hpp
+//
 // ═════════════════════════════════════════════════════════════════════════════
 // round_cast.hpp — synopsis
 // ═════════════════════════════════════════════════════════════════════════════

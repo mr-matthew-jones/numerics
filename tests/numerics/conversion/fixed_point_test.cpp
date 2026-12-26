@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
 #include <gtest/gtest.h>
 #include <cmath>
 
-#include "numerics/conversion/fixed_point.hpp"
+#include <mmj/numerics/conversion/fixed_point.hpp>
 
 using namespace mmj::numerics;
 

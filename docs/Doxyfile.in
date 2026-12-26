@@ -8,7 +8,7 @@ PROJECT_NUMBER         = "@PROJECT_VERSION@"
 OUTPUT_DIRECTORY       = "@MMJ_DOCS_OUT@"
 INPUT                  = "@PROJECT_SOURCE_DIR@/docs/api/mainpage.md" \
                          "@PROJECT_SOURCE_DIR@/docs/api/results.md" \
-                         "@PROJECT_SOURCE_DIR@/include/numerics"
+                         "@PROJECT_SOURCE_DIR@/include/mmj/numerics"
 RECURSIVE              = YES
 FILE_PATTERNS          = *.hpp *.md
 STRIP_FROM_PATH        = "@PROJECT_SOURCE_DIR@/include"

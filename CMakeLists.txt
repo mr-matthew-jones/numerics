@@ -9,7 +9,7 @@
 #
 # Header-only library:
 #   mmj::numerics         the conversion, distribution and sampling headers
-#                         (include/numerics/; #include "numerics/conversion/round_cast.hpp")
+#                         (include/mmj/numerics/; #include <mmj/numerics/conversion/round_cast.hpp>)
 #
 # Options:
 #   MMJ_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
