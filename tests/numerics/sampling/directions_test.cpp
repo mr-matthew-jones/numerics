@@ -10,7 +10,7 @@
 #include <vector>
 
 #include <mmj/numerics/sampling/directions.hpp>
-#include <mmj/numerics/sampling/normal_pair.hpp>
+#include <mmj/numerics/sampling/normal_distribution.hpp>
 
 using namespace mmj::numerics::sampling;
 
@@ -129,11 +129,11 @@ TEST(Directions, LargestPossibleRadius)
             const double cx = x * 0x1p-31, cy = y * 0x1p-31; // the exact coordinates
 
             // The modified normal pair has its largest radius here, √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15.
-            const NormalVariates m = NormalSampler<PolarMapping::Modified>::transform(p);
+            const NormalVariates m = NormalDistributionSampler<PolarMapping::Modified>::transform(p);
             const double rm = std::sqrt(-2.0 * std::log(tiny));
             EXPECT_FLOAT_EQ(m.x, float(cx * rm));
             EXPECT_FLOAT_EQ(m.y, float(cy * rm));
-            const NormalVariates c = NormalSampler<PolarMapping::Classical>::transform(p);
+            const NormalVariates c = NormalDistributionSampler<PolarMapping::Classical>::transform(p);
             // For the classical pair r² rounds to 1 in `double`, so the exact radius, about 1.1e-9,
             // becomes 0.
             ASSERT_TRUE(std::isfinite(c.x) && std::isfinite(c.y));

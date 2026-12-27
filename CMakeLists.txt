@@ -177,7 +177,7 @@ set(TS ${CMAKE_CURRENT_SOURCE_DIR}/tests/numerics)
 mmj_numerics_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cast_test.cpp LABELS unit)
 mmj_numerics_gtest(round_cast.boundaries_test SOURCES ${TS}/conversion/round_cast_boundaries_test.cpp LABELS unit)
 mmj_numerics_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_point_test.cpp LABELS unit)
-mmj_numerics_gtest(sampling.normal_pair_test SOURCES ${TS}/sampling/normal_pair_test.cpp LABELS unit)
+mmj_numerics_gtest(sampling.normal_distribution_test SOURCES ${TS}/sampling/normal_distribution_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision

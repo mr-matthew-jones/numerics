@@ -479,8 +479,8 @@ Every sampler has the same two static functions: `sample(next)` draws from a gen
 
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
-| `NormalSampler<PolarMapping::Modified>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarModified::scale_from_complement(ū)`, with ū formed exactly in integers |
-| `NormalSampler<PolarMapping::Classical>` | `normal_pair.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarClassical::scale(u)`, the formula as published |
+| `NormalDistributionSampler<PolarMapping::Modified>` | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarModified::scale_from_complement(ū)`, with ū formed exactly in integers |
+| `NormalDistributionSampler<PolarMapping::Classical>` | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarClassical::scale(u)`, the formula as published |
 | `CosineHemisphereSampler` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √ū), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − u), y√(2 − u), ū) | Exact integers for 2 − u and ū |
 | `UniformSphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√ū, 2y√ū, 1 − 2u), Marsaglia (1972) | Exact integers for ū and 1 − 2u |
@@ -489,7 +489,7 @@ Use the modified mapping for normal pairs unless you need the classical one. It 
 the generator near the mode.
 
 ```cpp
-#include <mmj/numerics/sampling/normal_pair.hpp>
+#include <mmj/numerics/sampling/normal_distribution.hpp>
 #include <mmj/numerics/sampling/directions.hpp>
 
 using namespace mmj::numerics::sampling;
@@ -497,7 +497,7 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-using Normal = NormalSampler<PolarMapping::Modified>;   // or NormalSampler<PolarMapping::Modified, float>
+using Normal = NormalDistributionSampler<PolarMapping::Modified>;   // or <PolarMapping::Modified, float>
 
 NormalVariates g = Normal::sample(next);                     // g.x, g.y
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
@@ -515,7 +515,7 @@ Generic code can take the sampler as a template parameter:
 template <class Sampler>
 void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next); }
 
-fill<NormalSampler<PolarMapping::Classical>>(next, normals);
+fill<NormalDistributionSampler<PolarMapping::Classical>>(next, normals);
 ```
 
 - **Normal pairs use the full squared radius.** The formulas are in the distribution layer, as
@@ -532,7 +532,7 @@ fill<NormalSampler<PolarMapping::Classical>>(next, normals);
     and then rounded to `double`. Using the same rounded ū twice keeps the ratio accurate near the
     centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15σ, and the
     centre maps to the origin.
-- **Normal pairs without `double`.** `NormalSampler<Mapping, float>` uses only integers and `float`, for
+- **Normal pairs without `double`.** `NormalDistributionSampler<Mapping, float>` uses only integers and `float`, for
   code that runs in `float` throughout. The result type, the range and the treatment of the centre
   are the same.
   - u and ū are each formed exactly in integers and rounded once to `float`, so both tails
@@ -661,7 +661,7 @@ Two cases need care when reading the table:
 samples, but its radial mapping can badly distort the local structure of low-discrepancy or blue-noise
 input. The modified method uses the complementary radial mapping, which preserves that structure much
 better around the origin, where the normal distribution is densest. It is `NormalPolarModified` and
-`NormalSampler<PolarMapping::Modified>`, with radius √(−2 ln ū) instead of √(−2 ln u). See
+`NormalDistributionSampler<PolarMapping::Modified>`, with radius √(−2 ln ū) instead of √(−2 ln u). See
 [the polar method](#normal-distribution-by-the-polar-method) for the comparison, and the notebook
 [Marsaglia Polar Method for Structured Random Sequences](https://observablehq.com/@workspace-zero/marsaglia-modified)
 for background and illustrations.
@@ -679,7 +679,7 @@ techniques so that neither end of the input range loses precision. Which one dep
 |---|---|
 | [Split at ½](#4-the-split-representation-with-log1p), with `log` on one side and `log1p` on the other | `accurate` in `Exponential`, `NormalPolarClassical` and `NormalPolarModified` |
 | Split at ½, without a logarithm | `UniformSphere::improved` |
-| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `CosineHemisphere::accurate`, the direction samplers, and `NormalSampler`, except the classical mapping in `double`, which needs only u |
+| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `CosineHemisphere::accurate`, the direction samplers, and `NormalDistributionSampler`, except the classical mapping in `double`, which needs only u |
 | [Exact 64-bit integer polynomial](#2-compute-polynomials-exactly-in-64-bit-integers) | `UniformHemisphere::accurate` and `UniformSphere::accurate` |
 | [Factored difference of squares](#3-factor-out-the-cancellation) | `accurate` in `UniformHemisphereFloat` and `UniformHemisphereReverseFloat` |
 

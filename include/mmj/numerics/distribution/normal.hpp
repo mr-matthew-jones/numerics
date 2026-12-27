@@ -19,7 +19,7 @@
 ///
 /// So the 32-bit input is always u, never ū, and a function that takes ū alone says so in its name.
 /// The `scale` functions are the formula itself, for code that has the squared radius to higher
-/// precision, such as `sampling::NormalSampler`.
+/// precision, such as `sampling::NormalDistributionSampler`.
 #pragma once
 
 #include <algorithm>
@@ -102,8 +102,8 @@ public:
     /// ACM Computing Surveys 23(1), 1991, Theorem 4. Two things differ here:
     ///
     /// - Goldberg's error bound is stated for 0 ≤ x < ¾, and here x is negative. The explanation above
-    ///   still holds, but the accuracy stated for `sampling::NormalSampler` is measured, not taken from
-    ///   the theorem.
+    ///   still holds, but the accuracy stated for `sampling::NormalDistributionSampler` is
+    ///   measured, not taken from the theorem.
     /// - Where w rounds to 1, the usual method returns x. Here t is kept below 1 instead, which gives
     ///   the same result to within rounding, without a branch.
     ///

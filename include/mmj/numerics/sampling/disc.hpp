@@ -4,7 +4,7 @@
 /// @file
 /// @brief A point uniformly distributed in the unit disc, from a generator of 32-bit pairs.
 ///
-/// This is the bottom of the sampling layer. `normal_pair.hpp` and `directions.hpp` map the disc
+/// This is the bottom of the sampling layer. `normal_distribution.hpp` and `directions.hpp` map the disc
 /// point to normal variates and to directions. The point is held exactly in integers, so each
 /// mapping can form 1 − r² or 2 − r² exactly before anything is rounded.
 #pragma once

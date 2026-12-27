@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// sampling/normal_pair.hpp
+// sampling/normal_distribution.hpp
 /// @file
 /// @brief Pairs of normal variates from a generator of 32-bit pairs, by the polar method.
 ///
@@ -49,8 +49,9 @@ enum class PolarMapping
 /// @brief A pair of independent standard normal variates by the polar method.
 ///
 /// ```cpp
-/// NormalVariates n = NormalSampler<PolarMapping::Modified>::sample(next);
-/// NormalVariates f = NormalSampler<PolarMapping::Modified, float>::sample(next);  // no double
+/// NormalVariates n = NormalDistributionSampler<PolarMapping::Modified>::sample(next);
+/// // Without double:
+/// NormalVariates f = NormalDistributionSampler<PolarMapping::Modified, float>::sample(next);
 /// ```
 ///
 /// @tparam Mapping The mapping from the disc. There is no default, so that each use shows which
@@ -59,7 +60,7 @@ enum class PolarMapping
 ///         `float` either way. With `float`, only integers and `float` are used.
 template <PolarMapping Mapping, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
-class NormalSampler
+class NormalDistributionSampler
 {
 public:
     /// @brief Scales a disc point to a pair of normal variates.
