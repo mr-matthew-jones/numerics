@@ -9,6 +9,11 @@
    "date": "27 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+  },
+  "sampler": {
+   "date": "27 Dec 2026",
+   "compiler": "GCC 13.3",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz"
   }
  },
  "metrics": {
@@ -926,6 +931,74 @@
   },
   "round_cast.up.u64_to_f64.small": {
    "value": 5.002,
+   "unit": "ns"
+  },
+  "sampling.CosineHemisphereSampler.sample.small": {
+   "value": 7.759,
+   "unit": "ns"
+  },
+  "sampling.CosineHemisphereSampler.transform.small": {
+   "value": 1.54,
+   "unit": "ns"
+  },
+  "sampling.DiscSampler.sample.small": {
+   "value": 6.289,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Classical.double.sample.small": {
+   "value": 19.26,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Classical.double.transform.small": {
+   "value": 11.39,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Classical.float.sample.small": {
+   "value": 16.61,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Classical.float.transform.small": {
+   "value": 9.84,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Modified.double.sample.small": {
+   "value": 20.37,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Modified.double.transform.small": {
+   "value": 12.23,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Modified.float.sample.small": {
+   "value": 16.24,
+   "unit": "ns"
+  },
+  "sampling.NormalDistributionSampler.Modified.float.transform.small": {
+   "value": 8.895,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.sample.small": {
+   "value": 9.159,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.transform.small": {
+   "value": 2.521,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.sample.small": {
+   "value": 9.507,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.transform.small": {
+   "value": 2.401,
+   "unit": "ns"
+  },
+  "sampling.generator.sample.small": {
+   "value": 1.296,
+   "unit": "ns"
+  },
+  "sampling.std_normal_distribution.sample.small": {
+   "value": 28.54,
    "unit": "ns"
   }
  }

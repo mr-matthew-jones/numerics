@@ -487,6 +487,16 @@ const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup
   ['split.nearest', '<code>fixed_point_cast</code>, Split, Nearest', true]];
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
+const SAMPLERS = [['generator', 'Generator alone, one pair', false], ['DiscSampler', '<code>DiscSampler</code>', false],
+  ['CosineHemisphereSampler', '<code>CosineHemisphereSampler</code>', false],
+  ['UniformHemisphereSampler', '<code>UniformHemisphereSampler</code>', false],
+  ['UniformSphereSampler', '<code>UniformSphereSampler</code>', false],
+  ['NormalDistributionSampler.Classical.double', '<code>NormalDistributionSampler&lt;Classical&gt;</code>', true],
+  ['NormalDistributionSampler.Classical.float', '<code>NormalDistributionSampler&lt;Classical, float&gt;</code>', true],
+  ['NormalDistributionSampler.Modified.double', '<code>NormalDistributionSampler&lt;Modified&gt;</code>', true],
+  ['NormalDistributionSampler.Modified.float', '<code>NormalDistributionSampler&lt;Modified, float&gt;</code>', true],
+  ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates', true]];
+
 // ---- set up ----
 seg(document.getElementById('cmp-ctl'), 'Time:', SIZES, state.size, (k) => { state.size = k; drawComparison(); });
 seg(document.getElementById('cmp-ctl'), 'Accuracy:', Object.fromEntries(Object.entries(MEASURES).map(([k, m]) => [k, m.label])), state.measure, (k) => { state.measure = k; drawComparison(); });
@@ -498,6 +508,7 @@ seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
 drawRound('small');
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
 drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, 'small');
+drawCast('smp-table', 'sampling', SAMPLERS, ['sample', 'transform'], 'small');
 
 // ---- link to the API reference, when this page ships beside it as results.html ----
 if (location.pathname.endsWith('/results.html')) {
@@ -568,7 +579,8 @@ def build():
     }
 
     nav = [('overview', 'Overview'), ('round-cast', 'round_cast'), ('fixed-point', 'fixed_point_cast'),
-           ('distributions', 'Distributions'), ('method', 'How measured')]
+           ('distributions', 'Distributions'), ('samplers', 'Samplers'),
+           ('method', 'How measured')]
     out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            '<title>Numerics: reference and results</title>',
@@ -716,6 +728,23 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 {code}
 </section>""")
 
+    # ---- samplers ----
+    out.append(f"""
+<section class="page" id="samplers">
+<div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
+<h1>Samplers</h1>
+<p>Each class draws 32-bit pairs from a generator until one lands inside the unit disc, then maps that point to a
+direction or to a pair of normal variates. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
+mapping alone.</p>
+<h2>Performance</h2>
+<p>Time per point, direction or pair of normal variates, on one thread; lower is better. <code>sample</code> includes the generator,
+SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each result. <code>DiscSampler</code> has no
+mapping, so its time is the part that every sampler shares. Among the normal samplers, <span class="good">green</span> is the
+fastest and <span class="bad">red</span> the slowest.</p>
+<div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th><code>sample</code></th><th><code>transform</code></th></tr></thead><tbody></tbody></table></div>
+{meta_line(bmeta.get('sampler'), 'timings')}
+</section>""")
+
     # ---- method ----
     out.append(f"""
 <section class="page" id="method">
@@ -748,7 +777,8 @@ noise: a variant whose errors scatter its outputs can score above the reference,
 repetitions, as time per element. Distribution inputs are stratified over each variant's tested range, one per stratum,
 then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
 <strong>4M samples</strong> is too large for any cache, and <strong>all threads</strong> splits the 4M samples across every
-hardware thread and reports wall-clock time per sample.</p>
+hardware thread and reports wall-clock time per sample. The samplers are timed on one thread, 1024 results at a time, with the
+generator running live, so that the branch predictor cannot learn which candidates are rejected.</p>
 <h2>Rebuilding this page</h2>
 {example('''cmake --preset release && cmake --build --preset release
 python3 tools/docs/run_accuracy.py --build-dir build/release   # accuracy sweeps, tens of minutes
