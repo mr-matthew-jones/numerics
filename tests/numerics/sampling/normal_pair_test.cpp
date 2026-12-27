@@ -56,7 +56,7 @@ double classical_kernel(double s) { return std::sqrt(-2.0 * std::log(s) / s); }
 
 // The scale factor in double, with the logarithm in whichever form is accurate at p.
 template <PolarMapping Mapping>
-double reference_scale(UnitDisc::Point p)
+double reference_scale(DiscSampler::Point p)
 {
     const double s = double(p.r2) * 0x1p-62, c = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
     double l;
@@ -70,10 +70,10 @@ double reference_scale(UnitDisc::Point p)
 // Whole disc, then ever closer to the centre.
 // Within `tolerance`, relative to each component's own size.
 template <PolarMapping Mapping, class Real>
-void expect_near_reference(UnitDisc::Point p, double tolerance)
+void expect_near_reference(DiscSampler::Point p, double tolerance)
 {
     const double k = reference_scale<Mapping>(p);
-    const NormalVariates g = NormalPair<Mapping, Real>::transform(p);
+    const NormalVariates g = NormalSampler<Mapping, Real>::transform(p);
     ASSERT_NEAR(g.x, p.x * k, tolerance * std::abs(p.x * k)) << p.x << ", " << p.y;
     ASSERT_NEAR(g.y, p.y * k, tolerance * std::abs(p.y * k)) << p.x << ", " << p.y;
 }
@@ -89,9 +89,9 @@ void check_against_reference()
     for (int shift = 0; shift <= 28; shift += 7)
         for (int i = 0; i < 200'000; ++i)
         {
-            const UnitDisc::Point q = UnitDisc::sample(sm);
+            const DiscSampler::Point q = DiscSampler::sample(sm);
             const std::int64_t x = q.x >> shift, y = q.y >> shift;
-            const UnitDisc::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
+            const DiscSampler::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
             if (p.r2 == 0)
                 continue;
             ASSERT_NO_FATAL_FAILURE((expect_near_reference<Mapping, Real>(p, tolerance<Real>)));
@@ -110,7 +110,7 @@ void check_float_near_rim()
             const double angle = a * 0x1p-32 * 2 * std::numbers::pi;
             const double r = std::sqrt(1.0 - std::ldexp(1.0 + b * 0x1p-32, -e)) * 0x1p31;
             const auto x = std::int64_t(r * std::cos(angle)), y = std::int64_t(r * std::sin(angle));
-            const UnitDisc::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
+            const DiscSampler::Point p{std::int32_t(x), std::int32_t(y), std::uint64_t(x * x + y * y)};
             if (p.r2 == 0 || !p.valid())
                 continue;
             ASSERT_NO_FATAL_FAILURE((expect_near_reference<Mapping, float>(p, tolerance<float>)));
@@ -119,11 +119,11 @@ void check_float_near_rim()
 
 } // namespace
 
-TEST(UnitDisc, RejectsOutsideAndRim)
+TEST(DiscSampler, RejectsOutsideAndRim)
 {
     // (−1, −1) is outside; (−1, 0) is on the rim, r² = 1; (1 − 2⁻³¹, 0) is inside.
     Replay gen{{{0u, 0u}, {0u, 0x8000'0000u}, {0xffff'ffffu, 0x8000'0000u}}};
-    const UnitDisc::Point p = UnitDisc::sample(gen);
+    const DiscSampler::Point p = DiscSampler::sample(gen);
     EXPECT_EQ(gen.next, 3u);
     EXPECT_EQ(p.x, 0x7fff'ffff);
     EXPECT_EQ(p.y, 0);
@@ -131,45 +131,45 @@ TEST(UnitDisc, RejectsOutsideAndRim)
     EXPECT_EQ(p.u(), 0xffff'fffcu); // ⌊(2³¹ − 1)² / 2³⁰⌋
 }
 
-TEST(UnitDisc, RejectsCoordinateOfMinusOne)
+TEST(DiscSampler, RejectsCoordinateOfMinusOne)
 {
     // A sample of 0 maps to the coordinate −1 (−2³¹). With the other coordinate 0, r² = 1 exactly;
     // with any other value, r² > 1. Every such candidate is rejected.
     Replay gen{{{0u, 0x8000'0000u}, {0x8000'0000u, 0u}, {0u, 0x8000'0001u}, {0u, 0xffff'ffffu}, {0x8000'0001u, 0x8000'0000u}}};
-    const UnitDisc::Point p = UnitDisc::sample(gen);
+    const DiscSampler::Point p = DiscSampler::sample(gen);
     EXPECT_EQ(gen.next, 5u);
     EXPECT_EQ(p.x, 1);
     EXPECT_EQ(p.y, 0);
     EXPECT_EQ(p.u(), 0u);
 }
 
-TEST(UnitDisc, LargestAcceptedRadiusOnAxis)
+TEST(DiscSampler, LargestAcceptedRadiusOnAxis)
 {
     // The largest r² accepted on an axis is (2³¹ − 1)², from a sample of 1 (coordinate −1 + 2⁻³¹).
     Replay gen{{{1u, 0x8000'0000u}}};
-    const UnitDisc::Point p = UnitDisc::sample(gen);
+    const DiscSampler::Point p = DiscSampler::sample(gen);
     EXPECT_EQ(p.x, -0x7fff'ffff);
     EXPECT_LT(p.r2, std::uint64_t{1} << 62);
     EXPECT_EQ(p.u(), 0xffff'fffcu);
 }
 
-TEST(UnitDisc, PointValid)
+TEST(DiscSampler, PointValid)
 {
-    static_assert(UnitDisc::Point{0, 0, 0}.valid());
-    static_assert(UnitDisc::Point{0, 0, (std::uint64_t{1} << 62) - 1}.valid());
-    static_assert(!UnitDisc::Point{-0x7fff'ffff - 1, 0, std::uint64_t{1} << 62}.valid()); // (−1, 0), on the rim
-    static_assert(!UnitDisc::Point{0, 0, ~std::uint64_t{0}}.valid());
+    static_assert(DiscSampler::Point{0, 0, 0}.valid());
+    static_assert(DiscSampler::Point{0, 0, (std::uint64_t{1} << 62) - 1}.valid());
+    static_assert(!DiscSampler::Point{-0x7fff'ffff - 1, 0, std::uint64_t{1} << 62}.valid()); // (−1, 0), on the rim
+    static_assert(!DiscSampler::Point{0, 0, ~std::uint64_t{0}}.valid());
 
     // Every accepted point is valid.
     SplitMix sm{5};
     for (int i = 0; i < 100'000; ++i)
-        ASSERT_TRUE(UnitDisc::sample(sm).valid());
+        ASSERT_TRUE(DiscSampler::sample(sm).valid());
 }
 
-TEST(UnitDisc, CentreAndAcceptRate)
+TEST(DiscSampler, CentreAndAcceptRate)
 {
     Replay gen{{{0x8000'0000u, 0x8000'0000u}}};
-    const UnitDisc::Point p = UnitDisc::sample(gen);
+    const DiscSampler::Point p = DiscSampler::sample(gen);
     EXPECT_EQ(p.x, 0);
     EXPECT_EQ(p.y, 0);
     EXPECT_EQ(p.r2, 0u);
@@ -179,81 +179,81 @@ TEST(UnitDisc, CentreAndAcceptRate)
     auto counting = [&] { ++drawn; return sm(); };
     constexpr int n = 200'000;
     for (int i = 0; i < n; ++i)
-        (void)UnitDisc::sample(counting);
+        (void)DiscSampler::sample(counting);
     EXPECT_NEAR(double(n) / double(drawn), std::numbers::pi / 4, 0.005);
 }
 
-TEST(NormalPairModified, CentreMapsToOrigin)
+TEST(NormalSamplerModified, CentreMapsToOrigin)
 {
-    const NormalVariates g = NormalPair<PolarMapping::Modified>::transform(UnitDisc::Point{0, 0, 0});
+    const NormalVariates g = NormalSampler<PolarMapping::Modified>::transform(DiscSampler::Point{0, 0, 0});
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 
     // A point with r² below 2⁻³² keeps its resolution: it is scaled by √2.
-    const NormalVariates h = NormalPair<PolarMapping::Modified>::transform(UnitDisc::Point{3, -4, 25});
+    const NormalVariates h = NormalSampler<PolarMapping::Modified>::transform(DiscSampler::Point{3, -4, 25});
     EXPECT_FLOAT_EQ(h.x, float(3 * 0x1p-31 * std::sqrt(2.0)));
     EXPECT_FLOAT_EQ(h.y, float(-4 * 0x1p-31 * std::sqrt(2.0)));
 }
 
-TEST(NormalPairModified, KeepsTheCentre)
+TEST(NormalSamplerModified, KeepsTheCentre)
 {
     // Unlike the classical mapping, sample() does not skip the exact centre.
     Replay gen{{{0x8000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalPair<PolarMapping::Modified>::sample(gen);
+    const NormalVariates g = NormalSampler<PolarMapping::Modified>::sample(gen);
     EXPECT_EQ(gen.next, 1u);
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairModified, NearRim)
+TEST(NormalSamplerModified, NearRim)
 {
     // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶² is formed exactly. LargestPossibleRadius in
     // directions_test.cpp covers the outermost points.
-    const UnitDisc::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
-    const NormalVariates g = NormalPair<PolarMapping::Modified>::transform(p);
+    const DiscSampler::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
+    const NormalVariates g = NormalSampler<PolarMapping::Modified>::transform(p);
     EXPECT_FLOAT_EQ(g.x, float(std::sqrt(-2.0 * std::log(0x1p-30 - 0x1p-62))));
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairModified, MatchesReference) { check_against_reference<PolarMapping::Modified>(); }
+TEST(NormalSamplerModified, MatchesReference) { check_against_reference<PolarMapping::Modified>(); }
 
-TEST(NormalPairClassical, NearCentre)
+TEST(NormalSamplerClassical, NearCentre)
 {
     // The point next to the centre has the largest radius, √(−2 ln 2⁻⁶²) ≈ 9.27.
-    const NormalVariates g = NormalPair<PolarMapping::Classical>::transform(UnitDisc::Point{0, -1, 1});
+    const NormalVariates g = NormalSampler<PolarMapping::Classical>::transform(DiscSampler::Point{0, -1, 1});
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_FLOAT_EQ(g.y, float(-std::sqrt(-2.0 * std::log(0x1p-62))));
 
     // r² = 25 · 2⁻⁶²: the direction is kept, (3, −4) / 5.
-    const NormalVariates h = NormalPair<PolarMapping::Classical>::transform(UnitDisc::Point{3, -4, 25});
+    const NormalVariates h = NormalSampler<PolarMapping::Classical>::transform(DiscSampler::Point{3, -4, 25});
     const double r = std::sqrt(-2.0 * std::log(25 * 0x1p-62));
     EXPECT_FLOAT_EQ(h.x, float(0.6 * r));
     EXPECT_FLOAT_EQ(h.y, float(-0.8 * r));
 }
 
-TEST(NormalPairClassical, NearRim)
+TEST(NormalSamplerClassical, NearRim)
 {
     // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶², the innermost rim point on an axis.
-    const UnitDisc::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
+    const DiscSampler::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
     const double om = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
-    const NormalVariates g = NormalPair<PolarMapping::Classical>::transform(p);
+    const NormalVariates g = NormalSampler<PolarMapping::Classical>::transform(p);
     const double r = std::sqrt(-2.0 * std::log1p(-om));
     EXPECT_NEAR(g.x, r, 3e-7 * r);
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairClassical, GeneratorFormSkipsCentre)
+TEST(NormalSamplerClassical, GeneratorFormSkipsCentre)
 {
     // Only the exact centre is rejected; NearCentre covers the points next to it.
     Replay gen{{{0x8000'0000u, 0x8000'0000u}, {0xc000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalPair<PolarMapping::Classical>::sample(gen);
+    const NormalVariates g = NormalSampler<PolarMapping::Classical>::sample(gen);
     EXPECT_EQ(gen.next, 2u);
     // Second point: (½, 0), r² = ¼.
     EXPECT_NEAR(g.x, 0.5 * classical_kernel(0.25), 1e-6);
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairClassical, MatchesReference) { check_against_reference<PolarMapping::Classical>(); }
+TEST(NormalSamplerClassical, MatchesReference) { check_against_reference<PolarMapping::Classical>(); }
 
 template <PolarMapping Mapping, class Real = double>
 void check_moments()
@@ -263,7 +263,7 @@ void check_moments()
     double m1 = 0, m2 = 0, m4 = 0, xy = 0;
     for (int i = 0; i < n; ++i)
     {
-        const NormalVariates g = NormalPair<Mapping, Real>::sample(sm);
+        const NormalVariates g = NormalSampler<Mapping, Real>::sample(sm);
         ASSERT_TRUE(std::isfinite(g.x) && std::isfinite(g.y));
         for (double v : {double(g.x), double(g.y)})
         {
@@ -280,36 +280,36 @@ void check_moments()
     EXPECT_NEAR(xy / n, 0.0, 0.005);
 }
 
-TEST(NormalPairClassical, Moments) { check_moments<PolarMapping::Classical>(); }
-TEST(NormalPairModified, Moments) { check_moments<PolarMapping::Modified>(); }
+TEST(NormalSamplerClassical, Moments) { check_moments<PolarMapping::Classical>(); }
+TEST(NormalSamplerModified, Moments) { check_moments<PolarMapping::Modified>(); }
 
-// ---- NormalPair in float ----
+// ---- NormalSampler in float ----
 
-TEST(NormalPairFloat, ModifiedMatchesReference) { check_against_reference<PolarMapping::Modified, float>(); }
-TEST(NormalPairFloat, ClassicalMatchesReference) { check_against_reference<PolarMapping::Classical, float>(); }
-TEST(NormalPairFloat, ModifiedNearRim) { check_float_near_rim<PolarMapping::Modified>(); }
-TEST(NormalPairFloat, ClassicalNearRim) { check_float_near_rim<PolarMapping::Classical>(); }
-TEST(NormalPairFloat, ModifiedMoments) { check_moments<PolarMapping::Modified, float>(); }
-TEST(NormalPairFloat, ClassicalMoments) { check_moments<PolarMapping::Classical, float>(); }
+TEST(NormalSamplerFloat, ModifiedMatchesReference) { check_against_reference<PolarMapping::Modified, float>(); }
+TEST(NormalSamplerFloat, ClassicalMatchesReference) { check_against_reference<PolarMapping::Classical, float>(); }
+TEST(NormalSamplerFloat, ModifiedNearRim) { check_float_near_rim<PolarMapping::Modified>(); }
+TEST(NormalSamplerFloat, ClassicalNearRim) { check_float_near_rim<PolarMapping::Classical>(); }
+TEST(NormalSamplerFloat, ModifiedMoments) { check_moments<PolarMapping::Modified, float>(); }
+TEST(NormalSamplerFloat, ClassicalMoments) { check_moments<PolarMapping::Classical, float>(); }
 
-TEST(NormalPairFloat, OutermostPoint)
+TEST(NormalSamplerFloat, OutermostPoint)
 {
     // The largest accepted r², 2⁶² − 3: s rounds to 1 in float, but the complement is exact.
-    const UnitDisc::Point p{337'817'755, 2'120'746'374, (std::uint64_t{1} << 62) - 3};
+    const DiscSampler::Point p{337'817'755, 2'120'746'374, (std::uint64_t{1} << 62) - 3};
     expect_near_reference<PolarMapping::Modified, float>(p, tolerance<float>);
     expect_near_reference<PolarMapping::Classical, float>(p, tolerance<float>);
 }
 
-TEST(NormalPairFloat, Centre)
+TEST(NormalSamplerFloat, Centre)
 {
     // The modified mapping keeps the exact centre; the classical one skips it.
     Replay modified{{{0x8000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalPair<PolarMapping::Modified, float>::sample(modified);
+    const NormalVariates g = NormalSampler<PolarMapping::Modified, float>::sample(modified);
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 
     Replay classical{{{0x8000'0000u, 0x8000'0000u}, {0x8000'0000u, 0x7fff'ffffu}}};
-    const NormalVariates h = NormalPair<PolarMapping::Classical, float>::sample(classical);
+    const NormalVariates h = NormalSampler<PolarMapping::Classical, float>::sample(classical);
     EXPECT_EQ(classical.next, 2u);
     EXPECT_EQ(h.x, 0.0f);
     EXPECT_FLOAT_EQ(h.y, float(-std::sqrt(-2.0 * std::log(0x1p-62)))); // the largest radius, about 9.27

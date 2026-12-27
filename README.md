@@ -46,7 +46,7 @@ auto pair = [&] { return std::array{bits(), bits()}; };
 
 float u = fixed_point_cast<float>(bits());                    // [0, 1): rounds down, so never 1.0f
 float x = distribution::Exponential::transform(bits());       // exponential variate, rate 1
-auto  d = sampling::CosineHemisphereDirection::sample(pair);  // unit vector d.x, d.y, d.z
+auto  d = sampling::CosineHemisphereSampler::sample(pair);    // unit vector d.x, d.y, d.z
 ```
 
 ## What's included
