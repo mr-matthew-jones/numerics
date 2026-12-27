@@ -194,6 +194,21 @@ foreach(platform x86_64_fast avx2_fast)
     endif()
 endforeach()
 
+# The batch form of the normal sampler gives the same pairs as one sample at a time, also when vectorised.
+mmj_numerics_gtest(sampling.normal_batch_test SOURCES ${TS}/sampling/normal_batch_test.cpp LABELS unit)
+foreach(platform IN LISTS MMJ_PLATFORMS)
+    if(NOT platform STREQUAL "x86_64" AND NOT platform STREQUAL "arm64")
+        set(test sampling.normal_batch_${platform}_test)
+        mmj_numerics_gtest(${test}
+            SOURCES ${TS}/sampling/normal_batch_test.cpp
+            LIBS ${MMJ_PLATFORM_LIBS}
+            LABELS unit)
+        target_compile_options(mmj_numerics_${test} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
+        target_compile_definitions(mmj_numerics_${test} PRIVATE
+            "MMJ_TEST_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
+    endif()
+endforeach()
+
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.
 mmj_numerics_gtest(distribution.accuracy

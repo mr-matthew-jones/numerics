@@ -12,6 +12,7 @@
 #include <cassert>
 #include <cmath>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
 
 /// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
@@ -36,12 +37,29 @@ inline constexpr std::uint64_t one = std::uint64_t{1} << 62;
 /// The value of one unit, 2⁻⁶². A power of two, so it is also exact when promoted to `double`.
 inline constexpr float scale = 0x1p-62f;
 
-/// v · 2⁻⁶² for an exact integer v ≤ 2⁶², rounded once to `float`. The conversion is from the signed
-/// type, which v fits and which is a single instruction on x86-64, unlike the unsigned one.
-inline float to_float(std::uint64_t v) noexcept
+/// v · 2⁻⁶² for an exact integer v ≤ 2⁶², in `float` or `double`. `Vector` selects a form that suits a loop.
+///
+/// Without `Vector`, this rounds once. The conversion is from the signed type, which v fits and which is a
+/// single instruction on x86-64, unlike the unsigned one.
+///
+/// With `Vector`, it is written so that SSE and AVX2 can vectorise it. They have no conversion of 64-bit
+/// integers, but they do have one from `std::int32_t` to `double`, so v is split into v = hi · 2³² + lo with
+/// both halves signed. Both convert exactly and only their sum rounds. For `double` that is the same result
+/// as the plain conversion. For `float` it rounds a second time, which changes the result only if the
+/// `double` lands exactly halfway between two `float` values, at odds of about 1 in 2²⁹. The
+/// callers turn it on only with `-ffast-math`, where the vector logarithm adds a far larger error.
+template <class Real, bool Vector>
+inline Real to_real(std::uint64_t v) noexcept
 {
     assert(v <= one);
-    return static_cast<float>(static_cast<std::int64_t>(v)) * scale;
+    if constexpr (Vector)
+    {
+        const auto hi = static_cast<std::int32_t>((v + 0x8000'0000u) >> 32);
+        const auto lo = static_cast<std::int32_t>(static_cast<std::uint32_t>(v));
+        return static_cast<Real>(static_cast<double>(hi) * 0x1p32 + static_cast<double>(lo)) * Real{scale};
+    }
+    else
+        return static_cast<Real>(static_cast<std::int64_t>(v)) * Real{scale};
 }
 
 /// √(v · 2⁻⁶²) for an exact integer v: one rounding to `float`, then a correctly rounded square root.
@@ -137,5 +155,52 @@ public:
         }
     }
 };
+
+namespace detail {
+
+/// The most candidates draw_block() takes. Its arrays and the points then fit in the L1 cache with room to
+/// spare, and the loops are long enough for vectors to pay off.
+inline constexpr std::size_t block_size = 256;
+
+/// The fewest candidates worth a block. Below this, drawing one point at a time is faster.
+inline constexpr std::size_t min_block_size = 8;
+
+/// @brief Draws `n` candidates from `next` and keeps the accepted ones, in order, at the front of `out`.
+///
+/// @tparam SkipCentre Whether to reject the exact centre too, r2 = 0.
+/// @param next The generator, called exactly `n` times.
+/// @param out Room for `n` points. Those past the returned count are left with unspecified values.
+/// @param n The number of candidates, at most `block_size`.
+/// @return The number of points kept.
+///
+/// The same candidates pass as in DiscSampler::sample(). The work is split into two loops:
+///
+/// 1. **Draw.** Nothing depends on the accept test, so the compiler can vectorise this loop if it can
+///    vectorise `next`, as it can for a generator that hashes a counter.
+/// 2. **Compact.** Every candidate is written, and the write position moves on only if it is accepted.
+///    That takes the place of a branch that would be mispredicted for about one candidate in five.
+template <bool SkipCentre, class Generator>
+std::size_t draw_block(Generator& next, DiscSampler::Point* out, std::size_t n)
+{
+    assert(n <= block_size);
+    std::int32_t xs[block_size], ys[block_size];
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        auto [a, b] = next();
+        xs[i] = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
+        ys[i] = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
+    }
+    std::size_t kept = 0;
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        const std::int64_t x = xs[i], y = ys[i];
+        const DiscSampler::Point p{xs[i], ys[i], static_cast<std::uint64_t>(x * x) + static_cast<std::uint64_t>(y * y)};
+        out[kept] = p; // kept <= i, so this is always in range
+        kept += static_cast<std::size_t>(p.valid() & (!SkipCentre | (p.r2 != 0)));
+    }
+    return kept;
+}
+
+} // namespace detail
 
 } // namespace mmj::numerics::sampling
