@@ -1,7 +1,7 @@
 # Numerics
 
-Efficient and accurate sampling of distributions, and conversion between integers and floating point,
-for C++20.
+Efficient and accurate sampling of statistical distributions for C++20, built on integer to
+floating-point conversions with controlled rounding.
 
 Sampling code usually starts with random or quasi-random bits and ends with a float: a number in
 [0, 1), a normal variate, a direction on a hemisphere. The textbook formulas for that lose
