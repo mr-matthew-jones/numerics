@@ -34,7 +34,7 @@ build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 | --- | --- | --- | --- |
 | `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
 | `distribution` | `mmj_numerics_distribution_bench` | `numerics/distribution_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, on one thread and on all threads. |
-| `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: `sample` with a live generator, and `transform` alone. `std::normal_distribution` is the baseline for the normal samplers. |
+| `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: the whole sample with a live generator, and the mapping alone, each in `standard`, `accurate` and `reference` versions. `std::normal_distribution` is the baseline for the normal samplers. |
 
 ### What is compared
 
@@ -68,8 +68,9 @@ its output is checked against `round_down` in the same way.
 The distribution functions are written for stratified inputs, such as a jittered grid or a
 low-discrepancy sequence. Each output depends only on its one input, with no extra random bits, so
 the strata carry through. The benchmark feeds them the same way: one input from each of n equal
-strata over the range the variant's accuracy test covers, then shuffled so no variant gains from
-a predictable branch pattern. Sizes are **small** and **large** as above on one thread, plus
+strata over the whole input range, then shuffled so no variant gains from
+a predictable branch pattern. The normal polar classes and the `*Float` classes leave out zero, and the
+results say so. Sizes are **small** and **large** as above on one thread, plus
 **parallel**, which splits the large array across every hardware thread and reports wall-clock
 time per sample.
 
@@ -78,7 +79,15 @@ These benchmarks replace the serial and parallel timings that the accuracy tests
 ### Samplers
 
 A sampler draws pairs from a generator until one lands inside the unit disc, then maps that point to
-its result. The benchmark times the two parts so that they can be told apart:
+its result. The mapping is timed in three versions, named as in the distribution classes:
+
+- **`accurate`** is the library's sampler. For the normal pairs it is the one that works in `float`.
+- **`standard`** is the textbook formula in `float`, from the squared radius rounded to `float`.
+- **`reference`** is the formula in `double`, rounded once to `float`. For the normal pairs it is the
+  library's sampler in `double`, which is the default.
+
+The other versions are in `numerics/support/sampler_versions.hpp`. They are for comparison and are not
+part of the library. Each version is timed in two ways, so that the parts can be told apart:
 
 - **`sample`** is the whole cost, including the generator and the rejected candidates.
 - **`transform`** is the mapping alone, on disc points drawn beforehand.

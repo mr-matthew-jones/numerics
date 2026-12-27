@@ -33,7 +33,7 @@ public:
     /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
     /// @return sin θ in [0, 1].
     ///
-    /// Loses precision at both poles. Measured maximum error about 1.2 × 10⁸ ulp.
+    /// Loses precision at both poles. Measured maximum error about 1.3 × 10⁸ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float>(x);

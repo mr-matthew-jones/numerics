@@ -70,60 +70,75 @@ Inputs are uniformly random below the limit in each column.
 
 ## Distributions
 
-Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range each variant's accuracy test covers, in shuffled order.
+Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range shown, in shuffled order.
 
 ### small (one thread, 4096 elements, in cache)
 
-| Class | standard | improved | accurate | reference |
-|---|---:|---:|---:|---:|
-| `CosineHemisphere` | 0.82 ns | 0.82 ns | 0.82 ns | 1.59 ns |
-| `Exponential` | 3.78 ns | – | 3.72 ns | 5.17 ns |
-| `NormalPolarClassical` | 4.54 ns | – | 4.29 ns | 5.00 ns |
-| `NormalPolarModified` | 4.87 ns | – | 4.15 ns | 5.47 ns |
-| `UniformHemisphere` | 0.85 ns | 1.58 ns | 0.81 ns | 1.60 ns |
-| `UniformHemisphereFloat` | 5.32 ns | – | 0.84 ns | 1.33 ns |
-| `UniformHemisphereReverseFloat` | 0.82 ns | – | 1.24 ns | 1.58 ns |
-| `UniformSphere` | 1.23 ns | 1.09 ns | 0.89 ns | 1.59 ns |
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.80 ns | 0.78 ns | 0.78 ns | 1.57 ns |
+| `Exponential` | all | 3.49 ns | – | 3.66 ns | 4.54 ns |
+| `NormalPolarClassical` | all except zero | 4.39 ns | – | 4.11 ns | 4.96 ns |
+| `NormalPolarModified` | all except zero | 4.63 ns | – | 3.73 ns | 5.23 ns |
+| `UniformHemisphere` | all | 0.81 ns | 1.54 ns | 0.77 ns | 1.56 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 5.25 ns | – | 0.78 ns | 1.29 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.78 ns | – | 1.19 ns | 1.57 ns |
+| `UniformSphere` | all | 1.12 ns | 1.14 ns | 0.77 ns | 1.52 ns |
 
 ### large (one thread, 4M elements)
 
-| Class | standard | improved | accurate | reference |
-|---|---:|---:|---:|---:|
-| `CosineHemisphere` | 1.67 ns | 1.38 ns | 1.97 ns | 2.00 ns |
-| `Exponential` | 4.23 ns | – | 5.07 ns | 5.67 ns |
-| `NormalPolarClassical` | 4.85 ns | – | 6.10 ns | 5.63 ns |
-| `NormalPolarModified` | 5.84 ns | – | 4.98 ns | 5.98 ns |
-| `UniformHemisphere` | 1.35 ns | 1.93 ns | 1.63 ns | 2.65 ns |
-| `UniformHemisphereFloat` | 5.39 ns | – | 1.71 ns | 2.35 ns |
-| `UniformHemisphereReverseFloat` | 1.10 ns | – | 1.82 ns | 1.92 ns |
-| `UniformSphere` | 2.85 ns | 2.64 ns | 1.39 ns | 2.83 ns |
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.86 ns | 0.84 ns | 0.84 ns | 2.43 ns |
+| `Exponential` | all | 3.90 ns | – | 3.83 ns | 4.83 ns |
+| `NormalPolarClassical` | all except zero | 4.60 ns | – | 4.56 ns | 5.28 ns |
+| `NormalPolarModified` | all except zero | 4.88 ns | – | 3.90 ns | 5.49 ns |
+| `UniformHemisphere` | all | 0.88 ns | 1.70 ns | 0.82 ns | 1.59 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 5.22 ns | – | 0.86 ns | 1.33 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.82 ns | – | 1.25 ns | 1.62 ns |
+| `UniformSphere` | all | 1.16 ns | 1.16 ns | 0.86 ns | 1.59 ns |
 
 ### parallel (4M elements on every hardware thread, wall-clock)
 
-| Class | standard | improved | accurate | reference |
-|---|---:|---:|---:|---:|
-| `CosineHemisphere` | 0.47 ns | 0.48 ns | 0.49 ns | 0.84 ns |
-| `Exponential` | 1.68 ns | – | 1.90 ns | 2.21 ns |
-| `NormalPolarClassical` | 2.11 ns | – | 2.20 ns | 2.52 ns |
-| `NormalPolarModified` | 2.40 ns | – | 2.05 ns | 2.63 ns |
-| `UniformHemisphere` | 0.49 ns | 0.86 ns | 0.50 ns | 0.84 ns |
-| `UniformHemisphereFloat` | 1.67 ns | – | 0.36 ns | 0.72 ns |
-| `UniformHemisphereReverseFloat` | 0.44 ns | – | 0.52 ns | 0.85 ns |
-| `UniformSphere` | 0.64 ns | 0.65 ns | 0.46 ns | 0.87 ns |
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.24 ns | 0.23 ns | 0.23 ns | 0.44 ns |
+| `Exponential` | all | 0.93 ns | – | 0.98 ns | 1.29 ns |
+| `NormalPolarClassical` | all except zero | 1.18 ns | – | 1.09 ns | 1.38 ns |
+| `NormalPolarModified` | all except zero | 1.20 ns | – | 1.04 ns | 1.43 ns |
+| `UniformHemisphere` | all | 0.24 ns | 0.43 ns | 0.23 ns | 0.43 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 1.33 ns | – | 0.23 ns | 0.36 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.23 ns | – | 0.34 ns | 0.43 ns |
+| `UniformSphere` | all | 0.32 ns | 0.32 ns | 0.24 ns | 0.43 ns |
 
 ## Samplers
 
-Measured 27 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.80GHz. Time per point, direction or pair of normal variates, on one thread, 1024 at a time. `sample` includes the generator and the rejected candidates; `transform` is the mapping from the disc alone; – means there is no separate mapping.
+Measured 27 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction or pair of normal variates, on one thread, 1024 at a time. `accurate` is the library's sampler. `standard` is the textbook formula in `float`, and `reference` the formula in `double`, rounded once. For the normal pairs, `accurate` is `NormalDistributionSampler<Mapping, float>`, and `reference` is the default, `double`.
 
-| Variant | `sample` | `transform` |
-|---|---:|---:|
-| Generator alone, one pair | 1.30 ns | – |
-| `DiscSampler` | 6.29 ns | – |
-| `CosineHemisphereSampler` | 7.76 ns | 1.54 ns |
-| `UniformHemisphereSampler` | 9.16 ns | 2.52 ns |
-| `UniformSphereSampler` | 9.51 ns | 2.40 ns |
-| `NormalDistributionSampler<Classical>` | 19.26 ns | 11.39 ns |
-| `NormalDistributionSampler<Classical, float>` | 16.61 ns | 9.84 ns |
-| `NormalDistributionSampler<Modified>` | 20.37 ns | 12.23 ns |
-| `NormalDistributionSampler<Modified, float>` | 16.24 ns | 8.89 ns |
-| `std::normal_distribution<float>`, two variates | 28.54 ns | – |
+### sample (generator, rejection and mapping)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 5.41 ns | 5.58 ns | 5.90 ns |
+| `UniformHemisphereSampler` | 5.52 ns | 5.89 ns | 5.90 ns |
+| `UniformSphereSampler` | 5.81 ns | 6.32 ns | 6.36 ns |
+| `NormalDistributionSampler<Classical>` | 9.77 ns | 10.43 ns | 11.49 ns |
+| `NormalDistributionSampler<Modified>` | 9.96 ns | 10.11 ns | 12.33 ns |
+
+### transform (the mapping alone)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 0.87 ns | 0.92 ns | 1.55 ns |
+| `UniformHemisphereSampler` | 1.07 ns | 1.32 ns | 1.58 ns |
+| `UniformSphereSampler` | 1.33 ns | 1.39 ns | 1.80 ns |
+| `NormalDistributionSampler<Classical>` | 5.13 ns | 4.83 ns | 5.69 ns |
+| `NormalDistributionSampler<Modified>` | 4.99 ns | 4.64 ns | 6.23 ns |
+
+### For comparison
+
+| | Time |
+|---|---:|
+| Generator alone, one pair | 0.68 ns |
+| `DiscSampler`: generator and rejection, no mapping | 4.40 ns |
+| `std::normal_distribution<float>`, two variates | 14.74 ns |

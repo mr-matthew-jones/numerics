@@ -487,15 +487,22 @@ const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup
   ['split.nearest', '<code>fixed_point_cast</code>, Split, Nearest', true]];
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
-const SAMPLERS = [['generator', 'Generator alone, one pair', false], ['DiscSampler', '<code>DiscSampler</code>', false],
-  ['CosineHemisphereSampler', '<code>CosineHemisphereSampler</code>', false],
-  ['UniformHemisphereSampler', '<code>UniformHemisphereSampler</code>', false],
-  ['UniformSphereSampler', '<code>UniformSphereSampler</code>', false],
-  ['NormalDistributionSampler.Classical.double', '<code>NormalDistributionSampler&lt;Classical&gt;</code>', true],
-  ['NormalDistributionSampler.Classical.float', '<code>NormalDistributionSampler&lt;Classical, float&gt;</code>', true],
-  ['NormalDistributionSampler.Modified.double', '<code>NormalDistributionSampler&lt;Modified&gt;</code>', true],
-  ['NormalDistributionSampler.Modified.float', '<code>NormalDistributionSampler&lt;Modified, float&gt;</code>', true],
-  ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates', true]];
+const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
+  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalDistributionSampler.Classical', 'NormalDistributionSampler<Classical>'],
+  ['NormalDistributionSampler.Modified', 'NormalDistributionSampler<Modified>']];
+const SAMPLER_CONTEXT = [['generator', 'Generator alone, one pair'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
+  ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates']];
+function drawSamplers(step) {
+  const rows = SAMPLERS.map(([key, label]) => {
+    const cells = ['standard', 'accurate', 'reference'].map((v) => {
+      const t = metric(`sampling.${key}.${v}.${step}.small`);
+      return [el('td', {}, fmtNs(t)), t];
+    });
+    rank(cells, true);
+    return el('tr', {}, el('td', {}, el('code', {}, label)), ...cells.map(([td]) => td));
+  });
+  document.getElementById('smp-table').tBodies[0].replaceChildren(...rows);
+}
 
 // ---- set up ----
 seg(document.getElementById('cmp-ctl'), 'Time:', SIZES, state.size, (k) => { state.size = k; drawComparison(); });
@@ -508,7 +515,10 @@ seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
 drawRound('small');
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
 drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, 'small');
-drawCast('smp-table', 'sampling', SAMPLERS, ['sample', 'transform'], 'small');
+seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', transform: 'Mapping alone'}, 'sample', drawSamplers);
+drawSamplers('sample');
+document.getElementById('smp-context').tBodies[0].append(...SAMPLER_CONTEXT.map(([key, label]) =>
+  el('tr', {}, el('td', {html: label}), el('td', {}, fmtNs(metric(`sampling.${key}.sample.small`))))));
 
 // ---- link to the API reference, when this page ships beside it as results.html ----
 if (location.pathname.endsWith('/results.html')) {
@@ -561,7 +571,9 @@ def fmt_range(r):
     if not r:
         return ''
     b, e = r['begin'], r['end']
-    return f'<code>0x{b:08x}</code> to <code>0x{e:08x}</code> ({r["count"]:,} inputs)'
+    what = {(0, 0xffffffff): 'all', (1, 0xffffffff): 'all except zero',
+            (1, 0x3f800000): 'every float from 0 to 1, except zero'}[b, e]
+    return f'{what} ({r["count"]:,} inputs)'
 
 
 def build():
@@ -713,7 +725,7 @@ measured against a double-precision <strong>reference</strong> over every input 
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
 variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
 <div id="detail-{name}"></div>
-{('<p>Each accuracy sweep covers every input in its range:</p><ul>' + ranges + '</ul>') if ranges else ''}
+{('<p>Inputs in each accuracy sweep:</p><ul>' + ranges + '</ul>') if ranges else ''}
 <div class="ends">
 <h2>Resolution at the ends</h2>
 <p>Precision is lost at the ends of the input range, where the formula subtracts from one, so the ends are measured on
@@ -737,11 +749,17 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 direction or to a pair of normal variates. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone.</p>
 <h2>Performance</h2>
-<p>Time per point, direction or pair of normal variates, on one thread; lower is better. <code>sample</code> includes the generator,
-SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each result. <code>DiscSampler</code> has no
-mapping, so its time is the part that every sampler shares. Among the normal samplers, <span class="good">green</span> is the
-fastest and <span class="bad">red</span> the slowest.</p>
-<div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th><code>sample</code></th><th><code>transform</code></th></tr></thead><tbody></tbody></table></div>
+<p>Time per direction or pair of normal variates, on one thread; lower is better. Each mapping is timed in three versions,
+from the same disc point. <strong>accurate</strong> is the library's sampler, <strong>standard</strong> is the textbook formula in
+<code>float</code>, and <strong>reference</strong> is the formula in <code>double</code>, rounded once. For the normal pairs, accurate is
+<code>NormalDistributionSampler&lt;Mapping, float&gt;</code>, and reference is the default, which works in <code>double</code>. In each row,
+<span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
+<div class="ctl" id="smp-ctl"></div>
+<div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th>standard</th><th>accurate</th><th>reference</th></tr></thead><tbody></tbody></table></div>
+<h3>For comparison</h3>
+<p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each
+result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
+<div class="scroll"><table class="num" id="smp-context"><thead><tr><th>Function</th><th>Time</th></tr></thead><tbody></tbody></table></div>
 {meta_line(bmeta.get('sampler'), 'timings')}
 </section>""")
 
@@ -762,7 +780,8 @@ Mean, RMS (root mean square) and maximum over all inputs.</dd>
 100% means every input gives a different output.</dd>
 <dt>Loss</dt><dd>The input bits lost to outputs that repeat: the input bits minus the output entropy.</dd>
 <dt>Distinct outputs</dt><dd>The number of different values the function returns over the range.</dd>
-<dt>Infinities, NaNs</dt><dd>Inputs that give an infinite or NaN output. A function meant for sampling should give none.</dd>
+<dt>Infinities, NaNs</dt><dd>Inputs that give an infinite or NaN output. A function meant for sampling should give none.
+They count as not exact, and the error statistics leave them out.</dd>
 <dt>Absolute, relative error</dt><dd>|output − reference| and that divided by |reference|.</dd>
 <dt>Ends</dt><dd>The entropy of the outputs for the first and last 2<sup>16</sup>, 2<sup>20</sup> and 2<sup>24</sup> inputs,
 next to the entropy of the reference's outputs for the same inputs. Measured in a separate exact pass.</dd>
@@ -774,8 +793,8 @@ noise: a variant whose errors scatter its outputs can score above the reference,
 </dl>
 <h2>Performance</h2>
 <p>Timings come from Google Benchmark (<code>benchmarks/</code>; see <code>benchmarks/README.md</code>), best of 5
-repetitions, as time per element. Distribution inputs are stratified over each variant's tested range, one per stratum,
-then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
+repetitions, as time per element. Distribution inputs are stratified over the whole input range, without zero for the
+normal polar classes and the <code>Float</code> classes, one per stratum, then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
 <strong>4M samples</strong> is too large for any cache, and <strong>all threads</strong> splits the 4M samples across every
 hardware thread and reports wall-clock time per sample. The samplers are timed on one thread, 1024 results at a time, with the
 generator running live, so that the branch predictor cannot learn which candidates are rejected.</p>

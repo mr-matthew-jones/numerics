@@ -13,332 +13,332 @@
   "sampler": {
    "date": "27 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
   }
  },
  "metrics": {
   "distribution.CosineHemisphere.accurate.large": {
-   "value": 1.965,
+   "value": 0.8401,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.parallel": {
-   "value": 0.4938,
+   "value": 0.2295,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.small": {
-   "value": 0.8159,
+   "value": 0.7778,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.large": {
-   "value": 1.383,
+   "value": 0.8443,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.parallel": {
-   "value": 0.4761,
+   "value": 0.2311,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.small": {
-   "value": 0.8206,
+   "value": 0.7826,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.large": {
-   "value": 1.997,
+   "value": 2.427,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.parallel": {
-   "value": 0.8377,
+   "value": 0.439,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.small": {
-   "value": 1.594,
+   "value": 1.567,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.large": {
-   "value": 1.67,
+   "value": 0.8551,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.parallel": {
-   "value": 0.4731,
+   "value": 0.2374,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.small": {
-   "value": 0.818,
+   "value": 0.7954,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.large": {
-   "value": 5.071,
+   "value": 3.828,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.parallel": {
-   "value": 1.902,
+   "value": 0.9795,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.small": {
-   "value": 3.721,
+   "value": 3.658,
    "unit": "ns"
   },
   "distribution.Exponential.reference.large": {
-   "value": 5.667,
+   "value": 4.832,
    "unit": "ns"
   },
   "distribution.Exponential.reference.parallel": {
-   "value": 2.208,
+   "value": 1.294,
    "unit": "ns"
   },
   "distribution.Exponential.reference.small": {
-   "value": 5.17,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.large": {
-   "value": 4.231,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.parallel": {
-   "value": 1.678,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.small": {
-   "value": 3.781,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.accurate.large": {
-   "value": 6.101,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.accurate.parallel": {
-   "value": 2.204,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.accurate.small": {
-   "value": 4.295,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.reference.large": {
-   "value": 5.634,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.reference.parallel": {
-   "value": 2.52,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.reference.small": {
-   "value": 5.003,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.standard.large": {
-   "value": 4.853,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.standard.parallel": {
-   "value": 2.113,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarClassical.standard.small": {
    "value": 4.541,
    "unit": "ns"
   },
+  "distribution.Exponential.standard.large": {
+   "value": 3.901,
+   "unit": "ns"
+  },
+  "distribution.Exponential.standard.parallel": {
+   "value": 0.9257,
+   "unit": "ns"
+  },
+  "distribution.Exponential.standard.small": {
+   "value": 3.493,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.accurate.large": {
+   "value": 4.563,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.accurate.parallel": {
+   "value": 1.095,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.accurate.small": {
+   "value": 4.109,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.reference.large": {
+   "value": 5.276,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.reference.parallel": {
+   "value": 1.377,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.reference.small": {
+   "value": 4.961,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.standard.large": {
+   "value": 4.597,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.standard.parallel": {
+   "value": 1.18,
+   "unit": "ns"
+  },
+  "distribution.NormalPolarClassical.standard.small": {
+   "value": 4.389,
+   "unit": "ns"
+  },
   "distribution.NormalPolarModified.accurate.large": {
-   "value": 4.981,
+   "value": 3.899,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.parallel": {
-   "value": 2.051,
+   "value": 1.045,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.small": {
-   "value": 4.148,
+   "value": 3.734,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.large": {
-   "value": 5.984,
+   "value": 5.491,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.parallel": {
-   "value": 2.628,
+   "value": 1.434,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.small": {
-   "value": 5.468,
+   "value": 5.233,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.large": {
-   "value": 5.845,
+   "value": 4.883,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.parallel": {
-   "value": 2.395,
+   "value": 1.198,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.small": {
-   "value": 4.868,
+   "value": 4.628,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.large": {
-   "value": 1.632,
+   "value": 0.8161,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.parallel": {
-   "value": 0.5048,
+   "value": 0.2333,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.small": {
-   "value": 0.8062,
+   "value": 0.7695,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.large": {
-   "value": 1.932,
+   "value": 1.695,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.parallel": {
-   "value": 0.8565,
+   "value": 0.4286,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.small": {
-   "value": 1.58,
+   "value": 1.542,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.large": {
-   "value": 2.651,
+   "value": 1.595,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.parallel": {
-   "value": 0.8425,
+   "value": 0.4282,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.small": {
-   "value": 1.601,
+   "value": 1.565,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.large": {
-   "value": 1.35,
+   "value": 0.8796,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.parallel": {
-   "value": 0.4875,
+   "value": 0.2407,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.small": {
-   "value": 0.8486,
+   "value": 0.812,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.large": {
-   "value": 1.714,
+   "value": 0.8591,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.parallel": {
-   "value": 0.3644,
+   "value": 0.2303,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.small": {
-   "value": 0.8439,
+   "value": 0.7834,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.large": {
-   "value": 2.348,
+   "value": 1.329,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.parallel": {
-   "value": 0.7204,
+   "value": 0.3592,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.small": {
-   "value": 1.326,
+   "value": 1.286,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.large": {
-   "value": 5.393,
+   "value": 5.219,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.parallel": {
-   "value": 1.672,
+   "value": 1.333,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.small": {
-   "value": 5.323,
+   "value": 5.247,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.large": {
-   "value": 1.82,
+   "value": 1.25,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.parallel": {
-   "value": 0.517,
+   "value": 0.3364,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.small": {
-   "value": 1.242,
+   "value": 1.191,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.large": {
-   "value": 1.923,
+   "value": 1.619,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.parallel": {
-   "value": 0.8452,
+   "value": 0.4291,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.small": {
-   "value": 1.577,
+   "value": 1.566,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.large": {
-   "value": 1.097,
+   "value": 0.8163,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.parallel": {
-   "value": 0.4366,
+   "value": 0.232,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.small": {
-   "value": 0.8249,
+   "value": 0.7822,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.large": {
-   "value": 1.391,
+   "value": 0.8589,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.parallel": {
-   "value": 0.4551,
+   "value": 0.2395,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.small": {
-   "value": 0.8942,
+   "value": 0.7741,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.large": {
-   "value": 2.636,
+   "value": 1.163,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.parallel": {
-   "value": 0.6526,
+   "value": 0.3198,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.small": {
-   "value": 1.092,
+   "value": 1.143,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.large": {
-   "value": 2.827,
+   "value": 1.586,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.parallel": {
-   "value": 0.8667,
+   "value": 0.4274,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.small": {
-   "value": 1.593,
+   "value": 1.521,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.large": {
-   "value": 2.848,
+   "value": 1.158,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.parallel": {
-   "value": 0.6356,
+   "value": 0.3163,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.small": {
-   "value": 1.229,
+   "value": 1.118,
    "unit": "ns"
   },
   "fixed_point.multiply.nearest.u32_to_f32.large": {
@@ -933,72 +933,136 @@
    "value": 5.002,
    "unit": "ns"
   },
-  "sampling.CosineHemisphereSampler.sample.small": {
-   "value": 7.759,
+  "sampling.CosineHemisphereSampler.accurate.sample.small": {
+   "value": 5.577,
    "unit": "ns"
   },
-  "sampling.CosineHemisphereSampler.transform.small": {
-   "value": 1.54,
+  "sampling.CosineHemisphereSampler.accurate.transform.small": {
+   "value": 0.9165,
+   "unit": "ns"
+  },
+  "sampling.CosineHemisphereSampler.reference.sample.small": {
+   "value": 5.9,
+   "unit": "ns"
+  },
+  "sampling.CosineHemisphereSampler.reference.transform.small": {
+   "value": 1.552,
+   "unit": "ns"
+  },
+  "sampling.CosineHemisphereSampler.standard.sample.small": {
+   "value": 5.41,
+   "unit": "ns"
+  },
+  "sampling.CosineHemisphereSampler.standard.transform.small": {
+   "value": 0.8716,
    "unit": "ns"
   },
   "sampling.DiscSampler.sample.small": {
-   "value": 6.289,
+   "value": 4.396,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Classical.double.sample.small": {
-   "value": 19.26,
+  "sampling.NormalDistributionSampler.Classical.accurate.sample.small": {
+   "value": 10.43,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Classical.double.transform.small": {
-   "value": 11.39,
+  "sampling.NormalDistributionSampler.Classical.accurate.transform.small": {
+   "value": 4.826,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Classical.float.sample.small": {
-   "value": 16.61,
+  "sampling.NormalDistributionSampler.Classical.reference.sample.small": {
+   "value": 11.49,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Classical.float.transform.small": {
-   "value": 9.84,
+  "sampling.NormalDistributionSampler.Classical.reference.transform.small": {
+   "value": 5.691,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Modified.double.sample.small": {
-   "value": 20.37,
+  "sampling.NormalDistributionSampler.Classical.standard.sample.small": {
+   "value": 9.77,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Modified.double.transform.small": {
-   "value": 12.23,
+  "sampling.NormalDistributionSampler.Classical.standard.transform.small": {
+   "value": 5.135,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Modified.float.sample.small": {
-   "value": 16.24,
+  "sampling.NormalDistributionSampler.Modified.accurate.sample.small": {
+   "value": 10.11,
    "unit": "ns"
   },
-  "sampling.NormalDistributionSampler.Modified.float.transform.small": {
-   "value": 8.895,
+  "sampling.NormalDistributionSampler.Modified.accurate.transform.small": {
+   "value": 4.638,
    "unit": "ns"
   },
-  "sampling.UniformHemisphereSampler.sample.small": {
-   "value": 9.159,
+  "sampling.NormalDistributionSampler.Modified.reference.sample.small": {
+   "value": 12.33,
    "unit": "ns"
   },
-  "sampling.UniformHemisphereSampler.transform.small": {
-   "value": 2.521,
+  "sampling.NormalDistributionSampler.Modified.reference.transform.small": {
+   "value": 6.227,
    "unit": "ns"
   },
-  "sampling.UniformSphereSampler.sample.small": {
-   "value": 9.507,
+  "sampling.NormalDistributionSampler.Modified.standard.sample.small": {
+   "value": 9.961,
    "unit": "ns"
   },
-  "sampling.UniformSphereSampler.transform.small": {
-   "value": 2.401,
+  "sampling.NormalDistributionSampler.Modified.standard.transform.small": {
+   "value": 4.986,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.accurate.sample.small": {
+   "value": 5.89,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.accurate.transform.small": {
+   "value": 1.323,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.reference.sample.small": {
+   "value": 5.898,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.reference.transform.small": {
+   "value": 1.585,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.standard.sample.small": {
+   "value": 5.52,
+   "unit": "ns"
+  },
+  "sampling.UniformHemisphereSampler.standard.transform.small": {
+   "value": 1.067,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.accurate.sample.small": {
+   "value": 6.324,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.accurate.transform.small": {
+   "value": 1.391,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.reference.sample.small": {
+   "value": 6.359,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.reference.transform.small": {
+   "value": 1.799,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.standard.sample.small": {
+   "value": 5.806,
+   "unit": "ns"
+  },
+  "sampling.UniformSphereSampler.standard.transform.small": {
+   "value": 1.332,
    "unit": "ns"
   },
   "sampling.generator.sample.small": {
-   "value": 1.296,
+   "value": 0.6805,
    "unit": "ns"
   },
   "sampling.std_normal_distribution.sample.small": {
-   "value": 28.54,
+   "value": 14.74,
    "unit": "ns"
   }
  }

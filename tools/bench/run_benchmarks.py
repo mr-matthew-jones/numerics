@@ -137,27 +137,36 @@ FIXED_VARIANTS = [
 ]
 FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64']
 SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memory')]
-DIST_CLASSES = ['CosineHemisphere', 'Exponential', 'NormalPolarClassical', 'NormalPolarModified',
-                'UniformHemisphere', 'UniformHemisphereFloat', 'UniformHemisphereReverseFloat',
-                'UniformSphere']
+# Each class and the inputs it is measured on, as add_class() in distribution_bench.cpp sets them.
+DIST_CLASSES = [
+    ('CosineHemisphere', 'all'),
+    ('Exponential', 'all'),
+    ('NormalPolarClassical', 'all except zero'),
+    ('NormalPolarModified', 'all except zero'),
+    ('UniformHemisphere', 'all'),
+    ('UniformHemisphereFloat', '0 to 1, except zero'),
+    ('UniformHemisphereReverseFloat', '0 to 1, except zero'),
+    ('UniformSphere', 'all'),
+]
 DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']
 DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
               ('large', 'one thread, 4M elements'),
               ('parallel', '4M elements on every hardware thread, wall-clock')]
 
 SAMPLERS = [
-    ('generator', 'Generator alone, one pair'),
-    ('DiscSampler', '`DiscSampler`'),
     ('CosineHemisphereSampler', '`CosineHemisphereSampler`'),
     ('UniformHemisphereSampler', '`UniformHemisphereSampler`'),
     ('UniformSphereSampler', '`UniformSphereSampler`'),
-    ('NormalDistributionSampler.Classical.double', '`NormalDistributionSampler<Classical>`'),
-    ('NormalDistributionSampler.Classical.float', '`NormalDistributionSampler<Classical, float>`'),
-    ('NormalDistributionSampler.Modified.double', '`NormalDistributionSampler<Modified>`'),
-    ('NormalDistributionSampler.Modified.float', '`NormalDistributionSampler<Modified, float>`'),
+    ('NormalDistributionSampler.Classical', '`NormalDistributionSampler<Classical>`'),
+    ('NormalDistributionSampler.Modified', '`NormalDistributionSampler<Modified>`'),
+]
+SAMPLER_VERSIONS = ['standard', 'accurate', 'reference']
+SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('transform', 'the mapping alone')]
+SAMPLER_CONTEXT = [
+    ('generator', 'Generator alone, one pair'),
+    ('DiscSampler', '`DiscSampler`: generator and rejection, no mapping'),
     ('std_normal_distribution', '`std::normal_distribution<float>`, two variates'),
 ]
-SAMPLER_STEPS = ['sample', 'transform']
 
 
 def _cell(metrics, key):
@@ -174,8 +183,8 @@ def _pair(p):
     return f'`{a}` < 2<sup>{bits}</sup> → `{b}`' if bits else f'`{a} → {b}`'
 
 
-def _table(metrics, prefix, variants, pairs, size, label=_pair):
-    head = '| Variant | ' + ' | '.join(label(p) for p in pairs) + ' |'
+def _table(metrics, prefix, variants, pairs, size):
+    head = '| Variant | ' + ' | '.join(_pair(p) for p in pairs) + ' |'
     rule = '|---|' + '---:|' * len(pairs)
     rows = [head, rule]
     for key, label in variants:
@@ -208,23 +217,33 @@ def write_tables(data):
         out += ['## Distributions', '',
                 f"Measured {dmeta.get('date', '?')} with {dmeta.get('compiler', '?')}. Time per "
                 'sample; – means the class has no such variant. Inputs are stratified over the range '
-                "each variant's accuracy test covers, in shuffled order.", '']
+                'shown, in shuffled order.', '']
         for size, desc in DIST_SIZES:
-            head = '| Class | ' + ' | '.join(DIST_VARIANTS) + ' |'
-            rows = [f'### {size} ({desc})', '', head, '|---|' + '---:|' * len(DIST_VARIANTS)]
-            for c in DIST_CLASSES:
+            head = '| Class | Inputs | ' + ' | '.join(DIST_VARIANTS) + ' |'
+            rows = [f'### {size} ({desc})', '', head, '|---|---|' + '---:|' * len(DIST_VARIANTS)]
+            for c, inputs in DIST_CLASSES:
                 cells = [_cell(m, f'distribution.{c}.{v}.{size}') for v in DIST_VARIANTS]
-                rows.append(f'| `{c}` | ' + ' | '.join(cells) + ' |')
+                rows.append(f'| `{c}` | {inputs} | ' + ' | '.join(cells) + ' |')
             out += rows + ['']
     smeta = data['meta'].get('sampler', {})
     if any(k.startswith('sampling.') for k in m):
         out += ['## Samplers', '',
                 f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
-                f"{smeta.get('machine', '?')}. Time per point, direction or pair of normal variates, on "
-                'one thread, 1024 at a time. `sample` includes the generator and the rejected '
-                'candidates; `transform` is the mapping from the disc alone; – means there is no '
-                'separate mapping.', '',
-                _table(m, 'sampling', SAMPLERS, SAMPLER_STEPS, 'small', lambda s: f'`{s}`'), '']
+                f"{smeta.get('machine', '?')}. Time per direction or pair of normal variates, on one "
+                'thread, 1024 at a time. `accurate` is the library\'s sampler. `standard` is the textbook '
+                'formula in `float`, and `reference` the formula in `double`, rounded once. For the '
+                'normal pairs, `accurate` is `NormalDistributionSampler<Mapping, float>`, and `reference` is '
+                'the default, `double`.', '']
+        for step, desc in SAMPLER_STEPS:
+            head = '| Sampler | ' + ' | '.join(SAMPLER_VERSIONS) + ' |'
+            rows = [f'### {step} ({desc})', '', head, '|---|' + '---:|' * len(SAMPLER_VERSIONS)]
+            for c, label in SAMPLERS:
+                cells = [_cell(m, f'sampling.{c}.{v}.{step}.small') for v in SAMPLER_VERSIONS]
+                rows.append(f'| {label} | ' + ' | '.join(cells) + ' |')
+            out += rows + ['']
+        rows = ['### For comparison', '', '| | Time |', '|---|---:|']
+        rows += [f"| {label} | {_cell(m, f'sampling.{c}.sample.small')} |" for c, label in SAMPLER_CONTEXT]
+        out += rows + ['']
     with open(TABLES, 'w') as f:
         f.write('\n'.join(out))
     print(f'> {os.path.relpath(TABLES, ROOT)}')

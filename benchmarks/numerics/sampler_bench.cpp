@@ -5,9 +5,12 @@
 // Each benchmark fills an array of 1024 results on one thread, which stays in the L1 cache with its
 // inputs, and reports the time per result (a point, a direction or a pair of normal variates):
 //
-//   sample     Sampler::sample(next), with the generator below. This is the whole cost: about 1.27
-//              candidate pairs, the rejection test and the mapping.
-//   transform  Sampler::transform(p) alone, on disc points drawn beforehand.
+//   sample     Draws a disc point from the generator below and maps it. This is the whole cost: about
+//              1.27 candidate pairs, the rejection test and the mapping.
+//   transform  The mapping alone, on disc points drawn beforehand.
+//
+// The mapping is timed in three versions, standard, accurate and reference; accurate is the library's.
+// See support/sampler_versions.hpp.
 //
 // Two more put those in context. `generator` is one call of the generator, one pair. DiscSampler has
 // no mapping, so its `sample` is the cost of the generator and the rejection together, which every
@@ -20,8 +23,9 @@
 // std::normal_distribution<float> is the baseline for the normal samplers. It is timed for two
 // variates, to match a NormalVariates, and takes the same 32-bit values from the same generator.
 //
-// Metric names: sampling.<sampler>.<sample|transform>.small, where <sampler> is a class name,
-// NormalDistributionSampler.<mapping>.<real>, generator or std_normal_distribution.
+// Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform>.small, where
+// <sampler> is a class name or NormalDistributionSampler.<mapping>; and sampling.<name>.sample.small for
+// generator, DiscSampler and std_normal_distribution.
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -34,6 +38,7 @@
 #include <mmj/numerics/sampling/directions.hpp>
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/normal_distribution.hpp>
+#include "numerics/support/sampler_versions.hpp"
 
 namespace sampling = mmj::numerics::sampling;
 using mmj_bench::state;
@@ -88,47 +93,61 @@ void fill(state& s, F f) {
     mmj_bench::per_op_each(s, double(count));
 }
 
-template <class Sampler>
-void add_sample(const std::string& name) {
-    mmj_bench::reg("sampling." + name + ".sample.small", [](state& s) {
-        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::sample(next); });
+// One version of a mapping, as a class with transform(p).
+template <class Version>
+void add_version(const std::string& name) {
+    using sampling::DiscSampler;
+    mmj_bench::reg(name + ".sample.small", [](state& s) {
+        fill(s, [next = SplitMix{1}](std::size_t) mutable {
+            return Version::transform(DiscSampler::sample(next));
+        });
+    });
+    mmj_bench::reg(name + ".transform.small", [](state& s) {
+        SplitMix next{2};
+        std::vector<DiscSampler::Point> points(count);
+        for (auto& p : points) {
+            p = DiscSampler::sample(next);
+        }
+        fill(s, [in = points.data()](std::size_t i) { return Version::transform(in[i]); });
     });
 }
 
-template <class Sampler>
+template <class Standard, class Accurate, class Reference>
 void add_sampler(const std::string& name) {
-    add_sample<Sampler>(name);
-    mmj_bench::reg("sampling." + name + ".transform.small", [](state& s) {
-        SplitMix next{2};
-        std::vector<sampling::DiscSampler::Point> points(count);
-        for (auto& p : points) {
-            p = sampling::DiscSampler::sample(next);
-        }
-        fill(s, [in = points.data()](std::size_t i) { return Sampler::transform(in[i]); });
-    });
+    add_version<Standard>("sampling." + name + ".standard");
+    add_version<Accurate>("sampling." + name + ".accurate");
+    add_version<Reference>("sampling." + name + ".reference");
+}
+
+template <sampling::PolarMapping Mapping>
+void add_normal(const std::string& mapping) {
+    add_sampler<sampler_versions::NormalStandard<Mapping>,
+                sampling::NormalDistributionSampler<Mapping, float>,
+                sampling::NormalDistributionSampler<Mapping, double>>("NormalDistributionSampler." +
+                                                                      mapping);
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
-    using sampling::NormalDistributionSampler;
-    using sampling::PolarMapping;
+    namespace versions = sampler_versions;
 
     mmj_bench::reg("sampling.generator.sample.small", [](state& s) {
         fill(s, [next = SplitMix{1}](std::size_t) mutable { return next(); });
     });
-    add_sample<sampling::DiscSampler>("DiscSampler");
-    add_sampler<sampling::CosineHemisphereSampler>("CosineHemisphereSampler");
-    add_sampler<sampling::UniformHemisphereSampler>("UniformHemisphereSampler");
-    add_sampler<sampling::UniformSphereSampler>("UniformSphereSampler");
-    add_sampler<NormalDistributionSampler<PolarMapping::Classical, double>>(
-        "NormalDistributionSampler.Classical.double");
-    add_sampler<NormalDistributionSampler<PolarMapping::Classical, float>>(
-        "NormalDistributionSampler.Classical.float");
-    add_sampler<NormalDistributionSampler<PolarMapping::Modified, double>>(
-        "NormalDistributionSampler.Modified.double");
-    add_sampler<NormalDistributionSampler<PolarMapping::Modified, float>>(
-        "NormalDistributionSampler.Modified.float");
+    mmj_bench::reg("sampling.DiscSampler.sample.small", [](state& s) {
+        fill(s, [next = SplitMix{1}](std::size_t) mutable {
+            return sampling::DiscSampler::sample(next);
+        });
+    });
+    add_sampler<versions::CosineHemisphere<float>, sampling::CosineHemisphereSampler,
+                versions::CosineHemisphere<double>>("CosineHemisphereSampler");
+    add_sampler<versions::UniformHemisphere<float>, sampling::UniformHemisphereSampler,
+                versions::UniformHemisphere<double>>("UniformHemisphereSampler");
+    add_sampler<versions::UniformSphere<float>, sampling::UniformSphereSampler,
+                versions::UniformSphere<double>>("UniformSphereSampler");
+    add_normal<sampling::PolarMapping::Classical>("Classical");
+    add_normal<sampling::PolarMapping::Modified>("Modified");
     mmj_bench::reg("sampling.std_normal_distribution.sample.small", [](state& s) {
         fill(s, [bits = SplitMixBits{{1}}, normal = std::normal_distribution<float>{}](
                     std::size_t) mutable {

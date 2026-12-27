@@ -713,27 +713,27 @@ Neighbouring inputs often round to the same float, so even a correctly rounded r
 entropy. The aim is to keep the loss small, not to reach zero.
 
 These are the results of one run of the accuracy sweeps (GCC 13.3, Release build, x86-64).
-Entropy is out of the 32 bits of the input unless the input range column says otherwise. Maximum
+Entropy is out of the 32 bits of the input. Error statistics leave out infinite results. Maximum
 ulp errors are whole numbers rounded down, as described above, so a maximum of 1 means an error
 below 2 ulp.
 
-| Version | Input range | Exact | Distinct outputs | Entropy (bits) | Mean ulp | Max ulp |
+| Version | Inputs | Exact | Distinct outputs | Entropy (bits) | Mean ulp | Max ulp |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere::standard` | all | 59.1% | 12,582,912 | 23.49 | 3.53 | 122,354,445 |
-| `CosineHemisphere::improved` | all | 73.0% | 46,137,343 | 24.01 | 0.29 | 3,474,675 |
-| `CosineHemisphere::accurate` | all | 86.8% | 46,137,343 | 24.01 | 0.13 | 1 |
+| `CosineHemisphere::standard` | all | 59.1% | 12,582,912 | 23.49 | 3.56 | 125,829,120 |
+| `CosineHemisphere::improved` | all | 73.0% | 46,137,344 | 24.01 | 0.29 | 8,388,608 |
+| `CosineHemisphere::accurate` | all | 86.8% | 46,137,344 | 24.01 | 0.13 | 1 |
 | `UniformHemisphere::standard` | all | 70.5% | 9,267,494 | 22.64 | 2.00 | 16,711,551 |
-| `UniformHemisphere::improved` | all | 91.0% | 41,951,216 | 23.16 | 0.11 | 2,456,966 |
-| `UniformHemisphere::accurate` | all | 86.6% | 41,945,938 | 23.14 | 0.13 | 1 |
-| `UniformSphere::standard` | all | 55.5% | 15,583,521 | 23.44 | 4.39 | 122,354,445 |
-| `UniformSphere::improved` | all | 72.3% | 78,436,629 | 24.61 | 0.28 | 2 |
-| `UniformSphere::accurate` | all | 86.6% | 75,505,679 | 24.14 | 0.13 | 1 |
+| `UniformHemisphere::improved` | all | 91.0% | 41,951,217 | 23.16 | 0.11 | 11,863,283 |
+| `UniformHemisphere::accurate` | all | 86.6% | 41,945,939 | 23.14 | 0.13 | 1 |
+| `UniformSphere::standard` | all | 55.5% | 15,583,521 | 23.44 | 4.42 | 125,829,120 |
+| `UniformSphere::improved` | all | 72.3% | 78,436,630 | 24.61 | 0.28 | 2 |
+| `UniformSphere::accurate` | all | 86.6% | 75,505,680 | 24.14 | 0.13 | 1 |
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 4.70 | 16,646,144 |
-| `Exponential::accurate` | all | 78.4% | 119,867,030 | 25.84 | 0.22 | 1 |
-| `NormalPolarClassical::standard` | 0xf0000001 to 0xffffffff (28 bits) | 8.8% | 1,048,577 | 20.00 | 27.0 | 16,711,552 |
-| `NormalPolarClassical::accurate` | 1 to 0xffffffff | 71.5% | 98,351,874 | 25.44 | 0.29 | 2 |
-| `NormalPolarModified::standard` | 1 to 0x7fffffff (31 bits) | 44.3% | 44,953,634 | 24.21 | 3.78 | 11,863,283 |
-| `NormalPolarModified::accurate` | 1 to 0xffffffff | 77.2% | 17,871,593 | 23.00 | 0.23 | 2 |
+| `Exponential::accurate` | all | 78.4% | 119,867,031 | 25.84 | 0.22 | 1 |
+| `NormalPolarClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.78 | 2.09 | 16,711,552 |
+| `NormalPolarClassical::accurate` | all except zero | 71.5% | 98,351,875 | 25.44 | 0.29 | 2 |
+| `NormalPolarModified::standard` | all except zero | 59.0% | 50,436,200 | 24.23 | 2.14 | 11,863,283 |
+| `NormalPolarModified::accurate` | all except zero | 77.2% | 17,871,594 | 23.00 | 0.23 | 2 |
 
 The very large maximum errors of the `standard` versions are where the reference is close to zero,
 at the rim or the poles, and the standard formula returns zero or a value many times too large.
@@ -756,9 +756,10 @@ Two cases need care when reading the table:
   no finite image under the classical polar method. Exclude x = 0, or handle it, when using that class.
   `NormalPolarModified::accurate(0)` returns the limit, √2. `NormalPolarModified::standard(0)` and
   `NormalPolarModified::reference(0)` return NaN, because they compute 0/0 there, so the accuracy
-  tests of both classes start at x = 1.
-- `NormalPolarClassical::standard` and `NormalPolarModified::standard` round u to nearest, so inputs of
-  0xffffff80 and above give u = 1 and an infinite or NaN result. They are baselines only.
+  tests of both classes cover all inputs except zero.
+- `NormalPolarClassical::standard` and `NormalPolarModified::standard` round u to nearest, so the last 128
+  inputs, 0xffffff80 and above, give u = 1. There the classical one returns 0 and the modified one
+  infinity. They are baselines only.
 - The 32-bit `accurate` versions use only integers, some of them 64-bit, and `float`. Some baselines
   compute part of the formula in `double`: `standard` in the polar normal classes, and
   `UniformHemisphere::improved`. On hardware where `double` is slow or unavailable, such as most

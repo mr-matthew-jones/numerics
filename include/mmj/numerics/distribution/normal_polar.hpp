@@ -145,7 +145,7 @@ public:
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The scale factor; it grows without limit as u → 0.
     ///
-    /// Loses precision near the mode (u → 1). The accuracy test covers only u ≥ 15/16, where its maximum error is about 1.7 × 10⁷ ulp.
+    /// Loses precision near the mode (u → 1). Its maximum error, over every input except x = 0, is about 1.7 × 10⁷ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
@@ -263,7 +263,8 @@ public:
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The scale factor, at least √2.
     ///
-    /// Loses precision near the mode (u → 0) and cuts off the tail (u → 1). The accuracy test covers only u < ½, where its maximum error is about 1.2 × 10⁷ ulp.
+    /// Loses precision near the mode (u → 0) and cuts off the tail (u → 1). Its maximum error, over every input except x = 0, is about 1.2 × 10⁷ ulp,
+    /// apart from the last 128 inputs, where u rounds to 1 and the result is infinite.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
