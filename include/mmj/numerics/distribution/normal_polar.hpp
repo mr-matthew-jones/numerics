@@ -32,6 +32,7 @@
 
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
+#include "detail/conversion.hpp"
 
 namespace mmj::numerics::distribution {
 
@@ -163,8 +164,8 @@ public:
     /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        const float u = float(int64_t(x)) * 0x1p-32f;
-        const float u_bar = float((int64_t(1) << 32) - x) * 0x1p-32f;
+        const float u = detail::to_float<detail::vector_log>(x) * 0x1p-32f;
+        const float u_bar = detail::complement_to_float<detail::vector_log>(x) * 0x1p-32f;
         return scale(u, u_bar);
     }
 
@@ -283,7 +284,7 @@ public:
     /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        const float u_bar = float((int64_t(1) << 32) - x) * 0x1p-32f;
+        const float u_bar = detail::complement_to_float<detail::vector_log>(x) * 0x1p-32f;
         return scale_from_complement(u_bar);
     }
 

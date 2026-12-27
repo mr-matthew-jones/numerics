@@ -193,7 +193,7 @@ const MEASURES = {
   exactness: {label: 'Exact', get: (a) => a.exactness, show: pct, lower: false},
   quality: {label: 'Quality', get: (a) => a.quality, show: pct, lower: false},
 };
-const SIZES = {small: 'One thread, in cache', large: 'One thread, 4M samples', parallel: 'All threads'};
+const SIZES = {small: 'One thread, in cache', large: 'One thread, 4M samples', parallel: 'All threads', avx2: 'AVX2', avx512: 'AVX-512'};
 
 // Marks the best (green) and worst (red) of a set of [cell, value] pairs.
 function rank(cells, lower) {
@@ -289,7 +289,7 @@ function drawScatter() {
   for (let v = 0; v <= x1; v += step) s += `<line class="ax" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H - B}" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" class="mute">${v}</text>`;
   if (isLog) for (let v = y0; v <= y1 * 1.0001; v *= 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v >= 1 && v < 1e3 ? Math.round(v) : sci(v, 0)}</text>`;
   else for (let v = y0; v <= y1; v += 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v}%</text>`;
-  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${SIZES[state.size].toLowerCase()})</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${SIZES[state.size].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())})</text>`;
   s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${MEASURES[state.measure].label}${isLog ? ' (log)' : ''}, ${isLog ? 'lower' : 'higher'} is better</text>`;
   const colour = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)'};
   pts.forEach((p, i) => {
@@ -317,6 +317,8 @@ function drawClass(cls) {
     ['Time, one thread, in cache', (v) => metric(`distribution.${cls}.${v}.small`), fmtNs, true],
     ['Time, one thread, 4M samples', (v) => metric(`distribution.${cls}.${v}.large`), fmtNs, true],
     ['Time, all threads', (v) => metric(`distribution.${cls}.${v}.parallel`), fmtNs, true],
+    ['Time, one thread, in cache, AVX2', (v) => metric(`distribution.${cls}.${v}.avx2`), fmtNs, true],
+    ['Time, one thread, in cache, AVX-512', (v) => metric(`distribution.${cls}.${v}.avx512`), fmtNs, true],
     ['Mean error, ulp', (v) => acc(cls, v)?.ulp.mean, (x) => fmt(x, 4), true],
     ['RMS error, ulp', (v) => acc(cls, v)?.ulp.rms, (x) => fmt(x, 4), true],
     ['Max error, ulp', (v) => acc(cls, v)?.ulp.max, (x) => fmt(x, 0), true],
@@ -796,7 +798,10 @@ noise: a variant whose errors scatter its outputs can score above the reference,
 repetitions, as time per element. Distribution inputs are stratified over the whole input range, without zero for the
 normal polar classes and the <code>Float</code> classes, one per stratum, then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
 <strong>4M samples</strong> is too large for any cache, and <strong>all threads</strong> splits the 4M samples across every
-hardware thread and reports wall-clock time per sample. The samplers are timed on one thread, 1024 results at a time, with the
+hardware thread and reports wall-clock time per sample. <strong>AVX2</strong> and <strong>AVX-512</strong> are the in-cache
+size again, built for that instruction set with <code>-ffast-math</code>, which GCC needs to vectorise the logarithm. Its vector
+logarithm is less accurate than the scalar one, so the accuracy figures here are for builds without <code>-ffast-math</code>.
+The samplers are timed on one thread, 1024 results at a time, with the
 generator running live, so that the branch predictor cannot learn which candidates are rejected.</p>
 <h2>Rebuilding this page</h2>
 {example('''cmake --preset release && cmake --build --preset release

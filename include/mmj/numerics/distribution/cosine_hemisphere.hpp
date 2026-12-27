@@ -7,6 +7,7 @@
 
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
+#include "detail/conversion.hpp"
 
 /// @brief Transforms from one uniform sample to the value a sampler needs.
 ///
@@ -61,9 +62,7 @@ public:
     /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        // Signed, because x86-64 without AVX-512 has no unsigned 64-bit conversion. The value fits.
-        const int64_t xc = (int64_t(1) << 32) - x;
-        auto uc = float(xc) * 0x1.0p-32f;
+        auto uc = detail::complement_to_float<detail::vector_sqrt>(x) * 0x1.0p-32f;
         return std::sqrt(uc);
     }
 

@@ -40,10 +40,14 @@ TABLES = os.path.join(RESULTS, 'RESULTS.md')
 # Each benchmark, the executable it runs, and the metric names it owns (replaced on a rerun).
 BENCHES = {
     'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'limited.', 'fixed_point.'))),
-    'distribution': ('distribution_bench', lambda i: i.startswith('distribution.')),
+    'distribution': ('distribution_bench',
+                     lambda i: i.startswith('distribution.') and not i.endswith(('.avx2', '.avx512'))),
+    'distribution_avx2': ('distribution_bench_avx2', lambda i: i.endswith('.avx2')),
+    'distribution_avx512': ('distribution_bench_avx512', lambda i: i.endswith('.avx512')),
     'sampler': ('sampler_bench', lambda i: i.startswith('sampling.')),
 }
-DEFAULT = ['round_cast', 'distribution', 'sampler']
+DEFAULT = list(BENCHES)
+UNSUPPORTED = 77  # what a benchmark for an instruction set returns on a processor without it
 
 
 def sh(cmd, **kw):
@@ -91,19 +95,23 @@ def compiler(build_dir):
     return first.strip() or os.path.basename(cxx)
 
 
-def configure_and_build(build_dir, targets):
+def configure_and_build(build_dir):
     sh(['cmake', '-S', ROOT, '-B', build_dir, '-DCMAKE_BUILD_TYPE=Release',
         '-DMMJ_NUMERICS_BUILD_BENCHMARKS=ON', '-DMMJ_NUMERICS_BUILD_TESTS=OFF'])
-    sh(['cmake', '--build', build_dir, '--target', *(f'mmj_numerics_{t}' for t in targets),
-        '-j', str(os.cpu_count() or 2)])
+    sh(['cmake', '--build', build_dir, '-j', str(os.cpu_count() or 2)])
 
 
 def run_gbench(exe, bench_args):
-    """Run a Google Benchmark program; return its metric records."""
+    """Run a Google Benchmark program; return its metric records, or None if this processor cannot run it."""
     with tempfile.NamedTemporaryFile('r', suffix='.json', delete=False) as f:
         path = f.name
     try:
-        sh([exe, f'--benchmark_out={path}', '--benchmark_out_format=json', *bench_args])
+        try:
+            sh([exe, f'--benchmark_out={path}', '--benchmark_out_format=json', *bench_args])
+        except subprocess.CalledProcessError as e:
+            if e.returncode == UNSUPPORTED:
+                return None
+            raise
         return gbench_json.records(gbench_json.load(path))
     finally:
         os.unlink(path)
@@ -151,7 +159,9 @@ DIST_CLASSES = [
 DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']
 DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
               ('large', 'one thread, 4M elements'),
-              ('parallel', '4M elements on every hardware thread, wall-clock')]
+              ('parallel', '4M elements on every hardware thread, wall-clock'),
+              ('avx2', 'one thread, 4096 elements, vectorised with AVX2 and `-ffast-math`'),
+              ('avx512', 'one thread, 4096 elements, vectorised with AVX-512 and `-ffast-math`')]
 
 SAMPLERS = [
     ('CosineHemisphereSampler', '`CosineHemisphereSampler`'),
@@ -269,7 +279,7 @@ def main():
         wanted = list(args.only or DEFAULT)
         bindir = args.binaries
         if not bindir:
-            configure_and_build(args.build_dir, [BENCHES[b][0] for b in wanted])
+            configure_and_build(args.build_dir)
             bindir = os.path.join(args.build_dir, 'benchmarks')
         when = {'date': datetime.date.today().strftime('%-d %b %Y'),
                 'compiler': compiler(bindir),
@@ -282,6 +292,9 @@ def main():
                 print(f'{exe} not found; keeping the earlier {name} results')
                 continue
             results = run_gbench(exe, bench_args)
+            if results is None:
+                print(f'keeping the earlier {name} results')
+                continue
             owns = BENCHES[name][1]
             if bench_args:  # e.g. a filter: replace only what was measured
                 rerun = {r['id'] for r in results}

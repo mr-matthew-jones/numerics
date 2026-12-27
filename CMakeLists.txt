@@ -181,6 +181,18 @@ mmj_numerics_gtest(distribution.endpoints_test SOURCES ${TS}/distribution/endpoi
 mmj_numerics_gtest(sampling.normal_distribution_test SOURCES ${TS}/sampling/normal_distribution_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
+# The two forms of the conversions in distribution/detail/conversion.hpp agree, also when vectorised.
+mmj_numerics_gtest(distribution.conversion_test SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
+include(CheckCXXCompilerFlag)
+if(NOT MSVC AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
+    check_cxx_compiler_flag("-mavx2 -mfma" MMJ_NUMERICS_HAS_AVX2)
+    if(MMJ_NUMERICS_HAS_AVX2)
+        mmj_numerics_gtest(distribution.conversion_avx2_test SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
+        target_compile_options(mmj_numerics_distribution.conversion_avx2_test PRIVATE -mavx2 -mfma -ffast-math)
+        target_compile_definitions(mmj_numerics_distribution.conversion_avx2_test PRIVATE MMJ_TEST_AVX2)
+    endif()
+endif()
+
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.
 mmj_numerics_gtest(distribution.accuracy
