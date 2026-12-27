@@ -70,7 +70,7 @@ Inputs are uniformly random below the limit in each column.
 
 ## Distributions
 
-Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range shown, in shuffled order.
+Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables are for other platforms: an instruction set, with or without `-ffast-math`.
 
 ### small (one thread, 4096 elements, in cache)
 
@@ -111,31 +111,70 @@ Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.23 ns | – | 0.34 ns | 0.43 ns |
 | `UniformSphere` | all | 0.32 ns | 0.32 ns | 0.24 ns | 0.43 ns |
 
-### avx2 (one thread, 4096 elements, vectorised with AVX2 and `-ffast-math`)
+### x86_64_fast (x86-64 with `-ffast-math`: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | reference |
 |---|---|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.23 ns | 0.22 ns | 0.20 ns | 0.79 ns |
-| `Exponential` | all | 0.50 ns | – | 0.73 ns | 1.52 ns |
-| `NormalPolarClassical` | all except zero | 1.38 ns | – | 1.17 ns | 1.95 ns |
-| `NormalPolarModified` | all except zero | 1.36 ns | – | 0.85 ns | 2.00 ns |
-| `UniformHemisphere` | all | 0.21 ns | 0.79 ns | 0.78 ns | 0.78 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 0.39 ns | – | 0.15 ns | 0.71 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.13 ns | – | 0.42 ns | 0.78 ns |
-| `UniformSphere` | all | 0.23 ns | 0.24 ns | 0.79 ns | 0.78 ns |
+| `CosineHemisphere` | all | 0.50 ns | 0.50 ns | 0.42 ns | 0.80 ns |
+| `Exponential` | all | 1.33 ns | – | 1.68 ns | 4.01 ns |
+| `NormalPolarClassical` | all except zero | 2.37 ns | – | 2.54 ns | 4.07 ns |
+| `NormalPolarModified` | all except zero | 2.58 ns | – | 2.17 ns | 4.29 ns |
+| `UniformHemisphere` | all | 0.45 ns | 0.81 ns | 0.79 ns | 0.78 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 4.20 ns | – | 0.27 ns | 0.68 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.29 ns | – | 0.53 ns | 0.79 ns |
+| `UniformSphere` | all | 0.54 ns | 0.50 ns | 0.79 ns | 0.79 ns |
 
-### avx512 (one thread, 4096 elements, vectorised with AVX-512 and `-ffast-math`)
+### avx2 (AVX2: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | reference |
 |---|---|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.13 ns | 0.62 ns | 0.20 ns | 0.85 ns |
-| `Exponential` | all | 0.34 ns | – | 0.57 ns | 1.07 ns |
-| `NormalPolarClassical` | all except zero | 1.44 ns | – | 1.12 ns | 2.04 ns |
-| `NormalPolarModified` | all except zero | 1.49 ns | – | 0.69 ns | 1.73 ns |
-| `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.28 ns | 0.85 ns |
+| `CosineHemisphere` | all | 0.79 ns | 0.79 ns | 0.80 ns | 1.80 ns |
+| `Exponential` | all | 3.49 ns | – | 3.72 ns | 4.50 ns |
+| `NormalPolarClassical` | all except zero | 4.86 ns | – | 4.55 ns | 5.30 ns |
+| `NormalPolarModified` | all except zero | 4.68 ns | – | 3.89 ns | 5.33 ns |
+| `UniformHemisphere` | all | 0.78 ns | 1.56 ns | 0.79 ns | 1.56 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 1.05 ns | – | 0.78 ns | 1.29 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.78 ns | – | 1.19 ns | 1.56 ns |
+| `UniformSphere` | all | 0.91 ns | 1.12 ns | 0.80 ns | 1.56 ns |
+
+### avx2_fast (AVX2 with `-ffast-math`: one thread, 4096 elements, in cache)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.23 ns | 0.23 ns | 0.18 ns | 0.78 ns |
+| `Exponential` | all | 0.49 ns | – | 0.70 ns | 1.49 ns |
+| `NormalPolarClassical` | all except zero | 1.32 ns | – | 1.05 ns | 1.85 ns |
+| `NormalPolarModified` | all except zero | 1.33 ns | – | 0.85 ns | 1.89 ns |
+| `UniformHemisphere` | all | 0.20 ns | 0.78 ns | 0.78 ns | 0.78 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 0.68 ns | – | 0.46 ns | 1.04 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.44 ns | – | 0.71 ns | 1.14 ns |
+| `UniformSphere` | all | 0.23 ns | 0.23 ns | 0.79 ns | 0.78 ns |
+
+### avx512 (AVX-512: one thread, 4096 elements, in cache)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 1.16 ns | 0.79 ns | 0.78 ns | 1.57 ns |
+| `Exponential` | all | 3.58 ns | – | 3.74 ns | 4.26 ns |
+| `NormalPolarClassical` | all except zero | 4.11 ns | – | 4.20 ns | 5.37 ns |
+| `NormalPolarModified` | all except zero | 4.45 ns | – | 3.97 ns | 5.29 ns |
+| `UniformHemisphere` | all | 0.80 ns | 1.57 ns | 0.79 ns | 1.57 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 1.05 ns | – | 0.78 ns | 1.29 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.78 ns | – | 1.19 ns | 1.56 ns |
+| `UniformSphere` | all | 1.25 ns | 1.43 ns | 0.80 ns | 1.56 ns |
+
+### avx512_fast (AVX-512 with `-ffast-math`: one thread, 4096 elements, in cache)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.14 ns | 0.61 ns | 0.19 ns | 0.85 ns |
+| `Exponential` | all | 0.33 ns | – | 0.58 ns | 1.05 ns |
+| `NormalPolarClassical` | all except zero | 1.42 ns | – | 0.81 ns | 1.76 ns |
+| `NormalPolarModified` | all except zero | 1.43 ns | – | 0.72 ns | 1.80 ns |
+| `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.29 ns | 0.85 ns |
 | `UniformHemisphereFloat` | 0 to 1, except zero | 0.40 ns | – | 0.12 ns | 0.77 ns |
 | `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.10 ns | – | 0.70 ns | 0.85 ns |
-| `UniformSphere` | all | 0.13 ns | 0.19 ns | 0.27 ns | 0.83 ns |
+| `UniformSphere` | all | 0.13 ns | 0.19 ns | 0.27 ns | 0.85 ns |
 
 ## Samplers
 

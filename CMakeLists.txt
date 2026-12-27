@@ -183,15 +183,16 @@ mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_te
 
 # The two forms of the conversions in distribution/detail/conversion.hpp agree, also when vectorised.
 mmj_numerics_gtest(distribution.conversion_test SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
-include(CheckCXXCompilerFlag)
-if(NOT MSVC AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
-    check_cxx_compiler_flag("-mavx2 -mfma" MMJ_NUMERICS_HAS_AVX2)
-    if(MMJ_NUMERICS_HAS_AVX2)
-        mmj_numerics_gtest(distribution.conversion_avx2_test SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
-        target_compile_options(mmj_numerics_distribution.conversion_avx2_test PRIVATE -mavx2 -mfma -ffast-math)
-        target_compile_definitions(mmj_numerics_distribution.conversion_avx2_test PRIVATE MMJ_TEST_AVX2)
+include(cmake/platforms.cmake)
+foreach(platform x86_64_fast avx2_fast)
+    if(platform IN_LIST MMJ_PLATFORMS)
+        set(test distribution.conversion_${platform}_test)
+        mmj_numerics_gtest(${test} SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
+        target_compile_options(mmj_numerics_${test} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
+        target_compile_definitions(mmj_numerics_${test} PRIVATE
+            "MMJ_TEST_VECTOR_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
     endif()
-endif()
+endforeach()
 
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.
@@ -203,3 +204,25 @@ mmj_numerics_gtest(distribution.accuracy
         ${TS}/distribution/uniform_hemisphere.cpp
         ${TS}/distribution/uniform_sphere.cpp
     LABELS accuracy)
+
+# The same functions on each platform, in loops that can be vectorised. See cmake/platforms.cmake.
+if(MMJ_PLATFORMS)
+    set(kernels "")
+    set(list "")
+    foreach(platform IN LISTS MMJ_PLATFORMS)
+        set(object mmj_numerics_kernels_${platform})
+        add_library(${object} OBJECT ${TS}/support/platform_kernels.cpp)
+        target_link_libraries(${object} PRIVATE mmj::numerics)
+        target_compile_options(${object} PRIVATE ${MMJ_WARNINGS} ${MMJ_PLATFORM_${platform}_FLAGS})
+        target_compile_definitions(${object} PRIVATE MMJ_PLATFORM=${platform})
+        list(APPEND kernels $<TARGET_OBJECTS:${object}>)
+        string(APPEND list " X(${platform}, ${MMJ_PLATFORM_${platform}_CPU})")
+    endforeach()
+    file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/platforms/platform_list.hpp @ONLY
+        CONTENT "// Written by CMakeLists.txt.\n#define MMJ_PLATFORM_LIST(X)@list@\n")
+    mmj_numerics_gtest(distribution.platform_accuracy
+        SOURCES ${TS}/distribution/platform_accuracy.cpp ${kernels}
+        LIBS ${MMJ_PLATFORM_LIBS}
+        LABELS accuracy)
+    target_include_directories(mmj_numerics_distribution.platform_accuracy PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/platforms)
+endif()

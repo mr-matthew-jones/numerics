@@ -6,7 +6,9 @@
 Each sweep (ctest label "accuracy") tries every input of a distribution function against its
 double-precision reference. With MMJ_ACCURACY_JSON set, tests/numerics/support/accuracy_analysis.hpp
 appends one JSON line per sweep; this script collects them, names each by class and variant, and
-writes docs/data/accuracy.json for tools/docs/build_docs.py.
+writes docs/data/accuracy.json for tools/docs/build_docs.py. The sweeps in platform_accuracy.cpp go
+under "platforms", by platform (see cmake/platforms.cmake). Sweeps that did not run, such as those for a
+platform this processor lacks, keep their earlier results.
 
     python3 tools/docs/run_accuracy.py --build-dir build/release    # an existing Release build
     python3 tools/docs/run_accuracy.py --from-jsonl sweeps.jsonl     # only convert earlier output
@@ -54,12 +56,19 @@ NAMES = {
 
 
 def convert(jsonl, build_dir):
-    records = {}
+    earlier = {}
+    if os.path.exists(OUT):
+        with open(OUT) as f:
+            earlier = json.load(f)
+    records, platforms = {}, {}
     with open(jsonl) as f:
         for line in f:
             if not line.strip():
                 continue
             r = json.loads(line)
+            if 'platform' in r:
+                platforms.setdefault(r.pop('platform'), {})[r.pop('function')] = r
+                continue
             name = r.pop('name')
             if name not in NAMES:
                 print(f'warning: unknown sweep "{name}", skipped')
@@ -70,10 +79,20 @@ def convert(jsonl, build_dir):
             'compiler': run_benchmarks.compiler(build_dir) if build_dir else '?',
             'machine': run_benchmarks.machine()}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    data = {
+        'meta': meta if records else earlier.get('meta', meta),
+        'functions': dict(sorted({**earlier.get('functions', {}), **records}.items())),
+        'platform_meta': meta if platforms else earlier.get('platform_meta', {}),
+        'platforms': {p: dict(sorted({**earlier.get('platforms', {}).get(p, {}), **platforms.get(p, {})}.items()))
+                      for p in sorted({*earlier.get('platforms', {}), *platforms})},
+    }
     with open(OUT, 'w') as f:
-        json.dump({'meta': meta, 'functions': dict(sorted(records.items()))}, f, indent=1)
+        json.dump(data, f, indent=1)
         f.write('\n')
-    print(f'{len(records)} sweeps in {os.path.relpath(OUT, ROOT)}')
+    print(f'{len(records)} sweeps, and {sum(map(len, platforms.values()))} on {len(platforms)} platforms, '
+          f'in {os.path.relpath(OUT, ROOT)}')
+    if not records:
+        return 0   # only the platforms were run
     missing = sorted(f'{c}.{v}' for c, v in NAMES.values() if f'{c}.{v}' not in records)
     if missing:
         print('missing: ' + ', '.join(missing))

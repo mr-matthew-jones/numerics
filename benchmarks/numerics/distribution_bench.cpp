@@ -15,12 +15,12 @@
 // their inputs are bit patterns from the smallest denormal up to 1.0. The accuracy tests in
 // tests/numerics/distribution/ sweep the same ranges.
 //
-// The same source also builds distribution_bench_avx2 and distribution_bench_avx512, with
-// MMJ_BENCH_VECTOR naming the instruction set. They time the small size only, with the flags that let the
-// compiler vectorise the loops (see benchmarks/CMakeLists.txt), and report it as avx2 or avx512.
+// The same source also builds distribution_bench_<platform> for each platform in cmake/platforms.cmake, such
+// as avx2_fast, with MMJ_BENCH_PLATFORM naming it. They time the small size only, and report it under the
+// platform's name. distribution_bench itself is the platform x86_64.
 //
 // Metric names: distribution.<class>.<standard|improved|accurate|reference>.<size>, where <size> is small,
-// large, parallel, avx2 or avx512
+// large, parallel or a platform
 #include <algorithm>
 #include <bit>
 #include <cstddef>
@@ -111,8 +111,8 @@ void run(state& s, std::size_t n, Range r, unsigned threads, F f) {
 
 template <class F>
 void add(const std::string& name, Range r, F f) {
-#ifdef MMJ_BENCH_VECTOR
-    mmj_bench::reg(name + "." MMJ_BENCH_VECTOR, [r, f](state& s) { run(s, small_n, r, 1, f); });
+#ifdef MMJ_BENCH_PLATFORM
+    mmj_bench::reg(name + "." MMJ_BENCH_PLATFORM, [r, f](state& s) { run(s, small_n, r, 1, f); });
 #else
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     mmj_bench::reg(name + ".small", [r, f](state& s) { run(s, small_n, r, 1, f); });
@@ -144,9 +144,9 @@ void add_class(const std::string& name, Range r) {
 }  // namespace
 
 int main(int argc, char** argv) {
-#ifdef MMJ_BENCH_VECTOR
-    if (!MMJ_BENCH_VECTOR_SUPPORTED) {
-        std::fputs("this processor does not have " MMJ_BENCH_VECTOR "\n", stderr);
+#ifdef MMJ_BENCH_PLATFORM
+    if (!MMJ_BENCH_PLATFORM_SUPPORTED) {
+        std::fputs("this processor cannot run " MMJ_BENCH_PLATFORM "\n", stderr);
         return 77;  // run_benchmarks.py keeps the earlier results
     }
 #endif
