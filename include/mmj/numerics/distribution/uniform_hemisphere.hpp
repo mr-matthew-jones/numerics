@@ -68,10 +68,10 @@ public:
         auto u = uint64_t(x);
         auto p = UINT64_MAX - u * u;
 
-        auto f = float(p) * 0x1p-64;
-
-        float t = static_cast<float>(std::sqrt(f));
-        return t;
+        // Halved to fit a signed integer: converting a uint64_t to float can branch on its top bit,
+        // which is unpredictable here. The dropped bit is far below the precision of float.
+        auto f = float(int64_t(p >> 1)) * 0x1p-63f;
+        return std::sqrt(f);
     }
 
     /// @brief sin θ = √(1 − u²), by the recommended version. Call this one by default.
@@ -88,7 +88,7 @@ public:
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
-    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
     ///
     /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
@@ -152,7 +152,7 @@ public:
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
-    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return The formula evaluated in `double`, rounded to `float`.
@@ -211,7 +211,7 @@ public:
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
-    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return The formula evaluated in `double`, rounded to `float`.

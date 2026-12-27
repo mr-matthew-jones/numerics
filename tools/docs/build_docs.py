@@ -39,8 +39,8 @@ CLASSES = [
     ('Exponential', 'exponential.hpp', 'x = −ln(1 − u)',
      'An exponential variate with rate 1, by inverting the distribution function. The standard '
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
-     'longest tail. The accurate version splits the input range in two, using log1p(−s) for the '
-     'lower half and log(−s) for the upper half, so both ends keep full precision.'),
+     'longest tail. The accurate version forms 1 − u exactly in integers and corrects '
+     'the logarithm for the rounding of 1 − u to float, so both ends keep full precision.'),
     ('NormalPolarClassical', 'normal_polar.hpp', 'r = √(−2 ln s / s)',
      'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
      'squared radius s, times r gives two independent standard normal variates.'),

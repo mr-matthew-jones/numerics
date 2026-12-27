@@ -68,10 +68,8 @@ public:
         auto s = int64_t(i);
 
         auto v = int64_t(1ull << 62) - s * s;
-        auto f = float(v) * 0x1p-62;
-
-        float t = static_cast<float>(std::sqrt(f));
-        return t;
+        auto f = float(v) * 0x1p-62f;
+        return std::sqrt(f);
     }
 
     /// @brief sin θ = √(1 − z²), where z = 1 − 2u, by the recommended version. Call this one by default.
@@ -88,7 +86,7 @@ public:
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
-    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
     ///
     /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.

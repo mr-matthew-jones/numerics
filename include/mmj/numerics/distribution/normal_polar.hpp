@@ -152,10 +152,10 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
     }
 
-    /// @brief √(−2 ln u / u), with ln u taken from whichever of u and ū is small.
+    /// @brief √(−2 ln u / u) in `float`, by scale(u, u_bar) with u and ū = 1 − u each exact in integers.
     ///
-    /// ln u for u < ½, and log1p(−ū) for u ≥ ½. The split representation of x holds u in the first
-    /// case and −ū in the second, so the small one of the two is always precise in `float`.
+    /// Each is rounded to `float` once, so both ends keep their precision. There is no branch and no
+    /// `double`. See scale(float, float) for the method, and for the alternative that splits at the median.
     ///
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The scale factor; it grows without limit as u → 0.
@@ -163,15 +163,9 @@ public:
     /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        const float split = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
-        if (split >= 0.0f)
-        {
-            const float u = split;
-            return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
-        }
-        const float u_bar = -split;
-        const float u = static_cast<float>(1.0 - u_bar);
-        return static_cast<float>(std::sqrt(-2.0 * std::log1p(-u_bar) / u));
+        const float u = float(int64_t(x)) * 0x1p-32f;
+        const float u_bar = float((int64_t(1) << 32) - x) * 0x1p-32f;
+        return scale(u, u_bar);
     }
 
     /// @brief The scale factor √(−2 ln u / u), by the recommended version. Call this one by default.
@@ -191,7 +185,7 @@ public:
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
-    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
     ///
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
@@ -276,33 +270,26 @@ public:
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0f - u) / u));
     }
 
-    /// @brief √(−2 ln ū / u), with ln ū taken from whichever of u and ū is small.
+    /// @brief √(−2 ln ū / u) in `float`, by scale_from_complement(u_bar) with ū = 1 − u exact in integers.
     ///
-    /// log1p(−u) for u < ½, and ln ū for u ≥ ½. The input is still u, not ū. The split representation
-    /// of x holds u in the first case and −ū in the second, so the small one of the two is always
-    /// precise in `float`.
+    /// The input is still u, not ū. ū is rounded to `float` once, so both ends keep their precision.
+    /// There is no branch and no `double`. See scale_from_complement(float) for the method, and for the
+    /// alternative that splits at the median.
     ///
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
-    /// @return The scale factor, at least √2.
+    /// @return The scale factor, at least √2. x = 0 gives the limit, √2.
     ///
-    /// Measured over every input except x = 0: maximum error under 2 ulp against `reference`. The recommended version.
+    /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        const float split = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
-        if (split >= 0.0f)
-        {
-            const float u = split;
-            return static_cast<float>(std::sqrt(-2.0 * std::log1p(-u) / u));
-        }
-        const float u_bar = -split;
-        const float u = static_cast<float>(1.0 - u_bar);
-        return static_cast<float>(std::sqrt(-2.0 * std::log(u_bar) / u));
+        const float u_bar = float((int64_t(1) << 32) - x) * 0x1p-32f;
+        return scale_from_complement(u_bar);
     }
 
     /// @brief The scale factor √(−2 ln ū / u), by the recommended version. Call this one by default.
     ///
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
-    /// @return The scale factor, at least √2. x = 0 gives NaN, so pass at least 1.
+    /// @return The scale factor, at least √2. x = 0 gives the limit, √2.
     ///
     /// The result is a scale factor, not a normal variate. Multiply both coordinates of the disc point by
     /// it to get two independent standard normal variates.
@@ -316,7 +303,7 @@ public:
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
-    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
     ///
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.

@@ -149,14 +149,14 @@ What each class returns is in the [Quick reference](#quick-reference).
 | `UniformHemisphereReverseFloat` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
 | `UniformSphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
 | `NormalPolarClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
-| `NormalPolarModified` | Forward, Q(u) / √u | NaN (limit √2) | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
+| `NormalPolarModified` | Forward, Q(u) / √u | √2, the limit | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
 
 The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes have no
 x.
 
 Only `UniformHemisphereReverseFloat` chose its direction for precision. Elsewhere precision
 does not depend on the direction. It comes from the next two sections: obtaining ū, or the product
-that contains it, exactly, or using the split representation.
+that contains it, exactly, and correcting the logarithm for rounding where there is one.
 
 ## Why precision is lost: subtracting from one
 
@@ -207,8 +207,9 @@ formula in u.
 
 ## How the accurate versions keep precision
 
-The accurate versions use four techniques. Each one avoids rounding before the cancellation
-instead of trying to repair it afterwards.
+The library uses five techniques. The `accurate` versions use 1, 2, 3 and 5. Technique 4, the split,
+is used by `UniformSphere::improved`, and it is the slower alternative to technique 5 for the
+functions with a logarithm.
 
 ### 1. Take the complement in integer arithmetic
 
@@ -248,6 +249,8 @@ cancels is exact:
 
 ### 4. The split representation, with log1p
 
+This technique is the easiest to follow, but no `accurate` version uses it any more.
+
 `fixed_point_cast<float, FixedRange::Split>` reads the 32-bit input as a signed value. That gives
 the split representation s in [−½, ½):
 
@@ -261,7 +264,7 @@ transform uses the matching formula on each side. The two pieces join continuous
 midpoint, where the formula switches but the value does not jump, so the mapping from input to
 output is unchanged and stratification is kept.
 
-For the exponential, the two halves use:
+For the exponential, the two halves would use:
 
 - s ≥ 0: −ln ū = −log1p(−s). The function `log1p` computes ln(1 + y) accurately for small y,
   so the small outputs near u = 0 keep full resolution.
@@ -269,8 +272,31 @@ For the exponential, the two halves use:
   the input's limit.
 
 On each half the condition number is at most 1/ln 2 ≈ 1.44, so every output is accurate to a
-couple of ulp across the whole range. The polar normal transforms use the same pair the other way
-round where they need ln u rather than ln ū: ln s for s ≥ 0, and log1p(s) for s < 0.
+couple of ulp across the whole range. The classical polar transform would use the same pair the other
+way round, because it needs ln u rather than ln ū: ln s for s ≥ 0, and log1p(s) for s < 0.
+
+The cost is the branch. It depends on the top bit of the sample, so for input in random order the
+processor mispredicts it half the time. That made these functions slower than `reference`, up to twice
+the time on large arrays. The split is kept as a comment in the source of `Exponential::accurate` and
+`NormalPolarClassical::scale`.
+
+### 5. Correct the logarithm for the rounding of its argument
+
+`Exponential`, `NormalPolarClassical` and `NormalPolarModified` need the logarithm of a value that can
+be close to 1, where `float` is too coarse. The `accurate` versions form that value exactly in integers,
+round it to a `float` t, take a plain `log` of t, and make up for the rounding. There is no branch, no
+`log1p` and no `double`.
+
+- **Exponential: add the part that was lost.** ū and t are both whole numbers of input steps, so t − ū is
+  exact in integers. With d = (t − ū) / t, ln ū = ln t + ln(1 − d) ≈ ln t − d. Since d is at most
+  2⁻²⁴, what is left out is about 2⁻⁴⁹ at most.
+- **Classical polar: scale by the complement.** ln u ≈ ln t · [ū / (1 − t)], with t kept below 1. If t were
+  exactly u, the bracket would be 1. Otherwise it makes up for the rounding, because ln t / (1 − t) hardly
+  changes near t = 1. This is due to Kahan, and is Theorem 4 of Goldberg (1991); see
+  [further reading](#prior-art-and-what-is-new-here). The comment on `NormalPolarClassical::scale(u, u_bar)`
+  explains it step by step and compares it with the split.
+- **Modified polar: nothing to correct.** The function needs ln ū / u, which is ln ū / (1 − ū). Using the same
+  rounded ū in both places cancels the error for the same reason.
 
 ## The transforms
 
@@ -325,7 +351,7 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 |---|---|---|
 | `standard` | √(1 − u²) in `float` | Precision lost near the pole, u → 1: absolute error up to 2⁻¹², and no result between 0 and 2⁻¹¹·⁵. |
 | `improved` | √(v(2 − v)) with v the bitwise complement `~x` | Resolution near u → 1, one input step from the reference. |
-| `accurate` | √((2<sup>64</sup> − 1 − x²) · 2<sup>−64</sup>), exact integer product | One rounding before the square root. Subtracting from 2<sup>64</sup> − 1 avoids overflow and changes the result by 2<sup>−64</sup>, which is negligible. |
+| `accurate` | √((2<sup>64</sup> − 1 − x²) · 2<sup>−64</sup>), exact integer product | One rounding before the square root. Subtracting from 2<sup>64</sup> − 1 avoids overflow, and halving the integer lets a signed conversion be used, which is faster. Both change the result by far less than the rounding does. |
 
 `UniformHemisphereFloat` and `UniformHemisphereReverseFloat` do the same for a `float` input
 in [0, 1]. The first computes √((1 + u)(1 − u)) for z = u (technique 3). The second computes
@@ -363,7 +389,7 @@ float distance = Exponential::transform(x) / sigma_t;
 | Version | Method | Behaviour |
 |---|---|---|
 | `standard` | −ln(1 − u) in `float`, with u rounded down so 1 − u is never 0 | Small values lose resolution (u → 0) and the tail stops at about 16.64 (u → 1). |
-| `accurate` | split representation s: −log1p(−s) for s ≥ 0, −ln(−s) for s < 0 | Full resolution at both ends. The tail reaches −ln 2<sup>−32</sup> ≈ 22.18. |
+| `accurate` | d − ln t, where t is ū in `float` and d = (t − ū) / t is its rounding error ([technique 5](#5-correct-the-logarithm-for-the-rounding-of-its-argument)) | Full resolution at both ends. The tail reaches −ln 2<sup>−32</sup> ≈ 22.18. |
 
 ### Normal distribution by the polar method
 
@@ -384,7 +410,7 @@ first:
 // (px, py): a point inside the unit disc, for example from a concentric square-to-disc map
 double   s = double(px) * px + double(py) * py;                       // r² = u, one rounding
 uint32_t x = uint32_t(std::min(s * 0x1p32, 0x1p32 - 1));            // u as 0.32 fixed point
-float    k = NormalPolarModified::transform(std::max(x, 1u));       // r′ / r
+float    k = NormalPolarModified::transform(x);                     // r′ / r
 float   g0 = px * k;                                                // two independent
 float   g1 = py * k;                                                // standard normal variates
 ```
@@ -401,9 +427,8 @@ The conversion has these effects:
   rounded. Near the rim, ū is small, so that step is a noticeable part of ū. The result there
   is accurate to a relative error of about 2⁻³³ / (ū |ln ū|), for example about 10⁻⁴ at
   ū = 2⁻²⁴, rather than to `float` precision.
-- **r² = 0, and r² below 2⁻³².** These give x = 0, where k is 0/0. For `NormalPolarModified` the
-  limit is √2, and `std::max(x, 1u)` uses k at the smallest input, which is √2 to `float`
-  precision. So points near the centre keep their resolution, and the centre maps to the origin.
+- **r² = 0, and r² below 2⁻³².** These give x = 0, where `NormalPolarModified::transform` returns the
+  limit of k, √2. So points near the centre keep their resolution, and the centre maps to the origin.
 
 For `NormalPolarClassical`, the centre maps to infinity. x = 0 gives ∞, and near the centre k grows like
 1/√u, so the truncation to the input step gives a relative error of up to about 2⁻³³ / u. Reject
@@ -451,9 +476,9 @@ here takes u as its 32-bit input, for both mappings.
 | Version | Method | Behaviour |
 |---|---|---|
 | `NormalPolarClassical::standard` | √(−2 ln u / u) | Loses precision near the mode, where u → 1 and ln u → 0. |
-| `NormalPolarClassical::accurate` | ln u for u < ½, log1p(−ū) for u ≥ ½, from the split representation | Accurate at both ends. |
+| `NormalPolarClassical::accurate` | `scale(u, u_bar)` in `float`: ln t · ū / (1 − t) for ln u, with t = u kept below 1 | Accurate at both ends. |
 | `NormalPolarModified::standard` | √(−2 ln ū / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
-| `NormalPolarModified::accurate` | log1p(−u) for u < ½, ln ū for u ≥ ½, from the split representation | Accurate at both ends. |
+| `NormalPolarModified::accurate` | `scale_from_complement(u_bar)` in `float`: √(−2 ln ū / (1 − ū)), with ū kept below 1 | Accurate at both ends. |
 
 For normal pairs straight from a generator of 32-bit pairs, see
 [Sampling from a generator of pairs](#sampling-from-a-generator-of-pairs).
@@ -625,11 +650,11 @@ below 2 ulp.
 | `UniformSphere::improved` | all | 72.3% | 78,436,629 | 24.61 | 0.28 | 2 |
 | `UniformSphere::accurate` | all | 86.6% | 75,505,679 | 24.14 | 0.13 | 1 |
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 4.70 | 16,646,144 |
-| `Exponential::accurate` | all | 76.2% | 104,316,569 | 25.59 | 0.24 | 2 |
+| `Exponential::accurate` | all | 78.4% | 119,867,030 | 25.84 | 0.22 | 1 |
 | `NormalPolarClassical::standard` | 0xf0000001 to 0xffffffff (28 bits) | 8.8% | 1,048,577 | 20.00 | 27.0 | 16,711,552 |
-| `NormalPolarClassical::accurate` | 1 to 0xffffffff | 74.8% | 97,732,359 | 25.44 | 0.25 | 2 |
+| `NormalPolarClassical::accurate` | 1 to 0xffffffff | 71.5% | 98,351,874 | 25.44 | 0.29 | 2 |
 | `NormalPolarModified::standard` | 1 to 0x7fffffff (31 bits) | 44.3% | 44,953,634 | 24.21 | 3.78 | 11,863,283 |
-| `NormalPolarModified::accurate` | 1 to 0xffffffff | 82.3% | 20,673,036 | 23.34 | 0.18 | 1 |
+| `NormalPolarModified::accurate` | 1 to 0xffffffff | 77.2% | 17,871,593 | 23.00 | 0.23 | 2 |
 
 The very large maximum errors of the `standard` versions are where the reference is close to zero,
 at the rim or the poles, and the standard formula returns zero or a value many times too large.
@@ -649,13 +674,14 @@ Two cases need care when reading the table:
 ## Known limitations
 
 - `NormalPolarClassical::accurate(0)` and `NormalPolarClassical::standard(0)` return infinity, because u = 0 has
-  no finite image under the classical polar method. `NormalPolarModified::accurate(0)` and
-  `NormalPolarModified::standard(0)` return NaN, because they compute 0/0 where the limit is √2.
-  Exclude x = 0, or handle it, when using these classes. The accuracy tests start at x = 1.
+  no finite image under the classical polar method. Exclude x = 0, or handle it, when using that class.
+  `NormalPolarModified::accurate(0)` returns the limit, √2. `NormalPolarModified::standard(0)` and
+  `NormalPolarModified::reference(0)` return NaN, because they compute 0/0 there, so the accuracy
+  tests of both classes start at x = 1.
 - `NormalPolarClassical::standard` and `NormalPolarModified::standard` round u to nearest, so inputs of
   0xffffff80 and above give u = 1 and an infinite or NaN result. They are baselines only.
-- Some versions compute part of the formula in `double`: the polar normal transforms, the scaling
-  in `UniformHemisphere::accurate` and `UniformSphere::accurate`, and
+- The 32-bit `accurate` versions use only integers, some of them 64-bit, and `float`. Some baselines
+  compute part of the formula in `double`: `standard` in the polar normal classes, and
   `UniformHemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
   GPUs, timing and accuracy will differ from the figures here.
 - The `improved` versions of `CosineHemisphere` and `UniformHemisphere` use the bitwise
@@ -684,9 +710,10 @@ techniques so that neither end of the input range loses precision. Which one dep
 
 | Technique | Used by |
 |---|---|
-| [Split at ½](#4-the-split-representation-with-log1p), with `log` on one side and `log1p` on the other | `accurate` in `Exponential`, `NormalPolarClassical` and `NormalPolarModified` |
+| [Logarithm corrected for rounding](#5-correct-the-logarithm-for-the-rounding-of-its-argument) | `accurate` in `Exponential`, `NormalPolarClassical` and `NormalPolarModified`, and `NormalDistributionSampler`, except the classical mapping in `double` |
+| [Split at ½](#4-the-split-representation-with-log1p), with `log` on one side and `log1p` on the other | None now. Kept as a commented alternative in `Exponential::accurate` and `NormalPolarClassical::scale` |
 | Split at ½, without a logarithm | `UniformSphere::improved` |
-| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `CosineHemisphere::accurate`, the direction samplers, and `NormalDistributionSampler`, except the classical mapping in `double`, which needs only u |
+| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarClassical` and `NormalPolarModified`, the direction samplers, and `NormalDistributionSampler`, except the classical mapping in `double`, which needs only u |
 | [Exact 64-bit integer polynomial](#2-compute-polynomials-exactly-in-64-bit-integers) | `UniformHemisphere::accurate` and `UniformSphere::accurate` |
 | [Factored difference of squares](#3-factor-out-the-cancellation) | `accurate` in `UniformHemisphereFloat` and `UniformHemisphereReverseFloat` |
 
