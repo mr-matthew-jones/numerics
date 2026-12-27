@@ -6,7 +6,7 @@
 #include "../support/accuracy_analysis.hpp"
 #include <mmj/numerics/conversion/round_cast.hpp>
 #include <mmj/numerics/conversion/fixed_point.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/distribution/normal_polar.hpp>
 
 using namespace mmj::numerics;
 

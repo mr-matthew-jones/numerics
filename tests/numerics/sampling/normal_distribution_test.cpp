@@ -17,7 +17,7 @@
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/distribution/normal_polar.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/normal_distribution.hpp>
@@ -315,7 +315,7 @@ TEST(NormalDistributionSamplerFloat, Centre)
     EXPECT_FLOAT_EQ(h.y, float(-std::sqrt(-2.0 * std::log(0x1p-62)))); // the largest radius, about 9.27
 }
 
-// ---- the polar formulas (distribution/normal.hpp) ----
+// ---- the polar formulas (distribution/normal_polar.hpp) ----
 
 TEST(NormalPolarScale, FloatOverloads)
 {
@@ -330,7 +330,7 @@ TEST(NormalPolarScale, FloatOverloads)
     EXPECT_FLOAT_EQ(NormalPolarClassical::scale(1.0f, 0x1p-40f), std::sqrt(2.0f) * 0x1p-20f);
 }
 
-// ---- the polar formulas in double (distribution/normal.hpp) ----
+// ---- the polar formulas in double (distribution/normal_polar.hpp) ----
 
 TEST(NormalPolarScale, MatchesScalarReference)
 {

@@ -5,7 +5,7 @@
 /// @brief Pairs of normal variates from a generator of 32-bit pairs, by the polar method.
 ///
 /// Takes a point of the unit disc from `disc.hpp` and scales it. The scale factor is a function of
-/// the squared radius and comes from `mmj/numerics/distribution/normal.hpp`. This file handles the
+/// the squared radius and comes from `mmj/numerics/distribution/normal_polar.hpp`. This file handles the
 /// disc: the squared radius or its complement from exact integers, and the centre.
 #pragma once
 
@@ -14,7 +14,7 @@
 #include <cstdint>
 #include <type_traits>
 
-#include "../distribution/normal.hpp"
+#include "../distribution/normal_polar.hpp"
 #include "disc.hpp"
 
 namespace mmj::numerics::sampling {

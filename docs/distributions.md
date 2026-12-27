@@ -78,8 +78,8 @@ is guaranteed to return the same results in every release, including the version
 | `UniformHemisphereReverseFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − ū²) = √(u(2 − u)) with ū = 1 − u, the same with z = ū, so the caller supplies the complement |
 | `UniformSphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
 | `Exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
-| `NormalPolarClassical` | `normal.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
-| `NormalPolarModified` | `normal.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
+| `NormalPolarClassical` | `normal_polar.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
+| `NormalPolarModified` | `normal_polar.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
 ## Density, distribution and quantile functions
 

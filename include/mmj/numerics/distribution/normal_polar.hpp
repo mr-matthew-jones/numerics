@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// distribution/normal.hpp
+// distribution/normal_polar.hpp
 /// @file
-/// @brief Scale factors for the Marsaglia polar method for normal variates.
+/// @brief Scale factors for the Marsaglia polar method, a building block of the normal distribution.
+///
+/// These classes return the factor that scales a point of the unit disc, not a normal variate. For
+/// finished normal variates, use `sampling::NormalDistributionSampler` in
+/// `mmj/numerics/sampling/normal_distribution.hpp`.
 ///
 /// Notation, the same in both classes:
 ///

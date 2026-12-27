@@ -41,10 +41,10 @@ CLASSES = [
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
      'longest tail. The accurate version splits the input range in two, using log1p(−s) for the '
      'lower half and log(−s) for the upper half, so both ends keep full precision.'),
-    ('NormalPolarClassical', 'normal.hpp', 'r = √(−2 ln s / s)',
+    ('NormalPolarClassical', 'normal_polar.hpp', 'r = √(−2 ln s / s)',
      'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
      'squared radius s, times r gives two independent standard normal variates.'),
-    ('NormalPolarModified', 'normal.hpp', 'r = √(−2 ln(1 − s) / s)',
+    ('NormalPolarModified', 'normal_polar.hpp', 'r = √(−2 ln(1 − s) / s)',
      'A modified polar method that reverses the radial mapping, so the centre of the disc maps '
      'to the centre of the normal distribution and the rim maps to infinity. This keeps the '
      'low-discrepancy or blue-noise structure of the input points over most of the '
