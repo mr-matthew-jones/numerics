@@ -70,46 +70,46 @@ Inputs are uniformly random below the limit in each column.
 
 ## Distributions
 
-Measured 20 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range each variant's accuracy test covers, in shuffled order.
+Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range each variant's accuracy test covers, in shuffled order.
 
 ### small (one thread, 4096 elements, in cache)
 
 | Class | standard | improved | accurate | reference |
 |---|---:|---:|---:|---:|
-| `CosineHemisphere` | 1.04 ns | 1.05 ns | 1.31 ns | 1.57 ns |
-| `Exponential` | 3.61 ns | – | 5.04 ns | 4.97 ns |
-| `NormalPolarClassical` | 4.65 ns | – | 7.56 ns | 5.39 ns |
-| `NormalPolarModified` | 4.85 ns | – | 7.81 ns | 5.62 ns |
-| `UniformHemisphere` | 1.04 ns | 1.53 ns | 2.04 ns | 1.56 ns |
-| `UniformHemisphereFloat` | 5.43 ns | – | 1.04 ns | 1.28 ns |
-| `UniformHemisphereReverseFloat` | 1.05 ns | – | 1.42 ns | 1.55 ns |
-| `UniformSphere` | 1.30 ns | 1.31 ns | 1.57 ns | 1.58 ns |
+| `CosineHemisphere` | 0.82 ns | 0.82 ns | 0.82 ns | 1.59 ns |
+| `Exponential` | 3.78 ns | – | 3.72 ns | 5.17 ns |
+| `NormalPolarClassical` | 4.54 ns | – | 4.29 ns | 5.00 ns |
+| `NormalPolarModified` | 4.87 ns | – | 4.15 ns | 5.47 ns |
+| `UniformHemisphere` | 0.85 ns | 1.58 ns | 0.81 ns | 1.60 ns |
+| `UniformHemisphereFloat` | 5.32 ns | – | 0.84 ns | 1.33 ns |
+| `UniformHemisphereReverseFloat` | 0.82 ns | – | 1.24 ns | 1.58 ns |
+| `UniformSphere` | 1.23 ns | 1.09 ns | 0.89 ns | 1.59 ns |
 
 ### large (one thread, 4M elements)
 
 | Class | standard | improved | accurate | reference |
 |---|---:|---:|---:|---:|
-| `CosineHemisphere` | 1.28 ns | 1.32 ns | 2.79 ns | 1.69 ns |
-| `Exponential` | 3.86 ns | – | 10.69 ns | 5.43 ns |
-| `NormalPolarClassical` | 5.18 ns | – | 11.08 ns | 5.80 ns |
-| `NormalPolarModified` | 5.27 ns | – | 11.32 ns | 5.91 ns |
-| `UniformHemisphere` | 1.13 ns | 2.51 ns | 4.15 ns | 1.69 ns |
-| `UniformHemisphereFloat` | 5.53 ns | – | 1.11 ns | 1.36 ns |
-| `UniformHemisphereReverseFloat` | 1.12 ns | – | 1.48 ns | 1.66 ns |
-| `UniformSphere` | 1.33 ns | 1.42 ns | 2.70 ns | 2.55 ns |
+| `CosineHemisphere` | 1.67 ns | 1.38 ns | 1.97 ns | 2.00 ns |
+| `Exponential` | 4.23 ns | – | 5.07 ns | 5.67 ns |
+| `NormalPolarClassical` | 4.85 ns | – | 6.10 ns | 5.63 ns |
+| `NormalPolarModified` | 5.84 ns | – | 4.98 ns | 5.98 ns |
+| `UniformHemisphere` | 1.35 ns | 1.93 ns | 1.63 ns | 2.65 ns |
+| `UniformHemisphereFloat` | 5.39 ns | – | 1.71 ns | 2.35 ns |
+| `UniformHemisphereReverseFloat` | 1.10 ns | – | 1.82 ns | 1.92 ns |
+| `UniformSphere` | 2.85 ns | 2.64 ns | 1.39 ns | 2.83 ns |
 
 ### parallel (4M elements on every hardware thread, wall-clock)
 
 | Class | standard | improved | accurate | reference |
 |---|---:|---:|---:|---:|
-| `CosineHemisphere` | 0.38 ns | 0.38 ns | 0.40 ns | 0.44 ns |
-| `Exponential` | 0.97 ns | – | 2.72 ns | 1.32 ns |
-| `NormalPolarClassical` | 1.26 ns | – | 2.90 ns | 1.46 ns |
-| `NormalPolarModified` | 1.31 ns | – | 2.94 ns | 1.50 ns |
-| `UniformHemisphere` | 0.37 ns | 0.44 ns | 1.04 ns | 0.45 ns |
-| `UniformHemisphereFloat` | 1.43 ns | – | 0.31 ns | 0.38 ns |
-| `UniformHemisphereReverseFloat` | 0.32 ns | – | 0.40 ns | 0.43 ns |
-| `UniformSphere` | 0.37 ns | 0.43 ns | 0.44 ns | 0.45 ns |
+| `CosineHemisphere` | 0.47 ns | 0.48 ns | 0.49 ns | 0.84 ns |
+| `Exponential` | 1.68 ns | – | 1.90 ns | 2.21 ns |
+| `NormalPolarClassical` | 2.11 ns | – | 2.20 ns | 2.52 ns |
+| `NormalPolarModified` | 2.40 ns | – | 2.05 ns | 2.63 ns |
+| `UniformHemisphere` | 0.49 ns | 0.86 ns | 0.50 ns | 0.84 ns |
+| `UniformHemisphereFloat` | 1.67 ns | – | 0.36 ns | 0.72 ns |
+| `UniformHemisphereReverseFloat` | 0.44 ns | – | 0.52 ns | 0.85 ns |
+| `UniformSphere` | 0.64 ns | 0.65 ns | 0.46 ns | 0.87 ns |
 
 ## Samplers
 

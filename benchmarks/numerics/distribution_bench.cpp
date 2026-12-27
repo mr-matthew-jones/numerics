@@ -127,7 +127,9 @@ template <class D>
 void add_class(const std::string& name, Range r, Range standard) {
     dist::for_each_accuracy<D>([&]<dist::Accuracy A>(dist::AccuracyConstant<A>) {
         add("distribution." + name + "." + dist::to_string(A),
-            A == dist::Accuracy::Standard ? standard : r, from_bits<D, A>);
+            A == dist::Accuracy::Standard ? standard : r,
+            // A lambda, not a function pointer, so that the function is inlined into the loop as in real code.
+            [](std::uint32_t x) { return from_bits<D, A>(x); });
     });
 }
 

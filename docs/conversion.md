@@ -98,7 +98,7 @@ float s = fixed_point_cast<float, FixedRange::Split>(bits);    // [-0.5, 0.5)
 
 Any shift is done in integer arithmetic, so the only rounding is the one conversion to float.
 `Split` cuts the interval at its midpoint, so that both ends of the original interval sit next to
-zero, where floats are finest. The distributions use it to
+zero, where floats are finest. That is one way to
 [keep precision at both ends](distributions.md#4-the-split-representation-with-log1p).
 
 The third template argument is the rounding direction. The default, `Down`, keeps the upper end of

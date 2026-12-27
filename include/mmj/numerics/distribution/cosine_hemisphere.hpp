@@ -61,7 +61,8 @@ public:
     /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        uint64_t xc = (1ull << 32) - x;
+        // Signed, because x86-64 without AVX-512 has no unsigned 64-bit conversion. The value fits.
+        const int64_t xc = (int64_t(1) << 32) - x;
         auto uc = float(xc) * 0x1.0p-32f;
         return std::sqrt(uc);
     }
@@ -80,7 +81,7 @@ public:
 
     /// @brief The same formula in `double`, rounded once to `float`.
     ///
-    /// The accuracy tests compare every other version with this one. It is slower and is not meant for production use.
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
     ///
     /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.

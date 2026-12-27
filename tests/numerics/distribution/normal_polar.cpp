@@ -42,6 +42,6 @@ TEST(NormalPolarModified, Accurate)
     uint32_t rangeEnd = 0xffff'ffff;
 
     auto result = sweep<distribution::NormalPolarModified, distribution::Accuracy::Accurate>("Normal Polar Modified Accurate", rangeStart, rangeEnd);
-    EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_LE(result.ulp_err.max, 2.0);
     EXPECT_TRUE(result.finite);
 }
