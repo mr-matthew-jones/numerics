@@ -18,6 +18,9 @@
 //   in proportion to f(rim) − E[f]. The classical mapping sends the rim to the mode, and the modified
 //   one sends it to infinity. So the modified mapping wins for a signal that is concentrated at the
 //   mode and vanishes in the tail, and the classical one wins for a signal that grows in the tail.
+// - Blue noise between pixels: OpenQMC's blue noise sampler leaves the error within a pixel as it is, but
+//   makes neighbouring pixels err in opposite directions, so that a blur removes more of it. The modified
+//   mapping keeps more of that for a signal at the mode.
 //
 // Every point set is a fixed function of its indices, so the results do not vary between runs.
 
@@ -33,6 +36,7 @@
 #include <vector>
 
 #include <oqmc/sobol.h>
+#include <oqmc/sobolbn.h>
 
 #include <mmj/numerics/sampling/normal_distribution.hpp>
 
@@ -208,4 +212,61 @@ TEST(NormalConvergence, ZonePlateImage)
                     errors[i].classical, errors[i].modified, errors[i].ratio());
     EXPECT_GT(errors.back().ratio(), 1.5);
     EXPECT_GT(errors.back().ratio(), 1.25 * errors.front().ratio());
+}
+
+// The same signal in every pixel, so that the errors of neighbouring pixels can cancel.
+TEST(NormalConvergence, ModifiedKeepsBlueNoiseBetweenPixels)
+{
+    constexpr int side = 128, points = 16, radius = 6;
+    std::vector<char> cache(oqmc::SobolBnSampler::cacheSize);
+    oqmc::SobolBnSampler::initialiseCache(cache.data());
+
+    std::vector<double> classical(side * side), modified(side * side);
+    for (int y = 0; y < side; ++y)
+        for (int x = 0; x < side; ++x)
+        {
+            double c = 0, m = 0;
+            for (int i = 0; i < points; ++i)
+            {
+                std::uint32_t v[2];
+                oqmc::SobolBnSampler(x, y, 0, i, cache.data()).newDomain(0).drawSample<2>(v);
+                const DiscSampler::Point p = concentric({v[0], v[1]});
+                const NormalVariates nc = NormalDistributionSampler<PolarMapping::Classical>::transform(p);
+                const NormalVariates nm = NormalDistributionSampler<PolarMapping::Modified>::transform(p);
+                c += kSpot.f(double(nc.x), double(nc.y));
+                m += kSpot.f(double(nm.x), double(nm.y));
+            }
+            classical[std::size_t(y * side + x)] = c / points - kSpot.exact;
+            modified[std::size_t(y * side + x)] = m / points - kSpot.exact;
+        }
+
+    // RMS error after a Gaussian blur with a standard deviation of 2 pixels, away from the border.
+    const auto blurred = [](const std::vector<double>& image) {
+        double total = 0;
+        for (int y = radius; y < side - radius; ++y)
+            for (int x = radius; x < side - radius; ++x)
+            {
+                double sum = 0, weight = 0;
+                for (int j = -radius; j <= radius; ++j)
+                    for (int i = -radius; i <= radius; ++i)
+                    {
+                        const double w = std::exp(-(i * i + j * j) / 8.0);
+                        sum += w * image[std::size_t((y + j) * side + x + i)];
+                        weight += w;
+                    }
+                total += (sum / weight) * (sum / weight);
+            }
+        return std::sqrt(total) / (side - 2 * radius);
+    };
+    const auto rms = [](const std::vector<double>& image) {
+        double total = 0;
+        for (const double e : image)
+            total += e * e;
+        return std::sqrt(total) / side;
+    };
+
+    // How much of the error is left after the blur, relative to its size before.
+    const double c = blurred(classical) / rms(classical), m = blurred(modified) / rms(modified);
+    std::printf("left after the blur: %.3f classical, %.3f modified\n", c, m);
+    EXPECT_LT(m, 0.75 * c);
 }
