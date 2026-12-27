@@ -41,8 +41,9 @@ TABLES = os.path.join(RESULTS, 'RESULTS.md')
 BENCHES = {
     'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'limited.', 'fixed_point.'))),
     'distribution': ('distribution_bench', lambda i: i.startswith('distribution.')),
+    'sampler': ('sampler_bench', lambda i: i.startswith('sampling.')),
 }
-DEFAULT = ['round_cast', 'distribution']
+DEFAULT = ['round_cast', 'distribution', 'sampler']
 
 
 def sh(cmd, **kw):
@@ -144,6 +145,20 @@ DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
               ('large', 'one thread, 4M elements'),
               ('parallel', '4M elements on every hardware thread, wall-clock')]
 
+SAMPLERS = [
+    ('generator', 'Generator alone, one pair'),
+    ('DiscSampler', '`DiscSampler`'),
+    ('CosineHemisphereSampler', '`CosineHemisphereSampler`'),
+    ('UniformHemisphereSampler', '`UniformHemisphereSampler`'),
+    ('UniformSphereSampler', '`UniformSphereSampler`'),
+    ('NormalDistributionSampler.Classical.double', '`NormalDistributionSampler<Classical>`'),
+    ('NormalDistributionSampler.Classical.float', '`NormalDistributionSampler<Classical, float>`'),
+    ('NormalDistributionSampler.Modified.double', '`NormalDistributionSampler<Modified>`'),
+    ('NormalDistributionSampler.Modified.float', '`NormalDistributionSampler<Modified, float>`'),
+    ('std_normal_distribution', '`std::normal_distribution<float>`, two variates'),
+]
+SAMPLER_STEPS = ['sample', 'transform']
+
 
 def _cell(metrics, key):
     m = metrics.get(key)
@@ -159,8 +174,8 @@ def _pair(p):
     return f'`{a}` < 2<sup>{bits}</sup> → `{b}`' if bits else f'`{a} → {b}`'
 
 
-def _table(metrics, prefix, variants, pairs, size):
-    head = '| Variant | ' + ' | '.join(_pair(p) for p in pairs) + ' |'
+def _table(metrics, prefix, variants, pairs, size, label=_pair):
+    head = '| Variant | ' + ' | '.join(label(p) for p in pairs) + ' |'
     rule = '|---|' + '---:|' * len(pairs)
     rows = [head, rule]
     for key, label in variants:
@@ -201,6 +216,15 @@ def write_tables(data):
                 cells = [_cell(m, f'distribution.{c}.{v}.{size}') for v in DIST_VARIANTS]
                 rows.append(f'| `{c}` | ' + ' | '.join(cells) + ' |')
             out += rows + ['']
+    smeta = data['meta'].get('sampler', {})
+    if any(k.startswith('sampling.') for k in m):
+        out += ['## Samplers', '',
+                f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
+                f"{smeta.get('machine', '?')}. Time per point, direction or pair of normal variates, on "
+                'one thread, 1024 at a time. `sample` includes the generator and the rejected '
+                'candidates; `transform` is the mapping from the disc alone; – means there is no '
+                'separate mapping.', '',
+                _table(m, 'sampling', SAMPLERS, SAMPLER_STEPS, 'small', lambda s: f'`{s}`'), '']
     with open(TABLES, 'w') as f:
         f.write('\n'.join(out))
     print(f'> {os.path.relpath(TABLES, ROOT)}')
