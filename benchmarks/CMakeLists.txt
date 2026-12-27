@@ -12,6 +12,7 @@
 # Target                             Program             Source
 #   mmj_numerics_round_cast_bench    round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
 #   mmj_numerics_distribution_bench  distribution_bench  benchmarks/numerics/distribution_bench.cpp
+#   mmj_numerics_sampler_bench       sampler_bench       benchmarks/numerics/sampler_bench.cpp
 
 set(MMJ_GOOGLE_BENCHMARK_TAG v1.9.5)
 set(MMJ_GOOGLE_BENCHMARK_COMMIT 192ef10025eb2c4cdd392bc502f0c852196baa48)  # = v1.9.5
@@ -69,12 +70,16 @@ mmj_numerics_bench(distribution_bench
 find_package(Threads REQUIRED)
 target_link_libraries(mmj_numerics_distribution_bench PRIVATE Threads::Threads)
 
+mmj_numerics_bench(sampler_bench
+    SOURCES ${BM}/sampler_bench.cpp
+    LIBS mmj::numerics)
+
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_custom_target(mmj_numerics_benchmarks
         COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/bench/run_benchmarks.py
                 --binaries $<TARGET_FILE_DIR:mmj_numerics_round_cast_bench>
-        DEPENDS mmj_numerics_round_cast_bench mmj_numerics_distribution_bench
+        DEPENDS mmj_numerics_round_cast_bench mmj_numerics_distribution_bench mmj_numerics_sampler_bench
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         USES_TERMINAL
         COMMENT "Running the benchmarks and updating benchmarks/results/")

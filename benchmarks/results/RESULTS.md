@@ -110,3 +110,20 @@ Measured 20 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `UniformHemisphereFloat` | 1.43 ns | – | 0.31 ns | 0.38 ns |
 | `UniformHemisphereReverseFloat` | 0.32 ns | – | 0.40 ns | 0.43 ns |
 | `UniformSphere` | 0.37 ns | 0.43 ns | 0.44 ns | 0.45 ns |
+
+## Samplers
+
+Measured 27 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.80GHz. Time per point, direction or pair of normal variates, on one thread, 1024 at a time. `sample` includes the generator and the rejected candidates; `transform` is the mapping from the disc alone; – means there is no separate mapping.
+
+| Variant | `sample` | `transform` |
+|---|---:|---:|
+| Generator alone, one pair | 1.30 ns | – |
+| `DiscSampler` | 6.29 ns | – |
+| `CosineHemisphereSampler` | 7.76 ns | 1.54 ns |
+| `UniformHemisphereSampler` | 9.16 ns | 2.52 ns |
+| `UniformSphereSampler` | 9.51 ns | 2.40 ns |
+| `NormalDistributionSampler<Classical>` | 19.26 ns | 11.39 ns |
+| `NormalDistributionSampler<Classical, float>` | 16.61 ns | 9.84 ns |
+| `NormalDistributionSampler<Modified>` | 20.37 ns | 12.23 ns |
+| `NormalDistributionSampler<Modified, float>` | 16.24 ns | 8.89 ns |
+| `std::normal_distribution<float>`, two variates | 28.54 ns | – |

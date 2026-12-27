@@ -34,6 +34,7 @@ build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 | --- | --- | --- | --- |
 | `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
 | `distribution` | `mmj_numerics_distribution_bench` | `numerics/distribution_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, on one thread and on all threads. |
+| `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: `sample` with a live generator, and `transform` alone. `std::normal_distribution` is the baseline for the normal samplers. |
 
 ### What is compared
 
@@ -73,6 +74,22 @@ a predictable branch pattern. Sizes are **small** and **large** as above on one 
 time per sample.
 
 These benchmarks replace the serial and parallel timings that the accuracy tests used to print.
+
+### Samplers
+
+A sampler draws pairs from a generator until one lands inside the unit disc, then maps that point to
+its result. The benchmark times the two parts so that they can be told apart:
+
+- **`sample`** is the whole cost, including the generator and the rejected candidates.
+- **`transform`** is the mapping alone, on disc points drawn beforehand.
+- **`DiscSampler`** has no mapping, so its `sample` is the generator and the rejection, which every
+  other sampler shares. **`generator`** is one call of the generator.
+
+The time is per point, direction or pair of normal variates, on one thread, in batches of 1024 that
+stay in the L1 cache. The generator is SplitMix64, and it runs live. Replaying a short array of
+stored pairs would let the branch predictor learn which candidates are rejected, and `sample` would
+look faster than it is. `std::normal_distribution<float>` takes its bits from the same generator and is
+timed for two variates, to match a pair.
 
 ## Writing a benchmark
 
