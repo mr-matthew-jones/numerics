@@ -239,8 +239,8 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 
     const int64_t u_bar = (int64_t(1) &lt;&lt; 32) - x;          // exact, in units of 2^-32
     const float t = float(u_bar);                          // rounded
-    const float d = float(int64_t(t) - u_bar) / t;         // the rounding error, relative to t
-    return d - std::log(t * 0x1p-32f);
+    const float d = float(int64_t(t) - u_bar) / t;         // the exact loss, relative to t
+    return d - std::log(t * 0x1p-32f);                     // -ln(t) - ln(1 - d)
 }</code></pre></div><div class="ex"><div class="lbl">Exponential::reference<button type="button" data-copy>Copy</button></div><pre><code>static float reference(uint32_t x)
 {
     auto u = fixed_point_cast&lt;double, FixedRange::Unit, RoundDirection::Nearest&gt;(x);

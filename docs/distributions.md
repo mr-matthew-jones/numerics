@@ -287,9 +287,9 @@ be close to 1, where `float` is too coarse. The `accurate` versions form that va
 round it to a `float` t, take a plain `log` of t, and make up for the rounding. There is no branch, no
 `log1p` and no `double`.
 
-- **Exponential: add the part that was lost.** ū and t are both whole numbers of input steps, so t − ū is
-  exact in integers. With d = (t − ū) / t, ln ū = ln t + ln(1 − d) ≈ ln t − d. Since d is at most
-  2⁻²⁴, what is left out is about 2⁻⁴⁹ at most.
+- **Exponential: add the part that was lost.** ū and t are both whole numbers of input steps, so what the
+  rounding lost, t − ū, is exact in integers. With d = (t − ū) / t, −ln ū ≈ d − ln t. The
+  [derivation](#derivation-of-the-exponential-correction) is below.
 - **Classical polar: scale by the complement.** ln u ≈ ln t · [ū / (1 − t)], with t kept below 1. If t were
   exactly u, the bracket would be 1. Otherwise it makes up for the rounding, because ln t / (1 − t) hardly
   changes near t = 1. This is due to Kahan, and is Theorem 4 of Goldberg (1991); see
@@ -297,6 +297,85 @@ round it to a `float` t, take a plain `log` of t, and make up for the rounding. 
   explains it step by step and compares it with the split.
 - **Modified polar: nothing to correct.** The function needs ln ū / u, which is ln ū / (1 − ū). Using the same
   rounded ū in both places cancels the error for the same reason.
+
+#### Derivation of the exponential correction
+
+`Exponential::accurate` computes −ln ū in four lines:
+
+```cpp
+const int64_t u_bar = (int64_t(1) << 32) - x;     // exact, in units of 2^-32
+const float t = float(u_bar);                     // rounded
+const float d = float(int64_t(t) - u_bar) / t;    // the exact loss, relative to t
+return d - std::log(t * 0x1p-32f);                // -ln(t) - ln(1 - d)
+```
+
+**The identity.** In the code ū and t are counted in input steps. Below they are the values
+themselves, which changes nothing for d, because it is a ratio. Define d by
+
+    d = (t − ū) / t
+
+Then t · d = t − ū, so ū = t − t · d = t · (1 − d), with no approximation. Taking logarithms,
+
+    −ln ū = −ln t − ln(1 − d)
+
+The rounding of ū was a relative error, a factor of 1 − d. The logarithm turns it into a separate term
+that can be added back.
+
+**The approximation.** The series for the logarithm is
+
+    −ln(1 − d) = d + d²/2 + d³/3 + …
+
+Keeping only the first term gives −ln ū ≈ d − ln t, and drops about d²/2.
+
+**What is exact.** Only four operations round: the conversion to t, the division, the logarithm and the
+final subtraction. The first is the one that is corrected.
+
+- 2³² − x is an integer subtraction.
+- t is a whole number of steps, at most 2³², so converting it back to an integer is exact, and so is
+  subtracting ū.
+- That difference is at most 128 steps, because floats just below 2³² are 256 apart. So it converts to
+  `float` exactly.
+- Multiplying t by 2⁻³² only changes its exponent.
+
+**The size of the dropped term.** Rounding to 24 bits gives |d| ≤ 2⁻²⁴, so d²/2 ≤ 2⁻⁴⁹. What matters is its size
+relative to the result, which can itself be as small as 2⁻³². There are two cases near u = 0:
+
+- *x ≤ 128, so u ≤ 2⁻²⁵.* Here t rounds to 1, ln t = 0 and d = u. The result is d, and the dropped term is
+  u²/2. Relative to the result that is u/2 ≤ 2⁻²⁶.
+- *Larger x.* While t is just below 1, |d| is at most about 2⁻²⁵, so the dropped term is at most about 2⁻⁵¹.
+  The result is more than 2⁻²⁵, so the ratio is again at most about 2⁻²⁶, and it falls as u grows.
+
+An ulp is at least 2⁻²⁴ of the value, so the dropped term is at most ¼ ulp. A numerical check agrees: the
+largest is 0.246 ulp, at x = 127.
+
+**Both ends, without a branch.** For ū ≤ 2⁻⁸ the step count fits in 24 bits. Then t = ū, d = 0, and the result is
+−ln ū directly, up to −ln 2⁻³² ≈ 22.18. At x = 0, d and ln t are both 0, so the result is exactly 0.
+In between, d supplies whatever the rounding lost.
+
+| x | t − ū, in steps | −ln t | d | d − ln t | Exact −ln ū |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 0 | 2.3283064 × 10⁻¹⁰ | 2.3283064 × 10⁻¹⁰ | 2.3283064 × 10⁻¹⁰ |
+| 1000 | −24 | 2.3841861 × 10⁻⁷ | −5.5879368 × 10⁻⁹ | 2.3283067 × 10⁻⁷ | 2.3283067 × 10⁻⁷ |
+| 1,000,000 | 64 | 2.3284285 × 10⁻⁴ | 1.4904630 × 10⁻⁸ | 2.3285775 × 10⁻⁴ | 2.3285775 × 10⁻⁴ |
+| 2³² − 1 | 0 | 22.180710 | 0 | 22.180710 | 22.180710 |
+
+**Why add rather than multiply.** The correction used for the classical polar transform would also work here,
+as −ln ū ≈ −ln t · [u / (1 − t)] with t kept below 1. But there the logarithm, the division and the
+multiplication each scale the whole result, so their rounding errors all count in full. In the sum, d is
+usually a small part of the result, so its own rounding hardly matters. Where d is the whole result, the
+logarithm is exactly 0. These are the largest errors against the true value, measured on about
+170 million inputs:
+
+| Method | Largest error |
+|---|---:|
+| Multiply by u / (1 − t) | 2.50 ulp |
+| Split at ½, with `log` and `log1p` | 1.57 ulp |
+| Add d | 1.28 ulp |
+
+**Where it comes from.** The `log1p` of Sun's fdlibm corrects the rounding of 1 + y with the same first-order
+term: with w = 1 + y rounded and c = (1 + y) − w, log(1 + y) ≈ log(w) + c / w. Here y = −u, w = t and
+d = −c / w. The difference is that c comes from an integer subtraction, since the input is an integer. See
+[further reading](#prior-art-and-what-is-new-here).
 
 ## The transforms
 
@@ -790,5 +869,8 @@ bit. So no extra random bit is needed and stratification is kept.
   ACM Computing Surveys 23(1), 1991. Theorem 4 is the way to compute ln(1 + x) from a plain `log`
   that `NormalPolarClassical::scale` uses in `float`. N. J. Higham
   [credits it to William Kahan](https://www.johndcook.com/blog/2012/07/25/trick-for-computing-log1x/).
+- Sun Microsystems, [*fdlibm*, `s_log1p.c`](https://www.netlib.org/fdlibm/s_log1p.c), 1993. The comment at the top
+  describes the correction term c/u that `Exponential::accurate` uses in the form d. The same code is in
+  [musl](https://git.musl-libc.org/cgit/musl/plain/src/math/log1p.c?id=54941ed).
 - N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd edition, SIAM, 2002, on
   condition numbers.
