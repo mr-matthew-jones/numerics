@@ -32,7 +32,7 @@
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/distribution/normal_polar.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
 

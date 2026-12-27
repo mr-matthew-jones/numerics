@@ -246,7 +246,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="NormalPolarClassical" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; NormalPolarClassical</div>
 <h1>NormalPolarClassical</h1>
-<p><code>#include &lt;mmj/numerics/distribution/normal.hpp&gt;</code> &middot; r = √(−2 ln s / s)</p>
+<p><code>#include &lt;mmj/numerics/distribution/normal_polar.hpp&gt;</code> &middot; r = √(−2 ln s / s)</p>
 <p>The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with squared radius s, times r gives two independent standard normal variates.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
@@ -289,7 +289,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="NormalPolarModified" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; NormalPolarModified</div>
 <h1>NormalPolarModified</h1>
-<p><code>#include &lt;mmj/numerics/distribution/normal.hpp&gt;</code> &middot; r = √(−2 ln(1 − s) / s)</p>
+<p><code>#include &lt;mmj/numerics/distribution/normal_polar.hpp&gt;</code> &middot; r = √(−2 ln(1 − s) / s)</p>
 <p>A modified polar method that reverses the radial mapping, so the centre of the disc maps to the centre of the normal distribution and the rim maps to infinity. This keeps the low-discrepancy or blue-noise structure of the input points over most of the distribution, particularly near the origin.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the

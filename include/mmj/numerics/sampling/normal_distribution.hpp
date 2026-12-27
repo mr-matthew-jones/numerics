@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// sampling/normal_pair.hpp
+// sampling/normal_distribution.hpp
 /// @file
 /// @brief Pairs of normal variates from a generator of 32-bit pairs, by the polar method.
 ///
 /// Takes a point of the unit disc from `disc.hpp` and scales it. The scale factor is a function of
-/// the squared radius and comes from `mmj/numerics/distribution/normal.hpp`. This file handles the
+/// the squared radius and comes from `mmj/numerics/distribution/normal_polar.hpp`. This file handles the
 /// disc: the squared radius or its complement from exact integers, and the centre.
 #pragma once
 
@@ -14,7 +14,7 @@
 #include <cstdint>
 #include <type_traits>
 
-#include "../distribution/normal.hpp"
+#include "../distribution/normal_polar.hpp"
 #include "disc.hpp"
 
 namespace mmj::numerics::sampling {
@@ -49,8 +49,9 @@ enum class PolarMapping
 /// @brief A pair of independent standard normal variates by the polar method.
 ///
 /// ```cpp
-/// NormalVariates n = NormalPair<PolarMapping::Modified>::sample(next);
-/// NormalVariates f = NormalPair<PolarMapping::Modified, float>::sample(next);  // no double
+/// NormalVariates n = NormalDistributionSampler<PolarMapping::Modified>::sample(next);
+/// // Without double:
+/// NormalVariates f = NormalDistributionSampler<PolarMapping::Modified, float>::sample(next);
 /// ```
 ///
 /// @tparam Mapping The mapping from the disc. There is no default, so that each use shows which
@@ -59,7 +60,7 @@ enum class PolarMapping
 ///         `float` either way. With `float`, only integers and `float` are used.
 template <PolarMapping Mapping, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
-class NormalPair
+class NormalDistributionSampler
 {
 public:
     /// @brief Scales a disc point to a pair of normal variates.
@@ -96,7 +97,7 @@ public:
     /// centre are the same as in `double`. Measured over 240 million random points, the error of each
     /// variate is about 0.5 ulp on average, and at most 3.8 ulp (classical) or 3.1 ulp (modified). It
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
-    static NormalVariates transform(UnitDisc::Point p)
+    static NormalVariates transform(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());
@@ -127,7 +128,7 @@ public:
 
     /// @brief transform() of the first usable candidate from `next` inside the unit disc.
     ///
-    /// @tparam Generator As for UnitDisc::sample().
+    /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
     /// @return Two independent standard normal variates.
     ///
@@ -141,7 +142,7 @@ public:
     {
         for (;;)
         {
-            const UnitDisc::Point p = UnitDisc::sample(next);
+            const DiscSampler::Point p = DiscSampler::sample(next);
             if (Mapping == PolarMapping::Classical && p.r2 == 0)
                 continue;
             return transform(p);

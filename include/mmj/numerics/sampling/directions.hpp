@@ -31,7 +31,7 @@ struct UnitVector
 };
 
 /// @brief A cosine-weighted direction on the hemisphere z ≥ 0, from a point of the unit disc.
-class CosineHemisphereDirection
+class CosineHemisphereSampler
 {
 public:
     /// @brief Maps a disc point to (x, y, √(1 − s)).
@@ -42,7 +42,7 @@ public:
     ///
     /// z is the same value as `distribution::CosineHemisphere`, √(1 − u) with u = s, computed from the
     /// exact 62-bit complement.
-    static UnitVector transform(UnitDisc::Point p)
+    static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());
@@ -51,19 +51,19 @@ public:
     }
 
     /// @brief transform() of the first candidate from `next` inside the unit disc.
-    /// @tparam Generator As for UnitDisc::sample().
+    /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
     /// @return A cosine-weighted direction on the hemisphere.
     template <class Generator>
         requires std::invocable<Generator&>
     static UnitVector sample(Generator&& next)
     {
-        return transform(UnitDisc::sample(next));
+        return transform(DiscSampler::sample(next));
     }
 };
 
 /// @brief A uniformly distributed direction on the hemisphere z > 0, from a point of the unit disc.
-class UniformHemisphereDirection
+class UniformHemisphereSampler
 {
 public:
     /// @brief Maps a disc point to (x√(2 − s), y√(2 − s), 1 − s).
@@ -73,7 +73,7 @@ public:
     ///
     /// The distance from the axis, √(s(2 − s)), is the value of
     /// `distribution::UniformHemisphereReverseFloat` for u = s.
-    static UnitVector transform(UnitDisc::Point p)
+    static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());
@@ -83,19 +83,19 @@ public:
     }
 
     /// @brief transform() of the first candidate from `next` inside the unit disc.
-    /// @tparam Generator As for UnitDisc::sample().
+    /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
     /// @return A uniformly distributed direction on the hemisphere.
     template <class Generator>
         requires std::invocable<Generator&>
     static UnitVector sample(Generator&& next)
     {
-        return transform(UnitDisc::sample(next));
+        return transform(DiscSampler::sample(next));
     }
 };
 
 /// @brief A uniformly distributed direction on the sphere, from a point of the unit disc.
-class UniformSphereDirection
+class UniformSphereSampler
 {
 public:
     /// @brief Maps a disc point to (2x√(1 − s), 2y√(1 − s), 1 − 2s).
@@ -106,7 +106,7 @@ public:
     /// The distance from the axis, 2√(s(1 − s)), is the value of `distribution::UniformSphere` for
     /// u = s. Both 1 − s and 1 − 2s are exact integers before rounding, so every component is
     /// correctly rounded or close to it, and near both poles x and y keep their resolution.
-    static UnitVector transform(UnitDisc::Point p)
+    static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());
@@ -117,14 +117,14 @@ public:
     }
 
     /// @brief transform() of the first candidate from `next` inside the unit disc.
-    /// @tparam Generator As for UnitDisc::sample().
+    /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
     /// @return A uniformly distributed direction on the sphere.
     template <class Generator>
         requires std::invocable<Generator&>
     static UnitVector sample(Generator&& next)
     {
-        return transform(UnitDisc::sample(next));
+        return transform(DiscSampler::sample(next));
     }
 };
 

@@ -4,7 +4,7 @@
 /// @file
 /// @brief A point uniformly distributed in the unit disc, from a generator of 32-bit pairs.
 ///
-/// This is the bottom of the sampling layer. `normal_pair.hpp` and `directions.hpp` map the disc
+/// This is the bottom of the sampling layer. `normal_distribution.hpp` and `directions.hpp` map the disc
 /// point to normal variates and to directions. The point is held exactly in integers, so each
 /// mapping can form 1 − r² or 2 − r² exactly before anything is rounded.
 #pragma once
@@ -54,15 +54,15 @@ inline float sqrt(std::uint64_t v) noexcept
 
 /// @brief A uniformly distributed point of the unit disc.
 ///
-/// The other samplers build on this one: each maps a UnitDisc::Point to its own result with
+/// The other samplers build on this one: each maps a DiscSampler::Point to its own result with
 /// `transform(p)`, and draws the point itself with `sample(next)`.
-class UnitDisc
+class DiscSampler
 {
 public:
     /// @brief A point of the open unit disc, x² + y² < 1, held exactly in integers.
     ///
     /// The coordinates are x · 2⁻³¹ and y · 2⁻³¹, and the squared radius is r2 · 2⁻⁶² = x² + y²,
-    /// computed exactly. For a point from UnitDisc::sample(), r2 < 2⁶², so the point is strictly
+    /// computed exactly. For a point from DiscSampler::sample(), r2 < 2⁶², so the point is strictly
     /// inside the disc and both coordinates are in (−1, 1). Candidates can have a coordinate of
     /// exactly −1 (x = −2³¹), but then r2 ≥ 2⁶², so they are rejected. The rim itself is excluded
     /// because it has probability zero and because u() needs r2 < 2⁶².
@@ -90,7 +90,7 @@ public:
 
         /// @brief Whether the squared radius is strictly inside the disc, r2 < 2⁶².
         ///
-        /// @return `true` for every point from UnitDisc::sample(), which uses this as its accept
+        /// @return `true` for every point from DiscSampler::sample(), which uses this as its accept
         ///         test.
         ///
         /// It checks only r2. It does not check that r2 equals x² + y², so a point built by hand with a
