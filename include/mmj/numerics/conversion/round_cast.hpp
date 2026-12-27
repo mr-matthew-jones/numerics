@@ -42,7 +42,7 @@
 //       requires NarrowingConversion<Int, Float> && HasWiderType<Int>
 //    Float round_up(Int input);
 //
-//    Round Up | Unsigned -> Float | Inexact | No wider type (uses countl_zero + ldexp)
+//    Round Up | Unsigned -> Float | Inexact | No wider type (adjusts the bits in place)
 //    template<SupportedFloat Float, SupportedUnsignedInt Int>
 //       requires NarrowingConversion<Int, Float> && (!HasWiderType<Int>)
 //    Float round_up(Int input);
@@ -81,7 +81,6 @@
 /// @brief `round_cast`: integer to floating point with a chosen rounding direction.
 #pragma once
 
-#include <bit>
 #include <cassert>
 #include <cmath>
 #include <concepts>
@@ -252,7 +251,8 @@ concept HasWiderType =
 // place of `-input`), masking that magnitude to find where the guard bit
 // falls, and applying the resulting mask to the original (signed) input.
 // `round_up` mirrors this by negating, masking as if rounding the negation
-// down, then negating back — see its section for details.
+// down, then negating back. Unsigned 64-bit inputs have no wider signed type to
+// negate in, so that overload gets the same result with unsigned arithmetic.
 //
 // Credit: this is the same technique used in OpenQMC's `uintToFloat`
 // (Keller/Wächter/Binder-equivalent result via integer adjustment instead
@@ -382,29 +382,26 @@ Float round_up(Int input) {
 
 /// Round Up | Unsigned -> Float | Inexact | No wider type
 /// Converts `input` to `Float`, rounding toward positive infinity.
-/// Truncates to the significand width, adds one if any discarded bit was
-/// set, and scales back with `ldexp`. Inputs that already fit in the
-/// significand (including zero) are converted directly.
 template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
    requires detail::NarrowingConversion<Int, Float> && (!detail::HasWiderType<Int>)
 Float round_up(Int input) {
-   constexpr int Precision = detail::digits<Float>;
+   // There is no wider signed type to negate in, but in two's complement
+   //    -(-input & ~mask) == ((input - 1) | mask) + 1,
+   // which needs only unsigned arithmetic. Setting the guard bit of input - 1 makes the cast round
+   // up, to the first float at or above input. For input = 0 the subtraction wraps and the final
+   // + 1 wraps back to 0.
+   //
+   // The final + 1 would overflow for the largest inputs, so when the top bit is set, the lowest
+   // bit is set instead. Either one puts the value strictly above the halfway point. Setting the
+   // bit is enough there because the guard bit is then above the lowest bit, which the
+   // static_assert checks.
+   static_assert(detail::digits<Int> - detail::digits<Float> >= 2);
 
-   const int bits = std::numeric_limits<Int>::digits
-                  - std::countl_zero(input);
+   Int top   = input >> (detail::digits<Int> - 1);
+   Int mask  = input >> detail::digits<Float>;
+   Int upper = ((input - 1) | mask | top) + (top ^ 1);
 
-   if (bits <= Precision)
-      return Float(input);
-
-   const int shift = bits - Precision;
-
-   const Int truncated = input >> shift;
-   const Int remainder = input & ((Int(1) << shift) - 1);
-
-   return std::ldexp(
-       Float(truncated + (remainder != 0)),
-       shift
-   );
+   return Float(upper);
 }
 
 /// Round Up | Signed -> Float | Inexact | Has wider type

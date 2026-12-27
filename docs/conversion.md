@@ -65,8 +65,8 @@ decides whether the result can round up. `round_down` clears that bit first, so 
 rounds down. Shifting the input right by the float's precision gives a mask that covers the guard
 bit wherever the leading one is, so no search for the leading bit is needed. `round_up` does the
 same to the negated input and negates the result, except for unsigned 64-bit inputs. Those have no
-wider type to negate in, so it rounds the significand up directly. The comments in the header give
-the details.
+wider type to negate in, so it sets the guard bit of the input minus one instead, which gives the
+same result with unsigned arithmetic. The comments in the header give the details.
 
 The rounding is exact. The tests compare every function with a slow reference implementation for
 all 16 integer and float pairings, exhaustively for 8 and 16-bit inputs.

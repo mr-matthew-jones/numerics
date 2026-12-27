@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Matthew Jones
 #include <gtest/gtest.h>
 
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <random>
@@ -134,6 +135,40 @@ TYPED_TEST(RoundCastTest, BracketsInput) {
          EXPECT_EQ(std::nextafter(lower, upper), upper) << "input " << +x;
       }
    }
+}
+
+namespace {
+
+// round_up from uint64_t where the top bit is set, whose rounding step must not overflow: inputs on
+// and around multiples of the float spacing and the halfway points between them. The expected value
+// is worked out in integers, so this needs no wide long double.
+template<typename Float>
+void check_round_up_top_bit() {
+   constexpr int shift = 64 - detail::digits<Float>;
+   constexpr std::uint64_t spacing = std::uint64_t{1} << shift;
+   constexpr std::uint64_t first = std::uint64_t{1} << (detail::digits<Float> - 1);
+   constexpr std::uint64_t last = 2 * first - 1;
+
+   for (std::uint64_t i = 0; i < 1000; ++i)
+      for (std::uint64_t significand : {first + i, last - i})
+         for (std::uint64_t offset : {std::uint64_t{0}, std::uint64_t{1}, std::uint64_t{2},
+                                      spacing / 2 - 1, spacing / 2, spacing / 2 + 1, spacing - 1}) {
+            const std::uint64_t x = significand * spacing + offset;
+            const Float expected = Float(significand + (offset != 0)) * Float(spacing);
+            EXPECT_ROUNDING(round_up<Float>(x), expected, x);
+         }
+}
+
+} // namespace
+
+TEST(RoundUpUnsigned64, TopBitSet) {
+   check_round_up_top_bit<float>();
+   check_round_up_top_bit<double>();
+}
+
+TEST(RoundUpUnsigned64, ZeroIsPositiveZero) {
+   EXPECT_FALSE(std::signbit(round_up<float>(std::uint64_t{0})));
+   EXPECT_FALSE(std::signbit(round_up<double>(std::uint64_t{0})));
 }
 
 namespace {
