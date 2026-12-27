@@ -8,7 +8,8 @@ double-precision reference. With MMJ_ACCURACY_JSON set, tests/numerics/support/a
 appends one JSON line per sweep; this script collects them, names each by class and variant, and
 writes docs/data/accuracy.json for tools/docs/build_docs.py. The sweeps in platform_accuracy.cpp go
 under "platforms", by platform (see cmake/platforms.cmake). Sweeps that did not run, such as those for a
-platform this processor lacks, keep their earlier results.
+platform this processor lacks, keep their earlier results. On 64-bit Arm only platform_accuracy.cpp runs,
+because the "functions" are the x86-64 results.
 
     python3 tools/docs/run_accuracy.py --build-dir build/release    # an existing Release build
     python3 tools/docs/run_accuracy.py --from-jsonl sweeps.jsonl     # only convert earlier output
@@ -113,7 +114,8 @@ def main():
         path = f.name
     try:
         env = dict(os.environ, MMJ_ACCURACY_JSON=path)
-        subprocess.run(['ctest', '--test-dir', args.build_dir, '-L', 'accuracy', '--output-on-failure'],
+        subprocess.run(['ctest', '--test-dir', args.build_dir, '-L', 'accuracy', '--output-on-failure',
+                        *(['-R', 'platform_accuracy'] if run_benchmarks.ARM else [])],
                        env=env, check=False)
         return convert(path, args.build_dir)
     finally:

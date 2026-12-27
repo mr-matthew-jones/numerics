@@ -12,8 +12,9 @@
 # Target                             Program             Source
 #   mmj_numerics_round_cast_bench    round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
 #   mmj_numerics_distribution_bench  distribution_bench  benchmarks/numerics/distribution_bench.cpp
-#   mmj_numerics_distribution_bench_<platform>  the same source, for each platform in cmake/platforms.cmake
 #   mmj_numerics_sampler_bench       sampler_bench       benchmarks/numerics/sampler_bench.cpp
+#   mmj_numerics_distribution_bench_<platform> and mmj_numerics_sampler_bench_<platform>
+#                                    the same sources, for each platform in cmake/platforms.cmake
 
 set(MMJ_GOOGLE_BENCHMARK_TAG v1.9.5)
 set(MMJ_GOOGLE_BENCHMARK_COMMIT 192ef10025eb2c4cdd392bc502f0c852196baa48)  # = v1.9.5
@@ -71,25 +72,28 @@ mmj_numerics_bench(distribution_bench
 find_package(Threads REQUIRED)
 target_link_libraries(mmj_numerics_distribution_bench PRIVATE Threads::Threads)
 
-# The distributions again, on each of the other platforms. x86_64 is what distribution_bench is built for.
+mmj_numerics_bench(sampler_bench
+    SOURCES ${BM}/sampler_bench.cpp
+    LIBS mmj::numerics)
+
+# The distributions and samplers again, on each of the other platforms. x86_64 is what the programs above are
+# built for.
 include(${PROJECT_SOURCE_DIR}/cmake/platforms.cmake)
 set(MMJ_PLATFORM_BENCHES "")
 foreach(platform IN LISTS MMJ_PLATFORMS)
     if(NOT platform STREQUAL "x86_64")
-        set(bench distribution_bench_${platform})
-        mmj_numerics_bench(${bench}
-            SOURCES ${BM}/distribution_bench.cpp
-            LIBS mmj::numerics Threads::Threads ${MMJ_PLATFORM_LIBS})
-        target_compile_options(mmj_numerics_${bench} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
-        target_compile_definitions(mmj_numerics_${bench} PRIVATE
-            MMJ_BENCH_PLATFORM="${platform}" "MMJ_BENCH_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
-        list(APPEND MMJ_PLATFORM_BENCHES mmj_numerics_${bench})
+        foreach(kind distribution sampler)
+            set(bench ${kind}_bench_${platform})
+            mmj_numerics_bench(${bench}
+                SOURCES ${BM}/${kind}_bench.cpp
+                LIBS mmj::numerics Threads::Threads ${MMJ_PLATFORM_LIBS})
+            target_compile_options(mmj_numerics_${bench} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
+            target_compile_definitions(mmj_numerics_${bench} PRIVATE
+                MMJ_BENCH_PLATFORM="${platform}" "MMJ_BENCH_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
+            list(APPEND MMJ_PLATFORM_BENCHES mmj_numerics_${bench})
+        endforeach()
     endif()
 endforeach()
-
-mmj_numerics_bench(sampler_bench
-    SOURCES ${BM}/sampler_bench.cpp
-    LIBS mmj::numerics)
 
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)

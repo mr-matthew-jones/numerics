@@ -136,6 +136,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 80px}
 .seg button{font:inherit;font-size:14px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sub{font-size:12px;color:var(--mute)}
 .seg button:disabled{opacity:.4;cursor:default}
 .bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .bar i{display:block;height:10px;background:var(--mute);border-radius:2px;flex:none}
@@ -190,7 +191,12 @@ const acc = (cls, v) => DATA.accuracy[cls + '.' + v];
 // timings at every size and every accuracy measure. The others are timed in cache only.
 const ISAS = {x86_64: 'x86-64', avx2: 'AVX2', avx512: 'AVX-512'};
 const MATHS = {'': 'Default', _fast: '-ffast-math'};
-const platformName = (isa, math) => ISAS[isa] + (math ? ' with -ffast-math' : '');
+// Every architecture, its extensions and their platform names. Baseline x86-64 has SSE2.
+const ARCHS = {
+  x86_64: {label: 'x86-64', extensions: {x86_64: 'Baseline (SSE2)', avx2: 'AVX2', avx512: 'AVX-512'}},
+  arm64: {label: 'Arm', extensions: {arm64: 'Baseline (NEON)'}},
+};
+const platformName = (isa, math) => (ISAS[isa] ?? 'Arm') + (math ? ' with -ffast-math' : '');
 const platformTime = (cls, v, p, size) => metric(`distribution.${cls}.${v}.${p === 'x86_64' ? size : p}`);
 const platformAcc = (cls, v, p) => p === 'x86_64' ? acc(cls, v) : DATA.platforms[p]?.[cls + '.' + v];
 
@@ -384,7 +390,8 @@ function drawPlatforms(cls) {
   const tb = el('tbody');
   for (const [label, get, show, lower] of groups) {
     tb.append(el('tr', {class: 'grp'}, el('td', {colspan: String(vs.length + 1)}, label)));
-    for (const isa of Object.keys(ISAS)) for (const math of Object.keys(MATHS)) {
+    for (const isa of [...Object.keys(ISAS), 'arm64']) for (const math of Object.keys(MATHS)) {
+      if (vs.every((v) => platformTime(cls, v, isa + math, 'small') == null && !platformAcc(cls, v, isa + math))) continue;
       const cells = [];
       const tr = el('tr', {}, el('td', {}, platformName(isa, math)));
       for (const v of vs) {
@@ -541,10 +548,52 @@ const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['Unif
   ['NormalDistributionSampler.Modified', 'NormalDistributionSampler<Modified>']];
 const SAMPLER_CONTEXT = [['generator', 'Generator alone, one pair'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates']];
+const samplerTime = (key, v, step, p) => metric(`sampling.${key}.${v}.${step}.${p === 'x86_64' ? 'small' : p}`);
+
+// ---- benchmarks: one build at a time ----
+const build = {arch: 'x86_64', ext: 'x86_64', math: '', step: 'sample'};
+
+function drawBuild() {
+  const p = build.ext + build.math;
+  const versions = ['standard', 'accurate', 'reference'];
+  const table = (first, rows) => {
+    const tb = el('tbody');
+    for (const [label, href, get, err] of rows) {
+      const cells = versions.map((v) => {
+        const t = get(v), a = err?.(v);
+        const td = el('td', {}, el('span', {}, fmtNs(t)));
+        if (a) {
+          const bad = a.infinity + a.nan;
+          td.append(el('div', {class: 'sub'}, `${fmt(a.ulp.max, 0)} ulp`));
+          if (bad) td.append(el('div', {class: 'sub'}, `${bad.toLocaleString('en')} infinite`));
+        }
+        return [td, t];
+      });
+      rank(cells.map(([td, t]) => [td.firstChild, t]), true);
+      const name = el('code', {}, label);
+      tb.append(el('tr', {}, el('td', {}, href ? el('a', {href}, name) : name), ...cells.map(([td]) => td)));
+    }
+    const t = el('table', {class: 'num build'});
+    t.append(el('thead', {}, el('tr', {}, el('th', {}, first), ...versions.map((v) => el('th', {}, v)))), tb);
+    return el('div', {class: 'scroll'}, t);
+  };
+  const smp = SAMPLERS.map(([key, label]) => [label, null, (v) => samplerTime(key, v, build.step, p)]);
+  const dist = DATA.classes.map(([cls]) => [cls, '#' + cls, (v) => platformTime(cls, v, p, 'small'), (v) => v === 'reference' ? null : platformAcc(cls, v, p)]);
+  const measured = (rows) => rows.some(([, , get]) => versions.some((v) => get(v) != null));
+  const when = (kind) => {
+    const m = DATA.meta[p === 'x86_64' ? kind : `${kind}_${p}`];
+    return el('p', {class: 'meta'}, m ? `Measured ${m.date} with ${m.compiler} on ${m.machine}.` : 'Not measured yet.');
+  };
+  document.getElementById('build-flags').textContent = DATA.flags[p];
+  document.getElementById('build-smp').replaceChildren(table('Sampler', smp), when('sampler'));
+  document.getElementById('build-dist').replaceChildren(table('Function', dist), when('distribution'));
+  document.getElementById('build-howto').hidden = measured(smp) && measured(dist);
+}
+
 function drawSamplers(step) {
   const rows = SAMPLERS.map(([key, label]) => {
     const cells = ['standard', 'accurate', 'reference'].map((v) => {
-      const t = metric(`sampling.${key}.${v}.${step}.small`);
+      const t = samplerTime(key, v, step, 'x86_64');
       return [el('td', {}, fmtNs(t)), t];
     });
     rank(cells, true);
@@ -554,6 +603,26 @@ function drawSamplers(step) {
 }
 
 // ---- set up ----
+{
+  const root = document.getElementById('build-ctl');
+  const row = () => root.appendChild(el('div', {class: 'ctl'}));
+  const [archRow, extRow, mathRow] = [row(), row(), row()];
+  const drawExtensions = () => {
+    extRow.replaceChildren();
+    seg(extRow, 'Extensions:', ARCHS[build.arch].extensions, build.ext, (k) => { build.ext = k; drawBuild(); });
+  };
+  const labels = Object.fromEntries(Object.entries(ARCHS).map(([k, a]) => [k, a.label]));
+  seg(archRow, 'Architecture:', labels, build.arch, (k) => {
+    build.arch = k;
+    build.ext = Object.keys(ARCHS[k].extensions)[0];
+    drawExtensions();
+    drawBuild();
+  });
+  drawExtensions();
+  seg(mathRow, 'Options:', {'': 'None', _fast: '-ffast-math'}, build.math, (k) => { build.math = k; drawBuild(); });
+  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', transform: 'Mapping alone'}, build.step, (k) => { build.step = k; drawBuild(); });
+  drawBuild();
+}
 let sizeSeg;
 // Only the default platform is timed at more than one size.
 const setPlatform = (change) => {
@@ -623,6 +692,14 @@ def example(code, label='Example'):
             f'</div><pre><code>{esc(code)}</code></pre></div>')
 
 
+# The compile options of each platform, as in cmake/platforms.cmake with GCC.
+AVX2 = '-mavx2 -mfma'
+AVX512 = '-mavx512f -mavx512dq -mavx512bw -mavx512vl -mfma -mprefer-vector-width=512'
+FLAGS = {isa + fast: ' '.join(filter(None, ['-O3', flags, '-ffast-math' if fast else '']))
+         for isa, flags in (('x86_64', ''), ('avx2', AVX2), ('avx512', AVX512), ('arm64', ''))
+         for fast in ('', '_fast')}
+
+
 def meta_line(meta, what):
     if not meta:
         return f'<p class="meta">No {what} recorded yet.</p>'
@@ -649,13 +726,15 @@ def build():
     data = {
         'metrics': {k: v for k, v in metrics.get('metrics', {}).items()},
         'accuracy': funcs,
+        'meta': bmeta,
+        'flags': FLAGS,
         'platforms': accuracy.get('platforms', {}),
         'sources': {k: True for k in sources},
         'classes': [[c[0], c[2]] for c in CLASSES],
     }
 
     nav = [('overview', 'Overview'), ('round-cast', 'round_cast'), ('fixed-point', 'fixed_point_cast'),
-           ('distributions', 'Distributions'), ('samplers', 'Samplers'),
+           ('benchmarks', 'Benchmarks'), ('distributions', 'Distributions'), ('samplers', 'Samplers'),
            ('method', 'How measured')]
     out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -748,6 +827,34 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 <div class="ctl" id="fp-ctl"></div>
 <div class="scroll"><table class="num" id="fp-table"><thead><tr><th>Variant</th><th><code>u32 → f32</code></th><th><code>u64 → f64</code></th></tr></thead><tbody></tbody></table></div>
 {meta_line(bmeta.get('round_cast'), 'timings')}
+</section>""")
+
+    # ---- benchmarks, one build at a time ----
+    out.append(f"""
+<section class="page" id="benchmarks">
+<div class="crumb">Numerics &rsaquo; Benchmarks</div>
+<h1>Benchmarks</h1>
+<p>Pick how the code is compiled. The tables show times for that build only, on one thread with the data in cache; lower is
+better. <strong>accurate</strong> is the library's version, <strong>standard</strong> is the textbook formula in <code>float</code>, and
+<strong>reference</strong> is the formula in <code>double</code>. In each row, <span class="good">green</span> is the fastest and
+<span class="bad">red</span> the slowest.</p>
+<div id="build-ctl"></div>
+<p class="meta">Compiled with <code id="build-flags"></code></p>
+<div class="note" id="build-howto" hidden><p>Some of this build has not been measured yet. Timings need a real processor of that kind.
+On one, with CMake, Python 3 and GCC or Clang, run these in the repository and commit the changes:</p>
+{example('''python3 tools/bench/run_benchmarks.py
+python3 tools/docs/build_docs.py''', 'Shell')}
+</div>
+<h2>Samplers</h2>
+<p>Time per direction or pair of normal variates. The whole sample includes the generator and the candidates that are rejected.
+See <a href="#samplers">Samplers</a>.</p>
+<div class="ctl" id="build-smp-ctl"></div>
+<div id="build-smp"></div>
+<h2>Distribution functions</h2>
+<p>Time per value, for the functions of one input, with the largest error of that build over every input below each
+time, and the number of inputs that give infinity, if any.
+See <a href="#distributions">Distributions</a>.</p>
+<div id="build-dist"></div>
 </section>""")
 
     # ---- distribution comparison ----

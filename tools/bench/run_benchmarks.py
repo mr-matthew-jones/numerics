@@ -9,6 +9,8 @@
 or, from a CMake build configured with -DMMJ_NUMERICS_BUILD_BENCHMARKS=ON,
 cmake --build <dir> --target mmj_numerics_benchmarks.
 
+On 64-bit Arm it runs only the arm64 platforms, and keeps every x86-64 result.
+
 The benchmarks are Google Benchmark programs (benchmarks/gbench.hpp gives the conventions); each
 writes JSON with --benchmark_out, which gbench_json.py turns into named metrics. Arguments that
 start with --benchmark_ are passed to every benchmark program run, so a --benchmark_filter run
@@ -45,11 +47,14 @@ PLATFORMS = {
     'avx2_fast': 'AVX2 with `-ffast-math`',
     'avx512': 'AVX-512',
     'avx512_fast': 'AVX-512 with `-ffast-math`',
+    'arm64': 'Arm (NEON)',
+    'arm64_fast': 'Arm (NEON) with `-ffast-math`',
 }
+ARM = platform.machine().lower() in ('aarch64', 'arm64')
 
 
-def _platform_metrics(name):
-    return lambda i: i.startswith('distribution.') and i.endswith('.' + name)
+def _platform_metrics(kind, name):
+    return lambda i: i.startswith(kind + '.') and i.endswith('.' + name)
 
 
 # Each benchmark, the executable it runs, and the metric names it owns (replaced on a rerun).
@@ -57,10 +62,12 @@ BENCHES = {
     'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'limited.', 'fixed_point.'))),
     'distribution': ('distribution_bench',
                      lambda i: i.startswith('distribution.') and i.rsplit('.', 1)[1] not in PLATFORMS),
-    **{f'distribution_{p}': (f'distribution_bench_{p}', _platform_metrics(p)) for p in PLATFORMS},
-    'sampler': ('sampler_bench', lambda i: i.startswith('sampling.')),
+    **{f'distribution_{p}': (f'distribution_bench_{p}', _platform_metrics('distribution', p)) for p in PLATFORMS},
+    'sampler': ('sampler_bench', lambda i: i.startswith('sampling.') and i.rsplit('.', 1)[1] not in PLATFORMS),
+    **{f'sampler_{p}': (f'sampler_bench_{p}', _platform_metrics('sampling', p)) for p in PLATFORMS},
 }
-DEFAULT = list(BENCHES)
+# The benchmarks for this processor's architecture. The ones without a platform in their name are x86-64 results.
+DEFAULT = [b for b in BENCHES if ARM == ('_arm64' in b)]
 UNSUPPORTED = 77  # what a benchmark for a platform returns on a processor without it
 
 
@@ -78,6 +85,16 @@ def machine():
                 cpu = re.sub(r'\s+', ' ', m.group(1)).replace('(R)', '').replace('(TM)', '')
     except OSError:
         pass
+    if ARM:  # /proc/cpuinfo has no model name there, and macOS has no /proc
+        for cmd, pattern in ((['sysctl', '-n', 'machdep.cpu.brand_string'], r'^(.+)$'),
+                             (['lscpu'], r'^Model name:\s*(.+)$')):
+            try:
+                m = re.search(pattern, subprocess.run(cmd, capture_output=True, text=True).stdout, re.M)
+            except OSError:
+                continue
+            if m:
+                cpu = m.group(1)
+                break
     return f'{os.cpu_count()} logical CPUs, {cpu.strip()}'
 
 
@@ -243,6 +260,8 @@ def write_tables(data):
                 'shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables '
                 'are for other platforms: an instruction set, with or without `-ffast-math`.', '']
         for size, desc in DIST_SIZES:
+            if not any(k.startswith('distribution.') and k.endswith('.' + size) for k in m):
+                continue
             head = '| Class | Inputs | ' + ' | '.join(DIST_VARIANTS) + ' |'
             rows = [f'### {size} ({desc})', '', head, '|---|---|' + '---:|' * len(DIST_VARIANTS)]
             for c, inputs in DIST_CLASSES:
@@ -258,14 +277,18 @@ def write_tables(data):
                 'formula in `float`, and `reference` the formula in `double`, rounded once. For the '
                 'normal pairs, `accurate` is `NormalDistributionSampler<Mapping, float>`, and `reference` is '
                 'the default, `double`.', '']
-        for step, desc in SAMPLER_STEPS:
-            head = '| Sampler | ' + ' | '.join(SAMPLER_VERSIONS) + ' |'
-            rows = [f'### {step} ({desc})', '', head, '|---|' + '---:|' * len(SAMPLER_VERSIONS)]
-            for c, label in SAMPLERS:
-                cells = [_cell(m, f'sampling.{c}.{v}.{step}.small') for v in SAMPLER_VERSIONS]
-                rows.append(f'| {label} | ' + ' | '.join(cells) + ' |')
-            out += rows + ['']
-        rows = ['### For comparison', '', '| | Time |', '|---|---:|']
+        for size in ('small', *PLATFORMS):
+            if not any(k.startswith('sampling.') and k.endswith('.' + size) for k in m):
+                continue
+            for step, desc in SAMPLER_STEPS:
+                where = '' if size == 'small' else f'{PLATFORMS[size]}, '
+                head = '| Sampler | ' + ' | '.join(SAMPLER_VERSIONS) + ' |'
+                rows = [f'### {where}{step} ({desc})', '', head, '|---|' + '---:|' * len(SAMPLER_VERSIONS)]
+                for c, label in SAMPLERS:
+                    cells = [_cell(m, f'sampling.{c}.{v}.{step}.{size}') for v in SAMPLER_VERSIONS]
+                    rows.append(f'| {label} | ' + ' | '.join(cells) + ' |')
+                out += rows + ['']
+        rows = ['### For comparison, x86-64', '', '| | Time |', '|---|---:|']
         rows += [f"| {label} | {_cell(m, f'sampling.{c}.sample.small')} |" for c, label in SAMPLER_CONTEXT]
         out += rows + ['']
     with open(TABLES, 'w') as f:
