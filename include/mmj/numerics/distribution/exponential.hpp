@@ -10,6 +10,7 @@
 
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
+#include "detail/conversion.hpp"
 
 namespace mmj::numerics::distribution {
 
@@ -95,10 +96,9 @@ public:
         //   const float s = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
         //   return s >= 0.0f ? -std::log1p(-s) : -std::log(-s);   // s is u, or -u_bar from the median
 
-        const int64_t u_bar = (int64_t(1) << 32) - x;          // exact, in units of 2^-32
-        const float t = float(u_bar);                          // rounded
-        const float d = float(int64_t(t) - u_bar) / t;         // the exact loss, relative to t
-        return d - std::log(t * 0x1p-32f);                     // -ln(t) - ln(1 - d)
+        const float t = detail::complement_to_float<detail::vector_log>(x);         // 2^32 - x, rounded
+        const float d = detail::complement_rounding<detail::vector_log>(x, t) / t;  // the exact loss, relative to t
+        return d - std::log(t * 0x1p-32f);                                          // -ln(t) - ln(1 - d)
     }
 
     /// @brief The exponential variate −ln(1 − u), by the recommended version. Call this one by default.

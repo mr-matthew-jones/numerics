@@ -111,6 +111,32 @@ Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.23 ns | – | 0.34 ns | 0.43 ns |
 | `UniformSphere` | all | 0.32 ns | 0.32 ns | 0.24 ns | 0.43 ns |
 
+### avx2 (one thread, 4096 elements, vectorised with AVX2 and `-ffast-math`)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.23 ns | 0.22 ns | 0.20 ns | 0.79 ns |
+| `Exponential` | all | 0.50 ns | – | 0.73 ns | 1.52 ns |
+| `NormalPolarClassical` | all except zero | 1.38 ns | – | 1.17 ns | 1.95 ns |
+| `NormalPolarModified` | all except zero | 1.36 ns | – | 0.85 ns | 2.00 ns |
+| `UniformHemisphere` | all | 0.21 ns | 0.79 ns | 0.78 ns | 0.78 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 0.39 ns | – | 0.15 ns | 0.71 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.13 ns | – | 0.42 ns | 0.78 ns |
+| `UniformSphere` | all | 0.23 ns | 0.24 ns | 0.79 ns | 0.78 ns |
+
+### avx512 (one thread, 4096 elements, vectorised with AVX-512 and `-ffast-math`)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.13 ns | 0.62 ns | 0.20 ns | 0.85 ns |
+| `Exponential` | all | 0.34 ns | – | 0.57 ns | 1.07 ns |
+| `NormalPolarClassical` | all except zero | 1.44 ns | – | 1.12 ns | 2.04 ns |
+| `NormalPolarModified` | all except zero | 1.49 ns | – | 0.69 ns | 1.73 ns |
+| `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.28 ns | 0.85 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 0.40 ns | – | 0.12 ns | 0.77 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.10 ns | – | 0.70 ns | 0.85 ns |
+| `UniformSphere` | all | 0.13 ns | 0.19 ns | 0.27 ns | 0.83 ns |
+
 ## Samplers
 
 Measured 27 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction or pair of normal variates, on one thread, 1024 at a time. `accurate` is the library's sampler. `standard` is the textbook formula in `float`, and `reference` the formula in `double`, rounded once. For the normal pairs, `accurate` is `NormalDistributionSampler<Mapping, float>`, and `reference` is the default, `double`.

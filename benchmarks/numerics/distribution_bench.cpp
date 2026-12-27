@@ -15,11 +15,17 @@
 // their inputs are bit patterns from the smallest denormal up to 1.0. The accuracy tests in
 // tests/numerics/distribution/ sweep the same ranges.
 //
-// Metric names: distribution.<class>.<standard|improved|accurate|reference>.<small|large|parallel>
+// The same source also builds distribution_bench_avx2 and distribution_bench_avx512, with
+// MMJ_BENCH_VECTOR naming the instruction set. They time the small size only, with the flags that let the
+// compiler vectorise the loops (see benchmarks/CMakeLists.txt), and report it as avx2 or avx512.
+//
+// Metric names: distribution.<class>.<standard|improved|accurate|reference>.<size>, where <size> is small,
+// large, parallel, avx2 or avx512
 #include <algorithm>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
 #include <map>
 #include <random>
@@ -42,7 +48,7 @@ using mmj_bench::state;
 namespace {
 
 constexpr std::size_t small_n = 4096;
-constexpr std::size_t large_n = std::size_t(1) << 22;
+[[maybe_unused]] constexpr std::size_t large_n = std::size_t(1) << 22;
 
 struct Range {
     std::uint32_t begin = 0;
@@ -105,10 +111,14 @@ void run(state& s, std::size_t n, Range r, unsigned threads, F f) {
 
 template <class F>
 void add(const std::string& name, Range r, F f) {
+#ifdef MMJ_BENCH_VECTOR
+    mmj_bench::reg(name + "." MMJ_BENCH_VECTOR, [r, f](state& s) { run(s, small_n, r, 1, f); });
+#else
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     mmj_bench::reg(name + ".small", [r, f](state& s) { run(s, small_n, r, 1, f); });
     mmj_bench::reg(name + ".large", [r, f](state& s) { run(s, large_n, r, 1, f); });
     mmj_bench::reg(name + ".parallel", [r, f, hw](state& s) { run(s, large_n, r, hw, f); });
+#endif
 }
 
 // The version A of the class D as a float(uint32_t) function. For a class that takes a float, the
@@ -134,6 +144,12 @@ void add_class(const std::string& name, Range r) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#ifdef MMJ_BENCH_VECTOR
+    if (!MMJ_BENCH_VECTOR_SUPPORTED) {
+        std::fputs("this processor does not have " MMJ_BENCH_VECTOR "\n", stderr);
+        return 77;  // run_benchmarks.py keeps the earlier results
+    }
+#endif
     const Range not_zero{0x0000'0001u, 0xffff'ffffu};
 
     add_class<dist::CosineHemisphere>("CosineHemisphere", full);

@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// distribution/detail/conversion.hpp
+/// @file
+/// @brief The integer-to-float conversions of the `accurate` functions, in a form that suits the target.
+///
+/// The `accurate` functions round 2³² − x to `float` once. That value needs 33 bits, so the plain way is
+/// to convert a 64-bit integer. In scalar code that is one instruction. AVX-512 has a vector form of it
+/// (AVX512DQ), but AVX2 has none, so there the conversion alone keeps a whole loop scalar.
+///
+/// The vector form here splits the value into 16-bit halves instead. Each half converts exactly from a
+/// 32-bit integer, and so does the upper half times 2¹⁶. Only their sum rounds, so it is the same
+/// correctly rounded `float`, for every input. It costs a few more scalar instructions, so it is used only
+/// where a loop can be vectorised and has no 64-bit conversion: see vector_sqrt and vector_log.
+///
+/// The choice depends on compiler flags, but the results do not.
+#pragma once
+
+#include <cstdint>
+
+namespace mmj::numerics::distribution::detail {
+
+/// Whether the target has AVX2 but no vector conversion of 64-bit integers.
+#if defined(__AVX2__) && !defined(__AVX512DQ__)
+inline constexpr bool avx2_only = true;
+#else
+inline constexpr bool avx2_only = false;
+#endif
+
+/// Whether loops over a square root should use the vector form. GCC and Clang vectorise `std::sqrt`
+/// only if it need not set `errno`, with `-fno-math-errno` or `-ffast-math`. MSVC always can.
+#if defined(__FAST_MATH__) || defined(__NO_MATH_ERRNO__) || (defined(_MSC_VER) && !defined(__clang__))
+inline constexpr bool vector_sqrt = avx2_only;
+#else
+inline constexpr bool vector_sqrt = false;
+#endif
+
+/// Whether loops over a logarithm should use the vector form. Vector logarithms are less accurate than
+/// scalar ones, so compilers use them only with `-ffast-math` or `/fp:fast`.
+#if defined(__FAST_MATH__) || defined(_M_FP_FAST)
+inline constexpr bool vector_log = avx2_only;
+#else
+inline constexpr bool vector_log = false;
+#endif
+
+/// x, rounded once to `float`.
+template <bool Vector>
+inline float to_float(std::uint32_t x) noexcept
+{
+    if constexpr (Vector)
+        return static_cast<float>(static_cast<std::int32_t>(x >> 16)) * 0x1p16f +
+               static_cast<float>(static_cast<std::int32_t>(x & 0xffffu));
+    else
+        return static_cast<float>(static_cast<std::int64_t>(x));
+}
+
+/// 2³² − x, rounded once to `float`.
+template <bool Vector>
+inline float complement_to_float(std::uint32_t x) noexcept
+{
+    if constexpr (Vector)
+    {
+        // 2³² − x = ~x + 1. The 1 goes into the lower half, which can then be 2¹⁶, so nothing overflows.
+        const std::uint32_t c = ~x;
+        return static_cast<float>(static_cast<std::int32_t>(c >> 16)) * 0x1p16f +
+               static_cast<float>(static_cast<std::int32_t>(c & 0xffffu) + 1);
+    }
+    else
+        return static_cast<float>((std::int64_t{1} << 32) - x);
+}
+
+/// t − (2³² − x), exactly, for t = complement_to_float(x): what the rounding added. At most 128 in size.
+///
+/// The subtraction is in integers, so `-ffast-math` cannot simplify it away.
+template <bool Vector>
+inline float complement_rounding(std::uint32_t x, float t) noexcept
+{
+    if constexpr (Vector)
+    {
+        // t is a whole number up to 2³², which does not fit in 32 bits, so split it in the same way.
+        const std::uint32_t c = ~x;
+        const auto t_hi = static_cast<std::int32_t>(t * 0x1p-16f);
+        const auto t_lo = static_cast<std::int32_t>(t - static_cast<float>(t_hi) * 0x1p16f);
+        const std::int32_t hi = t_hi - static_cast<std::int32_t>(c >> 16);   // −1, 0 or 1
+        const std::int32_t lo = t_lo - (static_cast<std::int32_t>(c & 0xffffu) + 1);
+        return static_cast<float>(hi * 0x10000 + lo);
+    }
+    else
+        return static_cast<float>(static_cast<std::int64_t>(t) - ((std::int64_t{1} << 32) - x));
+}
+
+} // namespace mmj::numerics::distribution::detail
