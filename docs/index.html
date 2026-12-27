@@ -547,7 +547,7 @@ mapping alone.</p>
 <p>Time per direction or pair of normal variates, on one thread; lower is better. Each mapping is timed in three versions,
 from the same disc point. <strong>accurate</strong> is the library's sampler, <strong>standard</strong> is the textbook formula in
 <code>float</code>, and <strong>reference</strong> is the formula in <code>double</code>, rounded once. For the normal pairs, accurate is
-<code>NormalDistributionSampler&lt;Mapping, float&gt;</code>, and reference is the default, which works in <code>double</code>. In each row,
+<code>NormalDistributionSampler&lt;Method, float&gt;</code>, and reference is the same in <code>double</code>. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
 <div class="ctl" id="smp-ctl"></div>
 <div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th>standard</th><th>accurate</th><th>reference</th></tr></thead><tbody></tbody></table></div>

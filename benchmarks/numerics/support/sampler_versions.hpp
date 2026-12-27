@@ -26,7 +26,7 @@ namespace sampler_versions {
 
 using mmj::numerics::sampling::NormalDistributionSampler;
 using mmj::numerics::sampling::NormalVariates;
-using mmj::numerics::sampling::PolarMapping;
+using mmj::numerics::sampling::NormalMethod;
 using mmj::numerics::sampling::UnitVector;
 using Point = mmj::numerics::sampling::DiscSampler::Point;
 
@@ -70,11 +70,11 @@ struct UniformSphere {
     }
 };
 
-template <PolarMapping Mapping>
+template <NormalMethod Mapping>
 struct NormalStandard {
     static NormalVariates transform(Point p) {
         const Disc<float> d(p);
-        const float v = Mapping == PolarMapping::Classical ? d.u : 1.0f - d.u;
+        const float v = Mapping == NormalMethod::PolarClassical ? d.u : 1.0f - d.u;
         const float k = static_cast<float>(std::sqrt(-2.0 * std::log(v) / d.u));
         return {d.x * k, d.y * k};
     }

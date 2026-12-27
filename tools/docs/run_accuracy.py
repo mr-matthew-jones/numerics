@@ -39,6 +39,8 @@ NAMES = {
     'Cosine Hemisphere Accurate': ('CosineHemisphere', 'accurate'),
     'Exponential Standard': ('Exponential', 'standard'),
     'Exponential Accurate': ('Exponential', 'accurate'),
+    'Normal Inverse CDF Standard': ('NormalInverseCdf', 'standard'),
+    'Normal Inverse CDF Accurate': ('NormalInverseCdf', 'accurate'),
     'Normal Polar Classical Standard': ('NormalPolarClassical', 'standard'),
     'Normal Polar Classical Accurate': ('NormalPolarClassical', 'accurate'),
     'Normal Polar Modified Standard': ('NormalPolarModified', 'standard'),

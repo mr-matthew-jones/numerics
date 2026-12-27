@@ -129,7 +129,7 @@ void add_sampler(const std::string& name) {
     add_version<Reference>("sampling." + name + ".reference");
 }
 
-template <sampling::PolarMapping Mapping>
+template <sampling::NormalMethod Mapping>
 void add_normal(const std::string& mapping) {
     add_sampler<sampler_versions::NormalStandard<Mapping>,
                 sampling::NormalDistributionSampler<Mapping, float>,
@@ -163,8 +163,8 @@ int main(int argc, char** argv) {
                 versions::UniformHemisphere<double>>("UniformHemisphereSampler");
     add_sampler<versions::UniformSphere<float>, sampling::UniformSphereSampler,
                 versions::UniformSphere<double>>("UniformSphereSampler");
-    add_normal<sampling::PolarMapping::Classical>("Classical");
-    add_normal<sampling::PolarMapping::Modified>("Modified");
+    add_normal<sampling::NormalMethod::PolarClassical>("Classical");
+    add_normal<sampling::NormalMethod::PolarModified>("Modified");
     mmj_bench::reg("sampling.std_normal_distribution.sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMixBits{{1}}, normal = std::normal_distribution<float>{}](
                     std::size_t) mutable {

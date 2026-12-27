@@ -186,7 +186,7 @@ mmj_numerics_gtest(distribution.endpoints_test SOURCES ${TS}/distribution/endpoi
 mmj_numerics_gtest(sampling.normal_distribution_test SOURCES ${TS}/sampling/normal_distribution_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
-# How fast each normal mapping converges on a low-discrepancy sequence. OpenQMC (Apache-2.0) is used as
+# How fast each normal method converges on a low-discrepancy sequence. OpenQMC (Apache-2.0) is used as
 # plain headers: SOURCE_SUBDIR names a directory without a CMakeLists.txt, so its own build, which needs a
 # newer CMake and adds an uninstall target, is not run. For offline builds, point
 # FETCHCONTENT_SOURCE_DIR_OPENQMC at a local copy of the same release.
@@ -219,6 +219,7 @@ mmj_numerics_gtest(distribution.accuracy
     SOURCES
         ${TS}/distribution/cosine_hemisphere.cpp
         ${TS}/distribution/exponential.cpp
+        ${TS}/distribution/normal_inverse_cdf.cpp
         ${TS}/distribution/normal_polar.cpp
         ${TS}/distribution/uniform_hemisphere.cpp
         ${TS}/distribution/uniform_sphere.cpp

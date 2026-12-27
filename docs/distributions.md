@@ -75,6 +75,7 @@ is guaranteed to return the same results in every release, including the version
 | `UniformHemisphereReverseFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − ū²) = √(u(2 − u)) with ū = 1 − u, the same with z = ū, so the caller supplies the complement |
 | `UniformSphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
 | `Exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
+| `NormalInverseCdf` | `normal_inverse_cdf.hpp` | `uint32_t` | Φ⁻¹(u), a standard normal variate |
 | `NormalPolarClassical` | `normal_polar.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
 | `NormalPolarModified` | `normal_polar.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
@@ -145,6 +146,7 @@ What each class returns is in the [Quick reference](#quick-reference).
 | `UniformHemisphereFloat` | Reversed | – | – | Same geometry, for a `float` input |
 | `UniformHemisphereReverseFloat` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
 | `UniformSphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
+| `NormalInverseCdf` | Forward | ≈ −6.34 | ≈ 6.34 | Keeps the order of the input, and finite and symmetric at both ends |
 | `NormalPolarClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
 | `NormalPolarModified` | Forward, Q(u) / √u | √2, the limit | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
 
@@ -481,6 +483,27 @@ float distance = Exponential::transform(x) / sigma_t;
 | `standard` | −ln(1 − u) in `float`, with u rounded down so 1 − u is never 0 | Small values lose resolution (u → 0) and the tail stops at about 16.64 (u → 1). |
 | `accurate` | d − ln t, where t is ū in `float` and d = (t − ū) / t is its rounding error ([technique 5](#5-correct-the-logarithm-for-the-rounding-of-its-argument)) | Full resolution at both ends. The tail reaches −ln 2<sup>−32</sup> ≈ 22.18. |
 
+### Normal distribution by the inverse CDF
+
+The inverse Φ⁻¹ of the normal distribution function turns one uniform sample into one normal variate. It has no
+closed form, so `NormalInverseCdf` approximates it. It is the default of
+[`NormalDistributionSampler`](#sampling-from-a-generator-of-pairs).
+
+| Version | Method | Error over all 2³² inputs |
+|---|---|---|
+| `standard` | Acklam's formula, with u rounded to `float` first | Loses precision near the median and in the upper tail, and is infinite at both ends |
+| `accurate` | The same in `double`, with the distances from ½ and from the nearer end formed in integers | At most 1 ulp. 99.15% of results equal the reference |
+| `quantile<float>` | Wichura's PPND7 (AS 241), using only integers and `float` | At most 6 ulp, 0.84 ulp on average |
+| `reference` | Wichura's PPND16 (AS 241) in `double` | – |
+
+- **The input is the middle of its step,** u = (x + ½) / 2³². So the result is never infinite, and `accurate(~x)` is
+  exactly `−accurate(x)`. The tail ends at Φ⁻¹(1 − 2⁻³³) ≈ 6.34.
+- **It works in any number of dimensions.** Each output depends on one input, so a point of a 3D or 4D sequence
+  becomes a 3D or 4D normal point: apply `transform` to each coordinate.
+- **Acklam's approximation needs `double`.** Its relative error is about 10⁻⁹, which disappears when the result is
+  rounded to `float`. But evaluated in `float`, its terms cancel, and the error reaches about 3000 ulp. That is why
+  `quantile<float>` uses another one.
+
 ### Normal distribution by the polar method
 
 The Marsaglia–Bray polar method takes a point p = (x, y) inside the unit disc and scales it to a
@@ -577,80 +600,72 @@ For normal pairs straight from a generator of 32-bit pairs, see
 
 The headers in `include/mmj/numerics/sampling/` are a layer above the distribution classes. They
 take a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise
-sequence, and return a finished sample: a pair of normal variates or a direction. The distribution classes
+sequence, and return a finished sample: normal variates or a direction. The distribution classes
 stay as they are, and production code can keep calling them directly.
 
-The layer is built in two steps:
+Every sampler has a static `sample(next)`, which draws from the generator `next`.
+`NormalDistributionSampler` also has `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code
+that does not want its normal variates in pairs. It draws as many points as it needs and drops the spare variate if
+`Size` is odd.
 
-1. **A point of the unit disc.** `disc.hpp` provides `DiscSampler::sample(next)`. It flips the
-   top bit of each sample to get a signed coordinate in [−1, 1), and draws pairs until
-   x² + y² < 1. The test is an exact 64-bit integer compare, and a pair is accepted with
-   probability π/4, so 1.27 pairs are drawn on average. The result is a `DiscSampler::Point`, which holds
-   x, y and r² = x² + y² exactly in integers. That is rejection, the default.
-   `DiscSampler::sample<DiscMethod::Concentric>(next)` uses Shirley and Chiu's concentric map instead, which
-   squeezes the whole square into the disc, so each pair gives one point.
-2. **A mapping of the disc point.** No angle is needed, so the mapping evaluates no sine or cosine.
+### Normal variates
 
-Every sampler has the same two static functions: `sample(next)` draws from a generator, and
-`transform(p)` maps a `DiscSampler::Point` that you already have. `NormalDistributionSampler` also has
-`sample<Size>(next)`, which returns a `std::array<float, Size>`, for code that does not want its normal
-variates in pairs. It draws as many pairs as it needs and drops the spare variate if `Size` is odd.
+`NormalDistributionSampler<Method, Real>` gives standard normal variates. The default suits any generator, so most code
+needs no arguments:
+
+```cpp
+NormalVariates g = NormalDistributionSampler<>::sample(next);   // g.x, g.y
+```
+
+`Method` chooses how they are made. Every method has the same distribution, takes the same generator and returns the same
+type, so changing it is a one-word change:
+
+| `NormalMethod` | Use it for | Calls of `next` per pair | Tail reaches |
+|---|---|---|---|
+| `InverseCdf`, the default | Any generator, and the best choice for a structured one | 1 | 6.34σ, each variate |
+| `PolarModified` | Independent random numbers, or a longer tail | 1.27 on average | 9.15σ, the radius |
+| `PolarClassical` | The same: the textbook polar method | 1.27 on average | 9.27σ, the radius |
+| `ConcentricModified` | Structured points, when you want them to pass through the disc | 1 | 6.56σ, the radius |
+| `ConcentricClassical` | Comparison with `ConcentricModified` | 1 | 9.27σ, the radius |
+
+- **With independent random numbers,** the quality is the same, so choose by speed.
+- **With structured points,** `InverseCdf` has the least error on average, and the `Polar` methods lose much of the benefit.
+  See [How fast normal sampling converges](convergence.md) for the measurements and charts.
+- **Which input drives which output:** with `InverseCdf`, x depends only on the first number of the pair and y only on the
+  second. The other methods mix the two. `sample<Size>` uses one point for each two variates, so the structure is kept
+  within each pair and not across them. For a sequence with more dimensions, use `NormalInverseCdf` on each.
+
+`Real` is the type of the arithmetic, `double` by default. With `float`, only integers and `float` are used.
+
+### The unit disc
+
+The directions, and every normal method except `InverseCdf`, start from a point of the unit disc. Most code never sees
+it. `disc.hpp` provides `DiscSampler`, with two ways to get there from a pair:
+
+- **Rejection**, the default: `DiscSampler::sample(next)` flips the
+  top bit of each sample to get a signed coordinate in [−1, 1), and draws pairs until
+  x² + y² < 1. The test is an exact 64-bit integer compare, and a pair is accepted with
+  probability π/4, so 1.27 pairs are drawn on average.
+- **Concentric:** `DiscSampler::sample<DiscMethod::Concentric>(next)` uses Shirley and Chiu's concentric map, which
+  squeezes the whole square into the disc, so each pair gives one point.
+
+The result is a `DiscSampler::Point`, which holds x, y and r² = x² + y² exactly in integers. `transform(p)` of each sampler
+maps a point that you already have. No angle is needed, so it evaluates no sine or cosine.
 
 **With rejection, `next` must give a new pair on each call.** `sample` loops until a point is accepted, so a generator
 that repeats a rejected pair never lets it return. OpenQMC's `drawSample` is an example: it is `const`,
-so on one domain it always gives the same values. Move to a new domain on each call, or use the concentric
-method, which calls `next` only once.
+so on one domain it always gives the same values. Move to a new domain on each call, or use a
+method that calls `next` only once.
 
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
-| `NormalDistributionSampler<PolarMapping::Modified>` | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarModified::scale_from_complement(ū)`, with ū formed exactly in integers |
-| `NormalDistributionSampler<PolarMapping::Classical>` | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarClassical::scale(u)`, the formula as published |
+| `NormalDistributionSampler`, the `Modified` methods | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarModified::scale_from_complement(ū)`, with ū formed exactly in integers |
+| `NormalDistributionSampler`, the `Classical` methods | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarClassical::scale(u)`, the formula as published |
 | `CosineHemisphereSampler` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √ū), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − u), y√(2 − u), ū) | Exact integers for 2 − u and ū |
 | `UniformSphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√ū, 2y√ū, 1 − 2u), Marsaglia (1972) | Exact integers for ū and 1 − 2u |
 
-### Choosing for a structured generator
-
-With independent random input, both normal mappings and both disc methods give the same quality, and rejection
-is the faster method. With a low-discrepancy or blue-noise generator, use the modified mapping together with the
-concentric method:
-
-```cpp
-using Normal = NormalDistributionSampler<PolarMapping::Modified, float, DiscMethod::Concentric>;
-```
-
-The two choices matter for different reasons:
-
-- **The mapping decides what happens near the mode.** The modified mapping keeps the spacing of the points
-  there. The classical one destroys it.
-- **The method decides what happens at the rim of the disc.** Rejection cuts through the outermost strip of
-  points, so the number of points there is no longer even. The error this adds to an integral grows with
-  the difference between the function at the rim and its mean. The modified mapping sends the rim to the tail,
-  and the classical one sends it to the mode.
-
-So with rejection, the modified mapping is not always better. It is for a function concentrated at the mode,
-but for one that is large in the tail the classical mapping can converge faster. The table gives the
-root-mean-square error for 4096 points of OpenQMC's Sobol sequence, over 256 randomisations:
-
-| Function of the pair (X, Y) | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical |
-|---|---:|---:|---:|---:|
-| X | 1.4 × 10⁻⁴ | 5.1 × 10⁻⁴ | 3.2 × 10⁻³ | 7.5 × 10⁻⁴ |
-| exp(−2(X² + Y²)), a spot at the mode | 3.1 × 10⁻⁵ | 5.1 × 10⁻⁵ | 3.3 × 10⁻⁴ | 1.2 × 10⁻³ |
-
-`tests/numerics/sampling/convergence_test.cpp` measures these and others.
-
-The concentric method has two costs:
-
-- **Time.** It evaluates a sine and a cosine. But rejection draws 1.27 pairs for each point it keeps, so the
-  difference shrinks when the generator is slow. Time for one normal pair with the modified mapping (GCC 13, `-O2`, x86-64):
-
-  | Generator | `float`, rejection | `float`, concentric | `double`, rejection | `double`, concentric |
-  |---|---:|---:|---:|---:|
-  | SplitMix64, 1 ns per pair | 14 ns | 23 ns | 17 ns | 34 ns |
-  | OpenQMC Sobol, 17 ns per pair | 42 ns | 48 ns | 48 ns | 60 ns |
-
-- **The far tail.** The radius comes from one 32-bit sample, so the modified mapping ends at
-  √(−2 ln 2⁻³¹) ≈ 6.56σ, instead of ≈ 9.15σ.
+### Example
 
 ```cpp
 #include <mmj/numerics/sampling/normal_distribution.hpp>
@@ -661,7 +676,7 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-using Normal = NormalDistributionSampler<PolarMapping::Modified>;   // or <PolarMapping::Modified, float>
+using Normal = NormalDistributionSampler<>;   // or, for example, <NormalMethod::PolarModified, float>
 
 NormalVariates g = Normal::sample(next);                     // g.x, g.y
 auto [n0, n1, n2] = Normal::sample<3>(next);                 // std::array<float, 3>
@@ -671,7 +686,7 @@ UnitVector     d = UniformSphereSampler::sample(next);
 
 DiscSampler::Point p = DiscSampler::sample(next);            // or one disc point, mapped two ways
 UnitVector         a = CosineHemisphereSampler::transform(p);
-NormalVariates     b = Normal::transform(p);
+NormalVariates     b = NormalDistributionSampler<NormalMethod::PolarModified>::transform(p);
 ```
 
 Generic code can take the sampler as a template parameter:
@@ -680,8 +695,10 @@ Generic code can take the sampler as a template parameter:
 template <class Sampler>
 void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next); }
 
-fill<NormalDistributionSampler<PolarMapping::Classical>>(next, normals);
+fill<NormalDistributionSampler<NormalMethod::PolarClassical>>(next, normals);
 ```
+
+### Precision of the disc methods
 
 - **Normal pairs use the full squared radius.** The formulas are in the distribution layer, as
   `NormalPolarClassical::scale` and `NormalPolarModified::scale_from_complement`. By default they work in `double` on the point's own u or ū,
@@ -697,7 +714,7 @@ fill<NormalDistributionSampler<PolarMapping::Classical>>(next, normals);
     and then rounded to `double`. Using the same rounded ū twice keeps the ratio accurate near the
     centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15σ, and the
     centre maps to the origin.
-- **Normal pairs without `double`.** `NormalDistributionSampler<Mapping, float>` uses only integers and `float`, for
+- **Normal pairs without `double`.** `NormalDistributionSampler<Method, float>` uses only integers and `float`, for
   code that runs in `float` throughout. The result type, the range and the treatment of the centre
   are the same.
   - u and ū are each formed exactly in integers and rounded once to `float`, so both tails
@@ -861,7 +878,7 @@ The [results page](index.html#distributions) has every version, with the timings
 samples, but its radial mapping can badly distort the local structure of low-discrepancy or blue-noise
 input. The modified method uses the complementary radial mapping, which preserves that structure much
 better around the origin, where the normal distribution is densest. It is `NormalPolarModified` and
-`NormalDistributionSampler<PolarMapping::Modified>`, with radius √(−2 ln ū) instead of √(−2 ln u). See
+`NormalMethod::PolarModified`, with radius √(−2 ln ū) instead of √(−2 ln u). See
 [the polar method](#normal-distribution-by-the-polar-method) for the comparison, and the notebook
 [Marsaglia Polar Method for Structured Random Sequences](https://observablehq.com/@workspace-zero/marsaglia-modified)
 for background and illustrations.

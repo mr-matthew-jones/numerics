@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Matthew Jones
 // sampling/normal_distribution.hpp
 /// @file
-/// @brief Pairs of normal variates from a generator of 32-bit pairs, by the polar method.
+/// @brief Standard normal variates from a generator of 32-bit pairs, by a choice of methods.
 ///
-/// Takes a point of the unit disc from `disc.hpp` and scales it. The scale factor is a function of
-/// the squared radius and comes from `mmj/numerics/distribution/normal_polar.hpp`. This file handles the
-/// disc: the squared radius or its complement from exact integers, and the centre.
+/// Include this for normal variates. The formulas are in `mmj/numerics/distribution/normal_inverse_cdf.hpp`
+/// and `normal_polar.hpp`. The polar methods work on a point of the unit disc, from `disc.hpp`, and this
+/// file handles that step.
 #pragma once
 
 #include <array>
@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <type_traits>
 
+#include "../distribution/normal_inverse_cdf.hpp"
 #include "../distribution/normal_polar.hpp"
 #include "disc.hpp"
 
@@ -33,55 +34,74 @@ struct NormalVariates
     float y; ///< The second variate.
 };
 
-/// @brief How the polar method maps a point of the unit disc to a pair of normal variates.
+/// @brief How NormalDistributionSampler turns uniform samples into normal variates.
 ///
-/// Both give exactly the same distribution. They differ in where the structure of the input goes.
-enum class PolarMapping
+/// Every method gives the same distribution, takes the same generator and returns the same type, so
+/// changing it is a one-word change. They differ in speed, in how far the tail reaches, and in how well they
+/// keep the structure of a generator whose points are not independent, such as a low-discrepancy (Sobol)
+/// or blue-noise sequence.
+///
+/// | Method | Use it for | Pairs drawn | Tail reaches |
+/// |---|---|---|---|
+/// | `InverseCdf`, the default | Any generator. The best choice for a structured one | 1 | 6.34σ per variate |
+/// | `PolarModified` | Independent random samples, or a longer tail | 1.27 on average | radius 9.15σ |
+/// | `PolarClassical` | The same. This is the textbook polar method | 1.27 on average | radius 9.27σ |
+/// | `ConcentricModified` | Structured points through the disc | 1 | radius 6.56σ |
+/// | `ConcentricClassical` | Comparison with `ConcentricModified` | 1 | radius 9.27σ |
+enum class NormalMethod
 {
-    /// The Marsaglia–Bray mapping: the rim of the disc maps to the mode and the centre to infinity.
-    /// Uses `distribution::NormalPolarClassical`.
-    Classical,
-    /// The complementary mapping: the centre maps to the mode and the rim to infinity. It preserves
-    /// the local structure of a low-discrepancy or blue-noise input around the origin much better.
-    /// The recommended one. See https://observablehq.com/@workspace-zero/marsaglia-modified.
+    /// The inverse of the distribution function, applied to each uniform sample separately. x depends only on
+    /// the first sample of the pair and y only on the second, so each keeps its own stratification, and
+    /// neighbouring points stay neighbours. Uses `distribution::NormalInverseCdf`.
+    InverseCdf,
+    /// The polar method with rejection, where the centre of the disc maps to the mode. With independent
+    /// samples it is as good as any. With structured points, rejection adds an error in the tail.
+    /// See https://observablehq.com/@workspace-zero/marsaglia-modified.
     /// Uses `distribution::NormalPolarModified`.
-    Modified,
+    PolarModified,
+    /// The Marsaglia–Bray polar method with rejection. The rim of the disc maps to the mode, which destroys
+    /// the spacing of structured points there. Uses `distribution::NormalPolarClassical`.
+    PolarClassical,
+    /// PolarModified with Shirley and Chiu's concentric map from the square to the disc, instead of
+    /// rejection. See DiscMethod::Concentric. The best of the disc methods for structured points.
+    ConcentricModified,
+    /// PolarClassical with the concentric map instead of rejection. It has no error from rejection, but still
+    /// destroys the spacing of structured points around the mode.
+    ConcentricClassical,
 };
 
-/// @brief A pair of independent standard normal variates by the polar method.
+/// @brief Standard normal variates from a generator of pairs of 32-bit samples.
 ///
 /// ```cpp
-/// NormalVariates n = NormalDistributionSampler<PolarMapping::Modified>::sample(next);
-/// // Without double:
-/// NormalVariates f = NormalDistributionSampler<PolarMapping::Modified, float>::sample(next);
-/// // Any number of variates, as a std::array<float, 3>:
-/// auto [a, b, c] = NormalDistributionSampler<PolarMapping::Modified>::sample<3>(next);
-/// // For a low-discrepancy or blue-noise generator: one pair in, one pair out, and no rejection.
-/// using Structured = NormalDistributionSampler<PolarMapping::Modified, float, DiscMethod::Concentric>;
-/// NormalVariates s = Structured::sample(next);
+/// using Normal = NormalDistributionSampler<>;           // the default method, for any generator
+/// NormalVariates n = Normal::sample(next);              // a pair, n.x and n.y
+/// auto [a, b, c]   = Normal::sample<3>(next);           // any number, as a std::array<float, 3>
+///
+/// // Another method, and without double:
+/// using Polar = NormalDistributionSampler<NormalMethod::PolarModified, float>;
+/// NormalVariates p = Polar::sample(next);
 /// ```
 ///
-/// @tparam Mapping The mapping from the disc. There is no default, so that each use shows which
-///         one it relies on. With independent random input both are equally good. With a structured
-///         generator, use `PolarMapping::Modified` together with `DiscMethod::Concentric`.
-/// @tparam Real The type the scale factor is computed in, `double` or `float`. The result is
-///         `float` either way. With `float`, only integers and `float` are used.
-/// @tparam Method How sample() gets from the square to the disc. It does not affect transform().
+/// @tparam Method How the variates are made. The default suits every generator.
+/// @tparam Real The type of the arithmetic, `double` or `float`. The result is `float` either way. With
+///         `float`, only integers and `float` are used.
 ///
-/// **Structured generators.** The modified mapping keeps the structure around the mode, but rejection adds
-/// an error at the rim of the disc, and the modified mapping sends the rim to the tail. So with rejection
-/// the classical mapping can converge faster for a function that is large in the tail. The concentric
-/// method has no such error. See `docs/distributions.md` for measurements.
-///
-/// **The tail.** With `DiscMethod::Concentric`, the largest radius of the modified mapping is
-/// √(−2 ln 2⁻³¹) ≈ 6.56σ, because the radius comes from one 32-bit sample. A pair is beyond that
-/// about once in 2³¹. With rejection it is ≈ 9.15σ, as described at transform().
-template <PolarMapping Mapping, class Real = double, DiscMethod Method = DiscMethod::Rejection>
+/// **Structured points.** Each call of `next` is one 2D point, and gives one pair of variates. The structure is
+/// kept within each pair. For a point with more dimensions, apply `distribution::NormalInverseCdf` to
+/// each coordinate instead.
+template <NormalMethod Method = NormalMethod::InverseCdf, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
 class NormalDistributionSampler
 {
+    static constexpr bool classical = Method == NormalMethod::PolarClassical || Method == NormalMethod::ConcentricClassical;
+    static constexpr bool concentric = Method == NormalMethod::ConcentricModified || Method == NormalMethod::ConcentricClassical;
+
 public:
-    /// @brief Scales a disc point to a pair of normal variates.
+    /// @brief The mapping step of the polar methods: scales a disc point to a pair of normal variates.
+    ///
+    /// Most code needs only sample(). This is for mapping one disc point in several ways, and does not exist for
+    /// `NormalMethod::InverseCdf`, which has no disc. Only the mapping matters here: the
+    /// `Concentric` methods give the same results as the `Polar` ones.
     ///
     /// @param p A point inside the unit disc. Debug builds assert p.valid().
     /// @pre For the classical mapping, p is not the exact centre (p.r2 ≠ 0). Debug builds assert
@@ -116,22 +136,23 @@ public:
     /// variate is about 0.5 ulp on average, and at most 3.8 ulp (classical) or 3.1 ulp (modified). It
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
     static NormalVariates transform(DiscSampler::Point p)
+        requires(Method != NormalMethod::InverseCdf)
     {
         using namespace detail;
         assert(p.valid());
-        if constexpr (Mapping == PolarMapping::Classical)
+        if constexpr (classical)
             assert(p.r2 != 0);
 
         Real k;
         if constexpr (std::is_same_v<Real, float>)
         {
             const float u_bar = fixed62::to_float(fixed62::one - p.r2);
-            if constexpr (Mapping == PolarMapping::Classical)
+            if constexpr (classical)
                 k = distribution::NormalPolarClassical::scale(fixed62::to_float(p.r2), u_bar) * fixed31::scale;
             else
                 k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
         }
-        else if constexpr (Mapping == PolarMapping::Classical)
+        else if constexpr (classical)
         {
             const double u = static_cast<double>(p.r2) * fixed62::scale;
             k = distribution::NormalPolarClassical::scale(u) * fixed31::scale;
@@ -144,31 +165,44 @@ public:
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
 
-    /// @brief transform() of a disc point drawn from `next` by `Method`.
+    /// @brief Draws one pair of normal variates.
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
-    /// @return Two independent standard normal variates.
+    /// @return Two standard normal variates, independent if the samples from `next` are.
     ///
-    /// With `DiscMethod::Concentric`, `next` is called exactly once. The rest describes rejection.
+    /// The output is a fixed function of one pair from `next`, with no extra random bits.
     ///
-    /// The output is a fixed function of the accepted pair. Rejection skips candidates but draws no
-    /// extra random bits, so a structured generator keeps its structure among the accepted points.
+    /// - `InverseCdf` and the `Concentric` methods call `next` exactly once.
+    /// - The `Polar` methods call it until a pair is accepted. `PolarClassical` also skips the exact centre of
+    ///   the disc, which it would map to infinity.
     ///
-    /// The classical mapping skips the exact centre, which it would map to infinity.
-    ///
-    /// @warning As for DiscSampler::sample(), with rejection `next` must give a new pair on each call, or
-    ///          this may never return.
+    /// @warning For the `Polar` methods, `next` must give a new pair on each call, or this may never return.
+    ///          See DiscSampler::sample().
     template <class Generator>
         requires std::invocable<Generator&>
     static NormalVariates sample(Generator&& next)
     {
-        for (;;)
+        if constexpr (Method == NormalMethod::InverseCdf)
         {
-            const DiscSampler::Point p = DiscSampler::sample<Method, Real>(next);
-            if (Mapping == PolarMapping::Classical && p.r2 == 0)
-                continue;
-            return transform(p);
+            auto [a, b] = next();
+            using distribution::NormalInverseCdf;
+            return {NormalInverseCdf::quantile<Real>(static_cast<std::uint32_t>(a)),
+                    NormalInverseCdf::quantile<Real>(static_cast<std::uint32_t>(b))};
+        }
+        else if constexpr (concentric)
+        {
+            return transform(DiscSampler::sample<DiscMethod::Concentric, Real>(next));
+        }
+        else
+        {
+            for (;;)
+            {
+                const DiscSampler::Point p = DiscSampler::sample(next);
+                if (classical && p.r2 == 0)
+                    continue;
+                return transform(p);
+            }
         }
     }
 
@@ -183,11 +217,10 @@ public:
     /// the last y is dropped. Nothing is kept between calls, so `sample<1>` costs as much as
     /// `sample<2>`.
     ///
-    /// Each two variates use one accepted pair. With a structured generator, a `Size` above 2 therefore
+    /// Each two variates use one point. With a structured generator, a `Size` above 2 therefore
     /// uses several of its points, and the structure is kept within each pair, not across the array.
     ///
-    /// @warning As for DiscSampler::sample(), with rejection `next` must give a new pair on each call, or
-    ///          this may never return.
+    /// @warning For the polar methods, `next` must give a new pair on each call, or this may never return.
     template <std::size_t Size, class Generator>
         requires (Size > 0) && std::invocable<Generator&>
     static std::array<float, Size> sample(Generator&& next)
