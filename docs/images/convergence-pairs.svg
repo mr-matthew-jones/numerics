@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 822" role="img" aria-label="RMS error against the number of pairs for each normal method">
+<title>RMS error against the number of pairs for each normal method</title>
+<style>
+.bg{fill:#fff}.ink{fill:#191919}.mute{fill:#666}.grid{stroke:#e3e3e3}.axis{stroke:#b5b5b5}
+text{font:13px system-ui,-apple-system,"Segoe UI",sans-serif}.title{font-weight:600;font-size:15px}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dash{stroke-dasharray:6 5}
+.dots{fill:none;stroke-linecap:round}
+.inverse{stroke:#00a07f}.concentric{stroke:#257de0}.polar{stroke:#e8622a}.boxmuller{stroke:#6a4ce2}.random{stroke:#8a8a8a;stroke-width:1.5}
+.inner{stroke:#257de0}.edge{stroke:#e8622a}
+@media(prefers-color-scheme:dark){
+.bg{fill:#191919}.ink{fill:#efefef}.mute{fill:#9c9c9c}.grid{stroke:#303030}.axis{stroke:#555}
+.inverse{stroke:#00a888}.concentric{stroke:#338ced}.polar{stroke:#e76624}.boxmuller{stroke:#9887ef}
+.inner{stroke:#338ced}.edge{stroke:#e76624}}
+</style>
+<rect class="bg" width="760" height="822"/>
+<path class="line inverse" d="M16,20h26"/><text class="ink" x="49" y="24.5">Inverse CDF</text>
+<path class="line concentric" d="M151.4,20h26"/><text class="ink" x="184.4" y="24.5">Concentric, modified</text>
+<path class="line concentric dash" d="M353.4,20h26"/><text class="ink" x="386.4" y="24.5">Concentric, classical</text>
+<path class="line polar" d="M562.8,20h26"/><text class="ink" x="595.8" y="24.5">Rejection, modified</text>
+<path class="line polar dash" d="M16,42h26"/><text class="ink" x="49" y="46.5">Rejection, classical</text>
+<path class="line boxmuller" d="M218.0,42h26"/><text class="ink" x="251.0" y="46.5">Box–Muller</text>
+<path class="line random" d="M346.0,42h26"/><text class="ink" x="379.0" y="46.5">Independent random points</text>
+<text class="ink title" x="48" y="80">Rotated gradient</text>
+<line class="grid" x1="48" x2="362" y1="236.0" y2="236.0"/><text class="mute" x="42" y="240.0" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="48" x2="362" y1="194.8" y2="194.8"/><text class="mute" x="42" y="198.8" text-anchor="end">10⁻³</text>
+<line class="grid" x1="48" x2="362" y1="153.5" y2="153.5"/><text class="mute" x="42" y="157.5" text-anchor="end">10⁻²</text>
+<line class="grid" x1="48" x2="362" y1="112.3" y2="112.3"/><text class="mute" x="42" y="116.3" text-anchor="end">10⁻¹</text>
+<line class="axis" x1="48.0" x2="48.0" y1="268" y2="272"/><text class="mute" x="48.0" y="286" text-anchor="middle">16</text>
+<line class="axis" x1="142.2" x2="142.2" y1="268" y2="272"/><text class="mute" x="142.2" y="286" text-anchor="middle">128</text>
+<line class="axis" x1="236.4" x2="236.4" y1="268" y2="272"/><text class="mute" x="236.4" y="286" text-anchor="middle">1,024</text>
+<line class="axis" x1="362.0" x2="362.0" y1="268" y2="272"/><text class="mute" x="362.0" y="286" text-anchor="end">16,384</text>
+<line class="axis" x1="48" x2="362" y1="268" y2="268"/>
+<path class="line random" d="M48.0,95.3L79.4,101.8L110.8,107.5L142.2,114.5L173.6,121.3L205.0,127.5L236.4,134.0L267.8,139.6L299.2,145.9L330.6,151.2L362.0,157.2"/>
+<path class="line boxmuller" d="M48.0,119.7L79.4,134.0L110.8,148.3L142.2,162.5L173.6,177.0L205.0,191.0L236.4,204.8L267.8,218.7L299.2,232.1L330.6,244.9L362.0,258.2"/>
+<path class="line polar dash" d="M48.0,110.2L79.4,121.4L110.8,132.7L142.2,143.4L173.6,155.1L205.0,165.1L236.4,176.1L267.8,188.8L299.2,199.5L330.6,211.2L362.0,222.9"/>
+<path class="line polar" d="M48.0,105.4L79.4,113.7L110.8,121.4L142.2,131.1L173.6,138.6L205.0,147.2L236.4,157.2L267.8,164.8L299.2,173.4L330.6,181.9L362.0,190.2"/>
+<path class="line concentric dash" d="M48.0,113.8L79.4,124.4L110.8,135.4L142.2,147.6L173.6,159.3L205.0,171.0L236.4,182.4L267.8,194.7L299.2,205.7L330.6,218.1L362.0,229.8"/>
+<path class="line concentric" d="M48.0,127.6L79.4,138.5L110.8,151.1L142.2,163.8L173.6,178.0L205.0,189.0L236.4,203.0L267.8,215.3L299.2,229.5L330.6,241.8L362.0,256.0"/>
+<path class="line inverse" d="M48.0,130.9L79.4,144.1L110.8,158.0L142.2,171.0L173.6,185.4L205.0,198.5L236.4,212.2L267.8,225.8L299.2,239.4L330.6,251.2L362.0,264.7"/>
+<text class="ink title" x="438" y="80">Rotated stripes</text>
+<line class="grid" x1="438" x2="752" y1="256.0" y2="256.0"/><text class="mute" x="432" y="260.0" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="438" x2="752" y1="206.4" y2="206.4"/><text class="mute" x="432" y="210.4" text-anchor="end">10⁻³</text>
+<line class="grid" x1="438" x2="752" y1="156.9" y2="156.9"/><text class="mute" x="432" y="160.9" text-anchor="end">10⁻²</text>
+<line class="grid" x1="438" x2="752" y1="107.3" y2="107.3"/><text class="mute" x="432" y="111.3" text-anchor="end">10⁻¹</text>
+<line class="axis" x1="438.0" x2="438.0" y1="268" y2="272"/><text class="mute" x="438.0" y="286" text-anchor="middle">16</text>
+<line class="axis" x1="532.2" x2="532.2" y1="268" y2="272"/><text class="mute" x="532.2" y="286" text-anchor="middle">128</text>
+<line class="axis" x1="626.4" x2="626.4" y1="268" y2="272"/><text class="mute" x="626.4" y="286" text-anchor="middle">1,024</text>
+<line class="axis" x1="752.0" x2="752.0" y1="268" y2="272"/><text class="mute" x="752.0" y="286" text-anchor="end">16,384</text>
+<line class="axis" x1="438" x2="752" y1="268" y2="268"/>
+<path class="line random" d="M438.0,96.0L469.4,102.9L500.8,109.6L532.2,117.5L563.6,125.4L595.0,132.8L626.4,140.4L657.8,148.5L689.2,155.6L720.6,162.4L752.0,169.5"/>
+<path class="line boxmuller" d="M438.0,111.1L469.4,124.4L500.8,139.9L532.2,155.7L563.6,172.2L595.0,187.6L626.4,202.0L657.8,217.1L689.2,231.7L720.6,245.6L752.0,261.1"/>
+<path class="line polar dash" d="M438.0,104.2L469.4,114.7L500.8,124.9L532.2,138.6L563.6,150.2L595.0,161.1L626.4,174.2L657.8,184.3L689.2,197.2L720.6,209.5L752.0,220.4"/>
+<path class="line polar" d="M438.0,105.8L469.4,117.2L500.8,129.7L532.2,139.9L563.6,152.5L595.0,163.9L626.4,176.0L657.8,186.8L689.2,199.4L720.6,210.7L752.0,222.7"/>
+<path class="line concentric dash" d="M438.0,109.2L469.4,122.0L500.8,133.9L532.2,146.4L563.6,160.0L595.0,173.4L626.4,187.3L657.8,201.3L689.2,215.4L720.6,229.0L752.0,243.1"/>
+<path class="line concentric" d="M438.0,110.9L469.4,123.3L500.8,139.3L532.2,155.0L563.6,171.2L595.0,186.1L626.4,201.3L657.8,214.1L689.2,230.3L720.6,245.4L752.0,260.0"/>
+<path class="line inverse" d="M438.0,110.2L469.4,124.3L500.8,141.8L532.2,157.5L563.6,172.1L595.0,186.8L626.4,200.8L657.8,216.0L689.2,231.9L720.6,248.2L752.0,264.0"/>
+<text class="ink title" x="48" y="330">Rotated edge</text>
+<line class="grid" x1="48" x2="362" y1="477.2" y2="477.2"/><text class="mute" x="42" y="481.2" text-anchor="end">10⁻³</text>
+<line class="grid" x1="48" x2="362" y1="415.1" y2="415.1"/><text class="mute" x="42" y="419.1" text-anchor="end">10⁻²</text>
+<line class="grid" x1="48" x2="362" y1="352.9" y2="352.9"/><text class="mute" x="42" y="356.9" text-anchor="end">10⁻¹</text>
+<line class="axis" x1="48.0" x2="48.0" y1="518" y2="522"/><text class="mute" x="48.0" y="536" text-anchor="middle">16</text>
+<line class="axis" x1="142.2" x2="142.2" y1="518" y2="522"/><text class="mute" x="142.2" y="536" text-anchor="middle">128</text>
+<line class="axis" x1="236.4" x2="236.4" y1="518" y2="522"/><text class="mute" x="236.4" y="536" text-anchor="middle">1,024</text>
+<line class="axis" x1="362.0" x2="362.0" y1="518" y2="522"/><text class="mute" x="362.0" y="536" text-anchor="end">16,384</text>
+<line class="axis" x1="48" x2="362" y1="518" y2="518"/>
+<path class="line random" d="M48.0,347.0L79.4,356.8L110.8,365.3L142.2,376.1L173.6,386.1L205.0,395.4L236.4,404.4L267.8,413.4L299.2,422.7L330.6,431.6L362.0,440.3"/>
+<path class="line boxmuller" d="M48.0,371.8L79.4,385.0L110.8,398.3L142.2,412.8L173.6,427.8L205.0,442.6L236.4,456.1L267.8,470.3L299.2,484.5L330.6,497.9L362.0,513.0"/>
+<path class="line polar dash" d="M48.0,363.3L79.4,376.2L110.8,389.3L142.2,402.6L173.6,415.6L205.0,428.7L236.4,441.7L267.8,456.4L299.2,469.5L330.6,483.4L362.0,497.8"/>
+<path class="line polar" d="M48.0,363.4L79.4,377.6L110.8,391.3L142.2,404.9L173.6,418.6L205.0,433.2L236.4,446.7L267.8,460.2L299.2,474.0L330.6,489.3L362.0,502.4"/>
+<path class="line concentric dash" d="M48.0,369.0L79.4,381.7L110.8,394.6L142.2,409.3L173.6,424.2L205.0,436.7L236.4,451.7L267.8,465.7L299.2,479.5L330.6,492.8L362.0,507.7"/>
+<path class="line concentric" d="M48.0,372.2L79.4,387.5L110.8,401.5L142.2,415.0L173.6,428.1L205.0,441.7L236.4,456.5L267.8,470.5L299.2,484.9L330.6,498.0L362.0,512.1"/>
+<path class="line inverse" d="M48.0,371.8L79.4,386.7L110.8,401.2L142.2,414.5L173.6,427.0L205.0,441.4L236.4,454.3L267.8,468.9L299.2,483.5L330.6,497.1L362.0,511.8"/>
+<text class="ink title" x="438" y="330">Rotated crease</text>
+<line class="grid" x1="438" x2="752" y1="484.2" y2="484.2"/><text class="mute" x="432" y="488.2" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="438" x2="752" y1="440.4" y2="440.4"/><text class="mute" x="432" y="444.4" text-anchor="end">10⁻³</text>
+<line class="grid" x1="438" x2="752" y1="396.7" y2="396.7"/><text class="mute" x="432" y="400.7" text-anchor="end">10⁻²</text>
+<line class="grid" x1="438" x2="752" y1="352.9" y2="352.9"/><text class="mute" x="432" y="356.9" text-anchor="end">10⁻¹</text>
+<line class="axis" x1="438.0" x2="438.0" y1="518" y2="522"/><text class="mute" x="438.0" y="536" text-anchor="middle">16</text>
+<line class="axis" x1="532.2" x2="532.2" y1="518" y2="522"/><text class="mute" x="532.2" y="536" text-anchor="middle">128</text>
+<line class="axis" x1="626.4" x2="626.4" y1="518" y2="522"/><text class="mute" x="626.4" y="536" text-anchor="middle">1,024</text>
+<line class="axis" x1="752.0" x2="752.0" y1="518" y2="522"/><text class="mute" x="752.0" y="536" text-anchor="end">16,384</text>
+<line class="axis" x1="438" x2="752" y1="518" y2="518"/>
+<path class="line random" d="M438.0,345.5L469.4,351.9L500.8,358.4L532.2,364.7L563.6,371.8L595.0,378.4L626.4,385.2L657.8,391.8L689.2,398.4L720.6,404.4L752.0,410.7"/>
+<path class="line boxmuller" d="M438.0,366.2L469.4,380.9L500.8,396.4L532.2,411.5L563.6,426.8L595.0,441.4L626.4,456.6L657.8,470.8L689.2,485.5L720.6,499.1L752.0,514.5"/>
+<path class="line polar dash" d="M438.0,353.4L469.4,363.5L500.8,373.2L532.2,384.9L563.6,395.2L595.0,404.8L626.4,415.6L657.8,425.1L689.2,435.1L720.6,447.0L752.0,456.6"/>
+<path class="line polar" d="M438.0,352.9L469.4,362.4L500.8,369.7L532.2,380.0L563.6,388.7L595.0,396.8L626.4,407.2L657.8,414.9L689.2,423.7L720.6,434.7L752.0,442.5"/>
+<path class="line concentric dash" d="M438.0,357.4L469.4,368.0L500.8,379.1L532.2,390.9L563.6,403.7L595.0,415.0L626.4,427.4L657.8,439.6L689.2,452.5L720.6,463.8L752.0,477.1"/>
+<path class="line concentric" d="M438.0,364.3L469.4,378.4L500.8,393.1L532.2,405.9L563.6,420.4L595.0,433.5L626.4,449.3L657.8,462.7L689.2,477.2L720.6,491.1L752.0,505.6"/>
+<path class="line inverse" d="M438.0,366.4L469.4,381.7L500.8,396.3L532.2,409.9L563.6,424.3L595.0,437.3L626.4,453.0L657.8,466.8L689.2,480.8L720.6,493.7L752.0,508.9"/>
+<text class="ink title" x="48" y="580">Off-centre spot</text>
+<line class="grid" x1="48" x2="362" y1="741.1" y2="741.1"/><text class="mute" x="42" y="745.1" text-anchor="end">10⁻⁵</text>
+<line class="grid" x1="48" x2="362" y1="702.5" y2="702.5"/><text class="mute" x="42" y="706.5" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="48" x2="362" y1="663.8" y2="663.8"/><text class="mute" x="42" y="667.8" text-anchor="end">10⁻³</text>
+<line class="grid" x1="48" x2="362" y1="625.2" y2="625.2"/><text class="mute" x="42" y="629.2" text-anchor="end">10⁻²</text>
+<line class="axis" x1="48.0" x2="48.0" y1="768" y2="772"/><text class="mute" x="48.0" y="786" text-anchor="middle">16</text>
+<line class="axis" x1="142.2" x2="142.2" y1="768" y2="772"/><text class="mute" x="142.2" y="786" text-anchor="middle">128</text>
+<line class="axis" x1="236.4" x2="236.4" y1="768" y2="772"/><text class="mute" x="236.4" y="786" text-anchor="middle">1,024</text>
+<line class="axis" x1="362.0" x2="362.0" y1="768" y2="772"/><text class="mute" x="362.0" y="786" text-anchor="end">16,384</text>
+<line class="axis" x1="48" x2="362" y1="768" y2="768"/>
+<path class="line random" d="M48.0,595.1L79.4,601.0L110.8,606.9L142.2,613.6L173.6,619.7L205.0,625.5L236.4,631.1L267.8,636.3L299.2,642.4L330.6,647.3L362.0,653.2"/>
+<path class="line boxmuller" d="M48.0,610.3L79.4,623.3L110.8,637.8L142.2,652.5L173.6,667.7L205.0,683.5L236.4,699.2L267.8,715.3L299.2,732.0L330.6,748.6L362.0,764.6"/>
+<path class="line polar dash" d="M48.0,605.8L79.4,615.3L110.8,626.7L142.2,635.8L173.6,647.7L205.0,659.4L236.4,669.6L267.8,681.7L299.2,692.0L330.6,704.3L362.0,715.6"/>
+<path class="line polar" d="M48.0,606.1L79.4,616.4L110.8,625.7L142.2,638.2L173.6,648.1L205.0,658.2L236.4,669.1L267.8,678.0L299.2,687.7L330.6,698.0L362.0,706.9"/>
+<path class="line concentric dash" d="M48.0,613.0L79.4,624.9L110.8,637.0L142.2,650.8L173.6,665.5L205.0,678.1L236.4,693.2L267.8,707.1L299.2,722.7L330.6,735.7L362.0,751.6"/>
+<path class="line concentric" d="M48.0,610.3L79.4,622.6L110.8,635.7L142.2,649.7L173.6,666.2L205.0,679.5L236.4,694.3L267.8,709.3L299.2,724.9L330.6,739.0L362.0,754.7"/>
+<path class="line inverse" d="M48.0,612.0L79.4,623.2L110.8,636.6L142.2,652.3L173.6,668.6L205.0,684.0L236.4,699.1L267.8,715.8L299.2,732.0L330.6,748.7L362.0,764.9"/>
+<text class="ink title" x="438" y="580">Zone plate</text>
+<line class="grid" x1="438" x2="752" y1="732.1" y2="732.1"/><text class="mute" x="432" y="736.1" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="438" x2="752" y1="684.6" y2="684.6"/><text class="mute" x="432" y="688.6" text-anchor="end">10⁻³</text>
+<line class="grid" x1="438" x2="752" y1="637.2" y2="637.2"/><text class="mute" x="432" y="641.2" text-anchor="end">10⁻²</text>
+<line class="axis" x1="438.0" x2="438.0" y1="768" y2="772"/><text class="mute" x="438.0" y="786" text-anchor="middle">16</text>
+<line class="axis" x1="532.2" x2="532.2" y1="768" y2="772"/><text class="mute" x="532.2" y="786" text-anchor="middle">128</text>
+<line class="axis" x1="626.4" x2="626.4" y1="768" y2="772"/><text class="mute" x="626.4" y="786" text-anchor="middle">1,024</text>
+<line class="axis" x1="752.0" x2="752.0" y1="768" y2="772"/><text class="mute" x="752.0" y="786" text-anchor="end">16,384</text>
+<line class="axis" x1="438" x2="752" y1="768" y2="768"/>
+<path class="line random" d="M438.0,595.8L469.4,602.8L500.8,609.5L532.2,617.5L563.6,625.2L595.0,632.5L626.4,639.5L657.8,646.3L689.2,652.7L720.6,659.9L752.0,667.1"/>
+<path class="line boxmuller" d="M438.0,617.3L469.4,631.2L500.8,646.4L532.2,661.9L563.6,677.4L595.0,691.9L626.4,706.7L657.8,720.7L689.2,736.0L720.6,750.5L752.0,764.2"/>
+<path class="line polar dash" d="M438.0,608.0L469.4,619.3L500.8,631.0L532.2,642.9L563.6,655.2L595.0,665.9L626.4,678.8L657.8,690.3L689.2,703.1L720.6,714.5L752.0,726.0"/>
+<path class="line polar" d="M438.0,607.1L469.4,617.5L500.8,627.6L532.2,640.3L563.6,650.2L595.0,659.8L626.4,672.0L657.8,681.4L689.2,692.2L720.6,703.3L752.0,713.8"/>
+<path class="line concentric dash" d="M438.0,612.6L469.4,624.5L500.8,638.7L532.2,650.2L563.6,663.5L595.0,675.9L626.4,689.6L657.8,702.4L689.2,715.0L720.6,728.0L752.0,742.3"/>
+<path class="line concentric" d="M438.0,617.1L469.4,631.1L500.8,645.7L532.2,659.3L563.6,674.8L595.0,689.0L626.4,704.8L657.8,718.3L689.2,732.8L720.6,747.7L752.0,763.0"/>
+<path class="line inverse" d="M438.0,617.3L469.4,631.8L500.8,646.1L532.2,660.6L563.6,676.2L595.0,691.1L626.4,705.5L657.8,721.0L689.2,735.4L720.6,749.2L752.0,763.4"/>
+<text class="mute" x="380.0" y="814" text-anchor="middle">Pairs in one estimate. The vertical axis is the RMS error. Lower is better.</text>
+</svg>

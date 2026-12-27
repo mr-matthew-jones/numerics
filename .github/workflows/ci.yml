@@ -41,6 +41,8 @@ jobs:
         run: ctest --test-dir build-asan --output-on-failure -j 4 -LE accuracy
       - name: Docs up to date (docs/index.html matches its data and the headers)
         run: python3 tools/docs/build_docs.py --check
+      - name: Convergence charts up to date (they match docs/data/convergence.json)
+        run: python3 tools/convergence/run_convergence.py --check
 
   docs:
     name: API reference (Doxygen)

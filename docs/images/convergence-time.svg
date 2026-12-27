@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 822" role="img" aria-label="RMS error against time for each normal method">
+<title>RMS error against time for each normal method</title>
+<style>
+.bg{fill:#fff}.ink{fill:#191919}.mute{fill:#666}.grid{stroke:#e3e3e3}.axis{stroke:#b5b5b5}
+text{font:13px system-ui,-apple-system,"Segoe UI",sans-serif}.title{font-weight:600;font-size:15px}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dash{stroke-dasharray:6 5}
+.dots{fill:none;stroke-linecap:round}
+.inverse{stroke:#00a07f}.concentric{stroke:#257de0}.polar{stroke:#e8622a}.boxmuller{stroke:#6a4ce2}.random{stroke:#8a8a8a;stroke-width:1.5}
+.inner{stroke:#257de0}.edge{stroke:#e8622a}
+@media(prefers-color-scheme:dark){
+.bg{fill:#191919}.ink{fill:#efefef}.mute{fill:#9c9c9c}.grid{stroke:#303030}.axis{stroke:#555}
+.inverse{stroke:#00a888}.concentric{stroke:#338ced}.polar{stroke:#e76624}.boxmuller{stroke:#9887ef}
+.inner{stroke:#338ced}.edge{stroke:#e76624}}
+</style>
+<rect class="bg" width="760" height="822"/>
+<path class="line inverse" d="M16,20h26"/><text class="ink" x="49" y="24.5">Inverse CDF</text>
+<path class="line concentric" d="M151.4,20h26"/><text class="ink" x="184.4" y="24.5">Concentric, modified</text>
+<path class="line concentric dash" d="M353.4,20h26"/><text class="ink" x="386.4" y="24.5">Concentric, classical</text>
+<path class="line polar" d="M562.8,20h26"/><text class="ink" x="595.8" y="24.5">Rejection, modified</text>
+<path class="line polar dash" d="M16,42h26"/><text class="ink" x="49" y="46.5">Rejection, classical</text>
+<path class="line boxmuller" d="M218.0,42h26"/><text class="ink" x="251.0" y="46.5">Box–Muller</text>
+<text class="ink title" x="48" y="80">Rotated gradient</text>
+<line class="grid" x1="48" x2="362" y1="234.1" y2="234.1"/><text class="mute" x="42" y="238.1" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="48" x2="362" y1="190.3" y2="190.3"/><text class="mute" x="42" y="194.3" text-anchor="end">10⁻³</text>
+<line class="grid" x1="48" x2="362" y1="146.6" y2="146.6"/><text class="mute" x="42" y="150.6" text-anchor="end">10⁻²</text>
+<line class="grid" x1="48" x2="362" y1="102.9" y2="102.9"/><text class="mute" x="42" y="106.9" text-anchor="end">10⁻¹</text>
+<line class="axis" x1="73.9" x2="73.9" y1="268" y2="272"/><text class="mute" x="73.9" y="286" text-anchor="middle">1 µs</text>
+<line class="axis" x1="176.5" x2="176.5" y1="268" y2="272"/><text class="mute" x="176.5" y="286" text-anchor="middle">10 µs</text>
+<line class="axis" x1="279.2" x2="279.2" y1="268" y2="272"/><text class="mute" x="279.2" y="286" text-anchor="middle">100 µs</text>
+<line class="axis" x1="48" x2="362" y1="268" y2="268"/>
+<path class="line boxmuller" d="M50.0,110.7L80.9,125.8L111.8,141.1L142.7,156.1L173.6,171.5L204.5,186.3L235.4,201.0L266.3,215.8L297.2,229.9L328.1,243.5L359.1,257.6"/>
+<path class="line polar dash" d="M49.0,100.7L79.9,112.5L110.8,124.5L141.7,135.8L172.6,148.2L203.5,158.8L234.4,170.6L265.4,184.0L296.3,195.3L327.2,207.7L358.1,220.2"/>
+<path class="line polar" d="M48.0,95.5L78.9,104.3L109.8,112.5L140.7,122.9L171.6,130.7L202.5,139.9L233.4,150.5L264.3,158.6L295.2,167.7L326.2,176.7L357.1,185.5"/>
+<path class="line concentric dash" d="M52.9,104.4L83.8,115.7L114.8,127.3L145.7,140.4L176.6,152.7L207.5,165.2L238.4,177.2L269.3,190.2L300.2,201.9L331.1,215.0L362.0,227.5"/>
+<path class="line concentric" d="M51.9,119.1L82.8,130.7L113.7,144.0L144.6,157.5L175.5,172.5L206.4,184.2L237.3,199.0L268.2,212.1L299.1,227.2L330.1,240.2L361.0,255.3"/>
+<path class="line inverse" d="M49.1,122.6L80.0,136.6L110.9,151.3L141.9,165.2L172.8,180.4L203.7,194.3L234.6,208.8L265.5,223.2L296.4,237.6L327.3,250.2L358.2,264.5"/>
+<text class="ink title" x="438" y="80">Rotated stripes</text>
+<line class="grid" x1="438" x2="752" y1="255.4" y2="255.4"/><text class="mute" x="432" y="259.4" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="438" x2="752" y1="203.4" y2="203.4"/><text class="mute" x="432" y="207.4" text-anchor="end">10⁻³</text>
+<line class="grid" x1="438" x2="752" y1="151.4" y2="151.4"/><text class="mute" x="432" y="155.4" text-anchor="end">10⁻²</text>
+<line class="grid" x1="438" x2="752" y1="99.4" y2="99.4"/><text class="mute" x="432" y="103.4" text-anchor="end">10⁻¹</text>
+<line class="axis" x1="463.9" x2="463.9" y1="268" y2="272"/><text class="mute" x="463.9" y="286" text-anchor="middle">1 µs</text>
+<line class="axis" x1="566.5" x2="566.5" y1="268" y2="272"/><text class="mute" x="566.5" y="286" text-anchor="middle">10 µs</text>
+<line class="axis" x1="669.2" x2="669.2" y1="268" y2="272"/><text class="mute" x="669.2" y="286" text-anchor="middle">100 µs</text>
+<line class="axis" x1="438" x2="752" y1="268" y2="268"/>
+<path class="line boxmuller" d="M440.0,103.5L470.9,117.4L501.8,133.6L532.7,150.3L563.6,167.5L594.5,183.6L625.4,198.7L656.3,214.6L687.2,230.0L718.1,244.5L749.1,260.7"/>
+<path class="line polar dash" d="M439.0,96.2L469.9,107.2L500.8,117.9L531.7,132.3L562.6,144.5L593.5,155.9L624.4,169.6L655.4,180.2L686.3,193.8L717.2,206.6L748.1,218.1"/>
+<path class="line polar" d="M438.0,97.9L468.9,109.8L499.8,122.9L530.7,133.7L561.6,146.8L592.5,158.8L623.4,171.5L654.3,182.8L685.2,196.0L716.2,207.9L747.1,220.5"/>
+<path class="line concentric dash" d="M442.9,101.5L473.8,114.9L504.8,127.3L535.7,140.4L566.6,154.7L597.5,168.8L628.4,183.3L659.3,198.0L690.2,212.8L721.1,227.1L752.0,241.9"/>
+<path class="line concentric" d="M441.9,103.2L472.8,116.2L503.7,133.0L534.6,149.5L565.5,166.5L596.4,182.1L627.3,198.0L658.2,211.5L689.1,228.5L720.1,244.3L751.0,259.6"/>
+<path class="line inverse" d="M439.1,102.5L470.0,117.3L500.9,135.7L531.9,152.1L562.8,167.4L593.7,182.8L624.6,197.5L655.5,213.5L686.4,230.1L717.3,247.2L748.2,263.8"/>
+<text class="ink title" x="48" y="330">Rotated edge</text>
+<line class="grid" x1="48" x2="362" y1="473.1" y2="473.1"/><text class="mute" x="42" y="477.1" text-anchor="end">10⁻³</text>
+<line class="grid" x1="48" x2="362" y1="404.5" y2="404.5"/><text class="mute" x="42" y="408.5" text-anchor="end">10⁻²</text>
+<line class="axis" x1="73.9" x2="73.9" y1="518" y2="522"/><text class="mute" x="73.9" y="536" text-anchor="middle">1 µs</text>
+<line class="axis" x1="176.5" x2="176.5" y1="518" y2="522"/><text class="mute" x="176.5" y="536" text-anchor="middle">10 µs</text>
+<line class="axis" x1="279.2" x2="279.2" y1="518" y2="522"/><text class="mute" x="279.2" y="536" text-anchor="middle">100 µs</text>
+<line class="axis" x1="48" x2="362" y1="518" y2="518"/>
+<path class="line boxmuller" d="M50.0,356.8L80.9,371.4L111.8,386.0L142.7,402.0L173.6,418.5L204.5,434.8L235.4,449.7L266.3,465.4L297.2,481.1L328.1,495.9L359.1,512.5"/>
+<path class="line polar dash" d="M49.0,347.5L79.9,361.6L110.8,376.1L141.7,390.8L172.6,405.1L203.5,419.5L234.4,433.8L265.4,450.1L296.3,464.5L327.2,479.8L358.1,495.7"/>
+<path class="line polar" d="M48.0,347.6L78.9,363.2L109.8,378.3L140.7,393.3L171.6,408.4L202.5,424.5L233.4,439.4L264.3,454.3L295.2,469.5L326.2,486.4L357.1,500.8"/>
+<path class="line concentric dash" d="M52.9,353.7L83.8,367.8L114.8,381.9L145.7,398.2L176.6,414.6L207.5,428.4L238.4,444.9L269.3,460.3L300.2,475.6L331.1,490.2L362.0,506.7"/>
+<path class="line concentric" d="M51.9,357.3L82.8,374.2L113.7,389.6L144.6,404.4L175.5,418.9L206.4,433.9L237.3,450.2L268.2,465.7L299.1,481.5L330.1,495.9L361.0,511.5"/>
+<path class="line inverse" d="M49.1,356.8L80.0,373.2L110.9,389.2L141.9,403.9L172.8,417.7L203.7,433.5L234.6,447.8L265.5,463.9L296.4,480.0L327.3,494.9L358.2,511.1"/>
+<text class="ink title" x="438" y="330">Rotated crease</text>
+<line class="grid" x1="438" x2="752" y1="482.7" y2="482.7"/><text class="mute" x="432" y="486.7" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="438" x2="752" y1="437.0" y2="437.0"/><text class="mute" x="432" y="441.0" text-anchor="end">10⁻³</text>
+<line class="grid" x1="438" x2="752" y1="391.3" y2="391.3"/><text class="mute" x="432" y="395.3" text-anchor="end">10⁻²</text>
+<line class="grid" x1="438" x2="752" y1="345.6" y2="345.6"/><text class="mute" x="432" y="349.6" text-anchor="end">10⁻¹</text>
+<line class="axis" x1="463.9" x2="463.9" y1="518" y2="522"/><text class="mute" x="463.9" y="536" text-anchor="middle">1 µs</text>
+<line class="axis" x1="566.5" x2="566.5" y1="518" y2="522"/><text class="mute" x="566.5" y="536" text-anchor="middle">10 µs</text>
+<line class="axis" x1="669.2" x2="669.2" y1="518" y2="522"/><text class="mute" x="669.2" y="536" text-anchor="middle">100 µs</text>
+<line class="axis" x1="438" x2="752" y1="518" y2="518"/>
+<path class="line boxmuller" d="M440.0,359.5L470.9,374.8L501.8,391.0L532.7,406.8L563.6,422.8L594.5,438.0L625.4,453.9L656.3,468.7L687.2,484.0L718.1,498.2L749.1,514.3"/>
+<path class="line polar dash" d="M439.0,346.1L469.9,356.7L500.8,366.8L531.7,379.1L562.6,389.8L593.5,399.8L624.4,411.1L655.4,421.0L686.3,431.5L717.2,443.9L748.1,453.9"/>
+<path class="line polar" d="M438.0,345.7L468.9,355.5L499.8,363.1L530.7,373.9L561.6,383.0L592.5,391.4L623.4,402.3L654.3,410.4L685.2,419.5L716.2,431.0L747.1,439.2"/>
+<path class="line concentric dash" d="M442.9,350.3L473.8,361.4L504.8,373.0L535.7,385.3L566.6,398.7L597.5,410.4L628.4,423.4L659.3,436.2L690.2,449.6L721.1,461.4L752.0,475.3"/>
+<path class="line concentric" d="M441.9,357.5L472.8,372.2L503.7,387.6L534.6,400.9L565.5,416.1L596.4,429.8L627.3,446.2L658.2,460.3L689.1,475.4L720.1,489.9L751.0,505.1"/>
+<path class="line inverse" d="M439.1,359.8L470.0,375.7L500.9,390.9L531.9,405.1L562.8,420.2L593.7,433.8L624.6,450.2L655.5,464.6L686.4,479.1L717.3,492.6L748.2,508.5"/>
+<text class="ink title" x="48" y="580">Off-centre spot</text>
+<line class="grid" x1="48" x2="362" y1="739.4" y2="739.4"/><text class="mute" x="42" y="743.4" text-anchor="end">10⁻⁵</text>
+<line class="grid" x1="48" x2="362" y1="698.2" y2="698.2"/><text class="mute" x="42" y="702.2" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="48" x2="362" y1="657.1" y2="657.1"/><text class="mute" x="42" y="661.1" text-anchor="end">10⁻³</text>
+<line class="grid" x1="48" x2="362" y1="615.9" y2="615.9"/><text class="mute" x="42" y="619.9" text-anchor="end">10⁻²</text>
+<line class="axis" x1="73.9" x2="73.9" y1="768" y2="772"/><text class="mute" x="73.9" y="786" text-anchor="middle">1 µs</text>
+<line class="axis" x1="176.5" x2="176.5" y1="768" y2="772"/><text class="mute" x="176.5" y="786" text-anchor="middle">10 µs</text>
+<line class="axis" x1="279.2" x2="279.2" y1="768" y2="772"/><text class="mute" x="279.2" y="786" text-anchor="middle">100 µs</text>
+<line class="axis" x1="48" x2="362" y1="768" y2="768"/>
+<path class="line boxmuller" d="M50.0,600.1L80.9,613.9L111.8,629.4L142.7,644.9L173.6,661.1L204.5,678.0L235.4,694.7L266.3,711.9L297.2,729.7L328.1,747.3L359.1,764.4"/>
+<path class="line polar dash" d="M49.0,595.3L79.9,605.4L110.8,617.5L141.7,627.2L172.6,639.9L203.5,652.3L234.4,663.2L265.4,676.1L296.3,687.1L327.2,700.1L358.1,712.1"/>
+<path class="line polar" d="M48.0,595.6L78.9,606.6L109.8,616.4L140.7,629.8L171.6,640.3L202.5,651.0L233.4,662.7L264.3,672.2L295.2,682.4L326.2,693.5L357.1,703.0"/>
+<path class="line concentric dash" d="M52.9,602.9L83.8,615.6L114.8,628.4L145.7,643.1L176.6,658.8L207.5,672.2L238.4,688.3L269.3,703.2L300.2,719.8L331.1,733.6L362.0,750.5"/>
+<path class="line concentric" d="M51.9,600.0L82.8,613.1L113.7,627.1L144.6,642.0L175.5,659.6L206.4,673.7L237.3,689.5L268.2,705.5L299.1,722.1L330.1,737.1L361.0,753.9"/>
+<path class="line inverse" d="M49.1,601.8L80.0,613.8L110.9,628.0L141.9,644.8L172.8,662.1L203.7,678.5L234.6,694.6L265.5,712.4L296.4,729.6L327.3,747.5L358.2,764.7"/>
+<text class="ink title" x="438" y="580">Zone plate</text>
+<line class="grid" x1="438" x2="752" y1="729.6" y2="729.6"/><text class="mute" x="432" y="733.6" text-anchor="end">10⁻⁴</text>
+<line class="grid" x1="438" x2="752" y1="678.9" y2="678.9"/><text class="mute" x="432" y="682.9" text-anchor="end">10⁻³</text>
+<line class="grid" x1="438" x2="752" y1="628.2" y2="628.2"/><text class="mute" x="432" y="632.2" text-anchor="end">10⁻²</text>
+<line class="axis" x1="463.9" x2="463.9" y1="768" y2="772"/><text class="mute" x="463.9" y="786" text-anchor="middle">1 µs</text>
+<line class="axis" x1="566.5" x2="566.5" y1="768" y2="772"/><text class="mute" x="566.5" y="786" text-anchor="middle">10 µs</text>
+<line class="axis" x1="669.2" x2="669.2" y1="768" y2="772"/><text class="mute" x="669.2" y="786" text-anchor="middle">100 µs</text>
+<line class="axis" x1="438" x2="752" y1="768" y2="768"/>
+<path class="line boxmuller" d="M440.0,607.0L470.9,621.8L501.8,638.0L532.7,654.6L563.6,671.1L594.5,686.6L625.4,702.4L656.3,717.4L687.2,733.8L718.1,749.3L749.1,763.9"/>
+<path class="line polar dash" d="M439.0,597.0L469.9,609.1L500.8,621.6L531.7,634.3L562.6,647.5L593.5,658.9L624.4,672.6L655.4,684.9L686.3,698.6L717.2,710.9L748.1,723.1"/>
+<path class="line polar" d="M438.0,596.1L468.9,607.1L499.8,617.9L530.7,631.5L561.6,642.1L592.5,652.4L623.4,665.4L654.3,675.5L685.2,686.9L716.2,698.8L747.1,710.1"/>
+<path class="line concentric dash" d="M442.9,601.9L473.8,614.7L504.8,629.8L535.7,642.1L566.6,656.3L597.5,669.5L628.4,684.2L659.3,697.9L690.2,711.4L721.1,725.3L752.0,740.6"/>
+<path class="line concentric" d="M441.9,606.7L472.8,621.7L503.7,637.3L534.6,651.9L565.5,668.4L596.4,683.6L627.3,700.4L658.2,714.8L689.1,730.4L720.1,746.3L751.0,762.7"/>
+<path class="line inverse" d="M439.1,606.9L470.0,622.4L500.9,637.7L531.9,653.2L562.8,669.9L593.7,685.8L624.6,701.2L655.5,717.7L686.4,733.2L717.3,747.9L748.2,763.1"/>
+<text class="mute" x="380.0" y="814" text-anchor="middle">Time for one estimate. The vertical axis is the RMS error. Lower is better.</text>
+</svg>

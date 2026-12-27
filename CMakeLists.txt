@@ -52,6 +52,7 @@ option(MMJ_NUMERICS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in the
 option(MMJ_NUMERICS_BUILD_TESTS "Build the tests (downloads GoogleTest)" ${PROJECT_IS_TOP_LEVEL})
 # OpenQMC: a dependency of one test, and never of the library. Off by default, so that the other tests
 # do not download it.
+# It also adds the target mmj_numerics_convergence, for tools/convergence/.
 option(MMJ_NUMERICS_TEST_OPENQMC "Build the convergence test (downloads OpenQMC)" OFF)
 # Benchmarks, on Google Benchmark: off by default, so that using the library never pulls it in.
 option(MMJ_NUMERICS_BUILD_BENCHMARKS
@@ -198,6 +199,12 @@ if(MMJ_NUMERICS_TEST_OPENQMC)
     FetchContent_MakeAvailable(openqmc)
     mmj_numerics_gtest(sampling.convergence_test SOURCES ${TS}/sampling/convergence_test.cpp LABELS unit)
     target_include_directories(mmj_numerics_sampling.convergence_test SYSTEM PRIVATE ${openqmc_SOURCE_DIR}/include)
+    # The full comparison, whose results are docs/convergence.md. Built on request, by
+    # tools/convergence/run_convergence.py.
+    find_package(Threads REQUIRED)
+    add_executable(mmj_numerics_convergence EXCLUDE_FROM_ALL tools/convergence/normal_convergence.cpp)
+    target_link_libraries(mmj_numerics_convergence PRIVATE mmj::numerics Threads::Threads)
+    target_include_directories(mmj_numerics_convergence SYSTEM PRIVATE ${openqmc_SOURCE_DIR}/include)
 endif()
 
 # The two forms of the conversions in distribution/detail/conversion.hpp agree, also when vectorised.
