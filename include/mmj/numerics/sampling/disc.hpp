@@ -114,6 +114,12 @@ public:
     /// strict, so candidates on the rim, including those with a coordinate of exactly −1, are
     /// rejected. The test is Point::valid(). A candidate is accepted with probability
     /// π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
+    ///
+    /// @warning `next` must give a new pair on each call. The loop ends only when a candidate is
+    ///          accepted, so if a generator returns the same pair every time and that pair is outside
+    ///          the disc, this never returns. An example is a lambda that calls OpenQMC's `drawSample`
+    ///          on one domain: that function is `const`, so it repeats its result. Such a lambda has to
+    ///          move to a new domain on each call.
     template <class Generator>
         requires std::invocable<Generator&>
     static Point sample(Generator&& next)

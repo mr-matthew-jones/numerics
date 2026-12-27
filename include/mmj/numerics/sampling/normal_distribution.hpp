@@ -9,8 +9,10 @@
 /// disc: the squared radius or its complement from exact integers, and the centre.
 #pragma once
 
+#include <array>
 #include <cassert>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
 #include <type_traits>
 
@@ -52,6 +54,8 @@ enum class PolarMapping
 /// NormalVariates n = NormalDistributionSampler<PolarMapping::Modified>::sample(next);
 /// // Without double:
 /// NormalVariates f = NormalDistributionSampler<PolarMapping::Modified, float>::sample(next);
+/// // Any number of variates, as a std::array<float, 3>:
+/// auto [a, b, c] = NormalDistributionSampler<PolarMapping::Modified>::sample<3>(next);
 /// ```
 ///
 /// @tparam Mapping The mapping from the disc. There is no default, so that each use shows which
@@ -136,6 +140,9 @@ public:
     /// extra random bits, so a structured generator keeps its structure among the accepted points.
     ///
     /// The classical mapping skips the exact centre, which it would map to infinity.
+    ///
+    /// @warning As for DiscSampler::sample(), `next` must give a new pair on each call, or this may
+    ///          never return.
     template <class Generator>
         requires std::invocable<Generator&>
     static NormalVariates sample(Generator&& next)
@@ -147,6 +154,37 @@ public:
                 continue;
             return transform(p);
         }
+    }
+
+    /// @brief Draws `Size` normal variates, so that the caller need not handle them in pairs.
+    ///
+    /// @tparam Size The number of variates, at least 1. It must be given: `sample<3>(next)`.
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator.
+    /// @return `Size` standard normal variates, independent if the pairs from `next` are.
+    ///
+    /// The array holds the x and y of successive sample(next) results, in that order. If `Size` is odd,
+    /// the last y is dropped. Nothing is kept between calls, so `sample<1>` costs as much as
+    /// `sample<2>`.
+    ///
+    /// Each two variates use one accepted pair. With a structured generator, a `Size` above 2 therefore
+    /// uses several of its points, and the structure is kept within each pair, not across the array.
+    ///
+    /// @warning As for DiscSampler::sample(), `next` must give a new pair on each call, or this may
+    ///          never return.
+    template <std::size_t Size, class Generator>
+        requires (Size > 0) && std::invocable<Generator&>
+    static std::array<float, Size> sample(Generator&& next)
+    {
+        std::array<float, Size> variates;
+        for (std::size_t i = 0; i < Size; i += 2)
+        {
+            const NormalVariates n = sample(next);
+            variates[i] = n.x;
+            if (i + 1 < Size)
+                variates[i + 1] = n.y;
+        }
+        return variates;
     }
 };
 

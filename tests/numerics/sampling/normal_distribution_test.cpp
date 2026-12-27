@@ -283,6 +283,56 @@ void check_moments()
 TEST(NormalDistributionSamplerClassical, Moments) { check_moments<PolarMapping::Classical>(); }
 TEST(NormalDistributionSamplerModified, Moments) { check_moments<PolarMapping::Modified>(); }
 
+// ---- sample<Size> ----
+
+// sample<Size> gives the variates of successive sample() calls, and draws no more pairs than they do.
+template <PolarMapping Mapping, class Real, std::size_t Size>
+void check_sized()
+{
+    using Sampler = NormalDistributionSampler<Mapping, Real>;
+    SplitMix sized{7}, paired{7};
+    static_assert(std::is_same_v<decltype(Sampler::template sample<Size>(sized)), std::array<float, Size>>);
+    for (int i = 0; i < 1000; ++i)
+    {
+        const std::array<float, Size> v = Sampler::template sample<Size>(sized);
+        for (std::size_t j = 0; j < Size; j += 2)
+        {
+            const NormalVariates n = Sampler::sample(paired);
+            ASSERT_EQ(v[j], n.x);
+            if (j + 1 < Size)
+            {
+                ASSERT_EQ(v[j + 1], n.y);
+            }
+        }
+        ASSERT_EQ(sized.state, paired.state);
+    }
+}
+
+template <PolarMapping Mapping, class Real>
+void check_sizes()
+{
+    check_sized<Mapping, Real, 1>();
+    check_sized<Mapping, Real, 2>();
+    check_sized<Mapping, Real, 3>();
+    check_sized<Mapping, Real, 8>();
+}
+
+TEST(NormalDistributionSamplerSized, ModifiedMatchesPairs) { check_sizes<PolarMapping::Modified, double>(); }
+TEST(NormalDistributionSamplerSized, ClassicalMatchesPairs) { check_sizes<PolarMapping::Classical, double>(); }
+TEST(NormalDistributionSamplerSized, ModifiedFloatMatchesPairs) { check_sizes<PolarMapping::Modified, float>(); }
+TEST(NormalDistributionSamplerSized, ClassicalFloatMatchesPairs) { check_sizes<PolarMapping::Classical, float>(); }
+
+TEST(NormalDistributionSamplerSized, SkipsRejectedPairs)
+{
+    // A pair outside the disc, before each accepted one: (½, 0) and then (0, ½).
+    Replay gen{{{0u, 0u}, {0xc000'0000u, 0x8000'0000u}, {0u, 0u}, {0x8000'0000u, 0xc000'0000u}}};
+    const auto [a, b, c] = NormalDistributionSampler<PolarMapping::Modified>::sample<3>(gen);
+    EXPECT_EQ(gen.next, 4u);
+    EXPECT_GT(a, 0.0f);
+    EXPECT_EQ(b, 0.0f);
+    EXPECT_EQ(c, 0.0f);
+}
+
 // ---- NormalDistributionSampler in float ----
 
 TEST(NormalDistributionSamplerFloat, ModifiedMatchesReference) { check_against_reference<PolarMapping::Modified, float>(); }
