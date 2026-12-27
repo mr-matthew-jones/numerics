@@ -17,6 +17,41 @@
 /// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
 
+/// Signed fixed point with 31 fractional bits: the integer v stands for v · 2⁻³¹. The coordinates of a
+/// disc point are held this way.
+namespace detail::fixed31 {
+
+/// The value of one unit, 2⁻³¹. A power of two, so it is also exact when promoted to `double`.
+inline constexpr float scale = 0x1p-31f;
+
+} // namespace detail::fixed31
+
+/// Unsigned fixed point with 62 fractional bits: the integer v stands for v · 2⁻⁶². The squared radius
+/// of a disc point is held this way.
+namespace detail::fixed62 {
+
+/// 1.0 in this format, 2⁶².
+inline constexpr std::uint64_t one = std::uint64_t{1} << 62;
+
+/// The value of one unit, 2⁻⁶². A power of two, so it is also exact when promoted to `double`.
+inline constexpr float scale = 0x1p-62f;
+
+/// v · 2⁻⁶² for an exact integer v ≤ 2⁶², rounded once to `float`. The conversion is from the signed
+/// type, which v fits and which is a single instruction on x86-64, unlike the unsigned one.
+inline float to_float(std::uint64_t v) noexcept
+{
+    assert(v <= one);
+    return static_cast<float>(static_cast<std::int64_t>(v)) * scale;
+}
+
+/// √(v · 2⁻⁶²) for an exact integer v: one rounding to `float`, then a correctly rounded square root.
+inline float sqrt(std::uint64_t v) noexcept
+{
+    return std::sqrt(static_cast<float>(v) * scale);
+}
+
+} // namespace detail::fixed62
+
 /// @brief A uniformly distributed point of the unit disc.
 ///
 /// The other samplers build on this one: each maps a UnitDisc::Point to its own result with
@@ -60,7 +95,7 @@ public:
         ///
         /// It checks only r2. It does not check that r2 equals x² + y², so a point built by hand with a
         /// wrong r2 can still pass.
-        constexpr bool valid() const noexcept { return r2 < (std::uint64_t{1} << 62); }
+        constexpr bool valid() const noexcept { return r2 < detail::fixed62::one; }
     };
 
     /// @brief Draws pairs from `next` until one lands strictly inside the unit disc.
@@ -96,23 +131,5 @@ public:
         }
     }
 };
-
-namespace detail {
-
-/// v · 2⁻⁶² for an exact integer v ≤ 2⁶², rounded once to `float`. The conversion is from the signed
-/// type, which v fits and which is a single instruction on x86-64, unlike the unsigned one.
-inline float fixed62_to_float(std::uint64_t v) noexcept
-{
-    assert(v <= (std::uint64_t{1} << 62));
-    return static_cast<float>(static_cast<std::int64_t>(v)) * 0x1p-62f;
-}
-
-/// √(v · 2⁻⁶²) for an exact integer v: one rounding to `float`, then a correctly rounded square root.
-inline float sqrt_fixed62(std::uint64_t v) noexcept
-{
-    return std::sqrt(static_cast<float>(v) * 0x1p-62f);
-}
-
-} // namespace detail
 
 } // namespace mmj::numerics::sampling

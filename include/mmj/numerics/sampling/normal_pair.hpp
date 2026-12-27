@@ -98,29 +98,29 @@ public:
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
     static NormalVariates transform(UnitDisc::Point p)
     {
+        using namespace detail;
         assert(p.valid());
-        constexpr std::uint64_t one = std::uint64_t{1} << 62;
         if constexpr (Mapping == PolarMapping::Classical)
             assert(p.r2 != 0);
 
         Real k;
         if constexpr (std::is_same_v<Real, float>)
         {
-            const float u_bar = detail::fixed62_to_float(one - p.r2);
+            const float u_bar = fixed62::to_float(fixed62::one - p.r2);
             if constexpr (Mapping == PolarMapping::Classical)
-                k = distribution::NormalPolarClassical::scale(detail::fixed62_to_float(p.r2), u_bar) * 0x1p-31f;
+                k = distribution::NormalPolarClassical::scale(fixed62::to_float(p.r2), u_bar) * fixed31::scale;
             else
-                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31f;
+                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
         }
         else if constexpr (Mapping == PolarMapping::Classical)
         {
-            const double u = static_cast<double>(p.r2) * 0x1p-62;
-            k = distribution::NormalPolarClassical::scale(u) * 0x1p-31;
+            const double u = static_cast<double>(p.r2) * fixed62::scale;
+            k = distribution::NormalPolarClassical::scale(u) * fixed31::scale;
         }
         else
         {
-            const double u_bar = static_cast<double>(one - p.r2) * 0x1p-62;
-            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * 0x1p-31;
+            const double u_bar = static_cast<double>(fixed62::one - p.r2) * fixed62::scale;
+            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
         }
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
