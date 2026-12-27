@@ -475,7 +475,13 @@ The layer is built in two steps:
 2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated.
 
 Every sampler has the same two static functions: `sample(next)` draws from a generator, and
-`transform(p)` maps a `DiscSampler::Point` that you already have.
+`transform(p)` maps a `DiscSampler::Point` that you already have. `NormalDistributionSampler` also has
+`sample<Size>(next)`, which returns a `std::array<float, Size>`, for code that does not want its normal
+variates in pairs. It draws as many pairs as it needs and drops the spare variate if `Size` is odd.
+
+**`next` must give a new pair on each call.** `sample` loops until a point is accepted, so a generator
+that repeats a rejected pair never lets it return. OpenQMC's `drawSample` is an example: it is `const`,
+so on one domain it always gives the same values. Move to a new domain on each call.
 
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
@@ -500,6 +506,7 @@ auto next = [&] { return sequence.next_pair(); };
 using Normal = NormalDistributionSampler<PolarMapping::Modified>;   // or <PolarMapping::Modified, float>
 
 NormalVariates g = Normal::sample(next);                     // g.x, g.y
+auto [n0, n1, n2] = Normal::sample<3>(next);                 // std::array<float, 3>
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);
