@@ -9,10 +9,12 @@
 /// mapping can form 1 − r² or 2 − r² exactly before anything is rounded.
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <concepts>
 #include <cstdint>
+#include <type_traits>
 
 /// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
@@ -52,6 +54,22 @@ inline float sqrt(std::uint64_t v) noexcept
 
 } // namespace detail::fixed62
 
+/// @brief How DiscSampler turns pairs of 32-bit samples, points of a square, into points of the disc.
+///
+/// Both give a uniform distribution over the disc. They differ in how many pairs they use, and in what
+/// happens to the structure of a low-discrepancy or blue-noise generator.
+enum class DiscMethod
+{
+    /// Draw pairs until one is inside the disc, which takes 1.27 on average. Exact in integers, and the
+    /// default. With a structured generator, the cut along the rim adds an error of its own: the number of
+    /// points near the rim is no longer as even as the generator made it.
+    Rejection,
+    /// Shirley and Chiu's concentric map, which squeezes the whole square into the disc. Each pair gives one
+    /// point, so there is no loop and nothing is cut off. It keeps areas, and keeps neighbours together.
+    /// The better choice for a structured generator. It needs a sine and a cosine.
+    Concentric,
+};
+
 /// @brief A uniformly distributed point of the unit disc.
 ///
 /// The other samplers build on this one: each maps a DiscSampler::Point to its own result with
@@ -70,6 +88,10 @@ public:
     /// The largest accepted r2 is 2⁶² − 3, a squared radius of 1 − 3 · 2⁻⁶², for example at
     /// x = 337817755, y = 2120746374. Neither 2⁶² − 1 nor 2⁶² − 2 is a sum of two squares. So u() is
     /// at most 2³² − 1.
+    ///
+    /// That describes points found by rejection. A point from concentric() has the exact squared radius of
+    /// the map in r2, but x and y are rounded, so there x² + y² differs slightly from r2. The samplers
+    /// take the length from r2 and only the direction from x and y.
     struct Point
     {
         std::int32_t x;   ///< x coordinate, in units of 2⁻³¹.
@@ -98,15 +120,78 @@ public:
         constexpr bool valid() const noexcept { return r2 < detail::fixed62::one; }
     };
 
-    /// @brief Draws pairs from `next` until one lands strictly inside the unit disc.
+    /// @brief The concentric map: the point of the disc for one pair of samples.
     ///
-    /// This is rejection sampling, so one call can use several pairs. That matters for a structured
-    /// generator, whose pairs are not all used.
+    /// @tparam Real The type the direction is computed in, `double` or `float`. With `float`, only integers
+    ///         and `float` are used.
+    /// @param a, b The two samples. Every pair gives a point.
+    /// @return A point strictly inside the disc, and never the exact centre.
     ///
+    /// The square [−1, 1]² is made of square rings around its centre, and the map bends each ring into the
+    /// circle of the same half-width r. It maps equal areas to equal areas, so uniform points stay uniform.
+    /// In the part of the square where |p| ≥ |q|, for coordinates p and q:
+    ///
+    ///     (p, q) → (p cos φ, p sin φ),   φ = (π/4) (q / p)
+    ///
+    /// and with the two coordinates swapped in the other part. So |φ| ≤ π/4, where sine and cosine
+    /// are both well conditioned.
+    ///
+    /// Each sample a is read as the middle of its step, (a + ½) · 2⁻³², so p is never 0 or ±1 and the points
+    /// are symmetric about the centre.
+    ///
+    /// - **r2** is formed in integers: p² rounded down to a multiple of 2⁻⁶². So 1 − r² is accurate
+    ///   near the rim, where the modified normal mapping needs it.
+    /// - **x and y** are within about 2⁻³¹ in `double`. In `float` they have a relative error of a few ulp too.
+    /// - **The centre** is replaced by the point next to it, (2⁻³¹, 0), because the classical normal mapping
+    ///   sends the centre to infinity. This affects only the 4 innermost of the 2⁶⁴ pairs.
+    ///
+    /// The radius depends on one 32-bit sample, not on both, so 1 − r² is at least 2⁻³¹. Rejection gets much
+    /// closer to the rim, 3 · 2⁻⁶².
+    ///
+    /// Reference: P. Shirley and K. Chiu, A Low Distortion Map Between Disk and Square, Journal of
+    /// Graphics Tools 2(3), 1997.
+    template <class Real = double>
+        requires std::same_as<Real, double> || std::same_as<Real, float>
+    static Point concentric(std::uint32_t a, std::uint32_t b) noexcept
+    {
+        // The coordinates are (s + ½) · 2⁻³¹ and (t + ½) · 2⁻³¹.
+        const auto s = static_cast<std::int32_t>(a ^ 0x8000'0000u);
+        const auto t = static_cast<std::int32_t>(b ^ 0x8000'0000u);
+        // |s + ½| = m + ½, with m = s for s ≥ 0 and −s − 1 below.
+        const bool wide = (s < 0 ? ~s : s) >= (t < 0 ? ~t : t);
+        const std::int32_t p = wide ? s : t, q = wide ? t : s;
+        const auto m = static_cast<std::uint64_t>(p < 0 ? ~p : p);
+        if (m == 0)
+            return {1, 0, 1};
+        const std::uint64_t r2 = m * m + m; // ⌊(m + ½)²⌋, below 2⁶²
+
+        constexpr auto half = static_cast<Real>(0.5);
+        constexpr auto quarter_pi = static_cast<Real>(0.785398163397448309616);
+        const Real r = static_cast<Real>(p) + half;
+        const Real phi = quarter_pi * ((static_cast<Real>(q) + half) / r);
+        const std::int32_t along = to_coordinate(r * std::cos(phi)), across = to_coordinate(r * std::sin(phi));
+        return wide ? Point{along, across, r2} : Point{across, along, r2};
+    }
+
+    /// @brief A point of the disc from the pairs that `next` returns, by the chosen method.
+    ///
+    /// ```cpp
+    /// DiscSampler::Point p = DiscSampler::sample(next);                         // rejection
+    /// DiscSampler::Point q = DiscSampler::sample<DiscMethod::Concentric>(next); // one pair, no loop
+    /// ```
+    ///
+    /// **Rejection**, the default, draws pairs from `next` until one lands strictly inside the unit disc.
+    /// So one call can use several pairs. That matters for a structured generator, whose pairs are not
+    /// all used. The rest of this description is about rejection.
+    ///
+    /// **Concentric** calls `next` exactly once and returns concentric() of the pair.
+    ///
+    /// @tparam Method How to get from the square to the disc.
+    /// @tparam Real The type concentric() works in. Rejection uses only integers and ignores it.
     /// @tparam Generator A callable with no arguments that returns two `uint32_t` values, as a
     ///         `std::pair`, a `std::array` or any type that a structured binding can split in two.
     /// @param next The generator. Each call is one candidate point.
-    /// @return The first candidate inside the disc.
+    /// @return The first candidate inside the disc, or the concentric map of the one pair.
     ///
     /// Each 32-bit sample a is read as the fixed-point value a · 2⁻³² in [0, 1) and mapped to the
     /// candidate coordinate 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone,
@@ -115,26 +200,43 @@ public:
     /// rejected. The test is Point::valid(). A candidate is accepted with probability
     /// π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
     ///
-    /// @warning `next` must give a new pair on each call. The loop ends only when a candidate is
+    /// @warning With rejection, `next` must give a new pair on each call. The loop ends only when a candidate is
     ///          accepted, so if a generator returns the same pair every time and that pair is outside
     ///          the disc, this never returns. An example is a lambda that calls OpenQMC's `drawSample`
     ///          on one domain: that function is `const`, so it repeats its result. Such a lambda has to
-    ///          move to a new domain on each call.
-    template <class Generator>
+    ///          move to a new domain on each call. The concentric method has no such requirement.
+    template <DiscMethod Method = DiscMethod::Rejection, class Real = double, class Generator>
         requires std::invocable<Generator&>
     static Point sample(Generator&& next)
     {
-        for (;;)
+        if constexpr (Method == DiscMethod::Concentric)
         {
             auto [a, b] = next();
-            const auto x = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
-            const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
-            const Point p{x, y,
-                          static_cast<std::uint64_t>(std::int64_t{x} * x) +
-                              static_cast<std::uint64_t>(std::int64_t{y} * y)};
-            if (p.valid())
-                return p;
+            return concentric<Real>(static_cast<std::uint32_t>(a), static_cast<std::uint32_t>(b));
         }
+        else
+        {
+            for (;;)
+            {
+                auto [a, b] = next();
+                const auto x = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
+                const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
+                const Point p{x, y,
+                              static_cast<std::uint64_t>(std::int64_t{x} * x) +
+                                  static_cast<std::uint64_t>(std::int64_t{y} * y)};
+                if (p.valid())
+                    return p;
+            }
+        }
+    }
+
+private:
+    /// Rounds towards zero. In `float`, a coordinate just below 2³¹ can round up to it, which does not fit.
+    template <class Real>
+    static std::int32_t to_coordinate(Real v) noexcept
+    {
+        constexpr Real largest = std::is_same_v<Real, float> ? static_cast<Real>(0x1p31 - 128) : static_cast<Real>(0x1p31 - 1);
+        return static_cast<std::int32_t>(std::clamp(v, -largest, largest));
     }
 };
 

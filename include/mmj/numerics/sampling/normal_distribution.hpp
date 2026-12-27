@@ -56,13 +56,27 @@ enum class PolarMapping
 /// NormalVariates f = NormalDistributionSampler<PolarMapping::Modified, float>::sample(next);
 /// // Any number of variates, as a std::array<float, 3>:
 /// auto [a, b, c] = NormalDistributionSampler<PolarMapping::Modified>::sample<3>(next);
+/// // For a low-discrepancy or blue-noise generator: one pair in, one pair out, and no rejection.
+/// using Structured = NormalDistributionSampler<PolarMapping::Modified, float, DiscMethod::Concentric>;
+/// NormalVariates s = Structured::sample(next);
 /// ```
 ///
 /// @tparam Mapping The mapping from the disc. There is no default, so that each use shows which
-///         one it relies on. Use `PolarMapping::Modified` unless you need the classical one.
+///         one it relies on. With independent random input both are equally good. With a structured
+///         generator, use `PolarMapping::Modified` together with `DiscMethod::Concentric`.
 /// @tparam Real The type the scale factor is computed in, `double` or `float`. The result is
 ///         `float` either way. With `float`, only integers and `float` are used.
-template <PolarMapping Mapping, class Real = double>
+/// @tparam Method How sample() gets from the square to the disc. It does not affect transform().
+///
+/// **Structured generators.** The modified mapping keeps the structure around the mode, but rejection adds
+/// an error at the rim of the disc, and the modified mapping sends the rim to the tail. So with rejection
+/// the classical mapping can converge faster for a function that is large in the tail. The concentric
+/// method has no such error. See `docs/distributions.md` for measurements.
+///
+/// **The tail.** With `DiscMethod::Concentric`, the largest radius of the modified mapping is
+/// √(−2 ln 2⁻³¹) ≈ 6.56σ, because the radius comes from one 32-bit sample. A pair is beyond that
+/// about once in 2³¹. With rejection it is ≈ 9.15σ, as described at transform().
+template <PolarMapping Mapping, class Real = double, DiscMethod Method = DiscMethod::Rejection>
     requires std::same_as<Real, double> || std::same_as<Real, float>
 class NormalDistributionSampler
 {
@@ -130,26 +144,28 @@ public:
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
 
-    /// @brief transform() of the first usable candidate from `next` inside the unit disc.
+    /// @brief transform() of a disc point drawn from `next` by `Method`.
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
     /// @return Two independent standard normal variates.
+    ///
+    /// With `DiscMethod::Concentric`, `next` is called exactly once. The rest describes rejection.
     ///
     /// The output is a fixed function of the accepted pair. Rejection skips candidates but draws no
     /// extra random bits, so a structured generator keeps its structure among the accepted points.
     ///
     /// The classical mapping skips the exact centre, which it would map to infinity.
     ///
-    /// @warning As for DiscSampler::sample(), `next` must give a new pair on each call, or this may
-    ///          never return.
+    /// @warning As for DiscSampler::sample(), with rejection `next` must give a new pair on each call, or
+    ///          this may never return.
     template <class Generator>
         requires std::invocable<Generator&>
     static NormalVariates sample(Generator&& next)
     {
         for (;;)
         {
-            const DiscSampler::Point p = DiscSampler::sample(next);
+            const DiscSampler::Point p = DiscSampler::sample<Method, Real>(next);
             if (Mapping == PolarMapping::Classical && p.r2 == 0)
                 continue;
             return transform(p);
@@ -170,8 +186,8 @@ public:
     /// Each two variates use one accepted pair. With a structured generator, a `Size` above 2 therefore
     /// uses several of its points, and the structure is kept within each pair, not across the array.
     ///
-    /// @warning As for DiscSampler::sample(), `next` must give a new pair on each call, or this may
-    ///          never return.
+    /// @warning As for DiscSampler::sample(), with rejection `next` must give a new pair on each call, or
+    ///          this may never return.
     template <std::size_t Size, class Generator>
         requires (Size > 0) && std::invocable<Generator&>
     static std::array<float, Size> sample(Generator&& next)

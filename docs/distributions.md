@@ -586,17 +586,20 @@ The layer is built in two steps:
    top bit of each sample to get a signed coordinate in [−1, 1), and draws pairs until
    x² + y² < 1. The test is an exact 64-bit integer compare, and a pair is accepted with
    probability π/4, so 1.27 pairs are drawn on average. The result is a `DiscSampler::Point`, which holds
-   x, y and r² = x² + y² exactly in integers.
-2. **A mapping of the disc point.** No angle is needed, so no sine or cosine is evaluated.
+   x, y and r² = x² + y² exactly in integers. That is rejection, the default.
+   `DiscSampler::sample<DiscMethod::Concentric>(next)` uses Shirley and Chiu's concentric map instead, which
+   squeezes the whole square into the disc, so each pair gives one point.
+2. **A mapping of the disc point.** No angle is needed, so the mapping evaluates no sine or cosine.
 
 Every sampler has the same two static functions: `sample(next)` draws from a generator, and
 `transform(p)` maps a `DiscSampler::Point` that you already have. `NormalDistributionSampler` also has
 `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code that does not want its normal
 variates in pairs. It draws as many pairs as it needs and drops the spare variate if `Size` is odd.
 
-**`next` must give a new pair on each call.** `sample` loops until a point is accepted, so a generator
+**With rejection, `next` must give a new pair on each call.** `sample` loops until a point is accepted, so a generator
 that repeats a rejected pair never lets it return. OpenQMC's `drawSample` is an example: it is `const`,
-so on one domain it always gives the same values. Move to a new domain on each call.
+so on one domain it always gives the same values. Move to a new domain on each call, or use the concentric
+method, which calls `next` only once.
 
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
@@ -606,8 +609,48 @@ so on one domain it always gives the same values. Move to a new domain on each c
 | `UniformHemisphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − u), y√(2 − u), ū) | Exact integers for 2 − u and ū |
 | `UniformSphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√ū, 2y√ū, 1 − 2u), Marsaglia (1972) | Exact integers for ū and 1 − 2u |
 
-Use the modified mapping for normal pairs unless you need the classical one. It keeps the structure of
-the generator near the mode.
+### Choosing for a structured generator
+
+With independent random input, both normal mappings and both disc methods give the same quality, and rejection
+is the faster method. With a low-discrepancy or blue-noise generator, use the modified mapping together with the
+concentric method:
+
+```cpp
+using Normal = NormalDistributionSampler<PolarMapping::Modified, float, DiscMethod::Concentric>;
+```
+
+The two choices matter for different reasons:
+
+- **The mapping decides what happens near the mode.** The modified mapping keeps the spacing of the points
+  there. The classical one destroys it.
+- **The method decides what happens at the rim of the disc.** Rejection cuts through the outermost strip of
+  points, so the number of points there is no longer even. The error this adds to an integral grows with
+  the difference between the function at the rim and its mean. The modified mapping sends the rim to the tail,
+  and the classical one sends it to the mode.
+
+So with rejection, the modified mapping is not always better. It is for a function concentrated at the mode,
+but for one that is large in the tail the classical mapping can converge faster. The table gives the
+root-mean-square error for 4096 points of OpenQMC's Sobol sequence, over 256 randomisations:
+
+| Function of the pair (X, Y) | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical |
+|---|---:|---:|---:|---:|
+| X | 1.4 × 10⁻⁴ | 5.1 × 10⁻⁴ | 3.2 × 10⁻³ | 7.5 × 10⁻⁴ |
+| exp(−2(X² + Y²)), a spot at the mode | 3.1 × 10⁻⁵ | 5.1 × 10⁻⁵ | 3.3 × 10⁻⁴ | 1.2 × 10⁻³ |
+
+`tests/numerics/sampling/convergence_test.cpp` measures these and others.
+
+The concentric method has two costs:
+
+- **Time.** It evaluates a sine and a cosine. But rejection draws 1.27 pairs for each point it keeps, so the
+  difference shrinks when the generator is slow. Time for one normal pair with the modified mapping (GCC 13, `-O2`, x86-64):
+
+  | Generator | `float`, rejection | `float`, concentric | `double`, rejection | `double`, concentric |
+  |---|---:|---:|---:|---:|
+  | SplitMix64, 1 ns per pair | 14 ns | 23 ns | 17 ns | 34 ns |
+  | OpenQMC Sobol, 17 ns per pair | 42 ns | 48 ns | 48 ns | 60 ns |
+
+- **The far tail.** The radius comes from one 32-bit sample, so the modified mapping ends at
+  √(−2 ln 2⁻³¹) ≈ 6.56σ, instead of ≈ 9.15σ.
 
 ```cpp
 #include <mmj/numerics/sampling/normal_distribution.hpp>

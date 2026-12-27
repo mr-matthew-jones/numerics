@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cmath>
@@ -255,7 +256,7 @@ TEST(NormalDistributionSamplerClassical, GeneratorFormSkipsCentre)
 
 TEST(NormalDistributionSamplerClassical, MatchesReference) { check_against_reference<PolarMapping::Classical>(); }
 
-template <PolarMapping Mapping, class Real = double>
+template <PolarMapping Mapping, class Real = double, DiscMethod Method = DiscMethod::Rejection>
 void check_moments()
 {
     SplitMix sm{4};
@@ -263,7 +264,7 @@ void check_moments()
     double m1 = 0, m2 = 0, m4 = 0, xy = 0;
     for (int i = 0; i < n; ++i)
     {
-        const NormalVariates g = NormalDistributionSampler<Mapping, Real>::sample(sm);
+        const NormalVariates g = NormalDistributionSampler<Mapping, Real, Method>::sample(sm);
         ASSERT_TRUE(std::isfinite(g.x) && std::isfinite(g.y));
         for (double v : {double(g.x), double(g.y)})
         {
@@ -364,6 +365,147 @@ TEST(NormalDistributionSamplerFloat, Centre)
     EXPECT_EQ(h.x, 0.0f);
     EXPECT_FLOAT_EQ(h.y, float(-std::sqrt(-2.0 * std::log(0x1p-62)))); // the largest radius, about 9.27
 }
+
+// ---- DiscMethod::Concentric ----
+
+namespace {
+
+// The map in double from its definition, in units of 2⁻³¹. Fine away from the centre.
+std::array<double, 3> concentric_reference(std::uint32_t a, std::uint32_t b)
+{
+    const double p = double(a) - 0x1p31 + 0.5, q = double(b) - 0x1p31 + 0.5;
+    const double quarter_pi = std::numbers::pi / 4;
+    const bool wide = std::abs(p) >= std::abs(q);
+    const double r = wide ? p : q;
+    const double angle = wide ? quarter_pi * (q / p) : 2 * quarter_pi - quarter_pi * (p / q);
+    return {r * std::cos(angle), r * std::sin(angle), std::abs(r)};
+}
+
+template <class Real>
+void check_concentric(std::uint32_t a, std::uint32_t b)
+{
+    const DiscSampler::Point p = DiscSampler::concentric<Real>(a, b);
+    const auto [x, y, r] = concentric_reference(a, b);
+    ASSERT_TRUE(p.valid()) << a << ", " << b;
+    ASSERT_NE(p.r2, 0u) << a << ", " << b;
+    if (r < 1)  // the 4 innermost points, which are moved to (2⁻³¹, 0)
+    {
+        ASSERT_EQ(p.x, 1);
+        ASSERT_EQ(p.y, 0);
+        ASSERT_EQ(p.r2, 1u);
+        return;
+    }
+    // One unit for rounding x and y to integers; in float, also 4 ulp.
+    const double tolerance = 1.01 + (std::is_same_v<Real, float> ? r * 0x1p-22 : 0.0);
+    ASSERT_NEAR(p.x, x, tolerance) << a << ", " << b;
+    ASSERT_NEAR(p.y, y, tolerance) << a << ", " << b;
+    ASSERT_NEAR(std::sqrt(double(p.r2)), r, 1.0) << a << ", " << b;
+}
+
+template <class T>
+struct DiscConcentric : testing::Test {};
+
+} // namespace
+
+using Reals = testing::Types<double, float>;
+TYPED_TEST_SUITE(DiscConcentric, Reals);
+
+TYPED_TEST(DiscConcentric, EdgesAndCorners)
+{
+    const std::uint32_t edges[] = {0u, 1u, 2u, 127u, 0x3fff'ffffu, 0x4000'0000u, 0x7fff'fffeu, 0x7fff'ffffu, 0x8000'0000u,
+                                   0x8000'0001u, 0xc000'0000u, 0xffff'ff00u, 0xffff'fffeu, 0xffff'ffffu};
+    for (const std::uint32_t a : edges)
+        for (const std::uint32_t b : edges)
+            ASSERT_NO_FATAL_FAILURE(check_concentric<TypeParam>(a, b));
+
+    // The largest radius: 1 − r² = 2⁻³¹, on every side of the square.
+    for (const std::uint32_t a : {0u, 0xffff'ffffu})
+    {
+        EXPECT_EQ((std::uint64_t{1} << 62) - DiscSampler::concentric<TypeParam>(a, 0x9000'0000u).r2, std::uint64_t{1} << 31);
+        EXPECT_EQ((std::uint64_t{1} << 62) - DiscSampler::concentric<TypeParam>(0x9000'0000u, a).r2, std::uint64_t{1} << 31);
+    }
+}
+
+TYPED_TEST(DiscConcentric, MatchesDefinition)
+{
+    SplitMix sm{8};
+    for (int shift = 0; shift <= 28; shift += 7)  // the whole square, then closer to the centre
+        for (int i = 0; i < 100'000; ++i)
+        {
+            const auto [a, b] = sm();
+            const auto near = [&](std::uint32_t v) { return std::uint32_t(std::int32_t(v) >> shift) ^ 0x8000'0000u; };
+            ASSERT_NO_FATAL_FAILURE(check_concentric<TypeParam>(near(a), near(b)));
+        }
+}
+
+// A regular grid over the square puts the same share of points in every equal-area cell of the disc.
+TYPED_TEST(DiscConcentric, KeepsAreas)
+{
+    constexpr int side = 1024, rings = 8, sectors = 16;
+    std::array<int, rings * sectors> cells{};
+    double x = 0, y = 0;
+    for (std::uint32_t i = 0; i < side; ++i)
+        for (std::uint32_t j = 0; j < side; ++j)
+        {
+            const DiscSampler::Point p = DiscSampler::concentric<TypeParam>((i << 22) + (1u << 21), (j << 22) + (1u << 21));
+            const double turn = std::atan2(double(p.y), double(p.x)) / (2 * std::numbers::pi) + 0.5;
+            const int sector = std::min(int(turn * sectors), sectors - 1);
+            ++cells[std::size_t(int(p.u() >> 29) * sectors + sector)];
+            x += p.x;
+            y += p.y;
+        }
+    const double expected = double(side) * side / (rings * sectors);
+    for (const int n : cells)
+        EXPECT_NEAR(n, expected, 0.03 * expected);
+    EXPECT_NEAR(x / (double(side) * side) * 0x1p-31, 0.0, 1e-6);
+    EXPECT_NEAR(y / (double(side) * side) * 0x1p-31, 0.0, 1e-6);
+}
+
+TEST(DiscConcentricSample, OnePairPerPoint)
+{
+    // A corner of the square, which rejection would discard. The replay fails if a second pair is drawn.
+    Replay gen{{{0xffff'ffffu, 0xffff'ffffu}}};
+    const DiscSampler::Point p = DiscSampler::sample<DiscMethod::Concentric>(gen);
+    EXPECT_EQ(gen.next, 1u);
+    EXPECT_NEAR(p.x * 0x1p-31, std::sqrt(0.5), 1e-9);
+    EXPECT_NEAR(p.y * 0x1p-31, std::sqrt(0.5), 1e-9);
+}
+
+TEST(DiscConcentricSample, CentreIsNeverReturned)
+{
+    // So the classical mapping always has a finite result, also from a generator that repeats itself.
+    const auto centre = [] { return std::array<std::uint32_t, 2>{0x8000'0000u, 0x7fff'ffffu}; };
+    const NormalVariates c = NormalDistributionSampler<PolarMapping::Classical, double, DiscMethod::Concentric>::sample(centre);
+    EXPECT_FLOAT_EQ(c.x, float(std::sqrt(-2.0 * std::log(0x1p-62))));
+    EXPECT_EQ(c.y, 0.0f);
+    const NormalVariates m = NormalDistributionSampler<PolarMapping::Modified, float, DiscMethod::Concentric>::sample(centre);
+    EXPECT_FLOAT_EQ(m.x, float(0x1p-31 * std::sqrt(2.0)));
+}
+
+template <PolarMapping Mapping, class Real>
+using ConcentricNormal = NormalDistributionSampler<Mapping, Real, DiscMethod::Concentric>;
+
+TEST(NormalDistributionSamplerConcentric, LargestRadius)
+{
+    const auto edge = [] { return std::array<std::uint32_t, 2>{0xffff'ffffu, 0x8000'0000u}; };
+    const float expected = float(std::sqrt(-2.0 * std::log(0x1p-31))); // about 6.56
+    EXPECT_FLOAT_EQ((ConcentricNormal<PolarMapping::Modified, double>::sample(edge).x), expected);
+    EXPECT_FLOAT_EQ((ConcentricNormal<PolarMapping::Modified, float>::sample(edge).x), expected);
+}
+
+TEST(NormalDistributionSamplerConcentric, SizedDrawsOnePairPerTwoVariates)
+{
+    Replay gen{{{0u, 0u}, {0xffff'ffffu, 0u}}};
+    const auto v = ConcentricNormal<PolarMapping::Modified, double>::sample<3>(gen);
+    EXPECT_EQ(gen.next, 2u);
+    EXPECT_LT(v[0], 0.0f);
+    EXPECT_GT(v[2], 0.0f);
+}
+
+TEST(NormalDistributionSamplerConcentric, ModifiedMoments) { check_moments<PolarMapping::Modified, double, DiscMethod::Concentric>(); }
+TEST(NormalDistributionSamplerConcentric, ClassicalMoments) { check_moments<PolarMapping::Classical, double, DiscMethod::Concentric>(); }
+TEST(NormalDistributionSamplerConcentric, ModifiedFloatMoments) { check_moments<PolarMapping::Modified, float, DiscMethod::Concentric>(); }
+TEST(NormalDistributionSamplerConcentric, ClassicalFloatMoments) { check_moments<PolarMapping::Classical, float, DiscMethod::Concentric>(); }
 
 // ---- the polar formulas (distribution/normal_polar.hpp) ----
 
