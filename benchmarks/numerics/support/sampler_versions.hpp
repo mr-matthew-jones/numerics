@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// The standard and reference versions of the sampler mappings, to time next to the library's own.
+//
+// The words mean what they do in mmj/numerics/distribution/:
+//
+//   standard   the textbook formula in float, from the squared radius u rounded to float. It loses
+//              precision where 1 - u, 1 - 2u or 2 - u cancels. The normal pairs take the logarithm as
+//              NormalPolarClassical::standard and NormalPolarModified::standard do.
+//   accurate   the library's sampler. For the normal pairs, the one that works in float.
+//   reference  the formula in double, rounded once to float at the end. For the normal pairs this is
+//              the library's own sampler in double, which is its default.
+//
+// All of them map the same DiscSampler::Point, so they differ only in the mapping. The library has
+// only the accurate versions and the normal pairs in double. The others are for comparison.
+#pragma once
+
+#include <cmath>
+#include <cstdint>
+
+#include <mmj/numerics/sampling/directions.hpp>
+#include <mmj/numerics/sampling/disc.hpp>
+#include <mmj/numerics/sampling/normal_distribution.hpp>
+
+namespace sampler_versions {
+
+using mmj::numerics::sampling::NormalDistributionSampler;
+using mmj::numerics::sampling::NormalVariates;
+using mmj::numerics::sampling::PolarMapping;
+using mmj::numerics::sampling::UnitVector;
+using Point = mmj::numerics::sampling::DiscSampler::Point;
+
+// The point (x, y) and its squared radius u, each rounded once to Real. r2 is below 2^62, so the
+// conversion can be from the signed type, which is one instruction on x86-64.
+template <class Real>
+struct Disc {
+    Real x, y, u;
+
+    explicit Disc(Point p)
+        : x(static_cast<Real>(p.x) * Real(0x1p-31)),
+          y(static_cast<Real>(p.y) * Real(0x1p-31)),
+          u(static_cast<Real>(static_cast<std::int64_t>(p.r2)) * Real(0x1p-62)) {}
+};
+
+// The textbook formulas in Real: float gives the standard version and double the reference.
+
+template <class Real>
+struct CosineHemisphere {
+    static UnitVector transform(Point p) {
+        const Disc<Real> d(p);
+        return {float(d.x), float(d.y), float(std::sqrt(1 - d.u))};
+    }
+};
+
+template <class Real>
+struct UniformHemisphere {
+    static UnitVector transform(Point p) {
+        const Disc<Real> d(p);
+        const Real k = std::sqrt(2 - d.u);
+        return {float(d.x * k), float(d.y * k), float(1 - d.u)};
+    }
+};
+
+template <class Real>
+struct UniformSphere {
+    static UnitVector transform(Point p) {
+        const Disc<Real> d(p);
+        const Real k = 2 * std::sqrt(1 - d.u);
+        return {float(d.x * k), float(d.y * k), float(1 - 2 * d.u)};
+    }
+};
+
+template <PolarMapping Mapping>
+struct NormalStandard {
+    static NormalVariates transform(Point p) {
+        const Disc<float> d(p);
+        const float v = Mapping == PolarMapping::Classical ? d.u : 1.0f - d.u;
+        const float k = static_cast<float>(std::sqrt(-2.0 * std::log(v) / d.u));
+        return {d.x * k, d.y * k};
+    }
+};
+
+}  // namespace sampler_versions

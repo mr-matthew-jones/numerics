@@ -130,7 +130,7 @@ struct ResolutionStats {
         ++count;
         if (c == r)
             ++exact;
-        if (ulp > max_ulp)   // false for NaN
+        if (std::isfinite(c) && ulp > max_ulp)
             max_ulp = ulp;
         cand.add(c);
         ref.add(r);
@@ -306,7 +306,11 @@ static void worker(
             acc.nan++;
         }
 
-        double abs_err = std::abs((double)cand - (double)ref);
+        // Infinities and NaNs are counted above and left out of the error statistics, which they would
+        // make infinite.
+        const bool finite = std::isfinite(cand);
+
+        double abs_err = finite ? std::abs((double)cand - (double)ref) : 0.0;
         acc.sum_abs += abs_err;
         acc.sum_abs2 += abs_err * abs_err;
         acc.max_abs = std::max(acc.max_abs, abs_err);
@@ -319,7 +323,7 @@ static void worker(
         acc.sum_rel2 += rel_err * rel_err;
         acc.max_rel = std::max(acc.max_rel, rel_err);
 
-        double ulp_raw = ulp_distance(cand, ref);
+        double ulp_raw = finite ? ulp_distance(cand, ref) : 0.0;
         uint32_t ulp = static_cast<uint32_t>(ulp_raw);
         double ulp_d = static_cast<double>(ulp);
 
@@ -337,7 +341,7 @@ static void worker(
         acc.sum_ulp2 += ulp_d * ulp_d;
         acc.max_ulp = std::max(acc.max_ulp, ulp_d);
 
-        if (end - i <= Speedup) break; // prevent overflow
+        if (end - i < Speedup) break; // prevent overflow
     }
 
     if (acc.has_run) {
@@ -590,9 +594,10 @@ AnalyseResult analyse_parallel(
     result.inexact = result.count - result.exact;
 
     auto finalize = [&](ErrorStats& s, double sum, double sum2) {
-        if (result.count == 0) return;
-        s.mean = sum / static_cast<double>(result.count);
-        s.rms  = std::sqrt(sum2 / static_cast<double>(result.count));
+        const uint64_t finite = result.count - result.infinity - result.nan;
+        if (finite == 0) return;
+        s.mean = sum / static_cast<double>(finite);
+        s.rms  = std::sqrt(sum2 / static_cast<double>(finite));
     };
 
     finalize(result.abs_err, sum_abs, sum_abs2);

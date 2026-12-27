@@ -33,7 +33,7 @@ public:
     /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
     /// @return cos θ in (0, 1]: rounding u down keeps 1 − u above 0.
     ///
-    /// Directions near the rim (u → 1) collapse onto a few values. Measured maximum error about 1.2 × 10⁸ ulp.
+    /// Directions near the rim (u → 1) collapse onto a few values. Measured maximum error about 1.3 × 10⁸ ulp.
     static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float>(x);
@@ -45,7 +45,7 @@ public:
     /// @param x A uniform sample, read as the 0.32 fixed-point value u = x / 2³² in [0, 1).
     /// @return cos θ in [0, 1), one input grid step (2⁻³²) from √(1 − u).
     ///
-    /// Keeps resolution at the rim. Measured maximum error about 3.5 × 10⁶ ulp, from the grid offset near u → 0.
+    /// Keeps resolution at the rim. Measured maximum error about 8.4 × 10⁶ ulp, from the grid offset at the last input, u → 1.
     static float improved(uint32_t x)
     {
         uint32_t xc = ~x;

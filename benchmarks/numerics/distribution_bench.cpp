@@ -10,10 +10,10 @@
 //   parallel  the same 4M elements split across every hardware thread (wall-clock time per
 //             element, so lower means more throughput)
 //
-// Inputs are stratified over the range the variant's accuracy test sweeps (see
-// tests/numerics/distribution/) and shuffled; see inputs() below. The
-// reference is timed over the widest of its class's ranges. The *Float classes take a float in
-// (0, 1]; their inputs are bit patterns from the smallest denormal up to 1.0, as in their tests.
+// Inputs are stratified over the whole input range and shuffled; see inputs() below. The NormalPolar*
+// classes leave out zero, where the formula is singular. The *Float classes take a float in (0, 1];
+// their inputs are bit patterns from the smallest denormal up to 1.0. The accuracy tests in
+// tests/numerics/distribution/ sweep the same ranges.
 //
 // Metric names: distribution.<class>.<standard|improved|accurate|reference>.<small|large|parallel>
 #include <algorithm>
@@ -121,21 +121,14 @@ float from_bits(std::uint32_t x) {
 const Range unit_float{std::bit_cast<std::uint32_t>(std::numeric_limits<float>::denorm_min()),
                        std::bit_cast<std::uint32_t>(1.0f)};
 
-// Adds every version the class D has. `standard` can have a narrower range than the others, where
-// its accuracy test does.
+// Adds every version the class D has.
 template <class D>
-void add_class(const std::string& name, Range r, Range standard) {
+void add_class(const std::string& name, Range r) {
     dist::for_each_accuracy<D>([&]<dist::Accuracy A>(dist::AccuracyConstant<A>) {
-        add("distribution." + name + "." + dist::to_string(A),
-            A == dist::Accuracy::Standard ? standard : r,
+        add("distribution." + name + "." + dist::to_string(A), r,
             // A lambda, not a function pointer, so that the function is inlined into the loop as in real code.
             [](std::uint32_t x) { return from_bits<D, A>(x); });
     });
-}
-
-template <class D>
-void add_class(const std::string& name, Range r) {
-    add_class<D>(name, r, r);
 }
 
 }  // namespace
@@ -145,8 +138,8 @@ int main(int argc, char** argv) {
 
     add_class<dist::CosineHemisphere>("CosineHemisphere", full);
     add_class<dist::Exponential>("Exponential", full);
-    add_class<dist::NormalPolarClassical>("NormalPolarClassical", not_zero, {0xf000'0001u, 0xffff'ffffu});
-    add_class<dist::NormalPolarModified>("NormalPolarModified", not_zero, {0x0000'0001u, 0x7fff'ffffu});
+    add_class<dist::NormalPolarClassical>("NormalPolarClassical", not_zero);
+    add_class<dist::NormalPolarModified>("NormalPolarModified", not_zero);
     add_class<dist::UniformHemisphere>("UniformHemisphere", full);
     add_class<dist::UniformHemisphereFloat>("UniformHemisphereFloat", unit_float);
     add_class<dist::UniformHemisphereReverseFloat>("UniformHemisphereReverseFloat", unit_float);

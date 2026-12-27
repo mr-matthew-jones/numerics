@@ -12,7 +12,7 @@ using namespace mmj::numerics;
 
 TEST(NormalPolarClassical, Standard)
 {
-    uint32_t rangeStart = 0xf000'0001;
+    uint32_t rangeStart = 0x0000'0001;
     uint32_t rangeEnd = 0xffff'ffff;
 
     sweep<distribution::NormalPolarClassical, distribution::Accuracy::Standard>("Normal Polar Classical Standard", rangeStart, rangeEnd);
@@ -31,7 +31,7 @@ TEST(NormalPolarClassical, Accurate)
 TEST(NormalPolarModified, Standard)
 {
     uint32_t rangeStart = 0x0000'0001;
-    uint32_t rangeEnd = 0x7fff'ffff;
+    uint32_t rangeEnd = 0xffff'ffff;
 
     sweep<distribution::NormalPolarModified, distribution::Accuracy::Standard>("Normal Polar Modified Standard", rangeStart, rangeEnd);
 }
