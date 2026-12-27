@@ -136,6 +136,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 80px}
 .seg button{font:inherit;font-size:14px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.4;cursor:default}
 .bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .bar i{display:block;height:10px;background:var(--mute);border-radius:2px;flex:none}
 .bar.good i{background:var(--good)}.bar.bad i{background:var(--bad)}
@@ -185,6 +186,14 @@ const pct = (v) => v == null ? '–' : v.toFixed(2) + '%';
 const metric = (k) => ns(DATA.metrics[k]);
 const acc = (cls, v) => DATA.accuracy[cls + '.' + v];
 
+// The platforms: an instruction set, with or without -ffast-math. x86_64 is the default one, which has
+// timings at every size and every accuracy measure. The others are timed in cache only.
+const ISAS = {x86_64: 'x86-64', avx2: 'AVX2', avx512: 'AVX-512'};
+const MATHS = {'': 'Default', _fast: '-ffast-math'};
+const platformName = (isa, math) => ISAS[isa] + (math ? ' with -ffast-math' : '');
+const platformTime = (cls, v, p, size) => metric(`distribution.${cls}.${v}.${p === 'x86_64' ? size : p}`);
+const platformAcc = (cls, v, p) => p === 'x86_64' ? acc(cls, v) : DATA.platforms[p]?.[cls + '.' + v];
+
 // Accuracy measures the comparison table can show. lower: true when smaller is better.
 const MEASURES = {
   ulp_mean: {label: 'Mean ulp', get: (a) => a.ulp.mean, show: (v) => fmt(v, 4), lower: true},
@@ -193,7 +202,7 @@ const MEASURES = {
   exactness: {label: 'Exact', get: (a) => a.exactness, show: pct, lower: false},
   quality: {label: 'Quality', get: (a) => a.quality, show: pct, lower: false},
 };
-const SIZES = {small: 'One thread, in cache', large: 'One thread, 4M samples', parallel: 'All threads', avx2: 'AVX2', avx512: 'AVX-512'};
+const SIZES = {small: 'One thread, in cache', large: 'One thread, 4M samples', parallel: 'All threads'};
 
 // Marks the best (green) and worst (red) of a set of [cell, value] pairs.
 function rank(cells, lower) {
@@ -230,22 +239,25 @@ function seg(root, name, options, value, onChange) {
     box.append(b);
   }
   root.append(el('span', {}, name + ' '), box);
+  return box;
 }
 
 // ---- distribution comparison ----
-const state = {size: 'small', measure: 'ulp_rms'};
+const state = {isa: 'x86_64', math: '', size: 'small', measure: 'ulp_rms'};
+const timeOf = (cls, v) => platformTime(cls, v, state.isa + state.math, state.size);
+const accOf = (cls, v) => platformAcc(cls, v, state.isa + state.math);
 
 function drawComparison() {
   const tb = document.querySelector('#cmp-table tbody');
   tb.replaceChildren();
   document.querySelector('#cmp-measure').textContent = MEASURES[state.measure].label;
-  const maxT = Math.max(...DATA.classes.flatMap(([c]) => VARIANTS.map((v) => metric(`distribution.${c}.${v}.${state.size}`) ?? 0)));
+  const maxT = Math.max(...DATA.classes.flatMap(([c]) => VARIANTS.map((v) => timeOf(c, v) ?? 0)));
   for (const [cls] of DATA.classes) {
     tb.append(el('tr', {class: 'grp'}, el('td', {colspan: '6'}, el('a', {href: '#' + cls}, cls))));
     const timeCells = [], accCells = [];
     for (const v of VARIANTS) {
-      const t = metric(`distribution.${cls}.${v}.${state.size}`);
-      const a = acc(cls, v);
+      const t = timeOf(cls, v);
+      const a = accOf(cls, v);
       if (t == null && !a) continue;
       const m = MEASURES[state.measure];
       const av = a ? m.get(a) : (v === 'reference' ? null : null);
@@ -271,7 +283,7 @@ function drawScatter() {
   const svg = document.querySelector('#scatter');
   const pts = [];
   for (const [cls] of DATA.classes) for (const v of VARIANTS) {
-    const a = acc(cls, v), t = metric(`distribution.${cls}.${v}.${state.size}`);
+    const a = accOf(cls, v), t = timeOf(cls, v);
     if (a && t != null) pts.push({cls, v, t, e: Math.max(MEASURES[state.measure].get(a), 1e-4), a});
   }
   const W = 760, H = 380, L = 64, R = 16, T = 16, B = 48;
@@ -289,7 +301,7 @@ function drawScatter() {
   for (let v = 0; v <= x1; v += step) s += `<line class="ax" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H - B}" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" class="mute">${v}</text>`;
   if (isLog) for (let v = y0; v <= y1 * 1.0001; v *= 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v >= 1 && v < 1e3 ? Math.round(v) : sci(v, 0)}</text>`;
   else for (let v = y0; v <= y1; v += 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v}%</text>`;
-  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${SIZES[state.size].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())})</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${platformName(state.isa, state.math)}, ${(state.isa + state.math === 'x86_64' ? SIZES[state.size] : SIZES.small).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())})</text>`;
   s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${MEASURES[state.measure].label}${isLog ? ' (log)' : ''}, ${isLog ? 'lower' : 'higher'} is better</text>`;
   const colour = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)'};
   pts.forEach((p, i) => {
@@ -317,8 +329,6 @@ function drawClass(cls) {
     ['Time, one thread, in cache', (v) => metric(`distribution.${cls}.${v}.small`), fmtNs, true],
     ['Time, one thread, 4M samples', (v) => metric(`distribution.${cls}.${v}.large`), fmtNs, true],
     ['Time, all threads', (v) => metric(`distribution.${cls}.${v}.parallel`), fmtNs, true],
-    ['Time, one thread, in cache, AVX2', (v) => metric(`distribution.${cls}.${v}.avx2`), fmtNs, true],
-    ['Time, one thread, in cache, AVX-512', (v) => metric(`distribution.${cls}.${v}.avx512`), fmtNs, true],
     ['Mean error, ulp', (v) => acc(cls, v)?.ulp.mean, (x) => fmt(x, 4), true],
     ['RMS error, ulp', (v) => acc(cls, v)?.ulp.rms, (x) => fmt(x, 4), true],
     ['Max error, ulp', (v) => acc(cls, v)?.ulp.max, (x) => fmt(x, 0), true],
@@ -351,6 +361,43 @@ function drawClass(cls) {
     if (zeroBest) for (const [td, x] of cells) { if (x) td.classList.add('bad'); }
     else rank(cells, lower);
     tb.append(tr);
+  }
+  t.append(tb);
+  root.replaceChildren(el('div', {class: 'scroll'}, t));
+}
+
+// ---- per-class table by platform ----
+function drawPlatforms(cls) {
+  const root = document.getElementById('platforms-' + cls);
+  if (!root) return;
+  const vs = VARIANTS.filter((v) => DATA.sources[cls + '.' + v]);
+  const groups = [
+    ['Time, one thread, in cache', (v, p) => platformTime(cls, v, p, 'small'), fmtNs, true],
+    ['Mean error, ulp', (v, p) => platformAcc(cls, v, p)?.ulp.mean, (x) => fmt(x, 4), true],
+    ['Max error, ulp', (v, p) => platformAcc(cls, v, p)?.ulp.max, (x) => fmt(x, 0), true],
+    ['Exact (equal to the reference)', (v, p) => platformAcc(cls, v, p)?.exactness, pct, false],
+    ['Quality (resolution kept)', (v, p) => platformAcc(cls, v, p)?.quality, pct, false],
+    ['Infinities and NaNs', (v, p) => { const a = platformAcc(cls, v, p); return a && a.infinity + a.nan; }, (x) => x == null ? '–' : x.toLocaleString('en'), null],
+  ];
+  const t = el('table', {class: 'num'});
+  t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ...vs.map((v) => el('th', {}, v)))));
+  const tb = el('tbody');
+  for (const [label, get, show, lower] of groups) {
+    tb.append(el('tr', {class: 'grp'}, el('td', {colspan: String(vs.length + 1)}, label)));
+    for (const isa of Object.keys(ISAS)) for (const math of Object.keys(MATHS)) {
+      const cells = [];
+      const tr = el('tr', {}, el('td', {}, platformName(isa, math)));
+      for (const v of vs) {
+        const x = get(v, isa + math);
+        const td = el('td', {}, v === 'reference' && !label.startsWith('Time') ? '' : show(x));
+        tr.append(td);
+        if (v === 'reference') td.style.color = 'var(--mute)';
+        else if (lower === null) { if (x) td.classList.add('bad'); }
+        else cells.push([td, x]);
+      }
+      if (lower !== null) rank(cells, lower);
+      tb.append(tr);
+    }
   }
   t.append(tb);
   root.replaceChildren(el('div', {class: 'scroll'}, t));
@@ -507,10 +554,24 @@ function drawSamplers(step) {
 }
 
 // ---- set up ----
-seg(document.getElementById('cmp-ctl'), 'Time:', SIZES, state.size, (k) => { state.size = k; drawComparison(); });
+let sizeSeg;
+// Only the default platform is timed at more than one size.
+const setPlatform = (change) => {
+  Object.assign(state, change);
+  const other = state.isa + state.math !== 'x86_64';
+  if (other) state.size = 'small';
+  Object.keys(SIZES).forEach((k, i) => {
+    sizeSeg.children[i].disabled = other && k !== 'small';
+    sizeSeg.children[i].setAttribute('aria-pressed', String(k === state.size));
+  });
+  drawComparison();
+};
+seg(document.getElementById('cmp-ctl'), 'Instruction set:', ISAS, state.isa, (k) => setPlatform({isa: k}));
+seg(document.getElementById('cmp-ctl'), 'Maths:', MATHS, state.math, (k) => setPlatform({math: k}));
+sizeSeg = seg(document.getElementById('cmp-ctl'), 'Time:', SIZES, state.size, (k) => { state.size = k; drawComparison(); });
 seg(document.getElementById('cmp-ctl'), 'Accuracy:', Object.fromEntries(Object.entries(MEASURES).map(([k, m]) => [k, m.label])), state.measure, (k) => { state.measure = k; drawComparison(); });
 drawComparison();
-for (const [cls] of DATA.classes) { drawClass(cls); drawEnds(cls); }
+for (const [cls] of DATA.classes) { drawClass(cls); drawPlatforms(cls); drawEnds(cls); }
 const CAST_SIZES = {small: 'In cache (4096)', large: 'From memory (4M)'};
 const drawRound = (k) => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k); drawCast('ltd-table', 'limited', LIMITED, LIMITED_PAIRS, k); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, k); };
 seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
@@ -588,6 +649,7 @@ def build():
     data = {
         'metrics': {k: v for k, v in metrics.get('metrics', {}).items()},
         'accuracy': funcs,
+        'platforms': accuracy.get('platforms', {}),
         'sources': {k: True for k in sources},
         'classes': [[c[0], c[2]] for c in CLASSES],
     }
@@ -698,7 +760,9 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Each is
 measured against a double-precision <strong>reference</strong> over every input in its range. In ordinary code, call
 <code>transform</code>, which forwards to the recommended version, currently <code>accurate</code>.</p>
-<p>Pick a timing and an accuracy measure. Within each class, <span class="good">green</span> is the best variant and
+<p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
+<code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
+both change. Only x86-64 without <code>-ffast-math</code> is timed on more than one size. Within each class, <span class="good">green</span> is the best variant and
 <span class="bad">red</span> the worst; the reference is not ranked. Click a point or a class name for its page.</p>
 <div class="ctl" id="cmp-ctl"></div>
 <figure class="chart"><svg id="scatter" viewBox="0 0 760 380" role="img" aria-label="Time against accuracy, one point per function"></svg></figure>
@@ -727,6 +791,9 @@ measured against a double-precision <strong>reference</strong> over every input 
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
 variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
 <div id="detail-{name}"></div>
+<h2>By platform</h2>
+<p>The results above are for x86-64 without <code>-ffast-math</code>. These are for each instruction set, with and without it.</p>
+<div id="platforms-{name}"></div>
 {('<p>Inputs in each accuracy sweep:</p><ul>' + ranges + '</ul>') if ranges else ''}
 <div class="ends">
 <h2>Resolution at the ends</h2>
@@ -798,11 +865,17 @@ noise: a variant whose errors scatter its outputs can score above the reference,
 repetitions, as time per element. Distribution inputs are stratified over the whole input range, without zero for the
 normal polar classes and the <code>Float</code> classes, one per stratum, then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
 <strong>4M samples</strong> is too large for any cache, and <strong>all threads</strong> splits the 4M samples across every
-hardware thread and reports wall-clock time per sample. <strong>AVX2</strong> and <strong>AVX-512</strong> are the in-cache
-size again, built for that instruction set with <code>-ffast-math</code>, which GCC needs to vectorise the logarithm. Its vector
-logarithm is less accurate than the scalar one, so the accuracy figures here are for builds without <code>-ffast-math</code>.
+hardware thread and reports wall-clock time per sample. The other platforms are timed in cache only.
 The samplers are timed on one thread, 1024 results at a time, with the
 generator running live, so that the branch predictor cannot learn which candidates are rejected.</p>
+<h2>Platforms</h2>
+<p>x86-64, AVX2 and AVX-512 are each measured with and without <code>-ffast-math</code>, for speed and accuracy, from loops that
+the compiler can vectorise. GCC needs <code>-ffast-math</code> to vectorise the logarithm, and the vector logarithm is less accurate than the
+scalar one. The compiler may also replace square roots and divisions with estimates that it then refines. The errors depend on
+the compiler and the maths library, so another compiler can give different ones. The reference is always built
+without <code>-ffast-math</code>.</p>
+<p>The flag was given to the compiler but not to the linker. When GCC links a program with <code>-ffast-math</code>, the
+program may also treat subnormal numbers as zero, which these results do not include.</p>
 <h2>Rebuilding this page</h2>
 {example('''cmake --preset release && cmake --build --preset release
 python3 tools/docs/run_accuracy.py --build-dir build/release   # accuracy sweeps, tens of minutes

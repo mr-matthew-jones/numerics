@@ -37,17 +37,31 @@ RESULTS = os.path.join(ROOT, 'benchmarks', 'results')
 METRICS = os.path.join(RESULTS, 'metrics.json')
 TABLES = os.path.join(RESULTS, 'RESULTS.md')
 
+# The platforms in cmake/platforms.cmake that are timed separately, and what the tables call them. The
+# 'distribution' benchmark itself is the platform x86_64.
+PLATFORMS = {
+    'x86_64_fast': 'x86-64 with `-ffast-math`',
+    'avx2': 'AVX2',
+    'avx2_fast': 'AVX2 with `-ffast-math`',
+    'avx512': 'AVX-512',
+    'avx512_fast': 'AVX-512 with `-ffast-math`',
+}
+
+
+def _platform_metrics(name):
+    return lambda i: i.startswith('distribution.') and i.endswith('.' + name)
+
+
 # Each benchmark, the executable it runs, and the metric names it owns (replaced on a rerun).
 BENCHES = {
     'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'limited.', 'fixed_point.'))),
     'distribution': ('distribution_bench',
-                     lambda i: i.startswith('distribution.') and not i.endswith(('.avx2', '.avx512'))),
-    'distribution_avx2': ('distribution_bench_avx2', lambda i: i.endswith('.avx2')),
-    'distribution_avx512': ('distribution_bench_avx512', lambda i: i.endswith('.avx512')),
+                     lambda i: i.startswith('distribution.') and i.rsplit('.', 1)[1] not in PLATFORMS),
+    **{f'distribution_{p}': (f'distribution_bench_{p}', _platform_metrics(p)) for p in PLATFORMS},
     'sampler': ('sampler_bench', lambda i: i.startswith('sampling.')),
 }
 DEFAULT = list(BENCHES)
-UNSUPPORTED = 77  # what a benchmark for an instruction set returns on a processor without it
+UNSUPPORTED = 77  # what a benchmark for a platform returns on a processor without it
 
 
 def sh(cmd, **kw):
@@ -160,8 +174,7 @@ DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']
 DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
               ('large', 'one thread, 4M elements'),
               ('parallel', '4M elements on every hardware thread, wall-clock'),
-              ('avx2', 'one thread, 4096 elements, vectorised with AVX2 and `-ffast-math`'),
-              ('avx512', 'one thread, 4096 elements, vectorised with AVX-512 and `-ffast-math`')]
+              *((p, f'{label}: one thread, 4096 elements, in cache') for p, label in PLATFORMS.items())]
 
 SAMPLERS = [
     ('CosineHemisphereSampler', '`CosineHemisphereSampler`'),
@@ -227,7 +240,8 @@ def write_tables(data):
         out += ['## Distributions', '',
                 f"Measured {dmeta.get('date', '?')} with {dmeta.get('compiler', '?')}. Time per "
                 'sample; – means the class has no such variant. Inputs are stratified over the range '
-                'shown, in shuffled order.', '']
+                'shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables '
+                'are for other platforms: an instruction set, with or without `-ffast-math`.', '']
         for size, desc in DIST_SIZES:
             head = '| Class | Inputs | ' + ' | '.join(DIST_VARIANTS) + ' |'
             rows = [f'### {size} ({desc})', '', head, '|---|---|' + '---:|' * len(DIST_VARIANTS)]

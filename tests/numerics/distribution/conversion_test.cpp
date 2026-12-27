@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
 // The two forms of the conversions in distribution/detail/conversion.hpp must agree for every input. Built
-// twice: with the default flags, and as the compiler vectorises it, with AVX2 and -ffast-math.
+// with the default flags, and with -ffast-math for x86-64 and AVX2, where the compiler vectorises them.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -20,9 +20,9 @@ namespace {
 
 bool supported()
 {
-#ifdef MMJ_TEST_AVX2
+#ifdef MMJ_TEST_VECTOR_SUPPORTED
     static_assert(detail::vector_sqrt && detail::vector_log);
-    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma");
+    return MMJ_TEST_VECTOR_SUPPORTED;
 #else
     return true;
 #endif
@@ -66,7 +66,7 @@ constexpr std::uint32_t blocks = std::uint32_t{1} << 20;   // blocks * n = 2^32
 TEST(Conversion, FormsAgreeOnSample)
 {
     if (!supported())
-        GTEST_SKIP() << "needs AVX2 and FMA";
+        GTEST_SKIP() << "not supported by this processor";
     EXPECT_TRUE(agree(0, 64, 1));                  // the first inputs
     EXPECT_TRUE(agree(blocks - 64, blocks, 1));    // the last
     EXPECT_TRUE(agree(0, blocks, 1021));           // and blocks spread over the rest
@@ -78,7 +78,7 @@ TEST(Conversion, FormsAgreeOnEveryInput)
     GTEST_SKIP() << "seconds in a Release build, minutes in Debug";
 #endif
     if (!supported())
-        GTEST_SKIP() << "needs AVX2 and FMA";
+        GTEST_SKIP() << "not supported by this processor";
     const std::uint32_t threads = std::max(1u, std::thread::hardware_concurrency());
     std::vector<std::thread> pool;
     std::vector<char> ok(threads, 0);

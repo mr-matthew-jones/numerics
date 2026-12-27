@@ -6,7 +6,7 @@
 ///
 /// The `accurate` functions round 2³² − x to `float` once. That value needs 33 bits, so the plain way is
 /// to convert a 64-bit integer. In scalar code that is one instruction. AVX-512 has a vector form of it
-/// (AVX512DQ), but AVX2 has none, so there the conversion alone keeps a whole loop scalar.
+/// (AVX512DQ), but SSE and AVX2 have none, so there the conversion alone keeps a whole loop scalar.
 ///
 /// The vector form here splits the value into 16-bit halves instead. Each half converts exactly from a
 /// 32-bit integer, and so does the upper half times 2¹⁶. Only their sum rounds, so it is the same
@@ -20,17 +20,17 @@
 
 namespace mmj::numerics::distribution::detail {
 
-/// Whether the target has AVX2 but no vector conversion of 64-bit integers.
-#if defined(__AVX2__) && !defined(__AVX512DQ__)
-inline constexpr bool avx2_only = true;
+/// Whether the target is x86-64 without AVX512DQ: it has vectors, but no vector conversion of 64-bit integers.
+#if (defined(__SSE2__) || defined(_M_X64)) && !defined(__AVX512DQ__)
+inline constexpr bool no_vector_int64 = true;
 #else
-inline constexpr bool avx2_only = false;
+inline constexpr bool no_vector_int64 = false;
 #endif
 
 /// Whether loops over a square root should use the vector form. GCC and Clang vectorise `std::sqrt`
 /// only if it need not set `errno`, with `-fno-math-errno` or `-ffast-math`. MSVC always can.
 #if defined(__FAST_MATH__) || defined(__NO_MATH_ERRNO__) || (defined(_MSC_VER) && !defined(__clang__))
-inline constexpr bool vector_sqrt = avx2_only;
+inline constexpr bool vector_sqrt = no_vector_int64;
 #else
 inline constexpr bool vector_sqrt = false;
 #endif
@@ -38,7 +38,7 @@ inline constexpr bool vector_sqrt = false;
 /// Whether loops over a logarithm should use the vector form. Vector logarithms are less accurate than
 /// scalar ones, so compilers use them only with `-ffast-math` or `/fp:fast`.
 #if defined(__FAST_MATH__) || defined(_M_FP_FAST)
-inline constexpr bool vector_log = avx2_only;
+inline constexpr bool vector_log = no_vector_int64;
 #else
 inline constexpr bool vector_log = false;
 #endif
