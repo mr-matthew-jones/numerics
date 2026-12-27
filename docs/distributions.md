@@ -1,8 +1,5 @@
 # Distributions
 
-> **Status:** experimental. These headers are not yet part of the planned first release, and their
-> names and signatures may change.
-
 The headers in `include/mmj/numerics/distribution/` turn one uniformly distributed sample into the
 value that a sampling routine needs: the cosine of the polar angle for a cosine-weighted
 hemisphere, the radius of a point on the unit sphere, an exponential variate, and so on. Each
@@ -218,8 +215,8 @@ rounded to `float` once, with full relative precision at every size. `CosineHemi
 does this.
 
 **Vector code.** 2³² − x needs 33 bits, so the plain conversion is from a 64-bit integer. AVX-512 has a
-vector instruction for that, but AVX2 does not, and that one conversion used to keep the whole loop scalar.
-In builds for AVX2 without AVX-512, `CosineHemisphere`, `Exponential` and the normal polar classes
+vector instruction for that, but SSE and AVX2 do not, and that one conversion used to keep the whole loop scalar.
+In x86-64 builds without AVX-512, `CosineHemisphere`, `Exponential` and the normal polar classes
 convert the upper and lower 16 bits separately instead, both exactly, and add them. Only the sum rounds,
 so the converted value is the same for every input, which a test checks. It takes a few more
 instructions, so it is used only where the compiler can vectorise the rest of the function:
@@ -227,8 +224,8 @@ instructions, so it is used only where the compiler can vectorise the rest of th
 - for the square root in `CosineHemisphere`, with `-fno-math-errno` or `-ffast-math`, and always with MSVC
 - for the functions with a logarithm, with `-ffast-math`, or `/fp:fast` with MSVC
 
-`-ffast-math` also changes the logarithm to a less accurate vector version, so the accuracy figures
-[below](#how-accuracy-is-measured) do not apply to it. The code is in `distribution/detail/conversion.hpp`.
+`-ffast-math` also changes the logarithm to a less accurate vector version, so its accuracy is measured
+separately: see [Platforms and `-ffast-math`](#platforms-and--ffast-math). The code is in `distribution/detail/conversion.hpp`.
 
 The bitwise complement `~x` = 2³² − 1 − x is cheaper, since it needs no 64-bit value. Read as
 fixed point it is ū − 2⁻³², which has the same values as u in the opposite order. So it keeps the
@@ -314,7 +311,7 @@ round it to a `float` t, take a plain `log` of t, and make up for the rounding. 
 #### Derivation of the exponential correction
 
 `Exponential::accurate` computes −ln ū in these lines. The conversions are written out here, and in the code they are functions, because
-AVX2 needs [another form of them](#1-take-the-complement-in-integer-arithmetic):
+SSE and AVX2 need [another form of them](#1-take-the-complement-in-integer-arithmetic):
 
 ```cpp
 const int64_t u_bar = (int64_t(1) << 32) - x;     // exact, in units of 2^-32
@@ -764,6 +761,37 @@ Two cases need care when reading the table:
   `UniformHemisphereFloat::accurate` and `UniformHemisphereReverseFloat::accurate` have a
   maximum error below 2 ulp, against 512 ulp and 16,777,215 ulp for their `standard` versions.
 
+### Platforms and `-ffast-math`
+
+The table above is for x86-64 without `-ffast-math`. That flag lets compilers vectorise the square roots and
+logarithms, with less accurate versions of them, so it changes the results as much as an instruction set does.
+Each instruction set is therefore measured with and without it, as two platforms, for speed and for accuracy:
+`x86_64`, `x86_64_fast`, `avx2`, `avx2_fast`, `avx512` and `avx512_fast`. The flags for each are in
+`cmake/platforms.cmake`, and the test is `distribution.platform_accuracy`.
+
+These are the mean and maximum ulp errors of the `accurate` versions, over every input (GCC 13.3, glibc 2.39):
+
+| Class | Default | x86-64, `-ffast-math` | AVX2, `-ffast-math` | AVX-512, `-ffast-math` |
+|---|---:|---:|---:|---:|
+| `CosineHemisphere` | 0.13, 1 | 0.45, 4 | 0.44, 3 | 0.30, 2 |
+| `UniformHemisphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
+| `UniformSphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
+| `Exponential` | 0.22, 1 | 0.71, 4 | 0.71, 4 | 0.71, 4 |
+| `NormalPolarClassical` | 0.29, 2 | 0.75, 7 | 0.74, 6 | 0.62, 6 |
+| `NormalPolarModified` | 0.23, 2 | 0.68, 5 | 0.67, 5 | 0.57, 4 |
+
+- Without `-ffast-math`, the `accurate` versions give the same errors on all three instruction sets.
+- With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
+  from the formula, so they stay.
+- `UniformHemisphereReverseFloat::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
+  smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which
+  overflows. Integers scaled to [0, 1] never give inputs that small.
+- The errors depend on the compiler and its maths library, so measure them for yours.
+- When GCC links a program with `-ffast-math`, the program may also treat subnormal numbers as zero. The figures do
+  not include that, because the flag was given only to the compiler.
+
+The [results page](index.html#distributions) has every version, with the timings.
+
 ## Known limitations
 
 - `NormalPolarClassical::accurate(0)` and `NormalPolarClassical::standard(0)` return infinity, because u = 0 has
@@ -778,7 +806,7 @@ Two cases need care when reading the table:
   compute part of the formula in `double`: `standard` in the polar normal classes, and
   `UniformHemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
   GPUs, timing and accuracy will differ from the figures here.
-- With AVX2 and no AVX-512, `UniformHemisphere::accurate` and `UniformSphere::accurate` are not vectorised,
+- Without AVX-512, `UniformHemisphere::accurate` and `UniformSphere::accurate` are not vectorised,
   because they convert a 62- or 63-bit integer. They take about as long there as `reference`, which is.
 - The `improved` versions of `CosineHemisphere` and `UniformHemisphere` use the bitwise
   complement `~x`, so they are one input step away from the reference. They are valid samplers,

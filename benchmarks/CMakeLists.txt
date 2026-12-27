@@ -12,9 +12,9 @@
 # Target                             Program             Source
 #   mmj_numerics_round_cast_bench    round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
 #   mmj_numerics_distribution_bench  distribution_bench  benchmarks/numerics/distribution_bench.cpp
-#   mmj_numerics_distribution_bench_avx2    distribution_bench_avx2    the same, vectorised with AVX2
-#   mmj_numerics_distribution_bench_avx512  distribution_bench_avx512  the same, vectorised with AVX-512
 #   mmj_numerics_sampler_bench       sampler_bench       benchmarks/numerics/sampler_bench.cpp
+#   mmj_numerics_distribution_bench_<platform> and mmj_numerics_sampler_bench_<platform>
+#                                    the same sources, for each platform in cmake/platforms.cmake
 
 set(MMJ_GOOGLE_BENCHMARK_TAG v1.9.5)
 set(MMJ_GOOGLE_BENCHMARK_COMMIT 192ef10025eb2c4cdd392bc502f0c852196baa48)  # = v1.9.5
@@ -72,42 +72,28 @@ mmj_numerics_bench(distribution_bench
 find_package(Threads REQUIRED)
 target_link_libraries(mmj_numerics_distribution_bench PRIVATE Threads::Threads)
 
-# The distributions again, vectorised, on x86-64. GCC and Clang vectorise the logarithm only with
-# -ffast-math, and Clang only when told to use glibc's vector math library.
-include(CheckCXXCompilerFlag)
-set(MMJ_VECTOR_BENCHES "")
-if(NOT MSVC AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
-    set(MMJ_AVX2_FLAGS -mavx2 -mfma)
-    set(MMJ_AVX2_CPU "(__builtin_cpu_supports(\"avx2\") && __builtin_cpu_supports(\"fma\"))")
-    set(MMJ_AVX512_FLAGS -mavx512f -mavx512dq -mavx512bw -mavx512vl -mfma -mprefer-vector-width=512)
-    set(MMJ_AVX512_CPU "(__builtin_cpu_supports(\"avx512dq\") && __builtin_cpu_supports(\"avx512bw\") && __builtin_cpu_supports(\"avx512vl\"))")
-    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        check_cxx_compiler_flag(-fveclib=libmvec MMJ_NUMERICS_HAS_LIBMVEC)
-    endif()
-    foreach(isa avx2 avx512)
-        string(TOUPPER ${isa} ISA)
-        string(REPLACE ";" " " flags "${MMJ_${ISA}_FLAGS}")
-        check_cxx_compiler_flag("${flags}" MMJ_NUMERICS_BENCH_${ISA})
-        if(MMJ_NUMERICS_BENCH_${ISA})
-            set(bench distribution_bench_${isa})
-            mmj_numerics_bench(${bench}
-                SOURCES ${BM}/distribution_bench.cpp
-                LIBS mmj::numerics Threads::Threads)
-            target_compile_options(mmj_numerics_${bench} PRIVATE -O3 -ffast-math ${MMJ_${ISA}_FLAGS})
-            target_compile_definitions(mmj_numerics_${bench} PRIVATE
-                MMJ_BENCH_VECTOR="${isa}" "MMJ_BENCH_VECTOR_SUPPORTED=${MMJ_${ISA}_CPU}")
-            if(MMJ_NUMERICS_HAS_LIBMVEC)
-                target_compile_options(mmj_numerics_${bench} PRIVATE -fveclib=libmvec)
-                target_link_libraries(mmj_numerics_${bench} PRIVATE mvec m)
-            endif()
-            list(APPEND MMJ_VECTOR_BENCHES mmj_numerics_${bench})
-        endif()
-    endforeach()
-endif()
-
 mmj_numerics_bench(sampler_bench
     SOURCES ${BM}/sampler_bench.cpp
     LIBS mmj::numerics)
+
+# The distributions and samplers again, on each of the other platforms. x86_64 is what the programs above are
+# built for.
+include(${PROJECT_SOURCE_DIR}/cmake/platforms.cmake)
+set(MMJ_PLATFORM_BENCHES "")
+foreach(platform IN LISTS MMJ_PLATFORMS)
+    if(NOT platform STREQUAL "x86_64")
+        foreach(kind distribution sampler)
+            set(bench ${kind}_bench_${platform})
+            mmj_numerics_bench(${bench}
+                SOURCES ${BM}/${kind}_bench.cpp
+                LIBS mmj::numerics Threads::Threads ${MMJ_PLATFORM_LIBS})
+            target_compile_options(mmj_numerics_${bench} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
+            target_compile_definitions(mmj_numerics_${bench} PRIVATE
+                MMJ_BENCH_PLATFORM="${platform}" "MMJ_BENCH_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
+            list(APPEND MMJ_PLATFORM_BENCHES mmj_numerics_${bench})
+        endforeach()
+    endif()
+endforeach()
 
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
@@ -115,7 +101,7 @@ if(Python3_FOUND)
         COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/bench/run_benchmarks.py
                 --binaries $<TARGET_FILE_DIR:mmj_numerics_round_cast_bench>
         DEPENDS mmj_numerics_round_cast_bench mmj_numerics_distribution_bench mmj_numerics_sampler_bench
-                ${MMJ_VECTOR_BENCHES}
+                ${MMJ_PLATFORM_BENCHES}
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         USES_TERMINAL
         COMMENT "Running the benchmarks and updating benchmarks/results/")

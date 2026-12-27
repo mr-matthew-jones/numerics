@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// Compiled once for each platform, with MMJ_PLATFORM set to its name. See platform_kernels.hpp.
+#include "platform_kernels.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cassert>
+#include <cmath>
+#include <concepts>
+#include <cstdint>
+#include <iterator>
+#include <limits>
+#include <type_traits>
+
+#define MMJ_JOIN2(a, b) a##b
+#define MMJ_JOIN(a, b) MMJ_JOIN2(a, b)
+
+// Give the library a different namespace in each platform. Otherwise the linker could merge an inline function
+// from two platforms and keep either one. The standard headers are included above, before this.
+#define mmj MMJ_JOIN(mmj_, MMJ_PLATFORM)
+
+#include <mmj/numerics/distribution/accuracy.hpp>
+#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
+#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/distribution/normal_polar.hpp>
+#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
+#include <mmj/numerics/distribution/uniform_sphere.hpp>
+
+namespace {
+
+using namespace mmj::numerics::distribution;
+
+template <class D, Accuracy A>
+void evaluate_block(std::uint32_t first, std::size_t n, float* out)
+{
+    for (std::size_t i = 0; i < n; ++i)
+        out[i] = evaluate<D, A>(std::bit_cast<InputType<D>>(first + static_cast<std::uint32_t>(i)));
+}
+
+#define MMJ_KERNEL(D, A) PlatformKernel{#D, to_string(Accuracy::A), evaluate_block<D, Accuracy::A>}
+
+constexpr PlatformKernel kernels[] = {
+    MMJ_KERNEL(CosineHemisphere, Standard),
+    MMJ_KERNEL(CosineHemisphere, Improved),
+    MMJ_KERNEL(CosineHemisphere, Accurate),
+    MMJ_KERNEL(Exponential, Standard),
+    MMJ_KERNEL(Exponential, Accurate),
+    MMJ_KERNEL(NormalPolarClassical, Standard),
+    MMJ_KERNEL(NormalPolarClassical, Accurate),
+    MMJ_KERNEL(NormalPolarModified, Standard),
+    MMJ_KERNEL(NormalPolarModified, Accurate),
+    MMJ_KERNEL(UniformHemisphere, Standard),
+    MMJ_KERNEL(UniformHemisphere, Improved),
+    MMJ_KERNEL(UniformHemisphere, Accurate),
+    MMJ_KERNEL(UniformHemisphereFloat, Standard),
+    MMJ_KERNEL(UniformHemisphereFloat, Accurate),
+    MMJ_KERNEL(UniformHemisphereReverseFloat, Standard),
+    MMJ_KERNEL(UniformHemisphereReverseFloat, Accurate),
+    MMJ_KERNEL(UniformSphere, Standard),
+    MMJ_KERNEL(UniformSphere, Improved),
+    MMJ_KERNEL(UniformSphere, Accurate),
+};
+
+} // namespace
+
+PlatformKernels MMJ_JOIN(platform_kernels_, MMJ_PLATFORM)()
+{
+    return {std::begin(kernels), std::end(kernels)};
+}

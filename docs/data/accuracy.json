@@ -10955,5 +10955,1734 @@
     ]
    }
   }
+ },
+ "platform_meta": {
+  "date": "27 Dec 2026",
+  "compiler": "GCC 13.3",
+  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+ },
+ "platforms": {
+  "avx2": {
+   "CosineHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3729510943,
+    "unique": 46137347,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.011875983359488,
+    "quality": 75.0371124479984,
+    "exactness": 86.83444333728403,
+    "ulp": {
+     "mean": 0.13165552797727287,
+     "rms": 0.3628436687848816,
+     "max": 1
+    }
+   },
+   "CosineHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3134718378,
+    "unique": 46137346,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.0120105403753,
+    "quality": 75.03753293867281,
+    "exactness": 72.98584976233542,
+    "ulp": {
+     "mean": 0.2922582624014467,
+     "rms": 151.6042740060472,
+     "max": 8388608
+    }
+   },
+   "CosineHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2537661753,
+    "unique": 12582914,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.48653194119214,
+    "quality": 73.39541231622545,
+    "exactness": 59.08454193267971,
+    "ulp": {
+     "mean": 3.559525129850954,
+     "rms": 5008.737835928917,
+     "max": 125829120
+    }
+   },
+   "Exponential.accurate": {
+    "count": 4294967296,
+    "exact": 3366358777,
+    "unique": 119867034,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.835761837214765,
+    "quality": 80.73675574129614,
+    "exactness": 78.37914808187634,
+    "ulp": {
+     "mean": 0.21620850986801088,
+     "rms": 0.46498226833720324,
+     "max": 1
+    }
+   },
+   "Exponential.standard": {
+    "count": 4294967296,
+    "exact": 981455363,
+    "unique": 16777218,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.946316924259065,
+    "quality": 74.83224038830957,
+    "exactness": 22.851288388483226,
+    "ulp": {
+     "mean": 4.697942579863593,
+     "rms": 2477.53348102743,
+     "max": 16646144
+    }
+   },
+   "NormalPolarClassical.accurate": {
+    "count": 4294967295,
+    "exact": 3072419653,
+    "unique": 98351878,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.439137982903727,
+    "quality": 79.49730619740862,
+    "exactness": 71.5353445549345,
+    "ulp": {
+     "mean": 0.2858376464075031,
+     "rms": 0.5368611098561313,
+     "max": 2
+    }
+   },
+   "NormalPolarClassical.standard": {
+    "count": 4294967295,
+    "exact": 2496769134,
+    "unique": 60381184,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.78207813138064,
+    "quality": 77.44399416137742,
+    "exactness": 58.13243646596848,
+    "ulp": {
+     "mean": 2.0923611533577464,
+     "rms": 2334.068042877828,
+     "max": 16711552
+    }
+   },
+   "NormalPolarModified.accurate": {
+    "count": 4294967295,
+    "exact": 3317171894,
+    "unique": 17871597,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.998740880114383,
+    "quality": 71.87106525111187,
+    "exactness": 77.23392673703701,
+    "ulp": {
+     "mean": 0.22767325402881794,
+     "rms": 0.4771774528487721,
+     "max": 2
+    }
+   },
+   "NormalPolarModified.standard": {
+    "count": 4294967295,
+    "exact": 2535938003,
+    "unique": 50436203,
+    "infinity": 128,
+    "nan": 0,
+    "entropy_bits": 24.2345002961074,
+    "quality": 75.73281342613059,
+    "exactness": 59.04440776422722,
+    "ulp": {
+     "mean": 2.1382489818693413,
+     "rms": 2131.852169511041,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721016876,
+    "unique": 41945942,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.141728329425135,
+    "quality": 72.31790102945355,
+    "exactness": 86.63667542859912,
+    "ulp": {
+     "mean": 0.13356173341162503,
+     "rms": 0.3654609875371447,
+     "max": 1
+    }
+   },
+   "UniformHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3907460732,
+    "unique": 41951220,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.157817687064036,
+    "quality": 72.36818027207511,
+    "exactness": 90.97765972837806,
+    "ulp": {
+     "mean": 0.1129223455209285,
+     "rms": 194.25815707081085,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 3085631623,
+    "unique": 9590057,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.676574823248092,
+    "quality": 70.86429632265029,
+    "exactness": 71.84295968618244,
+    "ulp": {
+     "mean": 1.9281606008298695,
+     "rms": 2334.067770012224,
+     "max": 16711551
+    }
+   },
+   "UniformHemisphereFloat.accurate": {
+    "count": 1065353216,
+    "exact": 1000424917,
+    "unique": 13141429,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.221485725616965,
+    "quality": 17.41151964534187,
+    "exactness": 93.90546740509393,
+    "ulp": {
+     "mean": 0.029113247638612283,
+     "rms": 0.17062604619052826,
+     "max": 1
+    }
+   },
+   "UniformHemisphereFloat.standard": {
+    "count": 1065353216,
+    "exact": 1042710475,
+    "unique": 9590057,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 3.6953108551790557,
+    "quality": 12.322350559139513,
+    "exactness": 97.87462593063594,
+    "ulp": {
+     "mean": 0.016641249806862178,
+     "rms": 0.12900096824001817,
+     "max": 1
+    }
+   },
+   "UniformHemisphereReverseFloat.accurate": {
+    "count": 1065353216,
+    "exact": 1030660594,
+    "unique": 534142087,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 28.921951327510705,
+    "quality": 96.4428804717401,
+    "exactness": 96.74355683364267,
+    "ulp": {
+     "mean": 0.032562908225172146,
+     "rms": 0.18045195544845766,
+     "max": 1
+    }
+   },
+   "UniformHemisphereReverseFloat.standard": {
+    "count": 1065353216,
+    "exact": 22676046,
+    "unique": 9590057,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.243941510312734,
+    "quality": 17.486400504340246,
+    "exactness": 2.1285002625833345,
+    "ulp": {
+     "mean": 9954854.512287283,
+     "rms": 11291050.543602774,
+     "max": 16777215
+    }
+   },
+   "UniformSphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721029218,
+    "unique": 75505683,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.139646456623915,
+    "quality": 75.43639517694973,
+    "exactness": 86.63696278817952,
+    "ulp": {
+     "mean": 0.1335588600486517,
+     "rms": 0.36545705636729975,
+     "max": 1
+    }
+   },
+   "UniformSphere.improved": {
+    "count": 4294967296,
+    "exact": 3105322416,
+    "unique": 78436631,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.60609680733593,
+    "quality": 76.89405252292478,
+    "exactness": 72.30142168700695,
+    "ulp": {
+     "mean": 0.2769443178549409,
+     "rms": 0.5263600791281318,
+     "max": 2
+    }
+   },
+   "UniformSphere.standard": {
+    "count": 4294967296,
+    "exact": 2406896388,
+    "unique": 15922972,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.457564468597297,
+    "quality": 73.30488896436655,
+    "exactness": 56.03992352262139,
+    "ulp": {
+     "mean": 4.362540755653754,
+     "rms": 5269.300656688877,
+     "max": 125829112
+    }
+   }
+  },
+  "avx2_fast": {
+   "CosineHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 2494793019,
+    "unique": 53455324,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.202494661871008,
+    "quality": 75.63279581834689,
+    "exactness": 58.08642643969506,
+    "ulp": {
+     "mean": 0.442170470720157,
+     "rms": 0.6991220857291092,
+     "max": 3
+    }
+   },
+   "CosineHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 2006049343,
+    "unique": 53455323,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.202875994019067,
+    "quality": 75.63398748130959,
+    "exactness": 46.70697597321123,
+    "ulp": {
+     "mean": 0.6129646662157029,
+     "rms": 151.60577584293878,
+     "max": 8388608
+    }
+   },
+   "CosineHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2048668194,
+    "unique": 13408123,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.559784889495994,
+    "quality": 73.62432777967499,
+    "exactness": 47.699273424223065,
+    "ulp": {
+     "mean": 3.6574168535880744,
+     "rms": 5008.737245766602,
+     "max": 125829112
+    }
+   },
+   "Exponential.accurate": {
+    "count": 4294967296,
+    "exact": 2179328765,
+    "unique": 119635691,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.833249938938664,
+    "quality": 80.72890605918333,
+    "exactness": 50.74145190883428,
+    "ulp": {
+     "mean": 0.7059899878222495,
+     "rms": 1.1073453255885806,
+     "max": 4
+    }
+   },
+   "Exponential.standard": {
+    "count": 4294967296,
+    "exact": 928207436,
+    "unique": 16777218,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.946316924259065,
+    "quality": 74.83224038830957,
+    "exactness": 21.6115134768188,
+    "ulp": {
+     "mean": 4.850139275891706,
+     "rms": 2477.5336617965127,
+     "max": 16646144
+    }
+   },
+   "NormalPolarClassical.accurate": {
+    "count": 4294967295,
+    "exact": 1746540320,
+    "unique": 96304685,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.36509294347502,
+    "quality": 79.26591544919148,
+    "exactness": 40.66481069677156,
+    "ulp": {
+     "mean": 0.7391484006632,
+     "rms": 1.0362090501675842,
+     "max": 6
+    }
+   },
+   "NormalPolarClassical.standard": {
+    "count": 4294967295,
+    "exact": 2325250192,
+    "unique": 60357426,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.780720068469023,
+    "quality": 77.43975021477857,
+    "exactness": 54.1389498985696,
+    "ulp": {
+     "mean": 2.188318837943561,
+     "rms": 2334.0680965655724,
+     "max": 16711552
+    }
+   },
+   "NormalPolarModified.accurate": {
+    "count": 4294967295,
+    "exact": 1883910771,
+    "unique": 21559728,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.236705822838694,
+    "quality": 72.61470569713315,
+    "exactness": 43.86321575005148,
+    "ulp": {
+     "mean": 0.6664960197327882,
+     "rms": 0.9457235752696909,
+     "max": 5
+    }
+   },
+   "NormalPolarModified.standard": {
+    "count": 4294967295,
+    "exact": 2245193076,
+    "unique": 50411709,
+    "infinity": 128,
+    "nan": 0,
+    "entropy_bits": 24.229703307473557,
+    "quality": 75.71782283664966,
+    "exactness": 52.27497491340036,
+    "ulp": {
+     "mean": 2.2666300415050413,
+     "rms": 2131.852237283514,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721016876,
+    "unique": 41945942,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.141728329425135,
+    "quality": 72.31790102945355,
+    "exactness": 86.63667542859912,
+    "ulp": {
+     "mean": 0.13356173341162503,
+     "rms": 0.3654609875371447,
+     "max": 1
+    }
+   },
+   "UniformHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3907460732,
+    "unique": 41951220,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.157817687064036,
+    "quality": 72.36818027207511,
+    "exactness": 90.97765972837806,
+    "ulp": {
+     "mean": 0.1129223455209285,
+     "rms": 194.25815707081085,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2063540175,
+    "unique": 10229322,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.812335157721964,
+    "quality": 71.28854736788114,
+    "exactness": 48.04553871508688,
+    "ulp": {
+     "mean": 2.203133963048458,
+     "rms": 2334.067833149907,
+     "max": 16711551
+    }
+   },
+   "UniformHemisphereFloat.accurate": {
+    "count": 1065353216,
+    "exact": 31945285,
+    "unique": 13391541,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.223989770858108,
+    "quality": 17.419869612228705,
+    "exactness": 2.9985627790135663,
+    "ulp": {
+     "mean": 0.11119691311843752,
+     "rms": 0.375472803250808,
+     "max": 4
+    }
+   },
+   "UniformHemisphereFloat.standard": {
+    "count": 1065353216,
+    "exact": 31614858,
+    "unique": 10229322,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 3.70270810602835,
+    "quality": 12.347017365725256,
+    "exactness": 2.9675470562431756,
+    "ulp": {
+     "mean": 0.08080924026609405,
+     "rms": 0.3218559936669701,
+     "max": 3
+    }
+   },
+   "UniformHemisphereReverseFloat.accurate": {
+    "count": 1065353216,
+    "exact": 648090405,
+    "unique": 630618139,
+    "infinity": 4194303,
+    "nan": 0,
+    "entropy_bits": 29.004760104818036,
+    "quality": 96.71901388063168,
+    "exactness": 60.83338326356542,
+    "ulp": {
+     "mean": 0.40590523881318047,
+     "rms": 0.6629611612844563,
+     "max": 4
+    }
+   },
+   "UniformHemisphereReverseFloat.standard": {
+    "count": 1065353216,
+    "exact": 17341369,
+    "unique": 10229322,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.245152384445074,
+    "quality": 17.49043827440248,
+    "exactness": 1.6277576994708205,
+    "ulp": {
+     "mean": 9954854.512044864,
+     "rms": 11291050.542620461,
+     "max": 16777215
+    }
+   },
+   "UniformSphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721029218,
+    "unique": 75505683,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.139646456623915,
+    "quality": 75.43639517694973,
+    "exactness": 86.63696278817952,
+    "ulp": {
+     "mean": 0.1335588600486517,
+     "rms": 0.36545705636729975,
+     "max": 1
+    }
+   },
+   "UniformSphere.improved": {
+    "count": 4294967296,
+    "exact": 2203389610,
+    "unique": 88217422,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.741651879425046,
+    "quality": 77.31766212320326,
+    "exactness": 51.30166211165488,
+    "ulp": {
+     "mean": 0.5317392176948488,
+     "rms": 0.7894730553265378,
+     "max": 4
+    }
+   },
+   "UniformSphere.standard": {
+    "count": 4294967296,
+    "exact": 1769591360,
+    "unique": 16604819,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.53606141348624,
+    "quality": 73.5501919171445,
+    "exactness": 41.20150953531265,
+    "ulp": {
+     "mean": 4.5265824040398,
+     "rms": 5269.300133107864,
+     "max": 125829104
+    }
+   }
+  },
+  "avx512": {
+   "CosineHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3729510943,
+    "unique": 46137347,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.011875983359488,
+    "quality": 75.0371124479984,
+    "exactness": 86.83444333728403,
+    "ulp": {
+     "mean": 0.13165552797727287,
+     "rms": 0.3628436687848816,
+     "max": 1
+    }
+   },
+   "CosineHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3134718378,
+    "unique": 46137346,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.0120105403753,
+    "quality": 75.03753293867281,
+    "exactness": 72.98584976233542,
+    "ulp": {
+     "mean": 0.2922582624014467,
+     "rms": 151.6042740060472,
+     "max": 8388608
+    }
+   },
+   "CosineHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2537661753,
+    "unique": 12582914,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.48653194119214,
+    "quality": 73.39541231622545,
+    "exactness": 59.08454193267971,
+    "ulp": {
+     "mean": 3.559525129850954,
+     "rms": 5008.737835928917,
+     "max": 125829120
+    }
+   },
+   "Exponential.accurate": {
+    "count": 4294967296,
+    "exact": 3366358777,
+    "unique": 119867034,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.835761837214765,
+    "quality": 80.73675574129614,
+    "exactness": 78.37914808187634,
+    "ulp": {
+     "mean": 0.21620850986801088,
+     "rms": 0.46498226833720324,
+     "max": 1
+    }
+   },
+   "Exponential.standard": {
+    "count": 4294967296,
+    "exact": 981455363,
+    "unique": 16777218,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.946316924259065,
+    "quality": 74.83224038830957,
+    "exactness": 22.851288388483226,
+    "ulp": {
+     "mean": 4.697942579863593,
+     "rms": 2477.53348102743,
+     "max": 16646144
+    }
+   },
+   "NormalPolarClassical.accurate": {
+    "count": 4294967295,
+    "exact": 3072419653,
+    "unique": 98351878,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.439137982903727,
+    "quality": 79.49730619740862,
+    "exactness": 71.5353445549345,
+    "ulp": {
+     "mean": 0.2858376464075031,
+     "rms": 0.5368611098561313,
+     "max": 2
+    }
+   },
+   "NormalPolarClassical.standard": {
+    "count": 4294967295,
+    "exact": 2496769134,
+    "unique": 60381184,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.78207813138064,
+    "quality": 77.44399416137742,
+    "exactness": 58.13243646596848,
+    "ulp": {
+     "mean": 2.0923611533577464,
+     "rms": 2334.068042877828,
+     "max": 16711552
+    }
+   },
+   "NormalPolarModified.accurate": {
+    "count": 4294967295,
+    "exact": 3317171894,
+    "unique": 17871597,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.998740880114383,
+    "quality": 71.87106525111187,
+    "exactness": 77.23392673703701,
+    "ulp": {
+     "mean": 0.22767325402881794,
+     "rms": 0.4771774528487721,
+     "max": 2
+    }
+   },
+   "NormalPolarModified.standard": {
+    "count": 4294967295,
+    "exact": 2535938003,
+    "unique": 50436203,
+    "infinity": 128,
+    "nan": 0,
+    "entropy_bits": 24.2345002961074,
+    "quality": 75.73281342613059,
+    "exactness": 59.04440776422722,
+    "ulp": {
+     "mean": 2.1382489818693413,
+     "rms": 2131.852169511041,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721016876,
+    "unique": 41945942,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.141728329425135,
+    "quality": 72.31790102945355,
+    "exactness": 86.63667542859912,
+    "ulp": {
+     "mean": 0.13356173341162503,
+     "rms": 0.3654609875371447,
+     "max": 1
+    }
+   },
+   "UniformHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3907460732,
+    "unique": 41951220,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.157817687064036,
+    "quality": 72.36818027207511,
+    "exactness": 90.97765972837806,
+    "ulp": {
+     "mean": 0.1129223455209285,
+     "rms": 194.25815707081085,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 3085631623,
+    "unique": 9590057,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.676574823248092,
+    "quality": 70.86429632265029,
+    "exactness": 71.84295968618244,
+    "ulp": {
+     "mean": 1.9281606008298695,
+     "rms": 2334.067770012224,
+     "max": 16711551
+    }
+   },
+   "UniformHemisphereFloat.accurate": {
+    "count": 1065353216,
+    "exact": 1000424917,
+    "unique": 13141429,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.221485725616965,
+    "quality": 17.41151964534187,
+    "exactness": 93.90546740509393,
+    "ulp": {
+     "mean": 0.029113247638612283,
+     "rms": 0.17062604619052826,
+     "max": 1
+    }
+   },
+   "UniformHemisphereFloat.standard": {
+    "count": 1065353216,
+    "exact": 1042710475,
+    "unique": 9590057,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 3.6953108551790557,
+    "quality": 12.322350559139513,
+    "exactness": 97.87462593063594,
+    "ulp": {
+     "mean": 0.016641249806862178,
+     "rms": 0.12900096824001817,
+     "max": 1
+    }
+   },
+   "UniformHemisphereReverseFloat.accurate": {
+    "count": 1065353216,
+    "exact": 1030660594,
+    "unique": 534142087,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 28.921951327510705,
+    "quality": 96.4428804717401,
+    "exactness": 96.74355683364267,
+    "ulp": {
+     "mean": 0.032562908225172146,
+     "rms": 0.18045195544845766,
+     "max": 1
+    }
+   },
+   "UniformHemisphereReverseFloat.standard": {
+    "count": 1065353216,
+    "exact": 22676046,
+    "unique": 9590057,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.243941510312734,
+    "quality": 17.486400504340246,
+    "exactness": 2.1285002625833345,
+    "ulp": {
+     "mean": 9954854.512287283,
+     "rms": 11291050.543602774,
+     "max": 16777215
+    }
+   },
+   "UniformSphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721029218,
+    "unique": 75505683,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.139646456623915,
+    "quality": 75.43639517694973,
+    "exactness": 86.63696278817952,
+    "ulp": {
+     "mean": 0.1335588600486517,
+     "rms": 0.36545705636729975,
+     "max": 1
+    }
+   },
+   "UniformSphere.improved": {
+    "count": 4294967296,
+    "exact": 3105322416,
+    "unique": 78436631,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.60609680733593,
+    "quality": 76.89405252292478,
+    "exactness": 72.30142168700695,
+    "ulp": {
+     "mean": 0.2769443178549409,
+     "rms": 0.5263600791281318,
+     "max": 2
+    }
+   },
+   "UniformSphere.standard": {
+    "count": 4294967296,
+    "exact": 2406896388,
+    "unique": 15922972,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.457564468597297,
+    "quality": 73.30488896436655,
+    "exactness": 56.03992352262139,
+    "ulp": {
+     "mean": 4.362540755653754,
+     "rms": 5269.300656688877,
+     "max": 125829112
+    }
+   }
+  },
+  "avx512_fast": {
+   "CosineHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3010452727,
+    "unique": 49871252,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.084871232937314,
+    "quality": 75.2652226029291,
+    "exactness": 70.0925646116957,
+    "ulp": {
+     "mean": 0.29997497610747814,
+     "rms": 0.5493416949914891,
+     "max": 2
+    }
+   },
+   "CosineHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 2684953757,
+    "unique": 49871249,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.085175922881326,
+    "quality": 75.26617475900414,
+    "exactness": 62.51395114231855,
+    "ulp": {
+     "mean": 0.4014651153702289,
+     "rms": 151.6046699608007,
+     "max": 8388608
+    }
+   },
+   "CosineHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2158879863,
+    "unique": 12860015,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.495266713021422,
+    "quality": 73.42270847819195,
+    "exactness": 50.26533880736679,
+    "ulp": {
+     "mean": 3.6545755127444863,
+     "rms": 5008.737822156056,
+     "max": 125829120
+    }
+   },
+   "Exponential.accurate": {
+    "count": 4294967296,
+    "exact": 2179328925,
+    "unique": 119635694,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.833249960459874,
+    "quality": 80.72890612643711,
+    "exactness": 50.74145563412458,
+    "ulp": {
+     "mean": 0.7059899524319917,
+     "rms": 1.1073453096088057,
+     "max": 4
+    }
+   },
+   "Exponential.standard": {
+    "count": 4294967296,
+    "exact": 928207436,
+    "unique": 16777218,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.946316924259065,
+    "quality": 74.83224038830957,
+    "exactness": 21.6115134768188,
+    "ulp": {
+     "mean": 4.850139275891706,
+     "rms": 2477.5336617965127,
+     "max": 16646144
+    }
+   },
+   "NormalPolarClassical.accurate": {
+    "count": 4294967295,
+    "exact": 1993725154,
+    "unique": 94051986,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.328620189169488,
+    "quality": 79.1519380919855,
+    "exactness": 46.420031098281044,
+    "ulp": {
+     "mean": 0.6215017444038535,
+     "rms": 0.898995411387565,
+     "max": 6
+    }
+   },
+   "NormalPolarClassical.standard": {
+    "count": 4294967295,
+    "exact": 2325250192,
+    "unique": 60357426,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.780720068469023,
+    "quality": 77.43975021477857,
+    "exactness": 54.1389498985696,
+    "ulp": {
+     "mean": 2.188318837943561,
+     "rms": 2334.0680965655724,
+     "max": 16711552
+    }
+   },
+   "NormalPolarModified.accurate": {
+    "count": 4294967295,
+    "exact": 2105545124,
+    "unique": 20491730,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.182057101532063,
+    "quality": 72.44392844304814,
+    "exactness": 49.023542657732854,
+    "ulp": {
+     "mean": 0.571117227797191,
+     "rms": 0.8344716040402547,
+     "max": 4
+    }
+   },
+   "NormalPolarModified.standard": {
+    "count": 4294967295,
+    "exact": 2245193080,
+    "unique": 50411709,
+    "infinity": 128,
+    "nan": 0,
+    "entropy_bits": 24.22970331212517,
+    "quality": 75.71782285118596,
+    "exactness": 52.274975006532614,
+    "ulp": {
+     "mean": 2.2666300405737188,
+     "rms": 2131.852237283514,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 2925857818,
+    "unique": 44842138,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.28569820340429,
+    "quality": 72.76780688563841,
+    "exactness": 68.12293590046465,
+    "ulp": {
+     "mean": 0.31980786845088005,
+     "rms": 0.5674727728858018,
+     "max": 2
+    }
+   },
+   "UniformHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3907460732,
+    "unique": 41951220,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.157817687064036,
+    "quality": 72.36818027207511,
+    "exactness": 90.97765972837806,
+    "ulp": {
+     "mean": 0.1129223455209285,
+     "rms": 194.25815707081085,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2476639149,
+    "unique": 9832439,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.773438331965117,
+    "quality": 71.16699478739099,
+    "exactness": 57.66374871600419,
+    "ulp": {
+     "mean": 2.07502235728316,
+     "rms": 2334.067802034598,
+     "max": 16711551
+    }
+   },
+   "UniformHemisphereFloat.accurate": {
+    "count": 1065353216,
+    "exact": 984356954,
+    "unique": 13301180,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.25110838661454,
+    "quality": 17.510299106018387,
+    "exactness": 92.39723870134729,
+    "ulp": {
+     "mean": 0.047029650117468645,
+     "rms": 0.2244807422532305,
+     "max": 2
+    }
+   },
+   "UniformHemisphereFloat.standard": {
+    "count": 1065353216,
+    "exact": 1017173136,
+    "unique": 9832439,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 3.7618473148851947,
+    "quality": 12.544222443155446,
+    "exactness": 95.47754873440961,
+    "ulp": {
+     "mean": 0.04065900430904599,
+     "rms": 0.2018736470886844,
+     "max": 2
+    }
+   },
+   "UniformHemisphereReverseFloat.accurate": {
+    "count": 1065353216,
+    "exact": 777500126,
+    "unique": 587699599,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 28.98173311705694,
+    "quality": 96.64222829299551,
+    "exactness": 72.98050208354559,
+    "ulp": {
+     "mean": 0.270617090810941,
+     "rms": 0.5210218784149501,
+     "max": 2
+    }
+   },
+   "UniformHemisphereReverseFloat.standard": {
+    "count": 1065353216,
+    "exact": 19635035,
+    "unique": 9832439,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.244504135128555,
+    "quality": 17.488276628023883,
+    "exactness": 1.8430539942163182,
+    "ulp": {
+     "mean": 9954854.513020834,
+     "rms": 11291050.542977167,
+     "max": 16777215
+    }
+   },
+   "UniformSphere.accurate": {
+    "count": 4294967296,
+    "exact": 2925863212,
+    "unique": 81249321,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.283560186539933,
+    "quality": 75.8861255829373,
+    "exactness": 68.12306148931384,
+    "ulp": {
+     "mean": 0.3198065711185336,
+     "rms": 0.5674715563629458,
+     "max": 2
+    }
+   },
+   "UniformSphere.improved": {
+    "count": 4294967296,
+    "exact": 2611299736,
+    "unique": 83628544,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.7023360648837,
+    "quality": 77.19480020276156,
+    "exactness": 60.799059830605984,
+    "ulp": {
+     "mean": 0.4003788400441408,
+     "rms": 0.6459699983725222,
+     "max": 3
+    }
+   },
+   "UniformSphere.standard": {
+    "count": 4294967296,
+    "exact": 2007489156,
+    "unique": 16114683,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.524411198679392,
+    "quality": 73.5137849958731,
+    "exactness": 46.74049923196435,
+    "ulp": {
+     "mean": 4.467751310905442,
+     "rms": 5269.300688024515,
+     "max": 125829112
+    }
+   }
+  },
+  "x86_64": {
+   "CosineHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3729510943,
+    "unique": 46137347,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.011875983359488,
+    "quality": 75.0371124479984,
+    "exactness": 86.83444333728403,
+    "ulp": {
+     "mean": 0.13165552797727287,
+     "rms": 0.3628436687848816,
+     "max": 1
+    }
+   },
+   "CosineHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3134718378,
+    "unique": 46137346,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.0120105403753,
+    "quality": 75.03753293867281,
+    "exactness": 72.98584976233542,
+    "ulp": {
+     "mean": 0.2922582624014467,
+     "rms": 151.6042740060472,
+     "max": 8388608
+    }
+   },
+   "CosineHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2537661753,
+    "unique": 12582914,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.48653194119214,
+    "quality": 73.39541231622545,
+    "exactness": 59.08454193267971,
+    "ulp": {
+     "mean": 3.559525129850954,
+     "rms": 5008.737835928917,
+     "max": 125829120
+    }
+   },
+   "Exponential.accurate": {
+    "count": 4294967296,
+    "exact": 3366358777,
+    "unique": 119867034,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.835761837214765,
+    "quality": 80.73675574129614,
+    "exactness": 78.37914808187634,
+    "ulp": {
+     "mean": 0.21620850986801088,
+     "rms": 0.46498226833720324,
+     "max": 1
+    }
+   },
+   "Exponential.standard": {
+    "count": 4294967296,
+    "exact": 981455363,
+    "unique": 16777218,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.946316924259065,
+    "quality": 74.83224038830957,
+    "exactness": 22.851288388483226,
+    "ulp": {
+     "mean": 4.697942579863593,
+     "rms": 2477.53348102743,
+     "max": 16646144
+    }
+   },
+   "NormalPolarClassical.accurate": {
+    "count": 4294967295,
+    "exact": 3072419653,
+    "unique": 98351878,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.439137982903727,
+    "quality": 79.49730619740862,
+    "exactness": 71.5353445549345,
+    "ulp": {
+     "mean": 0.2858376464075031,
+     "rms": 0.5368611098561313,
+     "max": 2
+    }
+   },
+   "NormalPolarClassical.standard": {
+    "count": 4294967295,
+    "exact": 2496769134,
+    "unique": 60381184,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.78207813138064,
+    "quality": 77.44399416137742,
+    "exactness": 58.13243646596848,
+    "ulp": {
+     "mean": 2.0923611533577464,
+     "rms": 2334.068042877828,
+     "max": 16711552
+    }
+   },
+   "NormalPolarModified.accurate": {
+    "count": 4294967295,
+    "exact": 3317171894,
+    "unique": 17871597,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.998740880114383,
+    "quality": 71.87106525111187,
+    "exactness": 77.23392673703701,
+    "ulp": {
+     "mean": 0.22767325402881794,
+     "rms": 0.4771774528487721,
+     "max": 2
+    }
+   },
+   "NormalPolarModified.standard": {
+    "count": 4294967295,
+    "exact": 2535938003,
+    "unique": 50436203,
+    "infinity": 128,
+    "nan": 0,
+    "entropy_bits": 24.2345002961074,
+    "quality": 75.73281342613059,
+    "exactness": 59.04440776422722,
+    "ulp": {
+     "mean": 2.1382489818693413,
+     "rms": 2131.852169511041,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721016876,
+    "unique": 41945942,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.141728329425135,
+    "quality": 72.31790102945355,
+    "exactness": 86.63667542859912,
+    "ulp": {
+     "mean": 0.13356173341162503,
+     "rms": 0.3654609875371447,
+     "max": 1
+    }
+   },
+   "UniformHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3907460732,
+    "unique": 41951220,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.157817687064036,
+    "quality": 72.36818027207511,
+    "exactness": 90.97765972837806,
+    "ulp": {
+     "mean": 0.1129223455209285,
+     "rms": 194.25815707081085,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 3029020643,
+    "unique": 9267497,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.637182267734335,
+    "quality": 70.74119458666979,
+    "exactness": 70.5248825950548,
+    "ulp": {
+     "mean": 1.9986800907645375,
+     "rms": 2334.0743810850868,
+     "max": 16711551
+    }
+   },
+   "UniformHemisphereFloat.accurate": {
+    "count": 1065353216,
+    "exact": 1000424917,
+    "unique": 13141429,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.221485725616965,
+    "quality": 17.41151964534187,
+    "exactness": 93.90546740509393,
+    "ulp": {
+     "mean": 0.029113247638612283,
+     "rms": 0.17062604619052826,
+     "max": 1
+    }
+   },
+   "UniformHemisphereFloat.standard": {
+    "count": 1065353216,
+    "exact": 1041007795,
+    "unique": 9267497,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 3.694675521533078,
+    "quality": 12.320231981240504,
+    "exactness": 97.71480288092546,
+    "ulp": {
+     "mean": 0.022332382953073097,
+     "rms": 0.7070045208916165,
+     "max": 512
+    }
+   },
+   "UniformHemisphereReverseFloat.accurate": {
+    "count": 1065353216,
+    "exact": 1030660594,
+    "unique": 534142087,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 28.921951327510705,
+    "quality": 96.4428804717401,
+    "exactness": 96.74355683364267,
+    "ulp": {
+     "mean": 0.032562908225172146,
+     "rms": 0.18045195544845766,
+     "max": 1
+    }
+   },
+   "UniformHemisphereReverseFloat.standard": {
+    "count": 1065353216,
+    "exact": 22208400,
+    "unique": 9250815,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.242453073120021,
+    "quality": 17.481437174976993,
+    "exactness": 2.0846043984721025,
+    "ulp": {
+     "mean": 9954855.49931661,
+     "rms": 11291050.544184426,
+     "max": 16777215
+    }
+   },
+   "UniformSphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721029218,
+    "unique": 75505683,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.139646456623915,
+    "quality": 75.43639517694973,
+    "exactness": 86.63696278817952,
+    "ulp": {
+     "mean": 0.1335588600486517,
+     "rms": 0.36545705636729975,
+     "max": 1
+    }
+   },
+   "UniformSphere.improved": {
+    "count": 4294967296,
+    "exact": 3105322416,
+    "unique": 78436631,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.60609680733593,
+    "quality": 76.89405252292478,
+    "exactness": 72.30142168700695,
+    "ulp": {
+     "mean": 0.2769443178549409,
+     "rms": 0.5263600791281318,
+     "max": 2
+    }
+   },
+   "UniformSphere.standard": {
+    "count": 4294967296,
+    "exact": 2384018208,
+    "unique": 15583523,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.439946693477758,
+    "quality": 73.249833417118,
+    "exactness": 55.507249385118484,
+    "ulp": {
+     "mean": 4.420775689650327,
+     "rms": 5269.320190752971,
+     "max": 125829120
+    }
+   }
+  },
+  "x86_64_fast": {
+   "CosineHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 2463595671,
+    "unique": 53384878,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.19528565732198,
+    "quality": 75.61026767913118,
+    "exactness": 57.360056578181684,
+    "ulp": {
+     "mean": 0.45310772582888603,
+     "rms": 0.7123124034469958,
+     "max": 4
+    }
+   },
+   "CosineHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 1985889947,
+    "unique": 53384877,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.19568740428092,
+    "quality": 75.61152313837788,
+    "exactness": 46.237603458575904,
+    "ulp": {
+     "mean": 0.6223699506372213,
+     "rms": 151.60584372855183,
+     "max": 8388608
+    }
+   },
+   "CosineHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2025552759,
+    "unique": 13338293,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.54783413832247,
+    "quality": 73.58698168225773,
+    "exactness": 47.16107526328415,
+    "ulp": {
+     "mean": 3.6665564752183855,
+     "rms": 5008.737236623051,
+     "max": 125829112
+    }
+   },
+   "Exponential.accurate": {
+    "count": 4294967296,
+    "exact": 2176004345,
+    "unique": 119578585,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.830209799959103,
+    "quality": 80.7194056248722,
+    "exactness": 50.6640492239967,
+    "ulp": {
+     "mean": 0.7066707275807858,
+     "rms": 1.1077698477512663,
+     "max": 4
+    }
+   },
+   "Exponential.standard": {
+    "count": 4294967296,
+    "exact": 927700528,
+    "unique": 16777218,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.946316924259065,
+    "quality": 74.83224038830957,
+    "exactness": 21.59971110522747,
+    "ulp": {
+     "mean": 4.850422266172245,
+     "rms": 2477.533655272971,
+     "max": 16646144
+    }
+   },
+   "NormalPolarClassical.accurate": {
+    "count": 4294967295,
+    "exact": 1734106991,
+    "unique": 95747358,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 25.349618859386005,
+    "quality": 79.21755893641281,
+    "exactness": 40.375324697321126,
+    "ulp": {
+     "mean": 0.7459931689654461,
+     "rms": 1.0444511616843404,
+     "max": 7
+    }
+   },
+   "NormalPolarClassical.standard": {
+    "count": 4294967295,
+    "exact": 2324470454,
+    "unique": 60344821,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.77998890648093,
+    "quality": 77.43746533356577,
+    "exactness": 54.120795208523234,
+    "ulp": {
+     "mean": 2.188556037887129,
+     "rms": 2334.068096648956,
+     "max": 16711552
+    }
+   },
+   "NormalPolarModified.accurate": {
+    "count": 4294967295,
+    "exact": 1866417750,
+    "unique": 21538976,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.224640224020323,
+    "quality": 72.57700070082534,
+    "exactness": 43.455924616068586,
+    "ulp": {
+     "mean": 0.6750357795215761,
+     "rms": 0.9557551864768189,
+     "max": 5
+    }
+   },
+   "NormalPolarModified.standard": {
+    "count": 4294967295,
+    "exact": 2244312561,
+    "unique": 50397939,
+    "infinity": 128,
+    "nan": 0,
+    "entropy_bits": 24.228184464406425,
+    "quality": 75.71307645206484,
+    "exactness": 52.2544738259759,
+    "ulp": {
+     "mean": 2.2669218039216736,
+     "rms": 2131.8522373982332,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721016876,
+    "unique": 41945942,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.141728329425135,
+    "quality": 72.31790102945355,
+    "exactness": 86.63667542859912,
+    "ulp": {
+     "mean": 0.13356173341162503,
+     "rms": 0.3654609875371447,
+     "max": 1
+    }
+   },
+   "UniformHemisphere.improved": {
+    "count": 4294967296,
+    "exact": 3907460732,
+    "unique": 41951220,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.157817687064036,
+    "quality": 72.36818027207511,
+    "exactness": 90.97765972837806,
+    "ulp": {
+     "mean": 0.1129223455209285,
+     "rms": 194.25815707081085,
+     "max": 11863283
+    }
+   },
+   "UniformHemisphere.standard": {
+    "count": 4294967296,
+    "exact": 2014435350,
+    "unique": 9860856,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 22.75607335813492,
+    "quality": 71.11272924417162,
+    "exactness": 46.902227913960814,
+    "ulp": {
+     "mean": 2.27781974314712,
+     "rms": 2334.0744331072196,
+     "max": 16711551
+    }
+   },
+   "UniformHemisphereFloat.accurate": {
+    "count": 1065353216,
+    "exact": 31746469,
+    "unique": 13353060,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.223876610135552,
+    "quality": 17.41949226749439,
+    "exactness": 2.9799007993983473,
+    "ulp": {
+     "mean": 0.11153917425260769,
+     "rms": 0.3763629619597069,
+     "max": 4
+    }
+   },
+   "UniformHemisphereFloat.standard": {
+    "count": 1065353216,
+    "exact": 30613556,
+    "unique": 9860856,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 3.7017460870291856,
+    "quality": 12.343809425766526,
+    "exactness": 2.8735592609315406,
+    "ulp": {
+     "mean": 0.08612239079212579,
+     "rms": 0.765862134094852,
+     "max": 512
+    }
+   },
+   "UniformHemisphereReverseFloat.accurate": {
+    "count": 1065353216,
+    "exact": 639994759,
+    "unique": 630563771,
+    "infinity": 4194303,
+    "nan": 0,
+    "entropy_bits": 28.996289329370605,
+    "quality": 96.6907673085132,
+    "exactness": 60.07348073749092,
+    "ulp": {
+     "mean": 0.41642887939442863,
+     "rms": 0.6753225215143833,
+     "max": 4
+    }
+   },
+   "UniformHemisphereReverseFloat.standard": {
+    "count": 1065353216,
+    "exact": 16885304,
+    "unique": 9776126,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 5.243252230517154,
+    "quality": 17.484102038092793,
+    "exactness": 1.5849488926684763,
+    "ulp": {
+     "mean": 9954855.494868422,
+     "rms": 11291050.543073565,
+     "max": 16777215
+    }
+   },
+   "UniformSphere.accurate": {
+    "count": 4294967296,
+    "exact": 3721029218,
+    "unique": 75505683,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.139646456623915,
+    "quality": 75.43639517694973,
+    "exactness": 86.63696278817952,
+    "ulp": {
+     "mean": 0.1335588600486517,
+     "rms": 0.36545705636729975,
+     "max": 1
+    }
+   },
+   "UniformSphere.improved": {
+    "count": 4294967296,
+    "exact": 2178449905,
+    "unique": 88075822,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 24.735753875699857,
+    "quality": 77.29923086156205,
+    "exactness": 50.720989354886115,
+    "ulp": {
+     "mean": 0.5420316681265831,
+     "rms": 0.801943922919106,
+     "max": 4
+    }
+   },
+   "UniformSphere.standard": {
+    "count": 4294967296,
+    "exact": 1737975899,
+    "unique": 16113715,
+    "infinity": 0,
+    "nan": 0,
+    "entropy_bits": 23.500886880150095,
+    "quality": 73.44027150046905,
+    "exactness": 40.46540472190827,
+    "ulp": {
+     "mean": 4.591962756589055,
+     "rms": 5269.319634124391,
+     "max": 125829112
+    }
+   }
+  }
  }
 }

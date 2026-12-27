@@ -70,7 +70,7 @@ Inputs are uniformly random below the limit in each column.
 
 ## Distributions
 
-Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range shown, in shuffled order.
+Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables are for other platforms: an instruction set, with or without `-ffast-math`.
 
 ### small (one thread, 4096 elements, in cache)
 
@@ -111,31 +111,70 @@ Measured 27 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.23 ns | – | 0.34 ns | 0.43 ns |
 | `UniformSphere` | all | 0.32 ns | 0.32 ns | 0.24 ns | 0.43 ns |
 
-### avx2 (one thread, 4096 elements, vectorised with AVX2 and `-ffast-math`)
+### x86_64_fast (x86-64 with `-ffast-math`: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | reference |
 |---|---|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.23 ns | 0.22 ns | 0.20 ns | 0.79 ns |
-| `Exponential` | all | 0.50 ns | – | 0.73 ns | 1.52 ns |
-| `NormalPolarClassical` | all except zero | 1.38 ns | – | 1.17 ns | 1.95 ns |
-| `NormalPolarModified` | all except zero | 1.36 ns | – | 0.85 ns | 2.00 ns |
-| `UniformHemisphere` | all | 0.21 ns | 0.79 ns | 0.78 ns | 0.78 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 0.39 ns | – | 0.15 ns | 0.71 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.13 ns | – | 0.42 ns | 0.78 ns |
-| `UniformSphere` | all | 0.23 ns | 0.24 ns | 0.79 ns | 0.78 ns |
+| `CosineHemisphere` | all | 0.50 ns | 0.50 ns | 0.42 ns | 0.80 ns |
+| `Exponential` | all | 1.33 ns | – | 1.68 ns | 4.01 ns |
+| `NormalPolarClassical` | all except zero | 2.37 ns | – | 2.54 ns | 4.07 ns |
+| `NormalPolarModified` | all except zero | 2.58 ns | – | 2.17 ns | 4.29 ns |
+| `UniformHemisphere` | all | 0.45 ns | 0.81 ns | 0.79 ns | 0.78 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 4.20 ns | – | 0.27 ns | 0.68 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.29 ns | – | 0.53 ns | 0.79 ns |
+| `UniformSphere` | all | 0.54 ns | 0.50 ns | 0.79 ns | 0.79 ns |
 
-### avx512 (one thread, 4096 elements, vectorised with AVX-512 and `-ffast-math`)
+### avx2 (AVX2: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | reference |
 |---|---|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.13 ns | 0.62 ns | 0.20 ns | 0.85 ns |
-| `Exponential` | all | 0.34 ns | – | 0.57 ns | 1.07 ns |
-| `NormalPolarClassical` | all except zero | 1.44 ns | – | 1.12 ns | 2.04 ns |
-| `NormalPolarModified` | all except zero | 1.49 ns | – | 0.69 ns | 1.73 ns |
-| `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.28 ns | 0.85 ns |
+| `CosineHemisphere` | all | 0.79 ns | 0.79 ns | 0.80 ns | 1.80 ns |
+| `Exponential` | all | 3.49 ns | – | 3.72 ns | 4.50 ns |
+| `NormalPolarClassical` | all except zero | 4.86 ns | – | 4.55 ns | 5.30 ns |
+| `NormalPolarModified` | all except zero | 4.68 ns | – | 3.89 ns | 5.33 ns |
+| `UniformHemisphere` | all | 0.78 ns | 1.56 ns | 0.79 ns | 1.56 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 1.05 ns | – | 0.78 ns | 1.29 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.78 ns | – | 1.19 ns | 1.56 ns |
+| `UniformSphere` | all | 0.91 ns | 1.12 ns | 0.80 ns | 1.56 ns |
+
+### avx2_fast (AVX2 with `-ffast-math`: one thread, 4096 elements, in cache)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.23 ns | 0.23 ns | 0.18 ns | 0.78 ns |
+| `Exponential` | all | 0.49 ns | – | 0.70 ns | 1.49 ns |
+| `NormalPolarClassical` | all except zero | 1.32 ns | – | 1.05 ns | 1.85 ns |
+| `NormalPolarModified` | all except zero | 1.33 ns | – | 0.85 ns | 1.89 ns |
+| `UniformHemisphere` | all | 0.20 ns | 0.78 ns | 0.78 ns | 0.78 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 0.68 ns | – | 0.46 ns | 1.04 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.44 ns | – | 0.71 ns | 1.14 ns |
+| `UniformSphere` | all | 0.23 ns | 0.23 ns | 0.79 ns | 0.78 ns |
+
+### avx512 (AVX-512: one thread, 4096 elements, in cache)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 1.16 ns | 0.79 ns | 0.78 ns | 1.57 ns |
+| `Exponential` | all | 3.58 ns | – | 3.74 ns | 4.26 ns |
+| `NormalPolarClassical` | all except zero | 4.11 ns | – | 4.20 ns | 5.37 ns |
+| `NormalPolarModified` | all except zero | 4.45 ns | – | 3.97 ns | 5.29 ns |
+| `UniformHemisphere` | all | 0.80 ns | 1.57 ns | 0.79 ns | 1.57 ns |
+| `UniformHemisphereFloat` | 0 to 1, except zero | 1.05 ns | – | 0.78 ns | 1.29 ns |
+| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.78 ns | – | 1.19 ns | 1.56 ns |
+| `UniformSphere` | all | 1.25 ns | 1.43 ns | 0.80 ns | 1.56 ns |
+
+### avx512_fast (AVX-512 with `-ffast-math`: one thread, 4096 elements, in cache)
+
+| Class | Inputs | standard | improved | accurate | reference |
+|---|---|---:|---:|---:|---:|
+| `CosineHemisphere` | all | 0.14 ns | 0.61 ns | 0.19 ns | 0.85 ns |
+| `Exponential` | all | 0.33 ns | – | 0.58 ns | 1.05 ns |
+| `NormalPolarClassical` | all except zero | 1.42 ns | – | 0.81 ns | 1.76 ns |
+| `NormalPolarModified` | all except zero | 1.43 ns | – | 0.72 ns | 1.80 ns |
+| `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.29 ns | 0.85 ns |
 | `UniformHemisphereFloat` | 0 to 1, except zero | 0.40 ns | – | 0.12 ns | 0.77 ns |
 | `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.10 ns | – | 0.70 ns | 0.85 ns |
-| `UniformSphere` | all | 0.13 ns | 0.19 ns | 0.27 ns | 0.83 ns |
+| `UniformSphere` | all | 0.13 ns | 0.19 ns | 0.27 ns | 0.85 ns |
 
 ## Samplers
 
@@ -161,7 +200,107 @@ Measured 27 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | `NormalDistributionSampler<Classical>` | 5.13 ns | 4.83 ns | 5.69 ns |
 | `NormalDistributionSampler<Modified>` | 4.99 ns | 4.64 ns | 6.23 ns |
 
-### For comparison
+### x86-64 with `-ffast-math`, sample (generator, rejection and mapping)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 5.24 ns | 5.24 ns | 5.63 ns |
+| `UniformHemisphereSampler` | 5.59 ns | 6.08 ns | 5.97 ns |
+| `UniformSphereSampler` | 5.75 ns | 5.86 ns | 6.11 ns |
+| `NormalDistributionSampler<Classical>` | 9.72 ns | 9.86 ns | 11.39 ns |
+| `NormalDistributionSampler<Modified>` | 9.85 ns | 9.61 ns | 11.70 ns |
+
+### x86-64 with `-ffast-math`, transform (the mapping alone)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 0.84 ns | 0.84 ns | 1.57 ns |
+| `UniformHemisphereSampler` | 1.12 ns | 1.30 ns | 1.60 ns |
+| `UniformSphereSampler` | 1.19 ns | 1.30 ns | 1.60 ns |
+| `NormalDistributionSampler<Classical>` | 4.71 ns | 4.79 ns | 5.42 ns |
+| `NormalDistributionSampler<Modified>` | 4.83 ns | 4.24 ns | 5.82 ns |
+
+### AVX2, sample (generator, rejection and mapping)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 5.34 ns | 5.44 ns | 5.90 ns |
+| `UniformHemisphereSampler` | 5.76 ns | 6.22 ns | 6.12 ns |
+| `UniformSphereSampler` | 5.80 ns | 6.06 ns | 6.19 ns |
+| `NormalDistributionSampler<Classical>` | 9.73 ns | 10.29 ns | 11.64 ns |
+| `NormalDistributionSampler<Modified>` | 9.96 ns | 10.08 ns | 12.46 ns |
+
+### AVX2, transform (the mapping alone)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 0.86 ns | 0.92 ns | 1.57 ns |
+| `UniformHemisphereSampler` | 1.11 ns | 1.34 ns | 1.60 ns |
+| `UniformSphereSampler` | 1.23 ns | 1.33 ns | 1.74 ns |
+| `NormalDistributionSampler<Classical>` | 4.76 ns | 4.69 ns | 5.83 ns |
+| `NormalDistributionSampler<Modified>` | 4.94 ns | 4.74 ns | 6.33 ns |
+
+### AVX2 with `-ffast-math`, sample (generator, rejection and mapping)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 5.16 ns | 5.26 ns | 5.45 ns |
+| `UniformHemisphereSampler` | 5.38 ns | 5.96 ns | 5.91 ns |
+| `UniformSphereSampler` | 5.47 ns | 5.86 ns | 5.77 ns |
+| `NormalDistributionSampler<Classical>` | 9.69 ns | 9.84 ns | 11.36 ns |
+| `NormalDistributionSampler<Modified>` | 9.87 ns | 9.51 ns | 12.03 ns |
+
+### AVX2 with `-ffast-math`, transform (the mapping alone)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 0.83 ns | 0.83 ns | 1.57 ns |
+| `UniformHemisphereSampler` | 1.01 ns | 1.28 ns | 1.59 ns |
+| `UniformSphereSampler` | 1.07 ns | 1.25 ns | 1.60 ns |
+| `NormalDistributionSampler<Classical>` | 4.72 ns | 4.71 ns | 5.42 ns |
+| `NormalDistributionSampler<Modified>` | 4.83 ns | 4.24 ns | 5.91 ns |
+
+### AVX-512, sample (generator, rejection and mapping)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 5.42 ns | 5.50 ns | 5.79 ns |
+| `UniformHemisphereSampler` | 5.61 ns | 5.95 ns | 6.02 ns |
+| `UniformSphereSampler` | 5.70 ns | 6.04 ns | 6.10 ns |
+| `NormalDistributionSampler<Classical>` | 9.78 ns | 10.32 ns | 11.67 ns |
+| `NormalDistributionSampler<Modified>` | 9.98 ns | 10.05 ns | 12.38 ns |
+
+### AVX-512, transform (the mapping alone)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 0.85 ns | 0.87 ns | 1.57 ns |
+| `UniformHemisphereSampler` | 1.11 ns | 1.30 ns | 1.56 ns |
+| `UniformSphereSampler` | 1.21 ns | 1.34 ns | 1.74 ns |
+| `NormalDistributionSampler<Classical>` | 4.76 ns | 4.70 ns | 5.43 ns |
+| `NormalDistributionSampler<Modified>` | 4.89 ns | 4.75 ns | 6.38 ns |
+
+### AVX-512 with `-ffast-math`, sample (generator, rejection and mapping)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 5.16 ns | 5.21 ns | 5.44 ns |
+| `UniformHemisphereSampler` | 5.46 ns | 5.81 ns | 6.04 ns |
+| `UniformSphereSampler` | 5.53 ns | 5.85 ns | 5.76 ns |
+| `NormalDistributionSampler<Classical>` | 9.61 ns | 9.93 ns | 11.35 ns |
+| `NormalDistributionSampler<Modified>` | 9.80 ns | 9.58 ns | 11.94 ns |
+
+### AVX-512 with `-ffast-math`, transform (the mapping alone)
+
+| Sampler | standard | accurate | reference |
+|---|---:|---:|---:|
+| `CosineHemisphereSampler` | 0.74 ns | 0.78 ns | 0.96 ns |
+| `UniformHemisphereSampler` | 0.96 ns | 1.02 ns | 1.72 ns |
+| `UniformSphereSampler` | 0.85 ns | 1.07 ns | 1.09 ns |
+| `NormalDistributionSampler<Classical>` | 1.52 ns | 1.15 ns | 2.24 ns |
+| `NormalDistributionSampler<Modified>` | 1.57 ns | 1.03 ns | 2.28 ns |
+
+### For comparison, x86-64
 
 | | Time |
 |---|---:|

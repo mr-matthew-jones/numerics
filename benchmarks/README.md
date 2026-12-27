@@ -34,7 +34,7 @@ build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 | --- | --- | --- | --- |
 | `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
 | `distribution` | `mmj_numerics_distribution_bench` | `numerics/distribution_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, on one thread and on all threads. |
-| `distribution_avx2`, `distribution_avx512` | `mmj_numerics_distribution_bench_avx2`, `mmj_numerics_distribution_bench_avx512` | The same source | The same functions in loops the compiler vectorises, on x86-64 with GCC or Clang. |
+| `distribution_<platform>`, `sampler_<platform>` | `mmj_numerics_distribution_bench_<platform>`, `mmj_numerics_sampler_bench_<platform>` | The same sources | The same functions on another platform: `x86_64_fast`, `avx2`, `avx2_fast`, `avx512` or `avx512_fast`, or on 64-bit Arm `arm64` or `arm64_fast`. With GCC or Clang. |
 | `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: the whole sample with a live generator, and the mapping alone, each in `standard`, `accurate` and `reference` versions. `std::normal_distribution` is the baseline for the normal samplers. |
 
 ### What is compared
@@ -75,10 +75,15 @@ results say so. Sizes are **small** and **large** as above on one thread, plus
 **parallel**, which splits the large array across every hardware thread and reports wall-clock
 time per sample.
 
-The **avx2** and **avx512** results are the small size again, from programs built with `-ffast-math` and
-the flags for that instruction set. `-ffast-math` lets the compiler vectorise the logarithm, with a less
-accurate vector version, so the recorded accuracy figures do not apply to these builds. A program for an
-instruction set that the processor lacks does not run, and its earlier results are kept.
+The functions and the samplers are also timed on other **platforms**. A platform is an instruction set (x86-64,
+AVX2, AVX-512 or Arm with NEON), with or without `-ffast-math`, and `cmake/platforms.cmake` has the flags for each. `-ffast-math`
+lets the compiler vectorise the logarithm, with a less accurate vector version, so it changes both speed and
+accuracy. The test `distribution.platform_accuracy` measures the accuracy on the same platforms.
+`distribution_bench` and `sampler_bench` are plain x86-64. Each other platform has its own program, which times the small size
+only. A program for a platform that the processor lacks does not run, and its earlier results are kept.
+
+**Arm** has not been measured yet. On a 64-bit Arm machine, `run_benchmarks.py` runs only the `arm64`
+platforms and keeps the x86-64 results. Emulated timings mean nothing, so run it on real hardware.
 
 These benchmarks replace the serial and parallel timings that the accuracy tests used to print.
 
