@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Copyright (c) 2025-2026 Matthew Jones
-# mmj::numerics: accurate sampling, and integer to floating-point conversion.
+# mmj::numerics: accurate sampling of statistical distributions, built on integer to floating-point conversion.
 #
 #   cmake --preset asan     && cmake --build --preset asan     && ctest --preset asan
 #   cmake --preset release  && cmake --build --preset release  && ctest --preset release
@@ -32,7 +32,7 @@
 #              and checking stated limits (minutes; run in Release only)
 cmake_minimum_required(VERSION 3.21)
 project(mmj_numerics
-        DESCRIPTION "Numerics: accurate sampling, and integer to floating-point conversion (Apache-2.0 WITH LLVM-exception)"
+        DESCRIPTION "Numerics: accurate sampling of statistical distributions, built on integer to floating-point conversion (Apache-2.0 WITH LLVM-exception)"
         LANGUAGES CXX)
 
 # The headers need C++20. Tests build as C++20 unless CMAKE_CXX_STANDARD is given, e.g.

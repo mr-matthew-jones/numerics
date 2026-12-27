@@ -1,6 +1,7 @@
 # Numerics
 
-Accurate sampling and conversion between integers and floating point, for C++20.
+Efficient and accurate sampling of statistical distributions for C++20, built on integer to
+floating-point conversions with controlled rounding.
 
 Sampling code usually starts with random or quasi-random bits and ends with a float: a number in
 [0, 1), a normal variate, a direction on a hemisphere. The textbook formulas for that lose
@@ -25,8 +26,7 @@ library. CI tests it with Clang 18. It has also passed its tests with GCC 11 and
 and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library to
 [Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
 
-> **Status:** pre-release. The API may still change before the first tagged release. The
-> distributions and sampling layers are experimental and not yet part of the planned first release.
+> **Status:** pre-release. The API may still change before the first tagged release.
 
 ## Example
 

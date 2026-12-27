@@ -1,8 +1,5 @@
 # Distributions
 
-> **Status:** experimental. These headers are not yet part of the planned first release, and their
-> names and signatures may change.
-
 The headers in `include/mmj/numerics/distribution/` turn one uniformly distributed sample into the
 value that a sampling routine needs: the cosine of the polar angle for a cosine-weighted
 hemisphere, the radius of a point on the unit sphere, an exponential variate, and so on. Each
