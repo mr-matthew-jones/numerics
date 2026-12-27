@@ -26,9 +26,13 @@
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform>.small, where
 // <sampler> is a class name or NormalDistributionSampler.<mapping>; and sampling.<name>.sample.small for
 // generator, DiscSampler and std_normal_distribution.
+//
+// The same source also builds sampler_bench_<platform> for each platform in cmake/platforms.cmake, such as
+// avx2_fast. Their metric names end in the platform instead of small. sampler_bench itself is x86_64.
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
 #include <random>
 #include <string>
@@ -39,6 +43,12 @@
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/normal_distribution.hpp>
 #include "numerics/support/sampler_versions.hpp"
+
+#ifdef MMJ_BENCH_PLATFORM
+#define MMJ_BENCH_SIZE MMJ_BENCH_PLATFORM
+#else
+#define MMJ_BENCH_SIZE "small"
+#endif
 
 namespace sampling = mmj::numerics::sampling;
 using mmj_bench::state;
@@ -97,12 +107,12 @@ void fill(state& s, F f) {
 template <class Version>
 void add_version(const std::string& name) {
     using sampling::DiscSampler;
-    mmj_bench::reg(name + ".sample.small", [](state& s) {
+    mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [next = SplitMix{1}](std::size_t) mutable {
             return Version::transform(DiscSampler::sample(next));
         });
     });
-    mmj_bench::reg(name + ".transform.small", [](state& s) {
+    mmj_bench::reg(name + ".transform." MMJ_BENCH_SIZE, [](state& s) {
         SplitMix next{2};
         std::vector<DiscSampler::Point> points(count);
         for (auto& p : points) {
@@ -132,10 +142,17 @@ void add_normal(const std::string& mapping) {
 int main(int argc, char** argv) {
     namespace versions = sampler_versions;
 
-    mmj_bench::reg("sampling.generator.sample.small", [](state& s) {
+#ifdef MMJ_BENCH_PLATFORM
+    if (!MMJ_BENCH_PLATFORM_SUPPORTED) {
+        std::fputs("this processor cannot run " MMJ_BENCH_PLATFORM "\n", stderr);
+        return 77;  // run_benchmarks.py keeps the earlier results
+    }
+#endif
+
+    mmj_bench::reg("sampling.generator.sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [next = SplitMix{1}](std::size_t) mutable { return next(); });
     });
-    mmj_bench::reg("sampling.DiscSampler.sample.small", [](state& s) {
+    mmj_bench::reg("sampling.DiscSampler.sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [next = SplitMix{1}](std::size_t) mutable {
             return sampling::DiscSampler::sample(next);
         });
@@ -148,7 +165,7 @@ int main(int argc, char** argv) {
                 versions::UniformSphere<double>>("UniformSphereSampler");
     add_normal<sampling::PolarMapping::Classical>("Classical");
     add_normal<sampling::PolarMapping::Modified>("Modified");
-    mmj_bench::reg("sampling.std_normal_distribution.sample.small", [](state& s) {
+    mmj_bench::reg("sampling.std_normal_distribution.sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMixBits{{1}}, normal = std::normal_distribution<float>{}](
                     std::size_t) mutable {
             const float x = normal(bits);
