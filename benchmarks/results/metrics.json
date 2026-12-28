@@ -3,67 +3,80 @@
   "round_cast": {
    "date": "26 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "library": "GCC 13 library"
   },
   "distribution": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "sampler": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "distribution_avx2": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "distribution_avx512": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "distribution_x86_64_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "distribution_avx2_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "distribution_avx512_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "sampler_x86_64_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "sampler_avx2": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "sampler_avx2_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "sampler_avx512": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   },
   "sampler_avx512_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
+   "library": "GCC 13 library"
   }
  },
  "metrics": {

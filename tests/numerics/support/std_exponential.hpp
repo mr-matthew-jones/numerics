@@ -6,7 +6,8 @@
 //
 // The C++ standard fixes the distribution but not the algorithm, so the results are those of one standard
 // library. libstdc++ 13 computes -log(1 - u) in float, as Exponential::standard does, except that it rounds
-// u to nearest, and replaces a u of 1 by the float below 1.
+// u to nearest, and replaces a u of 1 by the float below 1. libstdc++ 16 rounds the same way, but discards a u of 1
+// and asks the generator again. That happens for the last 128 inputs.
 #pragma once
 
 #include <cstdint>
@@ -18,7 +19,8 @@
 // platform_kernels.cpp compiles for different platforms, and keep any one of them.
 namespace {
 
-// A generator that returns a chosen value, and counts how often it is asked.
+// A generator that returns a chosen value, and counts how often it is asked. If it is asked again, the value was
+// discarded for rounding to 1, so it returns the largest value that does not. Returning the same one would never end.
 struct OneValue {
     using result_type = std::uint32_t;
     static constexpr result_type min() { return 0; }
@@ -29,8 +31,7 @@ struct OneValue {
 
     result_type operator()()
     {
-        ++draws;
-        return value;
+        return draws++ == 0 ? value : 0xffff'ff00u;
     }
 };
 

@@ -98,7 +98,7 @@ def machine():
     return f'{os.cpu_count()} logical CPUs, {cpu.strip()}'
 
 
-def compiler(build_dir):
+def compiler_path(build_dir):
     cache = os.path.join(build_dir, 'CMakeCache.txt')
     for up in ('..', os.path.join('..', '..')):
         if not os.path.exists(cache):
@@ -109,6 +109,11 @@ def compiler(build_dir):
             m = re.search(r'^CMAKE_CXX_COMPILER:\w+=(.+)$', f.read(), re.M)
             if m:
                 cxx = m.group(1)
+    return cxx
+
+
+def compiler(build_dir):
+    cxx = compiler_path(build_dir)
     try:
         text = subprocess.run([cxx, '--version'], capture_output=True, text=True).stdout
     except OSError:
@@ -124,6 +129,20 @@ def compiler(build_dir):
     if 'Microsoft' in text and m:
         return 'MSVC ' + m.group(1)
     return first.strip() or os.path.basename(cxx)
+
+
+def standard_library(build_dir):
+    """The C++ standard library that the compiler uses, such as "GCC 13 library", or None if it cannot be told."""
+    try:
+        text = subprocess.run([compiler_path(build_dir), '-std=c++20', '-dM', '-E', '-x', 'c++', '-'],
+                              input='#include <version>', capture_output=True, text=True).stdout
+    except OSError:
+        return None
+    for macro, name, scale in (('_GLIBCXX_RELEASE', 'GCC', 1), ('_LIBCPP_VERSION', 'LLVM', 10000)):
+        m = re.search(rf'^#define {macro} (\d+)', text, re.M)
+        if m:
+            return f'{name} {int(m.group(1)) // scale} library'
+    return None
 
 
 def configure_and_build(build_dir):
@@ -263,7 +282,7 @@ def write_tables(data):
                 'sample; – means the class has no such variant. Inputs are stratified over the range '
                 'shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables '
                 'are for other platforms: an instruction set, with or without `-ffast-math`. language is '
-                '`std::exponential_distribution<float>`, from the standard library of that compiler.', '']
+                f'`std::exponential_distribution<float>`, from the {dmeta.get("library", "standard library of that compiler")}.', '']
         for size, desc in DIST_SIZES:
             if not any(k.startswith('distribution.') and k.endswith('.' + size) for k in m):
                 continue
@@ -328,6 +347,9 @@ def main():
         when = {'date': datetime.date.today().strftime('%-d %b %Y'),
                 'compiler': compiler(bindir),
                 'machine': machine()}
+        library = standard_library(bindir)
+        if library:
+            when['library'] = library
         for name in wanted:
             exe = os.path.join(bindir, BENCHES[name][0])
             if not os.path.exists(exe) and os.path.exists(exe + '.exe'):

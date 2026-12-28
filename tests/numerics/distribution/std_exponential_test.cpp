@@ -14,12 +14,19 @@ using mmj::numerics::distribution::Exponential;
 
 TEST(StdExponential, UsesOneValue)
 {
-    for (std::uint32_t x : {0u, 1u, 0x8000'0000u, 0xffff'ffffu})
+    for (std::uint32_t x : {0u, 1u, 0x8000'0000u, 0xffff'ff7fu})
     {
         OneValue bits{x};
         std::exponential_distribution<float>{}(bits);
         EXPECT_EQ(bits.draws, 1u) << x;
     }
+}
+
+// These round to 1 as float. The library may use the float below 1, or discard them and ask again.
+TEST(StdExponential, LastInputsGiveTheLargestOutput)
+{
+    for (std::uint32_t x : {0xffff'ff80u, 0xffff'ffffu})
+        EXPECT_EQ(std_exponential(x), std_exponential(0xffff'ff00u)) << x;
 }
 
 TEST(StdExponential, SameFunctionAsExponential)
