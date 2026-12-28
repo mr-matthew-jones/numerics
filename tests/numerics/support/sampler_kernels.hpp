@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// The samplers built for one platform, as loops over given pairs of 32-bit samples. The counterpart of
+// platform_kernels.hpp for the samplers: each platform compiles sampler_kernels.cpp with its own flags.
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+struct SamplePair {
+    std::uint32_t a, b;
+};
+
+// What a kernel computes, which decides the exact result it is compared with.
+enum class SamplerResult {
+    CosineHemisphere,
+    UniformHemisphere,
+    UniformSphere,
+    PolarClassical,
+    PolarModified,
+    InverseCdf,
+    ConcentricClassical,
+    ConcentricModified,
+    StdNormal,   // libstdc++'s std::normal_distribution: PolarClassical with x and y the other way round
+};
+
+struct SamplerKernel {
+    const char* name;   // as in the benchmarks, such as "NormalDistributionSampler.Modified.accurate.batch"
+    SamplerResult result;
+    // Fills out with n results, one for each pair. Each pair must be inside the disc, and not its centre.
+    void (*evaluate)(const SamplePair* pairs, std::size_t n, float* out);
+};
+
+struct SamplerKernels {
+    const SamplerKernel* begin;
+    const SamplerKernel* end;
+};

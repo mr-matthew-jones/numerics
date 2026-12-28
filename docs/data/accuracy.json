@@ -13496,5 +13496,2562 @@
     }
    }
   }
+ },
+ "sampler_meta": {
+  "date": "28 Dec 2026",
+  "compiler": "GCC 13.3",
+  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+ },
+ "samplers": {
+  "avx2": {
+   "CosineHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "CosineHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.756752,
+     "max": 5
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.756752,
+     "max": 5
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.sample": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.transform": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "UniformHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformSphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "UniformSphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "std_normal_distribution.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 12.5902,
+     "max": 15507963
+    }
+   }
+  },
+  "avx2_fast": {
+   "CosineHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "CosineHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.807415,
+     "max": 8
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.987143,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.945864,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.923184,
+     "max": 10
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.899251,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.709975,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.sample": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.transform": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "UniformHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformSphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "UniformSphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "std_normal_distribution.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 12.4174,
+     "max": 15507963
+    }
+   }
+  },
+  "avx512": {
+   "CosineHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "CosineHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.756752,
+     "max": 5
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.756752,
+     "max": 5
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.sample": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.transform": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "UniformHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformSphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "UniformSphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "std_normal_distribution.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 12.5902,
+     "max": 15507963
+    }
+   }
+  },
+  "avx512_fast": {
+   "CosineHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0999193,
+     "max": 3
+    }
+   },
+   "CosineHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "CosineHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.981419,
+     "max": 16249201
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.709172,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.713108,
+     "max": 6
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.90644,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.933741,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.933272,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.764271,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.899251,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.633839,
+     "max": 6
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.637722,
+     "max": 6
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.sample": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.transform": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.27453,
+     "max": 15234406
+    }
+   },
+   "UniformHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.327634,
+     "max": 5
+    }
+   },
+   "UniformHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.77371,
+     "max": 15737804
+    }
+   },
+   "UniformSphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.302082,
+     "max": 5
+    }
+   },
+   "UniformSphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "UniformSphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.68599,
+     "max": 16698427
+    }
+   },
+   "std_normal_distribution.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 12.4174,
+     "max": 15507963
+    }
+   }
+  },
+  "x86_64": {
+   "CosineHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "CosineHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.806615,
+     "max": 6
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.806615,
+     "max": 6
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.sample": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.transform": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "UniformHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformSphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "UniformSphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "std_normal_distribution.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 12.5695,
+     "max": 15507963
+    }
+   }
+  },
+  "x86_64_fast": {
+   "CosineHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0440189,
+     "max": 1
+    }
+   },
+   "CosineHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "CosineHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "CosineHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941855,
+     "max": 16249201
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.813602,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.448538,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.Classical.standard.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.81648,
+     "max": 13141075
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.998121,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.697742,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricClassical.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0830848,
+     "max": 527535
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.955749,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.656682,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.ConcentricModified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.0842482,
+     "max": 677051
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.966006,
+     "max": 10
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.941569,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.InverseCdf.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854541,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.716943,
+     "max": 7
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.accurate.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.397616,
+     "max": 3
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.reference.transform": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 7.45058e-09,
+     "max": 1
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.sample": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "NormalDistributionSampler.Modified.standard.transform": {
+    "count": 134217728,
+    "infinity": 10,
+    "nan": 0,
+    "ulp": {
+     "mean": 2.17375,
+     "max": 15234406
+    }
+   },
+   "UniformHemisphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.27289,
+     "max": 2
+    }
+   },
+   "UniformHemisphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformHemisphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformHemisphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.71977,
+     "max": 15737804
+    }
+   },
+   "UniformSphereSampler.accurate.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.accurate.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.247027,
+     "max": 2
+    }
+   },
+   "UniformSphereSampler.reference.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.reference.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 4.96705e-09,
+     "max": 1
+    }
+   },
+   "UniformSphereSampler.standard.sample": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "UniformSphereSampler.standard.transform": {
+    "count": 201326592,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 3.64074,
+     "max": 16698427
+    }
+   },
+   "std_normal_distribution.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 12.5695,
+     "max": 15507963
+    }
+   }
+  }
  }
 }

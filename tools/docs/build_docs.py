@@ -569,6 +569,21 @@ const samplerTime = (key, v, step, p) => {
   return key.startsWith('Normal') && step === 'sample' ? metric(`sampling.std_normal_distribution.sample.${size}`) : null;
 };
 
+// The errors of a sampler, measured in the same way as it is timed. The names are those of the benchmarks.
+const samplerAcc = (key, v, step, p) => DATA.samplers[p]?.[v !== 'language' ? `${key}.${v}.${step}`
+  : key.startsWith('Normal') && step === 'sample' ? 'std_normal_distribution.sample' : ''];
+
+// A cell with a time, and below it in small text the largest error and any infinities. Returns [td, time]; rank td.firstChild.
+function timeCell(t, a) {
+  const td = el('td', {}, el('span', {}, fmtNs(t)));
+  if (t != null && a) {
+    const bad = a.infinity + a.nan;
+    td.append(el('div', {class: 'sub'}, `${fmt(a.ulp.max, 0)} ulp`));
+    if (bad) td.append(el('div', {class: 'sub'}, `${bad.toLocaleString('en')} infinite`));
+  }
+  return [td, t];
+}
+
 // ---- benchmarks: one build at a time ----
 const build = {arch: 'x86_64', ext: 'x86_64', math: '', step: 'sample'};
 
@@ -578,16 +593,7 @@ function drawBuild() {
   const table = (first, rows, kind) => {
     const tb = el('tbody');
     for (const [label, href, get, err] of rows) {
-      const cells = versions.map((v) => {
-        const t = get(v), a = err?.(v);
-        const td = el('td', {}, el('span', {}, fmtNs(t)));
-        if (a) {
-          const bad = a.infinity + a.nan;
-          td.append(el('div', {class: 'sub'}, `${fmt(a.ulp.max, 0)} ulp`));
-          if (bad) td.append(el('div', {class: 'sub'}, `${bad.toLocaleString('en')} infinite`));
-        }
-        return [td, t];
-      });
+      const cells = versions.map((v) => timeCell(get(v), err(v)));
       rank(cells.map(([td, t]) => [td.firstChild, t]), true);
       const name = el('code', {}, label);
       tb.append(el('tr', {}, el('td', {}, href ? el('a', {href}, name) : name), ...cells.map(([td]) => td)));
@@ -596,7 +602,7 @@ function drawBuild() {
     t.append(el('thead', {}, el('tr', {}, el('th', {}, first), ...versions.map((v) => heading(v, p === 'x86_64' ? kind : `${kind}_${p}`)))), tb);
     return el('div', {class: 'scroll'}, t);
   };
-  const smp = SAMPLERS.map(([key, label]) => [label, null, (v) => samplerTime(key, v, build.step, p)]);
+  const smp = SAMPLERS.map(([key, label]) => [label, null, (v) => samplerTime(key, v, build.step, p), (v) => samplerAcc(key, v, build.step, p)]);
   const dist = DATA.classes.map(([cls]) => [cls, '#' + cls, (v) => platformTime(cls, v, p, 'small'), (v) => v === 'reference' ? null : platformAcc(cls, v, p)]);
   const measured = (rows) => rows.some(([, , get]) => versions.some((v) => get(v) != null));
   const when = (kind) => {
@@ -611,11 +617,8 @@ function drawBuild() {
 
 function drawSamplers(step) {
   const rows = SAMPLERS.map(([key, label]) => {
-    const cells = ['standard', 'accurate', 'language', 'reference'].map((v) => {
-      const t = samplerTime(key, v, step, 'x86_64');
-      return [el('td', {}, fmtNs(t)), t];
-    });
-    rank(cells, true);
+    const cells = ['standard', 'accurate', 'language', 'reference'].map((v) => timeCell(samplerTime(key, v, step, 'x86_64'), samplerAcc(key, v, step, 'x86_64')));
+    rank(cells.map(([td, t]) => [td.firstChild, t]), true);
     return el('tr', {}, el('td', {}, el('code', {}, label)), ...cells.map(([td]) => td));
   });
   document.getElementById('smp-table').tBodies[0].replaceChildren(...rows);
@@ -748,6 +751,7 @@ def build():
         'meta': bmeta,
         'flags': FLAGS,
         'platforms': accuracy.get('platforms', {}),
+        'samplers': accuracy.get('samplers', {}),
         'sources': {k: True for k in sources},
         'language': LANGUAGE,
         'classes': [[c[0], c[2]] for c in CLASSES],
@@ -872,7 +876,8 @@ python3 tools/docs/build_docs.py''', 'Shell')}
 </div>
 <h2>Samplers</h2>
 <p>Time per direction or pair of normal variates. The whole sample includes the generator and the candidates that are rejected.
-In a batch, one call fills 1024 results. Only the normal pairs have that form. See <a href="#samplers">Samplers</a>.</p>
+In a batch, one call fills 1024 results. Only the normal pairs have that form. Below each time is the largest error of any
+component, over 2<sup>26</sup> random points. See <a href="#samplers">Samplers</a>.</p>
 <div class="ctl" id="build-smp-ctl"></div>
 <div id="build-smp"></div>
 <h2>Distribution functions</h2>
@@ -965,6 +970,9 @@ from the same disc point. <strong>accurate</strong> is the library's sampler, <s
 <div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th>standard</th><th>accurate</th><th>language{f'<div class="sub">{esc(library)}</div>' if (library := bmeta.get('sampler', {}).get('library')) else ''}</th><th>reference</th></tr></thead><tbody></tbody></table></div>
 <p><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called twice with the same generator. It
 makes one value at a time, so it has no batch form. C++ has no equivalent for directions.</p>
+<p>Below each time is the largest error of any component of the result, over 2<sup>26</sup> random points. A sampler takes 64 random
+bits, too many to try them all, so rarer points can have larger errors. The concentric methods store the disc point to 2<sup>−31</sup>, so
+a component very close to 0 has few correct digits, and that is the large error shown. Their mean error is below 1 ulp.</p>
 <h3>For comparison</h3>
 <p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
@@ -1000,6 +1008,9 @@ Bits lost is the octave's input bits minus that entropy. Measured in the main sw
 noise: a variant whose errors scatter its outputs can score above the reference, so read it with the exact share.</dd>
 <dt>ulp error, ends and octaves</dt><dd>Not rounded to whole ulps, unlike the whole-range figures.</dd>
 </dl>
+<p>The samplers are measured on 2<sup>26</sup> random points instead (<code>sampling.platform_accuracy</code>), in each way that they are timed.
+Every component is compared with the exact result, computed in <code>long double</code> and rounded to float. <code>std::normal_distribution</code>
+in libstdc++ is the classical polar method, so it can be compared with the exact result for the same two inputs.</p>
 <h2>Performance</h2>
 <p>Timings come from Google Benchmark (<code>benchmarks/</code>; see <code>benchmarks/README.md</code>), best of 5
 repetitions, as time per element. Distribution inputs are stratified over the whole input range, without zero for the
@@ -1019,8 +1030,8 @@ program may also treat subnormal numbers as zero, which these results do not inc
 <h2>The language version</h2>
 <p><code>std::exponential_distribution&lt;float&gt;</code> takes a generator instead of a number, so it is given one that returns the
 chosen 32-bit input. That lets it be timed and swept over every input like the other versions.
-<code>std::normal_distribution&lt;float&gt;</code> draws a varying number of inputs and keeps a spare result between calls, so it
-is only timed.</p>
+<code>std::normal_distribution&lt;float&gt;</code> draws a varying number of inputs, so its error is measured on random points, like the
+samplers.</p>
 <p>The results depend on the standard library, so the column names the one it was measured with. Clang uses GCC's library on Linux.
 These times are for plain x86-64, on an Intel Xeon at 2.10 GHz on 28 Dec 2026:</p>
 <div class="scroll"><table class="num"><thead><tr><th>Compiler</th><th>Standard library</th><th>Exponential, in a loop</th><th>Exponential, one call</th><th>Normal, two values</th></tr></thead><tbody>

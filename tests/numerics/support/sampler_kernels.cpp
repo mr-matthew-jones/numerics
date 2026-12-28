@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// Compiled once for each platform, with MMJ_PLATFORM set to its name. See sampler_kernels.hpp.
+#include "sampler_kernels.hpp"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cassert>
+#include <cmath>
+#include <concepts>
+#include <cstdint>
+#include <iterator>
+#include <limits>
+#include <random>
+#include <span>
+#include <type_traits>
+
+#define MMJ_JOIN2(a, b) a##b
+#define MMJ_JOIN(a, b) MMJ_JOIN2(a, b)
+
+// Different namespaces in each platform, for the reason given in platform_kernels.cpp.
+#define mmj MMJ_JOIN(mmj_, MMJ_PLATFORM)
+#define sampler_versions MMJ_JOIN(sampler_versions_, MMJ_PLATFORM)
+
+#include <mmj/numerics/sampling/directions.hpp>
+#include <mmj/numerics/sampling/disc.hpp>
+#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include "numerics/support/sampler_versions.hpp"   // in benchmarks/
+
+namespace {
+
+using namespace mmj::numerics::sampling;
+namespace versions = sampler_versions;
+
+// Returns the given pairs in turn.
+struct Replay {
+    const SamplePair* next;
+
+    std::array<std::uint32_t, 2> operator()()
+    {
+        const SamplePair p = *next++;
+        return {p.a, p.b};
+    }
+};
+
+// The same values one at a time, as the standard library's distributions take them.
+struct ReplayBits {
+    using result_type = std::uint32_t;
+    static constexpr result_type min() { return 0; }
+    static constexpr result_type max() { return std::numeric_limits<result_type>::max(); }
+
+    SamplePair pair;
+    unsigned draws = 0;
+
+    result_type operator()()
+    {
+        // The library's float arithmetic can round a point near the rim to outside the disc, and then it asks for
+        // another. It gets the centre of a quadrant, and the caller drops the result.
+        const unsigned i = draws++;
+        return i == 0 ? pair.a : i == 1 ? pair.b : 0xa000'0000u;
+    }
+};
+
+template <class T>
+T* results(float* out)
+{
+    static_assert(sizeof(T) % sizeof(float) == 0);
+    return reinterpret_cast<T*>(out);
+}
+
+// The whole sample: the disc point and the mapping, one at a time.
+template <class Version>
+void sample_disc(const SamplePair* pairs, std::size_t n, float* out)
+{
+    Replay next{pairs};
+    auto* r = results<decltype(Version::transform({}))>(out);
+    for (std::size_t i = 0; i < n; ++i)
+        r[i] = Version::transform(DiscSampler::sample(next));
+}
+
+// The mapping alone, in a loop.
+template <class Version>
+void transform_disc(const SamplePair* pairs, std::size_t n, float* out)
+{
+    constexpr std::size_t block = 1024;
+    DiscSampler::Point points[block];
+    Replay next{pairs};
+    auto* r = results<decltype(Version::transform({}))>(out);
+    for (std::size_t first = 0; first < n; first += block)
+    {
+        const std::size_t size = std::min(block, n - first);
+        for (std::size_t i = 0; i < size; ++i)
+            points[i] = DiscSampler::sample(next);
+        for (std::size_t i = 0; i < size; ++i)
+            r[first + i] = Version::transform(points[i]);
+    }
+}
+
+template <class Sampler>
+void sample_each(const SamplePair* pairs, std::size_t n, float* out)
+{
+    Replay next{pairs};
+    auto* r = results<NormalVariates>(out);
+    for (std::size_t i = 0; i < n; ++i)
+        r[i] = Sampler::sample(next);
+}
+
+template <class Sampler>
+void sample_batch(const SamplePair* pairs, std::size_t n, float* out)
+{
+    Sampler::sample(std::span(results<NormalVariates>(out), n), Replay{pairs});
+}
+
+#ifdef __GLIBCXX__
+void std_normal(const SamplePair* pairs, std::size_t n, float* out)
+{
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        ReplayBits bits{pairs[i]};
+        std::normal_distribution<float> normal;
+        out[2 * i] = normal(bits);
+        out[2 * i + 1] = normal(bits);
+        if (bits.draws != 2)   // discarded: a mark that the test skips, which no result can be
+            out[2 * i] = out[2 * i + 1] = 1e30f;
+    }
+}
+#endif
+
+#define MMJ_DISC(name, version, result, V)                                                                  \
+    SamplerKernel{name "." version ".sample", SamplerResult::result, sample_disc<V>},                       \
+        SamplerKernel{name "." version ".transform", SamplerResult::result, transform_disc<V>}
+
+#define MMJ_DIRECTION(D)                                                                                    \
+    MMJ_DISC(#D "Sampler", "standard", D, versions::D<float>), MMJ_DISC(#D "Sampler", "accurate", D, D##Sampler), \
+        MMJ_DISC(#D "Sampler", "reference", D, versions::D<double>)
+
+template <NormalMethod Method, class Real>
+using Normal = NormalDistributionSampler<Method, Real>;
+
+#define MMJ_NORMAL(name, M)                                                                                 \
+    SamplerKernel{"NormalDistributionSampler." name ".accurate.sample", SamplerResult::M,                   \
+                  sample_each<Normal<NormalMethod::M, float>>},                                             \
+        SamplerKernel{"NormalDistributionSampler." name ".accurate.batch", SamplerResult::M,                \
+                      sample_batch<Normal<NormalMethod::M, float>>},                                        \
+        SamplerKernel{"NormalDistributionSampler." name ".reference.sample", SamplerResult::M,              \
+                      sample_each<Normal<NormalMethod::M, double>>},                                        \
+        SamplerKernel{"NormalDistributionSampler." name ".reference.batch", SamplerResult::M,               \
+                      sample_batch<Normal<NormalMethod::M, double>>}
+
+#define MMJ_POLAR(name, M)                                                                                  \
+    MMJ_DISC("NormalDistributionSampler." name, "standard", M, versions::NormalStandard<NormalMethod::M>),  \
+        SamplerKernel{"NormalDistributionSampler." name ".accurate.transform", SamplerResult::M,            \
+                      transform_disc<Normal<NormalMethod::M, float>>},                                      \
+        SamplerKernel{"NormalDistributionSampler." name ".reference.transform", SamplerResult::M,           \
+                      transform_disc<Normal<NormalMethod::M, double>>},                                     \
+        MMJ_NORMAL(name, M)
+
+constexpr SamplerKernel kernels[] = {
+    MMJ_DIRECTION(CosineHemisphere),
+    MMJ_DIRECTION(UniformHemisphere),
+    MMJ_DIRECTION(UniformSphere),
+    MMJ_POLAR("Classical", PolarClassical),
+    MMJ_POLAR("Modified", PolarModified),
+    MMJ_NORMAL("InverseCdf", InverseCdf),
+    MMJ_NORMAL("ConcentricModified", ConcentricModified),
+    MMJ_NORMAL("ConcentricClassical", ConcentricClassical),
+#ifdef __GLIBCXX__
+    SamplerKernel{"std_normal_distribution.sample", SamplerResult::StdNormal, std_normal},
+#endif
+};
+
+} // namespace
+
+SamplerKernels MMJ_JOIN(sampler_kernels_, MMJ_PLATFORM)()
+{
+    return {std::begin(kernels), std::end(kernels)};
+}

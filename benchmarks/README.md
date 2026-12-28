@@ -121,6 +121,9 @@ stored pairs would let the branch predictor learn which candidates are rejected,
 look faster than it is. `std::normal_distribution<float>` takes its bits from the same generator and is
 timed for two variates, to match a pair.
 
+The results page shows the largest error of each sampler below its time. The errors come from the test
+`sampling.platform_accuracy`, which compares every way of sampling timed here with the exact result, on 2²⁶ random points.
+
 ## Writing a benchmark
 
 `gbench.hpp` holds the conventions, which are shared with scalable-containers:

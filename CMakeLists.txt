@@ -268,4 +268,21 @@ if(MMJ_PLATFORMS)
         LIBS ${MMJ_PLATFORM_LIBS}
         LABELS accuracy)
     target_include_directories(mmj_numerics_distribution.platform_accuracy PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/platforms)
+
+    # The samplers in the same way, on random points.
+    set(kernels "")
+    foreach(platform IN LISTS MMJ_PLATFORMS)
+        set(object mmj_numerics_sampler_kernels_${platform})
+        add_library(${object} OBJECT ${TS}/support/sampler_kernels.cpp)
+        target_link_libraries(${object} PRIVATE mmj::numerics)
+        target_include_directories(${object} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks)
+        target_compile_options(${object} PRIVATE ${MMJ_WARNINGS} ${MMJ_PLATFORM_${platform}_FLAGS})
+        target_compile_definitions(${object} PRIVATE MMJ_PLATFORM=${platform})
+        list(APPEND kernels $<TARGET_OBJECTS:${object}>)
+    endforeach()
+    mmj_numerics_gtest(sampling.platform_accuracy
+        SOURCES ${TS}/sampling/platform_accuracy.cpp ${kernels}
+        LIBS ${MMJ_PLATFORM_LIBS}
+        LABELS accuracy)
+    target_include_directories(mmj_numerics_sampling.platform_accuracy PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/platforms)
 endif()
