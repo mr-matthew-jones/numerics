@@ -44,23 +44,25 @@ CLASSES = [
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
      'longest tail. The accurate version forms 1 − u exactly in integers and corrects '
      'the logarithm for the rounding of 1 − u to float, so both ends keep full precision.'),
-    ('Normal', 'normal.hpp', 'x = Φ⁻¹(u)',
-     'A standard normal variate from one uniform sample, by a rational approximation of the inverse '
+    ('Normal', 'normal.hpp', 'z = Φ⁻¹(u)',
+     'A standard normal variate, or z-score, from one uniform sample, by a rational approximation of the inverse '
      'distribution function. The standard version is Wichura\'s PPND7 (Algorithm AS 241) as published, in float. '
      'It rounds u to float first, which loses precision near the median and in the upper tail. '
      'The improved version forms u exactly in integers and works in float, so it is always finite and has no large errors. '
      'The accurate version reads u from the integer in double and uses the symmetry of the two halves, '
      'so both tails have the same precision.'),
-    ('NormalF', 'normal.hpp', 'x = Φ⁻¹(u), float u',
+    ('NormalF', 'normal.hpp', 'z = Φ⁻¹(u), float u',
      'The same function for a float input u in [0, 1], for code that already has one. With the random bits, use Normal: '
      'rounding them to float loses detail near the median and in the upper tail, which no version here can recover. '
      'The standard version is Wichura\'s PPND7 as published, in float. The accurate version works in double. '
      'Both return −∞ for u = 0 and +∞ for u = 1.'),
-    ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r = √(−2 ln s / s)',
-     'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
-     'squared radius s, times r gives two independent standard normal variates.'),
-    ('NormalPolarScaleModified', 'normal_polar_scale.hpp', 'r = √(−2 ln(1 − s) / s)',
-     'A modified polar method that reverses the radial mapping, so the centre of the disc maps '
+    ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r′/r = √(−2 ln s / s)',
+     'The radius scale factor for the Marsaglia polar method. It moves a point uniform in the unit disc from '
+     'radius r to radius r′, where s = r² is the squared radius. The two coordinates of the scaled point are '
+     'independent standard normal variates.'),
+    ('NormalPolarScaleModified', 'normal_polar_scale.hpp', 'r′/r = √(−2 ln(1 − s) / s)',
+     'The radius scale factor for a modified polar method. It moves a point from radius r to radius r′, where '
+     's = r² is the squared radius. The radial mapping is reversed, so the centre of the disc maps '
      'to the centre of the normal distribution and the rim maps to infinity. This keeps the '
      'low-discrepancy or blue-noise structure of the input points over most of the '
      'distribution, particularly near the origin.'),
