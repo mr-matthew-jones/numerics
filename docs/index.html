@@ -616,8 +616,11 @@ chosen 32-bit input. That lets it be timed and swept over every input like the o
 <code>std::normal_distribution&lt;float&gt;</code> draws a varying number of inputs and keeps a spare result between calls, so it
 is only timed.</p>
 <p>In libstdc++ 13 the exponential is the same formula as <code>Exponential::standard</code>, with the input rounded to nearest
-instead of down. Every draw also works out how many random bits the generator gives, from two <code>long double</code> logarithms.
-GCC evaluates those when it compiles; Clang 18 calls the logarithm each time.</p>
+instead of down.</p>
+<p>Clang is slow for another reason than the logarithm of the random value. On every draw, <code>std::generate_canonical</code> also
+works out how many random bits the generator gives per call, as log(max − min + 1) / log(2) in <code>long double</code>. Both
+logarithms are of constants, the same for every draw. GCC evaluates them once, when it compiles. Clang 18 computes them again on
+each draw.</p>
 <p>Measured 28 Dec 2026 on an Intel Xeon at 2.10 GHz, plain x86-64, one value at a time, with the same libstdc++ 13:</p>
 <div class="scroll"><table class="num"><thead><tr><th>Function</th><th>GCC 13.3</th><th>Clang 18.1</th></tr></thead><tbody>
 <tr><td><code>std::exponential_distribution&lt;float&gt;</code></td><td>3.6 ns</td><td>64 ns</td></tr>

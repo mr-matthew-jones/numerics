@@ -897,8 +897,10 @@ formula as `Exponential::standard`, with u rounded to nearest instead of down. O
 | Nonzero inputs that give 0 | 128 | 128 | 0 |
 
 - **Speed.** With GCC the three take about the same time. With Clang 18 and the same libstdc++, `language` takes about 64 ns
-  against 4 ns, because every draw calls the `long double` logarithm twice to work out how many random bits
-  the generator gives. GCC evaluates those calls when it compiles.
+  against 4 ns, but not because of the logarithm of the random value. On every draw, `std::generate_canonical`
+  also works out how many random bits the generator gives per call, as log(max − min + 1) / log(2) in `long double`. Both
+  logarithms are of constants, the same for every draw. GCC evaluates them once, when it compiles. Clang computes them
+  again on each draw.
 - **Structured samples.** The C++ classes take a generator, not a number, so a stratified or low-discrepancy sample
   has to be wrapped in one. `std::normal_distribution` in libstdc++ also rejects samples and keeps a spare result between calls.
 
