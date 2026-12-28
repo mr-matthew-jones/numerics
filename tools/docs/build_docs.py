@@ -113,7 +113,10 @@ def esc(s):
 # ---- page text --------------------------------------------------------------------------------
 
 CSS = r"""
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16171b);--ink:light-dark(#1b1b1b,#e6e6e3);--mute:light-dark(#62656b,#9a9ca3);--line:light-dark(#d7d9de,#33363d);--box:light-dark(#f6f7f9,#1e2026);--head:light-dark(#eceef2,#262931);--link:light-dark(#0b4fb3,#7fb0ff);--acc:light-dark(#b3261e,#ff8a80);--good:light-dark(#18794e,#5fd38d);--lang:light-dark(#8a5a00,#f0b84a);--bad:light-dark(#c62828,#ff8a80);--code:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16171b);--ink:light-dark(#1b1b1b,#e6e6e3);--mute:light-dark(#62656b,#9a9ca3);--line:light-dark(#d7d9de,#33363d);--box:light-dark(#f6f7f9,#1e2026);--head:light-dark(#eceef2,#262931);--link:light-dark(#0b4fb3,#7fb0ff);--acc:light-dark(#b3261e,#ff8a80);--good:light-dark(#18794e,#5fd38d);--bad:light-dark(#c62828,#ff8a80);--code:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+/* One colour for each version of a function, apart from green and red, which mark only the best and the worst. The
+   shades are chosen to stay distinct from each other with the common kinds of colour blindness. */
+:root{--v-standard:light-dark(#64748b,#94a3b8);--v-improved:light-dark(#0b4fb3,#3f7bea);--v-accurate:light-dark(#9333ea,#cf8bff);--v-language:light-dark(#8a5a00,#f0b84a);--v-reference:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
@@ -178,6 +181,7 @@ SCRIPT = r"""
 const DATA = JSON.parse(document.getElementById('data').textContent);
 // language is what C++ itself provides. Only some classes have an equivalent, and it has no source here.
 const VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference'];
+const colourOf = (v) => `var(--v-${v})`;
 // A column heading. language also names the standard library it was measured with, from the benchmark's record.
 const heading = (v, bench, label = v) => {
   const th = el('th', {}, label), library = DATA.meta[bench]?.library;
@@ -349,7 +353,6 @@ function drawScatter() {
     s += `<text x="${small ? W / 2 : (L + W - R) / 2}" y="${H - 8 - 16 * (caption.length - 1 - i)}" text-anchor="middle">${line}</text>`;
   });
   s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${MEASURES[state.measure].label}${isLog ? ' (log)' : ''}, ${isLog ? 'lower' : 'higher'} is better</text>`;
-  const colour = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)', language: 'var(--lang)'};
   // The arrows go under the points. Each stops at the edge of its point, and only the last step has a head.
   const RADIUS = 6, HEAD = 9;
   for (const [cls] of DATA.classes) {
@@ -368,11 +371,11 @@ function drawScatter() {
     if (d) s += `<g class="step" data-cls="${cls}"><path d="${d}"/>${head}</g>`;
   }
   pts.forEach((p, i) => {
-    s += `<circle data-cls="${p.cls}" data-i="${i}" cx="${X(p.t)}" cy="${Y(p.e)}" r="6" fill="${colour[p.v]}" stroke="var(--bg)"/>`;
+    s += `<circle data-cls="${p.cls}" data-i="${i}" cx="${X(p.t)}" cy="${Y(p.e)}" r="6" fill="${colourOf(p.v)}" stroke="var(--bg)"/>`;
   });
-  Object.entries(colour).forEach(([v, c], k) => {
+  VARIANTS.filter((v) => v !== 'reference').forEach((v, k) => {
     const x = small ? 14 + k * 92 : W - R - 350 + k * 90;
-    s += `<circle cx="${x}" cy="16" r="5" fill="${c}"/><text x="${x + 10}" y="20">${v}</text>`;
+    s += `<circle cx="${x}" cy="16" r="5" fill="${colourOf(v)}"/><text x="${x + 10}" y="20">${v}</text>`;
   });
   svg.innerHTML = s;
 
@@ -504,7 +507,6 @@ function drawPlatforms(cls) {
 }
 
 // ---- resolution near the ends of [0, 1) ----
-const END_COLOURS = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)', language: 'var(--lang)', reference: 'var(--mute)'};
 
 // Entropy over the first and last 2^k inputs, one row per variant. The reference row is the
 // entropy of the correctly rounded outputs: what float allows there.
@@ -567,16 +569,23 @@ function octaveChart(cls, vs) {
   s += `<text x="${(mid + W - R) / 2}" y="${H - 22}" text-anchor="middle">u near 1</text>`;
   s += `<text x="${mid}" y="${H - 6}" text-anchor="middle" class="mute">½ is in the middle; each step towards an edge halves the distance to that end of [0, 1)</text>`;
   s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">bits lost in octave, lower is better</text>`;
+  // The reference goes on top, thin enough to leave a version that matches it in view.
   const all = [];
   for (const {v, pts} of series) {
     for (const end of ['head', 'tail']) {
       const p = pts.filter((q) => q.end === end).sort((a, b) => a.j - b.j);
-      if (p.length) s += `<polyline fill="none" stroke="${END_COLOURS[v]}" stroke-width="2"${v === 'reference' ? ' stroke-dasharray="5 4"' : ''} points="${p.map((q) => `${X(end, q.j)},${Y(q.lost)}`).join(' ')}"/>`;
+      if (p.length) s += `<polyline fill="none" stroke="${colourOf(v)}" ${v === 'reference' ? 'stroke-width="1.5" stroke-dasharray="3 6"' : 'stroke-width="2.5"'} points="${p.map((q) => `${X(end, q.j)},${Y(q.lost)}`).join(' ')}"/>`;
     }
-    for (const q of pts) { all.push(q); s += `<circle data-i="${all.length - 1}" cx="${X(q.end, q.j)}" cy="${Y(q.lost)}" r="3.5" fill="${END_COLOURS[v]}"/>`; }
+    for (const q of pts) { all.push(q); s += `<circle data-i="${all.length - 1}" cx="${X(q.end, q.j)}" cy="${Y(q.lost)}" r="${v === 'reference' ? 1.5 : 3.5}" fill="${colourOf(v)}"/>`; }
   }
   let k = 0;
-  for (const {v} of series) { s += `<circle cx="${L + 10 + k * 100}" cy="${T - 14}" r="5" fill="${END_COLOURS[v]}"/><text x="${L + 20 + k * 100}" y="${T - 10}">${v}</text>`; k++; }
+  for (const {v} of series) {
+    const x = L + 10 + k * 100, y = T - 14;
+    s += v === 'reference' ? `<line x1="${x - 9}" y1="${y}" x2="${x + 6}" y2="${y}" stroke="${colourOf(v)}" stroke-width="1.5" stroke-dasharray="3 3"/>`
+                           : `<circle cx="${x}" cy="${y}" r="5" fill="${colourOf(v)}"/>`;
+    s += `<text x="${L + 20 + k * 100}" y="${T - 10}">${v}</text>`;
+    k++;
+  }
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('role', 'img');
@@ -1228,7 +1237,7 @@ measured against a double-precision <strong>reference</strong> over every input 
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
 both change. Only x86-64 without <code>-ffast-math</code> is timed on more than one size. Within each class, <span class="good">green</span> is the best variant and
 <span class="bad">red</span> the worst; the reference is not ranked. In the chart, an arrow joins the versions of each class, from standard through improved, where there
-is one, to accurate. For the error measures, down is more accurate; left is always faster. Hover over or tap a point to pick out its class, and
+is one, to accurate. Each version has its own colour there; green and red are only for the best and worst in the tables. For the error measures, down is more accurate; left is always faster. Hover over or tap a point to pick out its class, and
 click it, or tap it again, for its page.</p>
 <div class="ctl" id="cmp-ctl"></div>
 <figure class="chart"><svg id="scatter" viewBox="0 0 760 420" role="img" aria-label="Time against accuracy, one point per function, with an arrow from the standard to the accurate version of each class"></svg></figure>
@@ -1266,7 +1275,7 @@ variants and <span class="bad">red</span> the worst; any infinity or NaN is red.
 <h2>Resolution at the ends</h2>
 <p>Precision is lost at the ends of the input range, where the formula subtracts from one, so the ends are measured on
 their own. The chart shows the bits lost in each octave: the inputs whose distance from the nearest end of [0, 1) is
-between 2<sup>−(j+1)</sup> and 2<sup>−j</sup>, for j from 1 to 24. The dashed grey line is the reference, correctly rounded to float, so it
+between 2<sup>−(j+1)</sup> and 2<sup>−j</sup>, for j from 1 to 24. The dashed line is the reference, correctly rounded to float, so it
 shows the loss that float precision cannot avoid. A variant on or near that line keeps all the resolution available.
 The table gives the entropy, in bits, of the outputs for the first and last 2<sup>k</sup> inputs, where at most k bits
 are possible. Hover a cell or a point for the exact share and the maximum error.</p>
