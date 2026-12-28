@@ -48,6 +48,7 @@ CLASSES = [
      'A standard normal variate from one uniform sample, by a rational approximation of the inverse '
      'distribution function. The standard version is Wichura\'s PPND7 (Algorithm AS 241) as published, in float. '
      'It rounds u to float first, which loses precision near the median and in the upper tail. '
+     'The improved version forms u exactly in integers and works in float, so it is always finite and has no large errors. '
      'The accurate version reads u from the integer in double and uses the symmetry of the two halves, '
      'so both tails have the same precision.'),
     ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r = √(−2 ln s / s)',

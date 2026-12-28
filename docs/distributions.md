@@ -62,7 +62,7 @@ with the same signature:
 |---|---|
 | `transform` | The one to call by default. It forwards to the recommended version, currently `accurate`. |
 | `standard` | The textbook formula, evaluated in `float`. This is the baseline. |
-| `improved` | A cheap rearrangement that fixes one end of the range (only some classes have it). |
+| `improved` | A cheaper method that recovers most of the lost precision (only some classes have it). |
 | `accurate` | Keeps precision across the whole range. Currently the recommended version. |
 | `reference` | The same formula evaluated in `double` and rounded to `float`. The tests compare every version with it. It is not meant for production use. |
 
@@ -495,7 +495,7 @@ closed form, so `Normal` approximates it. It is the default of
 |---|---|---|
 | `standard` | Wichura's PPND7 (AS 241) as published, in `float`, with u rounded to `float` first | Loses precision near the median and in the upper tail, and is infinite at both ends |
 | `accurate` | Acklam's formula in `double`, with the distances from ½ and from the nearer end formed in integers | At most 1 ulp. 99.15% of results equal the reference |
-| `quantile<float>` | A formula fitted for `float` in the middle and Wichura's PPND7 (AS 241) in the tails, using only integers and `float` | At most 6 ulp, 0.46 ulp on average |
+| `improved` | `quantile<float>`: a formula fitted for `float` in the middle and Wichura's PPND7 (AS 241) in the tails, using only integers and `float` | At most 6 ulp, 0.46 ulp on average |
 | `reference` | Wichura's PPND16 (AS 241) in `double` | – |
 
 - **The input is the middle of its step,** u = (x + ½) / 2³². So the result is never infinite, and `accurate(~x)` is
@@ -507,7 +507,7 @@ closed form, so `Normal` approximates it. It is the default of
   for u = 0 and u = 1, where `standard` returns an infinity.
 - **Acklam's approximation needs `double`.** Its relative error is about 10⁻⁹, which disappears when the result is
   rounded to `float`. But evaluated in `float`, its terms cancel, and the error reaches about 3000 ulp. That is why
-  `quantile<float>` uses another one.
+  `improved` uses another one.
 - **The tails are the slow part,** because they need a logarithm and a square root. Both types use the tail formula for
   about 5% of inputs. PPND7's own middle formula stops sooner and would leave 15% to it.
 
@@ -845,6 +845,7 @@ below 2 ulp.
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.9 | 1.8 | 4.70 | 16,646,144 |
 | `Exponential::accurate` | all | 78.4% | 110,270,077 | 25.7 | < 0.1 | 0.22 | 1 |
 | `Normal::standard` | all | 25.3% | 28,635,380 | 24.5 | 2.0 | 5.74 | 16,755,988 |
+| `Normal::improved` | all | 57.0% | 134,731,230 | 25.9 | 0.6 | 0.46 | 6 |
 | `Normal::accurate` | all | 99.1% | 175,556,548 | 26.5 | < 0.1 | 0.01 | 1 |
 | `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.8 | 0.8 | 2.09 | 16,711,552 |
 | `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 97,636,390 | 25.4 | 0.2 | 0.29 | 2 |
@@ -937,7 +938,8 @@ formula as `Exponential::standard`, with u rounded to nearest instead of down. O
 - `NormalPolarScaleClassical::standard` and `NormalPolarScaleModified::standard` round u to nearest, so the last 128
   inputs, 0xffffff80 and above, give u = 1. There the classical one returns 0 and the modified one
   infinity. They are baselines only.
-- The 32-bit `accurate` versions use only integers, some of them 64-bit, and `float`. Some baselines
+- The 32-bit `accurate` versions use only integers, some of them 64-bit, and `float`, except that `Normal::accurate`
+  uses `double`; `Normal::improved` does not. Some baselines
   compute part of the formula in `double`: `standard` in the polar normal classes, and
   `UniformHemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
   GPUs, timing and accuracy will differ from the figures here.

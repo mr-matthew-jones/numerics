@@ -740,7 +740,7 @@ static_assert(HasAccuracy<CosineHemisphere, Accuracy::Improved>);
 static_assert(HasAccuracy<UniformHemisphere, Accuracy::Improved>);
 static_assert(HasAccuracy<UniformSphere, Accuracy::Improved>);
 static_assert(!HasAccuracy<Exponential, Accuracy::Improved>);
-static_assert(!HasAccuracy<Normal, Accuracy::Improved>);
+static_assert(HasAccuracy<Normal, Accuracy::Improved>);
 static_assert(!HasAccuracy<NormalPolarScaleClassical, Accuracy::Improved>);
 static_assert(!HasAccuracy<NormalPolarScaleModified, Accuracy::Improved>);
 static_assert(!HasAccuracy<UniformHemisphereFloat, Accuracy::Improved>);

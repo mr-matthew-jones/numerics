@@ -368,6 +368,38 @@
    "value": 8.484,
    "unit": "ns"
   },
+  "distribution.Normal.improved.avx2": {
+   "value": 2.636,
+   "unit": "ns"
+  },
+  "distribution.Normal.improved.avx2_fast": {
+   "value": 1.46,
+   "unit": "ns"
+  },
+  "distribution.Normal.improved.avx512": {
+   "value": 2.674,
+   "unit": "ns"
+  },
+  "distribution.Normal.improved.avx512_fast": {
+   "value": 1.109,
+   "unit": "ns"
+  },
+  "distribution.Normal.improved.large": {
+   "value": 5.573,
+   "unit": "ns"
+  },
+  "distribution.Normal.improved.parallel": {
+   "value": 1.504,
+   "unit": "ns"
+  },
+  "distribution.Normal.improved.small": {
+   "value": 3.661,
+   "unit": "ns"
+  },
+  "distribution.Normal.improved.x86_64_fast": {
+   "value": 3.888,
+   "unit": "ns"
+  },
   "distribution.Normal.reference.avx2": {
    "value": 4.337,
    "unit": "ns"

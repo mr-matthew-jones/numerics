@@ -41,6 +41,10 @@
    "entropy_bits": 26.453984,
    "distinct": 175556548
   },
+  "Normal.improved": {
+   "entropy_bits": 25.895152,
+   "distinct": 134731230
+  },
   "Normal.reference": {
    "entropy_bits": 26.453984,
    "distinct": 175556548
