@@ -38,8 +38,6 @@
 #include <string_view>
 #include <vector>
 
-#include <oqmc/sobolbn.h>
-
 #include "../support/normal_methods.hpp"
 #include "../support/normal_signals.hpp"
 
@@ -60,13 +58,13 @@ const Signal& signal(std::string_view name)
 }
 
 // The RMS error of the mean of `count` samples.
-template <class Method>
-double rms(const Signal& s, int count, Points points = Points::Sobol)
+template <class Method, class Points = Sobol>
+double rms(const Signal& s, int count)
 {
     double total = 0;
     for (int i = 0; i < kRandomisations; ++i)
     {
-        Sequence next{points, i};
+        Points next(i);
         const View v = view(i);
         double sum = 0;
         for (int n = 0; n < count; ++n)
@@ -81,10 +79,10 @@ double rms(const Signal& s, int count, Points points = Points::Sobol)
 }
 
 // How many times larger the error of A is than that of B, so above 1 when B is better.
-template <class A, class B>
-double ratio(const char* name, int count, Points points = Points::Sobol)
+template <class A, class B, class Points = Sobol>
+double ratio(const char* name, int count)
 {
-    const double a = rms<A>(signal(name), count, points), b = rms<B>(signal(name), count, points);
+    const double a = rms<A, Points>(signal(name), count), b = rms<B, Points>(signal(name), count);
     std::printf("%-22s %6d points: RMS error %.3e and %.3e, ratio %.2f\n", name, count, a, b, a / b);
     return a / b;
 }
@@ -135,7 +133,7 @@ TEST(NormalConvergence, RandomPointsShowNoDifference)
 {
     for (const char* name : {"Rotated gradient", "Rotated edge", "Centred spot", "Zone plate"})
         for_each_method([&](const char* method, auto m) {
-            const double r = ratio<decltype(m), Inverse>(name, 1024, Points::Random);
+            const double r = ratio<decltype(m), Inverse, Random>(name, 1024);
             EXPECT_GT(r, 0.75) << name << ", " << method;
             EXPECT_LT(r, 1.33) << name << ", " << method;
         });
@@ -147,6 +145,16 @@ TEST(NormalConvergence, ModifiedIsBetterWithoutRejection)
         EXPECT_GT((ratio<ConcentricClassical, ConcentricModified>(name, 4096)), 2.0);
     for (const char* name : {"Centred spot", "Off-centre spot", "Zone plate"})
         EXPECT_GT((ratio<ConcentricClassical, ConcentricModified>(name, 4096)), 1.2);
+}
+
+// The same on OpenQMC's other sequences, one of which, the lattice, is built quite differently.
+TEST(NormalConvergence, ModifiedIsBetterOnEverySequence)
+{
+    for_each_sequence([&](const char* sequence, auto type) {
+        for (const char* name : {"Rotated gradient", "Zone plate"})
+            EXPECT_GT((ratio<ConcentricClassical, ConcentricModified, typename decltype(type)::Type>(name, 1024)), 1.3)
+                << name << ", " << sequence;
+    });
 }
 
 // Not only a smaller error, but a slightly faster fall. Each ratio is an estimate, with an error of several

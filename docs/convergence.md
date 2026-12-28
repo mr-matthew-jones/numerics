@@ -6,7 +6,7 @@ samples, and after a given time.
 
 ## Which method to use
 
-- **Structured points**, such as a Sobol or blue noise sequence: use the default,
+- **Structured points**, such as a Sobol, lattice, PMJ or blue noise sequence: use the default,
   `NormalMethod::InverseCdf`. On signals that favour no method it has the least error on average for the same time.
 - **Independent random numbers:** every method has the same error, so use the fastest one for your machine.
   `NormalMethod::PolarModified` and `PolarClassical` are the fastest here with a fast generator.
@@ -15,18 +15,17 @@ samples, and after a given time.
   loses much of the benefit of the structure.
 
 "Less error" is how many times smaller the error is than with independent random points, as the geometric mean over
-the nine signals that favour no method. The third column gives each method the same time instead of the same
-number of pairs.
+the nine signals that favour no method, with OpenQMC's Sobol sequence. The third column gives each method the same time instead of the same number of pairs.
 
 <!-- generated: summary -->
 | Method | Less error, 1,024 pairs | Less error, 20 µs | Time per pair, Sobol | Time per pair, fast random generator |
 |---|---:|---:|---:|---:|
-| Inverse CDF | 16.7× | 12.2× | 36 ns | 17 ns |
-| Concentric, modified | 14.6× | 9.8× | 38 ns | 22 ns |
-| Concentric, classical | 8.1× | 5.8× | 39 ns | 20 ns |
-| Rejection, modified | 3.7× | 3.1× | 35 ns | 12 ns |
-| Rejection, classical | 4.8× | 4.0× | 36 ns | 14 ns |
-| Box–Muller | 16.4× | 11.8× | 37 ns | 20 ns |
+| Inverse CDF | 16.7× | 11.6× | 40 ns | 20 ns |
+| Concentric, modified | 14.6× | 8.8× | 45 ns | 22 ns |
+| Concentric, classical | 8.1× | 5.2× | 47 ns | 22 ns |
+| Rejection, modified | 3.7× | 3.1× | 38 ns | 14 ns |
+| Rejection, classical | 4.8× | 3.9× | 39 ns | 14 ns |
+| Box–Muller | 16.4× | 11.3× | 40 ns | 20 ns |
 <!-- end -->
 
 Box–Muller is in the comparison for reference, and is not in the library. It does about as well as the inverse CDF.
@@ -73,6 +72,65 @@ The same signals, with each error at the time it takes. The time includes drawin
 
 Rejection draws 1.27 points for each one it keeps. That costs little with a fast random generator, and more
 with a slower one such as Sobol.
+
+## Other sequences
+
+The same measurements on each of OpenQMC's sequences. A lattice is built quite differently from Sobol points. PMJ
+means progressive multi-jittered. Each line is the geometric mean over the nine signals that favour no method.
+
+![Mean RMS error against the number of pairs, for six sequences](images/convergence-sequences.svg)
+
+This is how many times smaller the error is than with independent random points, at 1,024 pairs.
+
+<!-- generated: sequences -->
+| Sequence | Inverse CDF | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical | Box–Muller |
+|---|---:|---:|---:|---:|---:|---:|
+| Sobol | 16.7× | 14.6× | 8.1× | 3.7× | 4.8× | 16.4× |
+| Lattice | 15.0× | 10.1× | 6.1× | 3.3× | 4.3× | 15.4× |
+| PMJ | 16.5× | 14.7× | 8.4× | 3.7× | 4.9× | 16.9× |
+| Sobol, blue noise | 16.9× | 14.7× | 8.3× | 3.6× | 4.8× | 16.5× |
+| Lattice, blue noise | 15.0× | 10.1× | 6.1× | 3.4× | 4.4× | 15.5× |
+| PMJ, blue noise | 16.6× | 14.6× | 8.3× | 3.6× | 4.9× | 16.7× |
+<!-- end -->
+
+This counts the signals on which one method beats the other, by more than two standard errors, at 1,024 pairs. The
+first two columns are over all 16 signals, and the last is over the nine that favour no method.
+
+<!-- generated: comparison -->
+| Sequence | Concentric: modified / tie / classical | Rejection: modified / tie / classical | Inverse CDF / tie / concentric, modified |
+|---|---:|---:|---:|
+| Sobol | 15 / 1 / 0 | 7 / 1 / 8 | 4 / 4 / 1 |
+| Lattice | 13 / 2 / 1 | 7 / 0 / 9 | 2 / 5 / 2 |
+| PMJ | 15 / 1 / 0 | 4 / 4 / 8 | 5 / 4 / 0 |
+| Sobol, blue noise | 14 / 2 / 0 | 7 / 0 / 9 | 4 / 5 / 0 |
+| Lattice, blue noise | 14 / 1 / 1 | 7 / 0 / 9 | 3 / 4 / 2 |
+| PMJ, blue noise | 15 / 1 / 0 | 4 / 4 / 8 | 4 / 5 / 0 |
+<!-- end -->
+
+- **The order of the methods hardly depends on the sequence.** With the concentric map, the modified mapping beats the classical
+  one on nearly every signal, on every sequence. With rejection it does not.
+- **The inverse CDF has the least error of the library's methods on every sequence.** Its lead over the modified concentric method is
+  small on Sobol and PMJ points, and larger on a lattice, which the concentric map bends.
+- **The blue noise versions have the same error in each pixel** as the plain ones. They arrange it between pixels instead.
+
+## Blue noise between pixels
+
+OpenQMC's blue noise makes neighbouring pixels err in opposite directions, so that a blur removes more of the error. This is
+an image with the same signal in every pixel, at 16 pairs per pixel, after a Gaussian blur of 2 pixels. The figures are how
+many times less error is left than with independent random points.
+
+<!-- generated: blurred -->
+| Sequence | Inverse CDF | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical | Box–Muller |
+|---|---:|---:|---:|---:|---:|---:|
+| Sobol | 2.5× | 2.4× | 1.9× | 1.5× | 1.5× | 2.3× |
+| Lattice | 2.4× | 2.2× | 2.4× | 1.6× | 1.6× | 2.4× |
+| PMJ | 2.7× | 2.5× | 2.1× | 1.5× | 1.6× | 2.3× |
+| Sobol, blue noise | 3.1× | 3.0× | 2.5× | 1.7× | 1.8× | 2.8× |
+| Lattice, blue noise | 4.7× | 4.5× | 4.6× | 2.0× | 2.2× | 4.6× |
+| PMJ, blue noise | 3.4× | 3.3× | 2.9× | 1.8× | 1.9× | 3.3× |
+<!-- end -->
+
+Every method gains from the blue noise, and the `Polar` ones gain the least.
 
 ## Signals that favour one method
 
@@ -150,16 +208,19 @@ is in the tail.
   the kinds in Genz's test functions: smooth, oscillating, peaked, creased and discontinuous.
 - **Error.** The root-mean-square error over 1,024 randomisations of the sequence. Its standard error is a few
   percent for most signals, and is saved with the results.
-- **Time.** The best of 400 short runs for one pair, in `float`, on one thread.
+- **Time.** The best of 200 short runs, in `float`, on one thread. Each pair is made on its own, by a CMake Release build for
+  baseline x86-64 (SSE2), without `-ffast-math`. With AVX-512 and `-ffast-math` the errors change by less than 0.1%, so
+  only the times depend on the build.
 - **Correctness** is tested apart from convergence. For every method, the unit tests apply the Anderson–Darling test
   to x, y, the radius and the angle, and check that x and y are uncorrelated.
 
 The signals are in `tests/numerics/support/normal_signals.hpp`. To measure again and redraw this page:
 
 ```
-python3 tools/convergence/run_convergence.py
+python3 tools/convergence/run_convergence.py                        # every sequence
+python3 tools/convergence/run_convergence.py --sequences Lattice    # one, keeping the other results
 ```
 
 <!-- generated: machine -->
-Measured on 27 Dec 2026 with Clang 18.1, on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz.
+Measured on 28 Dec 2026 with Clang 18.1, on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz.
 <!-- end -->

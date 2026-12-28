@@ -9,8 +9,14 @@
 #include <cmath>
 #include <cstdint>
 #include <numbers>
+#include <vector>
 
+#include <oqmc/lattice.h>
+#include <oqmc/latticebn.h>
+#include <oqmc/pmj.h>
+#include <oqmc/pmjbn.h>
 #include <oqmc/sobol.h>
+#include <oqmc/sobolbn.h>
 
 #include <mmj/numerics/sampling/normal_distribution.hpp>
 
@@ -54,27 +60,68 @@ void for_each_method(Visit visit)
     visit("BoxMuller", BoxMuller{});
 }
 
-enum class Points { Random, Sobol };
-
 // One 2D sequence for each randomisation. Every call gives the next point. Each point is a fixed function
-// of the randomisation and its index, so results do not vary between runs.
+// of the randomisation and its index, so results do not vary between runs. The randomisations are the pixels of a
+// 256-pixel-wide image, which is what OpenQMC's blue noise is arranged over.
+template <class Sampler, bool Independent = false>
 struct Sequence
 {
-    Points points;
-    int randomisation;
-    int index = 0;
+    int x, y, index = 0;
+
+    explicit Sequence(int randomisation) : Sequence(randomisation & 255, randomisation >> 8) {}
+    Sequence(int x_, int y_) : x(x_), y(y_) { cache(); }
 
     Pair operator()()
     {
-        static_assert(oqmc::SobolSampler::cacheSize == 0);  // so no cache is needed
-        const auto domain = oqmc::SobolSampler(randomisation & 255, randomisation >> 8, 0, index++, nullptr).newDomain(0);
+        const auto domain = Sampler(x, y, 0, index++, cache()).newDomain(0);
         std::uint32_t v[2];
-        if (points == Points::Random)
-            domain.drawRnd<2>(v);
+        if constexpr (Independent)
+            domain.template drawRnd<2>(v);
         else
-            domain.drawSample<2>(v);
+            domain.template drawSample<2>(v);
         return {v[0], v[1]};
     }
+
+private:
+    // The tables that some samplers need, filled in on first use.
+    static const void* cache()
+    {
+        if constexpr (Sampler::cacheSize == 0)
+            return nullptr;
+        else
+        {
+            static const std::vector<std::uint32_t> table = [] {
+                std::vector<std::uint32_t> t((Sampler::cacheSize + 3) / 4);
+                Sampler::initialiseCache(t.data());
+                return t;
+            }();
+            return table.data();
+        }
+    }
 };
+
+using Random = Sequence<oqmc::SobolSampler, true>;
+using Sobol = Sequence<oqmc::SobolSampler>;
+using Lattice = Sequence<oqmc::LatticeSampler>;
+using Pmj = Sequence<oqmc::PmjSampler>;
+using SobolBlueNoise = Sequence<oqmc::SobolBnSampler>;
+using LatticeBlueNoise = Sequence<oqmc::LatticeBnSampler>;
+using PmjBlueNoise = Sequence<oqmc::PmjBnSampler>;
+
+// Names a sequence, so that for_each_sequence can pass it as a value.
+template <class T>
+struct SequenceType { using Type = T; };
+
+// Calls visit(name, SequenceType<Sequence>{}) for each structured sequence.
+template <class Visit>
+void for_each_sequence(Visit visit)
+{
+    visit("Sobol", SequenceType<Sobol>{});
+    visit("Lattice", SequenceType<Lattice>{});
+    visit("Pmj", SequenceType<Pmj>{});
+    visit("SobolBlueNoise", SequenceType<SobolBlueNoise>{});
+    visit("LatticeBlueNoise", SequenceType<LatticeBlueNoise>{});
+    visit("PmjBlueNoise", SequenceType<PmjBlueNoise>{});
+}
 
 } // namespace normal_methods
