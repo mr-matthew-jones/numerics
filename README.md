@@ -88,7 +88,7 @@ distribution, so they run in Release builds only.
 The [reference page](https://mr-matthew-jones.github.io/numerics/) has the timings and the accuracy of every
 function: mean, RMS and maximum ulp error, exactness, infinities and NaNs. It is served from
 [docs/index.html](docs/index.html), which is built by
-`tools/docs/build_docs.py` from `benchmarks/results/metrics.json` and `docs/data/accuracy.json`; see
+`tools/docs/build_docs.py` from `benchmarks/results/metrics.json`, `docs/data/accuracy.json` and `docs/data/entropy.json`; see
 its "How measured" tab for how to rebuild them.
 
 The API reference is built with Doxygen and the doxygen-awesome-css theme, with the results page

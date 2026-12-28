@@ -269,6 +269,12 @@ mmj_numerics_gtest(distribution.accuracy
         ${TS}/distribution/uniform_sphere.cpp
     LABELS accuracy)
 
+# The entropy of each output, for the results page. Built on request, by tools/docs/run_entropy.py.
+find_package(Threads REQUIRED)
+add_executable(mmj_numerics_entropy EXCLUDE_FROM_ALL tools/docs/entropy.cpp)
+target_link_libraries(mmj_numerics_entropy PRIVATE mmj::numerics Threads::Threads)
+target_compile_options(mmj_numerics_entropy PRIVATE ${MMJ_WARNINGS})
+
 # The same functions on each platform, in loops that can be vectorised. See cmake/platforms.cmake.
 if(MMJ_PLATFORMS)
     set(kernels "")
