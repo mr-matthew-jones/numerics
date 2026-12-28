@@ -164,6 +164,8 @@ td.fn{font-family:var(--code);font-size:.92em}
 .chart{margin:1em 0;border:1px solid var(--line);background:var(--box);padding:8px}
 .chart svg{display:block;width:100%;height:auto}
 .chart text{fill:var(--ink);font:12px var(--code)}
+.chart .step{stroke:var(--mute);stroke-width:1.5;fill:none;opacity:.75}.chart .step .head{fill:var(--mute);stroke:none}
+.chart svg.pick [data-cls]:not(.on){opacity:.15}.chart .step.on{stroke:var(--ink);stroke-width:2;opacity:1}.chart .step.on .head{fill:var(--ink)}
 .chart .ax{stroke:var(--line)}.chart .mute{fill:var(--mute)}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:13px/1.4 var(--code);padding:6px 9px;border-radius:4px;z-index:9;display:none;max-width:320px}
 dl.def{display:grid;grid-template-columns:minmax(8em,max-content) minmax(0,1fr);gap:6px 18px}
@@ -310,7 +312,12 @@ function drawComparison() {
   drawScatter();
 }
 
-// Scatter: time (x) against RMS ulp error (y, log), one point per non-reference function.
+// Connected scatter: time (x) against the chosen accuracy measure (y, log for errors), one point per
+// non-reference function. An arrow joins each class's own versions in the order of STEPS. language is not a
+// step towards accurate, so it stays unjoined. Narrow screens get a smaller drawing, so its text keeps its size.
+const STEPS = ['standard', 'improved', 'accurate'];
+const narrow = matchMedia('(max-width:600px)');
+narrow.addEventListener('change', () => drawScatter());
 function drawScatter() {
   const svg = document.querySelector('#scatter');
   const pts = [];
@@ -318,7 +325,9 @@ function drawScatter() {
     const a = accOf(cls, v), t = timeOf(cls, v);
     if (a && t != null) pts.push({cls, v, t, e: Math.max(MEASURES[state.measure].get(a), 1e-4), a});
   }
-  const W = 760, H = 380, L = 64, R = 16, T = 16, B = 48;
+  const small = narrow.matches;
+  const W = small ? 380 : 760, H = small ? 440 : 420, L = small ? 56 : 64, R = 16, T = 40, B = small ? 64 : 48;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const isLog = MEASURES[state.measure].lower;
   const xs = pts.map((p) => p.t), ys = pts.map((p) => p.e);
   const x0 = 0, x1 = Math.max(...xs, 1) * 1.08;
@@ -333,24 +342,71 @@ function drawScatter() {
   for (let v = 0; v <= x1; v += step) s += `<line class="ax" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H - B}" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" class="mute">${v}</text>`;
   if (isLog) for (let v = y0; v <= y1 * 1.0001; v *= 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v >= 1 && v < 1e3 ? Math.round(v) : sci(v, 0)}</text>`;
   else for (let v = y0; v <= y1; v += 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v}%</text>`;
-  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${platformName(state.isa, state.math)}, ${(state.isa + state.math === 'x86_64' ? SIZES[state.size] : SIZES.small).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())})</text>`;
+  const build = state.isa + state.math;
+  const where = `(${platformName(state.isa, state.math)}, ${(build === 'x86_64' ? SIZES[state.size] : SIZES.small).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())})`;
+  const caption = small ? ['time per sample, ns', where] : ['time per sample, ns ' + where];
+  caption.forEach((line, i) => {
+    s += `<text x="${small ? W / 2 : (L + W - R) / 2}" y="${H - 8 - 16 * (caption.length - 1 - i)}" text-anchor="middle">${line}</text>`;
+  });
   s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${MEASURES[state.measure].label}${isLog ? ' (log)' : ''}, ${isLog ? 'lower' : 'higher'} is better</text>`;
   const colour = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)', language: 'var(--lang)'};
+  // The arrows go under the points. Each stops at the edge of its point, and only the last step has a head.
+  const RADIUS = 6, HEAD = 9;
+  for (const [cls] of DATA.classes) {
+    const path = STEPS.map((v) => pts.find((p) => p.cls === cls && p.v === v)).filter(Boolean);
+    let d = '', head = '';
+    for (let i = 1; i < path.length; i++) {
+      const [ax, ay, bx, by] = [X(path[i - 1].t), Y(path[i - 1].e), X(path[i].t), Y(path[i].e)];
+      const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
+      const last = i === path.length - 1 && len > 2 * RADIUS + HEAD;
+      if (len <= 2 * RADIUS) continue;  // the points touch
+      const tx = bx - ux * (RADIUS + 1), ty = by - uy * (RADIUS + 1);
+      const ex = last ? tx - ux * HEAD : tx, ey = last ? ty - uy * HEAD : ty;
+      d += `M${ax + ux * RADIUS} ${ay + uy * RADIUS}L${ex} ${ey}`;
+      if (last) head = `<path class="head" d="M${tx} ${ty}L${ex - uy * 4} ${ey + ux * 4}L${ex + uy * 4} ${ey - ux * 4}Z"/>`;
+    }
+    if (d) s += `<g class="step" data-cls="${cls}"><path d="${d}"/>${head}</g>`;
+  }
   pts.forEach((p, i) => {
-    s += `<circle data-i="${i}" cx="${X(p.t)}" cy="${Y(p.e)}" r="6" fill="${colour[p.v]}" fill-opacity=".8" stroke="var(--bg)"/>`;
+    s += `<circle data-cls="${p.cls}" data-i="${i}" cx="${X(p.t)}" cy="${Y(p.e)}" r="6" fill="${colour[p.v]}" stroke="var(--bg)"/>`;
   });
-  let k = 0;
-  for (const [v, c] of Object.entries(colour)) { s += `<circle cx="${W - R - 350 + k * 90}" cy="${T + 8}" r="5" fill="${c}"/><text x="${W - R - 340 + k * 90}" y="${T + 12}">${v}</text>`; k++; }
+  Object.entries(colour).forEach(([v, c], k) => {
+    const x = small ? 14 + k * 92 : W - R - 350 + k * 90;
+    s += `<circle cx="${x}" cy="16" r="5" fill="${c}"/><text x="${x + 10}" y="20">${v}</text>`;
+  });
   svg.innerHTML = s;
-  svg.onmousemove = (e) => {
-    const c = e.target.closest('circle[data-i]');
-    if (!c) { tip.style.display = 'none'; return; }
-    const p = pts[+c.dataset.i];
-    tip.innerHTML = `${p.cls}::${p.v}<br>${fmtNs(p.t)}, ${MEASURES[state.measure].label} ${MEASURES[state.measure].show(MEASURES[state.measure].get(p.a))}`;
-    tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+
+  // Picking a point also picks its class: the rest of the chart fades.
+  const near = (e) => {
+    const box = svg.getBoundingClientRect(), k = W / box.width;
+    const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
+    const dist = (p) => Math.hypot(X(p.t) - x, Y(p.e) - y);
+    const p = pts.reduce((a, b) => (a && dist(a) <= dist(b) ? a : b), null);
+    return p && dist(p) <= 20 ? p : null;
   };
-  svg.onmouseleave = () => { tip.style.display = 'none'; };
-  svg.onclick = (e) => { const c = e.target.closest('circle[data-i]'); if (c) location.hash = pts[+c.dataset.i].cls; };
+  const show = (p, e) => {
+    svg.classList.toggle('pick', !!p);
+    svg.style.cursor = p ? 'pointer' : '';
+    for (const m of svg.querySelectorAll('[data-cls]')) m.classList.toggle('on', m.dataset.cls === p?.cls);
+    tip.style.display = p ? 'block' : 'none';
+    if (!p) return;
+    tip.innerHTML = `${p.cls}::${p.v}<br>${fmtNs(p.t)}, ${MEASURES[state.measure].label} ${MEASURES[state.measure].show(MEASURES[state.measure].get(p.a))}`;
+    tip.style.left = Math.max(8, Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (e.clientY - tip.offsetHeight - 12) + 'px';  // above, as most arrows go down
+  };
+  // A mouse shows a point by hovering and opens its page with a click. Touch has no hover, so the first tap on a
+  // point shows it and a second tap on the same one opens its page.
+  let tapped = null;
+  show(null);
+  svg.onpointermove = (e) => { if (e.pointerType === 'mouse') show(near(e), e); };
+  svg.onpointerleave = (e) => { if (e.pointerType === 'mouse') show(null); };
+  svg.onclick = (e) => {
+    const p = near(e);
+    if (p && (e.pointerType !== 'touch' || p === tapped)) { show(null); tapped = null; location.hash = p.cls; return; }
+    tapped = p;
+    show(p, e);
+  };
+  window.onscroll = () => { if (tapped) { tapped = null; show(null); } };
 }
 
 // ---- per-class tables ----
@@ -1171,9 +1227,11 @@ measured against a double-precision <strong>reference</strong> over every input 
 <p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
 both change. Only x86-64 without <code>-ffast-math</code> is timed on more than one size. Within each class, <span class="good">green</span> is the best variant and
-<span class="bad">red</span> the worst; the reference is not ranked. Click a point or a class name for its page.</p>
+<span class="bad">red</span> the worst; the reference is not ranked. In the chart, an arrow joins the versions of each class, from standard through improved, where there
+is one, to accurate. For the error measures, down is more accurate; left is always faster. Hover over or tap a point to pick out its class, and
+click it, or tap it again, for its page.</p>
 <div class="ctl" id="cmp-ctl"></div>
-<figure class="chart"><svg id="scatter" viewBox="0 0 760 380" role="img" aria-label="Time against accuracy, one point per function"></svg></figure>
+<figure class="chart"><svg id="scatter" viewBox="0 0 760 420" role="img" aria-label="Time against accuracy, one point per function, with an arrow from the standard to the accurate version of each class"></svg></figure>
 <div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time</th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp</th><th class="hide-sm">Exact</th><th class="hide-sm">Inf + NaN</th></tr></thead><tbody></tbody></table></div>
 {meta_line(bmeta.get('distribution'), 'timings')}
 {meta_line(ameta, 'accuracy')}
