@@ -763,8 +763,8 @@ known, tested accuracy.</p>
 rounding direction.</p></div>
 <div><h3><a href="#distributions">Distributions</a></h3><p>Exponential, normal (polar method), and hemisphere and sphere directions, each
 as a standard, improved and accurate function, measured against a double-precision reference over every input.</p></div>
-<div><h3><a href="#samplers">Samplers</a></h3><p>A generator of 32-bit pairs to a pair of normal variates, or to a direction on
-the hemisphere or sphere.</p></div>
+<div><h3><a href="#samplers">Samplers</a></h3><p>Efficient sampling of normal variates, and of points in the disc and on the
+sphere and hemisphere, from a random or quasi-random sequence.</p></div>
 </div>
 <p>The distribution functions are written for stratified inputs, such as a jittered grid or a low-discrepancy
 sequence: each output depends only on its one input, with no extra random bits, so the structure of
@@ -954,7 +954,9 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="samplers">
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
-<p>Each class turns 32-bit pairs from a generator into a direction or a pair of normal variates. Most draw pairs until one
+<p>Efficient sampling of normal variates, and of points in the disc and on the sphere and hemisphere, from a random or
+quasi-random sequence.</p>
+<p>Each class takes 32-bit pairs from a generator and returns a finished sample. Most draw pairs until one
 lands inside the unit disc, then map that point. The <code>InverseCdf</code> and <code>Concentric</code> methods of
 <code>NormalDistributionSampler</code> use every pair. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalDistributionSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
