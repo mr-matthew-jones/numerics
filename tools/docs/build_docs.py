@@ -5,10 +5,11 @@
 
 The page is one self-contained HTML file in the style of the Scalable Containers docs: a sticky
 header with one tab per page, light and dark themes, and tables that stack on a phone. Its
-numbers come from two files, embedded in the page as JSON and drawn by its script:
+numbers come from three files, embedded in the page as JSON and drawn by its script:
 
     benchmarks/results/metrics.json   timings, from tools/bench/run_benchmarks.py
     docs/data/accuracy.json           accuracy sweeps, from tools/docs/run_accuracy.py
+    docs/data/entropy.json            entropy of the outputs, from tools/docs/run_entropy.py
 
 The source of each distribution function is copied from include/mmj/numerics/distribution/, so the
 page always shows the code that was measured.
@@ -19,6 +20,7 @@ page always shows the code that was measured.
 import argparse
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -27,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 METRICS = os.path.join(ROOT, 'benchmarks', 'results', 'metrics.json')
 ACCURACY = os.path.join(ROOT, 'docs', 'data', 'accuracy.json')
+ENTROPY = os.path.join(ROOT, 'docs', 'data', 'entropy.json')
 OUT = os.path.join(ROOT, 'docs', 'index.html')
 DIST_DIR = os.path.join(ROOT, 'include', 'mmj', 'numerics', 'distribution')
 
@@ -93,7 +96,9 @@ def function_sources():
         if not m:
             continue
         body = m.group(1)
-        for fm in re.finditer(r'\n( *)static float (\w+)\((.*?)\n\1\}', body, re.S):
+        for fm in re.finditer(r'\n *(static float (\w+)\([^\n]*\})(?=\n)', body):   # on one line
+            out[f'{name}.{fm.group(2)}'] = fm.group(1)
+        for fm in re.finditer(r'\n( *)static float (\w+)\((?![^\n]*\}\n)(.*?)\n\1\}', body, re.S):
             indent = len(fm.group(1))
             src = 'static float ' + fm.group(2) + '(' + fm.group(3) + '\n' + ' ' * indent + '}'
             lines = [ln[indent:] if ln.startswith(' ' * indent) else ln for ln in src.split('\n')]
@@ -134,6 +139,8 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 80px}
 .page{display:none}.page.on{display:block}
 .crumb{color:var(--mute);font-size:14px;margin-top:18px}
 .note{border-left:4px solid var(--acc);padding:4px 14px;margin:1em 0;background:var(--box)}
+.brief{border-left:4px solid var(--good);padding:10px 14px;margin:.8em 0 1em;background:var(--box)}
+.formula{font-size:20px;margin:.9em 0 .6em}
 .meta{color:var(--mute);font-size:14px}
 .ex{border:1px solid var(--line);background:var(--box);margin:.6em 0}
 .ex pre{margin:0;padding:12px 14px;line-height:1.45}
@@ -347,6 +354,13 @@ function drawScatter() {
 }
 
 // ---- per-class tables ----
+// How much less entropy a version's output has than the reference's.
+const entropyLost = (cls, v) => {
+  const a = DATA.entropy[cls + '.' + v], ref = DATA.entropy[cls + '.reference'];
+  return a && ref ? ref.entropy_bits - a.entropy_bits : null;
+};
+const fmtLost = (x) => (Math.abs(x) < 0.005 ? '0.00' : x.toFixed(2)).replace('-', '−');
+
 function drawClass(cls) {
   const root = document.getElementById('detail-' + cls);
   if (!root) return;
@@ -359,8 +373,11 @@ function drawClass(cls) {
     ['Max error, ulp', (v) => acc(cls, v)?.ulp.max, (x) => fmt(x, 0), true],
     ['Exact (equal to the reference)', (v) => acc(cls, v)?.exactness, pct, false],
     ['Quality (resolution kept)', (v) => acc(cls, v)?.quality, pct, false],
-    ['Loss, bits', (v) => acc(cls, v)?.loss_bits, (x) => fmt(x, 3), true],
-    ['Distinct outputs', (v) => acc(cls, v)?.unique, (x) => x == null ? '–' : x.toLocaleString('en'), false],
+    ...(DATA.entropy[cls + '.reference'] ? [
+      ['Output entropy, bits', (v) => DATA.entropy[cls + '.' + v]?.entropy_bits, (x) => fmt(x, 2), null],
+      ['Entropy lost beyond the reference, bits', (v) => entropyLost(cls, v), (x) => x == null ? '–' : fmtLost(x), true],
+      ['Distinct outputs', (v) => DATA.entropy[cls + '.' + v]?.distinct, (x) => x == null ? '–' : x.toLocaleString('en'), null],
+    ] : []),
     ['Infinities', (v) => acc(cls, v)?.infinity, (x) => x == null ? '–' : String(x), true],
     ['NaNs', (v) => acc(cls, v)?.nan, (x) => x == null ? '–' : String(x), true],
     ['Mean absolute error', (v) => acc(cls, v)?.abs.mean, fmt, true],
@@ -377,14 +394,15 @@ function drawClass(cls) {
     const tr = el('tr', {}, el('td', {}, label));
     for (const v of vs) {
       const x = get(v);
-      const td = el('td', {}, v === 'reference' && !label.startsWith('Time') ? '' : show(x));
+      const measured = label.startsWith('Time') || label === 'Output entropy, bits' || label === 'Distinct outputs';
+      const td = el('td', {}, v === 'reference' && !measured ? '' : show(x));
       tr.append(td);
       if (v !== 'reference') cells.push([td, x]);
       else td.style.color = 'var(--mute)';
     }
     const zeroBest = label === 'Infinities' || label === 'NaNs';
     if (zeroBest) for (const [td, x] of cells) { if (x) td.classList.add('bad'); }
-    else rank(cells, lower);
+    else if (lower !== null) rank(cells, lower);
     tb.append(tr);
   }
   t.append(tb);
@@ -758,9 +776,203 @@ def fmt_range(r):
     return f'{what} ({r["count"]:,} inputs)'
 
 
+# ---- the summary at the top of each page ------------------------------------------------------
+# Every figure is worked out from the recorded results, so the summaries follow them. Speeds cover every x86-64
+# instruction set, in cache on one thread, and are rounded, because timings vary by several percent between runs.
+
+BUILDS = ['x86_64', 'avx2', 'avx512']
+FAST_BUILDS = [b + '_fast' for b in BUILDS]
+ULP = '<a href="#method">ulp</a>'
+FAST_MATH = '<code>-ffast-math</code>'
+
+
+def brief(text):
+    return f'<p class="brief"><strong>BRIEF:</strong> {text}</p>' if text else ''
+
+
+def times(metrics, key, builds):
+    """The times in ns of one benchmark on each build, or None if any is missing."""
+    unit = {'ps': 1e-3, 'ns': 1, 'us': 1e3, 'ms': 1e6}
+    found = [metrics.get(f'{key}.{"small" if b == "x86_64" else b}') for b in builds]
+    return [m['value'] * unit[m['unit']] for m in found] if all(found) else None
+
+
+def floor_to(v, step):
+    return math.floor(v / step + 1e-9) * step
+
+
+def ceil_to(v, step):
+    return math.ceil(v / step - 1e-9) * step
+
+
+def speed(ours, theirs):
+    """Compares two lists of times in words. Within 10% either way counts as equal.
+
+    Rounds against this library: a gain is rounded down and a cost up.
+    """
+    ratios = [a / b for a, b in zip(ours, theirs)]
+    lo, hi = min(ratios), max(ratios)
+    if lo >= 0.9 and hi <= 1.1:
+        return 'about as fast as'
+    if lo < 0.9 and hi > 1.1:
+        return (f'between {floor_to(100 / lo - 100, 5)}% faster and {ceil_to(100 * hi - 100, 5)}% slower, '
+                'depending on the instruction set, than')
+    near, far = (1 / hi, 1 / lo) if lo < 0.9 else (lo, hi)
+    to = floor_to if lo < 0.9 else ceil_to
+    if far < 1.95:
+        a, b = (f'{to(100 * x - 100, 5)}%' for x in (near, far))
+        start = 'up to ' if near < 1.1 else 'about ' if a == b else f'{a} to '
+        return f'{start}{b} {"faster" if lo < 0.9 else "slower"} than'
+    start = 'up to ' if near < 1.1 else f'{to(near, 0.1):.1f} to '
+    return f'{start}{to(far, 0.1):.1f} times as {"fast" if lo < 0.9 else "slow"} as'
+
+
+def fmt_ulp(v):
+    return f'{v / 1e6:.3g} million' if v >= 1e6 else f'{v:,}'
+
+
+def brief_entropy(name, entropy):
+    """How much entropy the accurate version and its rivals lose, compared with the reference."""
+    def bits(version):
+        return entropy.get(f'{name}.{version}', {}).get('entropy_bits')
+
+    best, ours, textbook = bits('reference'), bits('accurate'), bits('standard')
+    if None in (best, ours, textbook):
+        return ''
+
+    def below(v):
+        d = best - v
+        if abs(d) < 0.005:
+            return 'the same as'
+        return f'{d:.2f} below' if d > 0 else f'{-d:.2f} above, from scattered errors,'
+
+    rivals = f'The textbook formula is {below(textbook)}'
+    language = bits('language')
+    if language is not None:
+        name_only = f'<code>{esc(LANGUAGE[name].split("<")[0])}</code>'
+        same = below(language) == below(textbook)
+        rivals = (f'The textbook formula and {name_only} are both {below(textbook)}' if same else
+                  f'{rivals} it, and {name_only} is {below(language)}')
+    return (f'<br><a href="#method">Output entropy</a>: {ours:.2f} bits, {below(ours)} perfect rounding to <code>float</code>'
+            f'{"" if abs(best - ours) < 0.005 else f" ({best:.2f})"}. {rivals} it.')
+
+
+def brief_class(name, metrics, accuracy, entropy):
+    """The accurate version of a distribution class, against the textbook formula and C++'s own."""
+    platforms = accuracy.get('platforms', {})
+
+    def results(version, builds):
+        found = [platforms.get(b, {}).get(f'{name}.{version}') for b in builds]
+        return found if all(found) else None
+
+    def largest(rows):
+        return max(r['ulp']['max'] for r in rows)
+
+    def bad(rows):
+        return max(r['infinity'] + r['nan'] for r in rows)
+
+    def time(version, builds):
+        return times(metrics, f'distribution.{name}.{version}', builds)
+
+    ours, textbook = results('accurate', BUILDS), results('standard', BUILDS)
+    fast = results('accurate', FAST_BUILDS)
+    needed = [time(v, b) for v in ('accurate', 'standard') for b in (BUILDS, FAST_BUILDS)]
+    swept = accuracy.get('functions', {}).get(f'{name}.accurate')
+    if not (ours and textbook and fast and all(needed) and swept):
+        return ''
+    t, t_fast, std, std_fast = needed
+
+    inputs = {(0, 0xffffffff): 'every input', (1, 0xffffffff): 'every input except zero',
+              (1, 0x3f800000): 'every float input in (0, 1]'}[swept['begin'], swept['end']]
+    text = f'<code>{name}</code> is within {largest(ours)} {ULP} for {inputs}. It is {speed(t, std)} the textbook formula'
+    textbook_ulp = fmt_ulp(largest(textbook))
+    infinite = f' and is infinite for {bad(textbook)} inputs' if bad(textbook) else ''
+    language, lang = (results('language', BUILDS), time('language', BUILDS)) if name in LANGUAGE else (None, None)
+    if language and lang:
+        text += (f', with errors of up to {textbook_ulp} ulp{infinite}, and {speed(t, lang)} '
+                 f'<code>{esc(LANGUAGE[name])}</code>, with up to {fmt_ulp(largest(language))} ulp.')
+    else:
+        text += f', which has errors of up to {textbook_ulp} ulp{infinite}.'
+    if name == 'Normal':
+        pair = brief_normal_pair(metrics, accuracy)
+        text += f' Used in pairs through <a href="#samplers"><code>NormalDistributionSampler</code></a>, it is {pair}.' if pair else ''
+
+    text += brief_entropy(name, entropy)
+    text += f'<br><span class="meta">With {FAST_MATH}, it is within {largest(fast)} ulp and {speed(t_fast, std_fast)} the textbook formula'
+    if bad(fast):
+        text += f', but {bad(fast):,} of the smallest inputs do not give a finite result on some instruction sets'
+    return brief(text + '.</span>')
+
+
+def brief_normal_pair(metrics, accuracy):
+    """The default normal sampler against std::normal_distribution. 'reference' is its Real = double."""
+    samplers = accuracy.get('samplers', {})
+    language = [samplers.get(b, {}).get('std_normal_distribution.sample') for b in BUILDS]
+    ours = times(metrics, 'sampling.NormalDistributionSampler.InverseCdf.reference.sample', BUILDS)
+    theirs = times(metrics, 'sampling.std_normal_distribution.sample', BUILDS)
+    if not (all(language) and ours and theirs):
+        return ''
+    return (f'{speed(ours, theirs)} <code>std::normal_distribution&lt;float&gt;</code>, which has errors of up to '
+            f'{fmt_ulp(max(r["ulp"]["max"] for r in language))} ulp')
+
+
+def brief_samplers(metrics, accuracy):
+    samplers = accuracy.get('samplers', {})
+
+    def largest(keys):
+        rows = [samplers.get(b, {}).get(f'{k}.sample') for k in keys for b in BUILDS]
+        return max(r['ulp']['max'] for r in rows) if all(rows) else None
+
+    def time(version):
+        found = [times(metrics, f'sampling.{k}.{version}.sample', BUILDS) for k in directions]
+        return sum(found, []) if all(found) else None
+
+    directions = ['CosineHemisphereSampler', 'UniformHemisphereSampler', 'UniformSphereSampler']
+    pair = brief_normal_pair(metrics, accuracy)
+    normal = largest(['NormalDistributionSampler.InverseCdf.reference'])
+    ours, textbook = (largest([f'{k}.{v}' for k in directions]) for v in ('accurate', 'standard'))
+    t, std = time('accurate'), time('standard')
+    if None in (normal, ours, textbook, t, std) or not pair:
+        return ''
+    return brief(f'By default, <code>NormalDistributionSampler</code> is within {normal} {ULP} on 2<sup>26</sup> random points. '
+                 f'It is {pair}. The direction samplers are within {ours} ulp and {speed(t, std)} the textbook '
+                 f'formulas, which have errors of up to {fmt_ulp(textbook)} ulp.')
+
+
+def brief_round_cast(metrics):
+    pairs = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64']
+
+    def time(mode):
+        found = [times(metrics, f'round_cast.{mode}.{p}', ['x86_64']) for p in pairs]
+        return sum(found, []) if all(found) else None
+
+    down, up, cast = time('down'), time('up'), time('cast')
+    each_down, each_up = time('fenv_each_down'), time('fenv_each_up')
+    if not (down and up and cast and each_down and each_up):
+        return ''
+    return brief(f'<code>round_cast</code> gives the correctly rounded result in every direction. Rounding down is '
+                 f'{speed(down, cast)} a plain <code>static_cast</code>, which rounds to nearest. Compared with changing '
+                 f'the rounding mode around each conversion, rounding down is at least '
+                 f'{math.floor(min(b / a for a, b in zip(down, each_down)))} times as fast, and rounding up at least '
+                 f'{floor_to(min(b / a for a, b in zip(up, each_up)), 0.1):.1f} times.')
+
+
+def brief_fixed_point(metrics):
+    def time(kind):
+        found = [times(metrics, f'fixed_point.{kind}.{p}', ['x86_64']) for p in ('u32_to_f32', 'u64_to_f64')]
+        return sum(found, []) if all(found) else None
+
+    ours, multiply = time('unit.down'), time('multiply.nearest')
+    if not (ours and multiply):
+        return ''
+    return brief(f'<code>fixed_point_cast</code> to [0, 1) never returns 1.0. It is {speed(ours, multiply)} the usual '
+                 '<code>static_cast</code> and multiply, which can.')
+
+
 def build():
     metrics = read_json(METRICS)
     accuracy = read_json(ACCURACY)
+    entropy = read_json(ENTROPY).get('functions', {})
     sources = function_sources()
     bmeta = metrics.get('meta', {})
     ameta = accuracy.get('meta', {})
@@ -768,6 +980,7 @@ def build():
     data = {
         'metrics': {k: v for k, v in metrics.get('metrics', {}).items()},
         'accuracy': funcs,
+        'entropy': entropy,
         'meta': bmeta,
         'flags': FLAGS,
         'platforms': accuracy.get('platforms', {}),
@@ -839,7 +1052,7 @@ auto d = sampling::CosineHemisphereSampler::sample(pair);  // unit vector d.x, d
 floats without bias. The distributions and samplers are built on these functions, and they are useful on their own.</p>
 <div class="cards">
 <div><h3><a href="#round-cast">round_cast</a></h3><p>Integer to float with directed rounding (down, up, nearest, towards zero), by integer
-masking rather than changing the floating-point environment. About as fast as <code>static_cast</code>.</p></div>
+masking. Much faster than changing the floating-point environment around each conversion.</p></div>
 <div><h3><a href="#fixed-point">fixed_point_cast</a></h3><p>A fixed-point integer to a float in [0, 1) or a symmetric range, with the
 rounding direction chosen so the result never reaches 1.0.</p></div>
 </div>
@@ -865,6 +1078,7 @@ float u = fixed_point_cast<float>(bits);  // in [0, 1): rounds down, so never 1.
 <section class="page" id="round-cast" data-nav="conversions">
 <div class="crumb">Numerics &rsaquo; <a href="#conversions">Conversions</a> &rsaquo; round_cast</div>
 <h1>round_cast</h1>
+{brief_round_cast(data["metrics"])}
 <p><code>round_cast&lt;Float, RoundDirection&gt;(integer)</code> converts any integer type to <code>float</code> or
 <code>double</code>, rounding down, up, to nearest or towards zero. It works on the integer bits, so it neither reads nor
 changes the floating-point environment, and it is safe to call among other floating-point code.
@@ -892,6 +1106,7 @@ else runs in between. <code>round_cast</code> needs neither.</p></div>
 <section class="page" id="fixed-point" data-nav="conversions">
 <div class="crumb">Numerics &rsaquo; <a href="#conversions">Conversions</a> &rsaquo; fixed_point_cast</div>
 <h1>fixed_point_cast</h1>
+{brief_fixed_point(data["metrics"])}
 <p><code>fixed_point_cast&lt;Float, FixedRange, RoundDirection&gt;(integer)</code> reads an unsigned integer as a fixed-point
 fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [−1, 1), <code>Half</code> to [−½, ½) by translation, and
 <code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
@@ -948,6 +1163,11 @@ precision where the standard one loses it; and sometimes an <strong>improved</st
 equivalent, it is shown as <strong>language</strong>. Each is
 measured against a double-precision <strong>reference</strong> over every input in its range. In ordinary code, call
 <code>transform</code>, which forwards to the recommended version, currently <code>accurate</code>.</p>
+<h2>Classes</h2>
+<table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
+{''.join(f'<tr><td><a href="#{c[0]}"><code>{c[0]}</code></a></td><td>{esc(c[2])}</td></tr>' for c in CLASSES)}
+</tbody></table>
+<h2>Results</h2>
 <p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
 both change. Only x86-64 without <code>-ffast-math</code> is timed on more than one size. Within each class, <span class="good">green</span> is the best variant and
@@ -957,10 +1177,6 @@ both change. Only x86-64 without <code>-ffast-math</code> is timed on more than 
 <div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time</th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp</th><th class="hide-sm">Exact</th><th class="hide-sm">Inf + NaN</th></tr></thead><tbody></tbody></table></div>
 {meta_line(bmeta.get('distribution'), 'timings')}
 {meta_line(ameta, 'accuracy')}
-<h2>Classes</h2>
-<table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
-{''.join(f'<tr><td><a href="#{c[0]}"><code>{c[0]}</code></a></td><td>{esc(c[2])}</td></tr>' for c in CLASSES)}
-</tbody></table>
 </section>""")
 
     # ---- one page per class ----
@@ -976,8 +1192,10 @@ both change. Only x86-64 without <code>-ffast-math</code> is timed on more than 
 <section class="page" id="{name}" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; {name}</div>
 <h1>{name}</h1>
-<p><code>#include &lt;mmj/numerics/distribution/{header}&gt;</code> &middot; {esc(formula)}</p>
+{brief_class(name, data["metrics"], accuracy, entropy)}
+<p class="formula">{esc(formula)}</p>
 <p>{esc(text)}</p>
+{example(f"#include <mmj/numerics/distribution/{header}>", "Header")}
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
 variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
@@ -1005,6 +1223,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="samplers">
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
+{brief_samplers(data["metrics"], accuracy)}
 <p>Efficient sampling of normal variates, and of points in the disc and on the sphere and hemisphere, from a random or
 quasi-random sequence.</p>
 <p>Each class takes 32-bit pairs from a generator and returns a finished sample. Most draw pairs until one
@@ -1052,9 +1271,15 @@ result. <code>DiscSampler</code> has no mapping, so its time is the part that ev
 Mean, RMS (root mean square) and maximum over all inputs.</dd>
 <dt>Exact</dt><dd>The share of inputs whose output equals the reference exactly.</dd>
 <dt>Quality</dt><dd>How much of the input's resolution survives: the entropy of the outputs as a share of the input's bits.
-100% means every input gives a different output.</dd>
-<dt>Loss</dt><dd>The input bits lost to outputs that repeat: the input bits minus the output entropy.</dd>
-<dt>Distinct outputs</dt><dd>The number of different values the function returns over the range.</dd>
+100% means every input gives a different output. It is counted from runs of equal neighbouring outputs, so it reads high
+for a function that rises and falls, such as <code>UniformSphere</code>, or whose errors make it waver.</dd>
+<dt>Output entropy</dt><dd>How much of a 32-bit input the output still tells apart, in bits, with every input equally likely. It is
+counted over all inputs, with each output value counted once wherever it occurs
+(<code>tools/docs/run_entropy.py</code>). Even a perfect function is well below 32 bits, because many inputs round to the
+same float. So the figure to compare is the entropy <strong>lost beyond the reference</strong>, whose output is the double result
+rounded once to float. Errors can also scatter outputs and add entropy, so more entropy does not mean more
+accuracy. Measured without <code>-ffast-math</code>, and not for the classes with a float input.</dd>
+<dt>Distinct outputs</dt><dd>The number of different values the function returns over the range, counted in the same way.</dd>
 <dt>Infinities, NaNs</dt><dd>Inputs that give an infinite or NaN output. A function meant for sampling should give none.
 They count as not exact, and the error statistics leave them out.</dd>
 <dt>Absolute, relative error</dt><dd>|output − reference| and that divided by |reference|.</dd>
@@ -1111,6 +1336,7 @@ discards them and draws again.</p>
 <h2>Rebuilding this page</h2>
 {example('''cmake --preset release && cmake --build --preset release
 python3 tools/docs/run_accuracy.py --build-dir build/release   # accuracy sweeps, tens of minutes
+python3 tools/docs/run_entropy.py                              # output entropy, a few minutes and 4 GB
 python3 tools/bench/run_benchmarks.py                          # timings
 python3 tools/docs/build_docs.py                               # writes docs/index.html''', 'Shell')}
 </section>""")

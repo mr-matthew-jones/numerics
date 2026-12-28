@@ -806,39 +806,42 @@ The accuracy tests in `tests/numerics/distribution/` evaluate each version for e
 - **Unique:** the number of distinct output values.
 - **Entropy and loss:** the Shannon entropy of the output in bits, treating each input as equally
   likely, and how far it falls short of the 32 bits of the input. A version that merges many
-  inputs into one output loses entropy, even if each output is close to the reference.
+  inputs into one output loses entropy, even if each output is close to the reference. The sweeps count runs
+  of equal neighbouring outputs, which reads high for a function that rises and falls or whose errors make it waver.
+  The table below instead counts how often each value occurs over all inputs, with `tools/docs/run_entropy.py`.
 - **Quality:** entropy as a percentage of the input's 32 bits.
 - **Errors:** absolute, relative, and ulp error against the reference (mean, root mean square and
   maximum). The ulp error of each sample is rounded down to a whole number before it is
   accumulated.
 
 Neighbouring inputs often round to the same float, so even a correctly rounded result loses some
-entropy. The aim is to keep the loss small, not to reach zero.
+entropy. The aim is to keep the loss small, not to reach zero. So the figure to compare is how much less entropy a
+version has than `reference`. Errors can also scatter outputs and add entropy, so more entropy does not mean more accuracy.
 
 These are the results of one run of the accuracy sweeps (GCC 13.3, Release build, x86-64).
 Entropy is out of the 32 bits of the input. Error statistics leave out infinite results. Maximum
 ulp errors are whole numbers rounded down, as described above, so a maximum of 1 means an error
 below 2 ulp.
 
-| Version | Inputs | Exact | Distinct outputs | Entropy (bits) | Mean ulp | Max ulp |
-|---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere::standard` | all | 59.1% | 12,582,912 | 23.49 | 3.56 | 125,829,120 |
-| `CosineHemisphere::improved` | all | 73.0% | 46,137,344 | 24.01 | 0.29 | 8,388,608 |
-| `CosineHemisphere::accurate` | all | 86.8% | 46,137,344 | 24.01 | 0.13 | 1 |
-| `UniformHemisphere::standard` | all | 70.5% | 9,267,494 | 22.64 | 2.00 | 16,711,551 |
-| `UniformHemisphere::improved` | all | 91.0% | 41,951,217 | 23.16 | 0.11 | 11,863,283 |
-| `UniformHemisphere::accurate` | all | 86.6% | 41,945,939 | 23.14 | 0.13 | 1 |
-| `UniformSphere::standard` | all | 55.5% | 15,583,521 | 23.44 | 4.42 | 125,829,120 |
-| `UniformSphere::improved` | all | 72.3% | 78,436,630 | 24.61 | 0.28 | 2 |
-| `UniformSphere::accurate` | all | 86.6% | 75,505,680 | 24.14 | 0.13 | 1 |
-| `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 4.70 | 16,646,144 |
-| `Exponential::accurate` | all | 78.4% | 119,867,031 | 25.84 | 0.22 | 1 |
-| `Normal::standard` | all | 41.3% | 37,901,304 | 24.73 | 5.37 | 16,755,988 |
-| `Normal::accurate` | all | 99.1% | 175,556,548 | 26.45 | 0.01 | 1 |
-| `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.78 | 2.09 | 16,711,552 |
-| `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 98,351,875 | 25.44 | 0.29 | 2 |
-| `NormalPolarScaleModified::standard` | all except zero | 59.0% | 50,436,200 | 24.23 | 2.14 | 11,863,283 |
-| `NormalPolarScaleModified::accurate` | all except zero | 77.2% | 17,871,594 | 23.00 | 0.23 | 2 |
+| Version | Inputs | Exact | Distinct outputs | Entropy (bits) | Lost beyond the reference (bits) | Mean ulp | Max ulp |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `CosineHemisphere::standard` | all | 59.1% | 12,582,912 | 23.49 | 0.57 | 3.56 | 125,829,120 |
+| `CosineHemisphere::improved` | all | 73.0% | 46,137,344 | 24.01 | 0.04 | 0.29 | 8,388,608 |
+| `CosineHemisphere::accurate` | all | 86.8% | 46,137,344 | 24.01 | 0.04 | 0.13 | 1 |
+| `UniformHemisphere::standard` | all | 70.5% | 9,267,494 | 22.64 | 0.54 | 2.00 | 16,711,551 |
+| `UniformHemisphere::improved` | all | 91.0% | 41,951,217 | 23.16 | 0.02 | 0.11 | 11,863,283 |
+| `UniformHemisphere::accurate` | all | 86.6% | 41,945,939 | 23.14 | 0.03 | 0.13 | 1 |
+| `UniformSphere::standard` | all | 55.5% | 9,250,812 | 22.52 | 0.65 | 4.42 | 125,829,120 |
+| `UniformSphere::improved` | all | 72.3% | 37,679,747 | 23.08 | 0.09 | 0.28 | 2 |
+| `UniformSphere::accurate` | all | 86.6% | 37,752,841 | 23.14 | 0.03 | 0.13 | 1 |
+| `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 1.82 | 4.70 | 16,646,144 |
+| `Exponential::accurate` | all | 78.4% | 110,270,077 | 25.73 | 0.04 | 0.22 | 1 |
+| `Normal::standard` | all | 41.3% | 37,901,304 | 24.73 | 1.73 | 5.37 | 16,755,988 |
+| `Normal::accurate` | all | 99.1% | 175,556,548 | 26.45 | 0.00 | 0.01 | 1 |
+| `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.78 | 0.85 | 2.09 | 16,711,552 |
+| `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 97,636,390 | 25.43 | 0.20 | 0.29 | 2 |
+| `NormalPolarScaleModified::standard` | all except zero | 59.0% | 7,611,564 | 22.61 | 0.17 | 2.14 | 11,863,283 |
+| `NormalPolarScaleModified::accurate` | all except zero | 77.2% | 14,291,380 | 22.69 | 0.09 | 0.23 | 2 |
 
 The very large maximum errors of the `standard` versions are where the reference is close to zero,
 at the rim or the poles, and the standard formula returns zero or a value many times too large.
@@ -848,8 +851,7 @@ Two cases need care when reading the table:
 - The polar normal classes return a scale factor, not the sample itself. For small u the scale
   factor of `NormalPolarScaleModified` is close to √2 and changes slowly, so many inputs round to the
   same float even when every result is correctly rounded. The sample itself, √u times the scale
-  factor, keeps the resolution. The `standard` version shows more distinct outputs only because
-  its errors scatter neighbouring results.
+  factor, keeps the resolution.
 - The `float`-input classes are tested over every float bit pattern from the smallest subnormal up
   to 1, so their entropy counts are not comparable with the 32-bit classes. There,
   `UniformHemisphereFloat::accurate` and `UniformHemisphereReverseFloat::accurate` have a
