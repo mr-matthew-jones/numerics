@@ -66,16 +66,16 @@ CLASSES = [
      'to the centre of the normal distribution and the rim maps to infinity. This keeps the '
      'low-discrepancy or blue-noise structure of the input points over most of the '
      'distribution, particularly near the origin.'),
-    ('UniformHemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²)',
+    ('UniformHemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), where cos θ = u',
      'The sine of the polar angle for directions uniform on a hemisphere, where cos θ = u is '
      'uniform. The accurate version forms 1 − u² exactly in 64-bit integers.'),
-    ('UniformHemisphereF', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
+    ('UniformHemisphereF', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), where cos θ = u, float u',
      'The same function for a float input u in [0, 1]. The accurate version factors 1 − u² as '
      '(1 + u)(1 − u), which is exact near u = 1.'),
-    ('UniformHemisphereComplementF', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
-     'The hemisphere function for a float input u in [0, 1] that is the complement of the height, u = 1 − z. '
-     'The accurate version uses the factored form u (2 − u) directly, so it never forms z.'),
-    ('UniformSphere', 'uniform_sphere.hpp', 'sin θ, cos θ = 1 − 2u',
+    ('UniformHemisphereComplementF', 'uniform_hemisphere.hpp', 'sin θ = √(u (2 − u)), where cos θ = 1 − u, float u',
+     'The hemisphere function for a float input u in [0, 1] that is the complement of the cosine, u = 1 − cos θ. '
+     'The accurate version uses the factored form u (2 − u) directly, so it never forms cos θ.'),
+    ('UniformSphere', 'uniform_sphere.hpp', 'sin θ = 2√(u (1 − u)), where cos θ = 1 − 2u',
      'The sine of the polar angle for directions uniform on the whole sphere, where '
      'cos θ = 1 − 2u. The accurate version forms 1 − cos² θ exactly in 64-bit integers.'),
 ]
