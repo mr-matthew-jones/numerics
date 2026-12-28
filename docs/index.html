@@ -237,6 +237,10 @@ measured against a double-precision <strong>reference</strong> over every input 
 <table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
 <tr><td><a href="#CosineHemisphere"><code>CosineHemisphere</code></a></td><td>cos θ = √(1 − u)</td></tr><tr><td><a href="#Exponential"><code>Exponential</code></a></td><td>x = −ln(1 − u)</td></tr><tr><td><a href="#Normal"><code>Normal</code></a></td><td>z = Φ⁻¹(u)</td></tr><tr><td><a href="#NormalF"><code>NormalF</code></a></td><td>z = Φ⁻¹(u), float u</td></tr><tr><td><a href="#NormalPolarScaleClassical"><code>NormalPolarScaleClassical</code></a></td><td>r′/r = √(−2 ln s / s)</td></tr><tr><td><a href="#NormalPolarScaleModified"><code>NormalPolarScaleModified</code></a></td><td>r′/r = √(−2 ln(1 − s) / s)</td></tr><tr><td><a href="#UniformHemisphere"><code>UniformHemisphere</code></a></td><td>sin θ = √(1 − u²), where cos θ = u</td></tr><tr><td><a href="#UniformHemisphereF"><code>UniformHemisphereF</code></a></td><td>sin θ = √(1 − u²), where cos θ = u, float u</td></tr><tr><td><a href="#UniformHemisphereComplementF"><code>UniformHemisphereComplementF</code></a></td><td>sin θ = √(u (2 − u)), where cos θ = 1 − u, float u</td></tr><tr><td><a href="#UniformSphere"><code>UniformSphere</code></a></td><td>sin θ = 2√(u (1 − u)), where cos θ = 1 − 2u</td></tr>
 </tbody></table>
+<p>In the hemisphere and sphere classes, θ is the angle between the direction and the axis, which for a hemisphere is the
+surface normal. So cos θ is the height along the axis, and sin θ is the lateral distance from it. A direction needs both.
+Each class returns the one that is hard to compute accurately, because the other is simple: sin θ = √u for
+<code>CosineHemisphere</code>, and the cos θ shown in the table for the rest.</p>
 <h2>Results</h2>
 <p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so

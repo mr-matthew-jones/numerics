@@ -1278,6 +1278,10 @@ measured against a double-precision <strong>reference</strong> over every input 
 <table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
 {''.join(f'<tr><td><a href="#{c[0]}"><code>{c[0]}</code></a></td><td>{esc(c[2])}</td></tr>' for c in CLASSES)}
 </tbody></table>
+<p>In the hemisphere and sphere classes, θ is the angle between the direction and the axis, which for a hemisphere is the
+surface normal. So cos θ is the height along the axis, and sin θ is the lateral distance from it. A direction needs both.
+Each class returns the one that is hard to compute accurately, because the other is simple: sin θ = √u for
+<code>CosineHemisphere</code>, and the cos θ shown in the table for the rest.</p>
 <h2>Results</h2>
 <p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
