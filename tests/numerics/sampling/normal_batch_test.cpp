@@ -190,19 +190,19 @@ TEST(Fixed62ToReal, VectorFormMatches)
 }
 
 // The form of the inverse CDF that the batch uses with -ffast-math gives the same result as the usual one.
-TEST(NormalInverseCdf, BranchFreeFormMatches)
+TEST(Normal, BranchFreeFormMatches)
 {
     SKIP_UNLESS_SUPPORTED();
-    using mmj::numerics::distribution::NormalInverseCdf;
+    using mmj::numerics::distribution::Normal;
     // In double it is not used where this is false, and Clang 18 gets it wrong there.
     constexpr bool in_double = exact || mmj::numerics::distribution::detail::fast_log_double;
     for (std::uint64_t i = 0; i < (std::uint64_t{1} << 32); i += 4'099)
     {
         const auto x = static_cast<std::uint32_t>(i);
-        ASSERT_LE(ulps(NormalInverseCdf::quantile<float, true>(x), NormalInverseCdf::quantile<float>(x)), exact ? 0 : 12) << x;
+        ASSERT_LE(ulps(Normal::quantile<float, true>(x), Normal::quantile<float>(x)), exact ? 0 : 12) << x;
         if constexpr (in_double)
         {
-            ASSERT_LE(ulps(NormalInverseCdf::quantile<double, true>(x), NormalInverseCdf::quantile<double>(x)), exact ? 0 : 1) << x;
+            ASSERT_LE(ulps(Normal::quantile<double, true>(x), Normal::quantile<double>(x)), exact ? 0 : 1) << x;
         }
     }
 }

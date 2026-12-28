@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// distribution/normal_inverse_cdf.hpp
+// distribution/normal.hpp
 /// @file
 /// @brief One uniform sample to one standard normal variate, by the inverse of the distribution function.
 ///
@@ -30,7 +30,7 @@ namespace mmj::numerics::distribution {
 ///
 /// Every version is a fixed, increasing function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
-class NormalInverseCdf
+class Normal
 {
 public:
     /// @brief Φ⁻¹(u) by the formula that accurate() uses, but with u rounded to `float` first.

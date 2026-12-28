@@ -23,7 +23,7 @@
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal_polar.hpp>
+#include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
 
@@ -46,10 +46,10 @@ constexpr PlatformKernel kernels[] = {
     MMJ_KERNEL(CosineHemisphere, Accurate),
     MMJ_KERNEL(Exponential, Standard),
     MMJ_KERNEL(Exponential, Accurate),
-    MMJ_KERNEL(NormalPolarClassical, Standard),
-    MMJ_KERNEL(NormalPolarClassical, Accurate),
-    MMJ_KERNEL(NormalPolarModified, Standard),
-    MMJ_KERNEL(NormalPolarModified, Accurate),
+    MMJ_KERNEL(NormalPolarScaleClassical, Standard),
+    MMJ_KERNEL(NormalPolarScaleClassical, Accurate),
+    MMJ_KERNEL(NormalPolarScaleModified, Standard),
+    MMJ_KERNEL(NormalPolarScaleModified, Accurate),
     MMJ_KERNEL(UniformHemisphere, Standard),
     MMJ_KERNEL(UniformHemisphere, Improved),
     MMJ_KERNEL(UniformHemisphere, Accurate),

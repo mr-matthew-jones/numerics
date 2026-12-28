@@ -80,7 +80,7 @@ public:
     /// **Reference.** The `log1p` of Sun's fdlibm corrects the rounding of 1 + y in the same way: with
     /// w = 1 + y rounded and c = (1 + y) − w, it uses log(1 + y) ≈ log(w) + c / w. See the comment in
     /// [its source](https://www.netlib.org/fdlibm/s_log1p.c). Here y = −u, w = t and d = −c / w, and c comes
-    /// from an integer subtraction. NormalPolarClassical::scale(float, float) uses a different correction,
+    /// from an integer subtraction. NormalPolarScaleClassical::scale(float, float) uses a different correction,
     /// which multiplies the logarithm. The guide, `docs/distributions.md`, derives the bounds above and
     /// compares the two.
     ///

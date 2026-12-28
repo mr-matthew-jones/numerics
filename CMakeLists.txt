@@ -241,8 +241,8 @@ mmj_numerics_gtest(distribution.accuracy
     SOURCES
         ${TS}/distribution/cosine_hemisphere.cpp
         ${TS}/distribution/exponential.cpp
-        ${TS}/distribution/normal_inverse_cdf.cpp
-        ${TS}/distribution/normal_polar.cpp
+        ${TS}/distribution/normal.cpp
+        ${TS}/distribution/normal_polar_scale.cpp
         ${TS}/distribution/uniform_hemisphere.cpp
         ${TS}/distribution/uniform_sphere.cpp
     LABELS accuracy)

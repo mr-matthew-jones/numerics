@@ -18,8 +18,8 @@
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal_inverse_cdf.hpp>
-#include <mmj/numerics/distribution/normal_polar.hpp>
+#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/normal_distribution.hpp>
@@ -517,15 +517,15 @@ TEST(NormalDistributionSamplerInverseCdf, IsTheDefault)
 
 TEST(NormalDistributionSamplerInverseCdf, EachVariateFromItsOwnSample)
 {
-    using mmj::numerics::distribution::NormalInverseCdf;
+    using mmj::numerics::distribution::Normal;
     // One pair per call. The replay fails if another is drawn.
     Replay gen{{{0u, 0xffff'ffffu}, {0x1234'5678u, 0x9abc'def0u}}};
     const NormalVariates ends = NormalDistributionSampler<>::sample(gen);
     EXPECT_EQ(ends.x, -ends.y);
     EXPECT_NEAR(ends.y, 6.33796, 1e-5);
     const auto [a, b] = NormalDistributionSampler<NormalMethod::InverseCdf, float>::sample(gen);
-    EXPECT_EQ(a, NormalInverseCdf::quantile<float>(0x1234'5678u));
-    EXPECT_EQ(b, NormalInverseCdf::quantile<float>(0x9abc'def0u));
+    EXPECT_EQ(a, Normal::quantile<float>(0x1234'5678u));
+    EXPECT_EQ(b, Normal::quantile<float>(0x9abc'def0u));
 }
 
 TEST(NormalDistributionSamplerInverseCdf, Moments) { check_moments<NormalMethod::InverseCdf, double>(); }
@@ -533,35 +533,65 @@ TEST(NormalDistributionSamplerInverseCdf, FloatMoments) { check_moments<NormalMe
 TEST(NormalDistributionSamplerInverseCdf, SizedMatchesPairs) { check_sizes<NormalMethod::InverseCdf, double>(); }
 TEST(NormalDistributionSamplerInverseCdf, SizedFloatMatchesPairs) { check_sizes<NormalMethod::InverseCdf, float>(); }
 
-TEST(NormalInverseCdf, KnownValues)
+// Lambert W on its principal branch, by bisection of w e^w = v, which rises for w >= -1.
+double lambert_w(double v)
 {
-    using mmj::numerics::distribution::NormalInverseCdf;
+    double lo = -1, hi = 1 + std::log1p(std::max(v, 0.0));
+    for (int i = 0; i < 100; ++i)
+    {
+        const double mid = 0.5 * (lo + hi);
+        (mid * std::exp(mid) < v ? lo : hi) = mid;
+    }
+    return 0.5 * (lo + hi);
+}
+
+// The scale factors have closed-form distribution functions. Evenly spaced inputs must come back from
+// them, which bounds the distance between the two distributions everywhere, not only on average.
+TEST(NormalPolarScale, FollowsItsDistribution)
+{
+    using namespace mmj::numerics::distribution;
+    for (std::uint32_t i = 0; i < 4096; ++i)
+    {
+        const std::uint32_t x = (i << 20) + (1u << 19);
+        const double u = x * 0x1p-32;
+        const auto z = [](float k) { return 0.5 * double(k) * double(k); };
+
+        const double zc = z(NormalPolarScaleClassical::transform(x));
+        ASSERT_NEAR(1 - lambert_w(zc) / zc, 1 - u, 1e-6) << x;  // falls as u rises
+        const double zm = z(NormalPolarScaleModified::transform(x));
+        ASSERT_NEAR(1 + lambert_w(-zm * std::exp(-zm)) / zm, u, 1e-6) << x;
+    }
+}
+
+TEST(Normal, KnownValues)
+{
+    using mmj::numerics::distribution::Normal;
     const auto at = [](double p) { return std::uint32_t(p * 0x1p32); };
-    EXPECT_NEAR(NormalInverseCdf::transform(at(0.975)), 1.959963985, 1e-6);
-    EXPECT_NEAR(NormalInverseCdf::transform(at(0.75)), 0.674489750, 1e-6);
-    EXPECT_NEAR(NormalInverseCdf::transform(at(0.001)), -3.090232306, 1e-6);
-    EXPECT_NEAR(NormalInverseCdf::quantile<float>(at(0.001)), -3.090232306, 2e-6);
+    EXPECT_NEAR(Normal::transform(at(0.975)), 1.959963985, 1e-6);
+    EXPECT_NEAR(Normal::transform(at(0.75)), 0.674489750, 1e-6);
+    EXPECT_NEAR(Normal::transform(at(0.001)), -3.090232306, 1e-6);
+    EXPECT_NEAR(Normal::quantile<float>(at(0.001)), -3.090232306, 2e-6);
     // The middle two inputs are half a step either side of the median, where the slope is √(2π).
-    EXPECT_FLOAT_EQ(NormalInverseCdf::transform(0x8000'0000u), float(0x1p-33 * std::sqrt(2 * std::numbers::pi)));
+    EXPECT_FLOAT_EQ(Normal::transform(0x8000'0000u), float(0x1p-33 * std::sqrt(2 * std::numbers::pi)));
 }
 
 // The baseline has the ends that the other versions avoid.
-TEST(NormalInverseCdf, StandardIsInfiniteAtTheEnds)
+TEST(Normal, StandardIsInfiniteAtTheEnds)
 {
-    using mmj::numerics::distribution::NormalInverseCdf;
-    EXPECT_EQ(NormalInverseCdf::standard(0), -std::numeric_limits<float>::infinity());
-    EXPECT_EQ(NormalInverseCdf::standard(0xffff'ffffu), std::numeric_limits<float>::infinity());
+    using mmj::numerics::distribution::Normal;
+    EXPECT_EQ(Normal::standard(0), -std::numeric_limits<float>::infinity());
+    EXPECT_EQ(Normal::standard(0xffff'ffffu), std::numeric_limits<float>::infinity());
 }
 
 // Φ(Φ⁻¹(u)) = u, with Φ from the standard library's erfc. This does not depend on either approximation.
-TEST(NormalInverseCdf, InvertsTheDistributionFunction)
+TEST(Normal, InvertsTheDistributionFunction)
 {
-    using mmj::numerics::distribution::NormalInverseCdf;
+    using mmj::numerics::distribution::Normal;
     for (std::uint64_t i = 0; i < (std::uint64_t{1} << 31); i += 21'001)
     {
         const auto x = std::uint32_t(i);
         const double u = (double(x) + 0.5) * 0x1p-32;
-        for (const float v : {NormalInverseCdf::accurate(x), NormalInverseCdf::reference(x), NormalInverseCdf::quantile<float>(x)})
+        for (const float v : {Normal::accurate(x), Normal::reference(x), Normal::quantile<float>(x)})
         {
             // A relative error e in the variate v moves Φ(v) by up to about e (v² + 1) of itself in the tail.
             const double phi = 0.5 * std::erfc(-double(v) / std::numbers::sqrt2);
@@ -570,17 +600,17 @@ TEST(NormalInverseCdf, InvertsTheDistributionFunction)
     }
 }
 
-TEST(NormalInverseCdf, SymmetricAndIncreasing)
+TEST(Normal, SymmetricAndIncreasing)
 {
-    using mmj::numerics::distribution::NormalInverseCdf;
+    using mmj::numerics::distribution::Normal;
     float last = -7;
     for (std::uint64_t i = 0; i < (std::uint64_t{1} << 32); i += 65'537)
     {
         const auto x = std::uint32_t(i);
-        ASSERT_EQ(NormalInverseCdf::accurate(x), -NormalInverseCdf::accurate(~x)) << x;
-        ASSERT_EQ(NormalInverseCdf::quantile<float>(x), -NormalInverseCdf::quantile<float>(~x)) << x;
-        ASSERT_GT(NormalInverseCdf::accurate(x), last) << x;
-        last = NormalInverseCdf::accurate(x);
+        ASSERT_EQ(Normal::accurate(x), -Normal::accurate(~x)) << x;
+        ASSERT_EQ(Normal::quantile<float>(x), -Normal::quantile<float>(~x)) << x;
+        ASSERT_GT(Normal::accurate(x), last) << x;
+        last = Normal::accurate(x);
     }
 }
 
@@ -640,43 +670,43 @@ TEST(NormalDistributionSampler, GoodnessOfFit)
                NormalMethod::ConcentricModified, NormalMethod::ConcentricClassical>();
 }
 
-// ---- the polar formulas (distribution/normal_polar.hpp) ----
+// ---- the polar formulas (distribution/normal_polar_scale.hpp) ----
 
 TEST(NormalPolarScale, FloatOverloads)
 {
-    using mmj::numerics::distribution::NormalPolarClassical;
-    using mmj::numerics::distribution::NormalPolarModified;
-    static_assert(std::is_same_v<decltype(NormalPolarClassical::scale(0.5f, 0.5f)), float>);
-    static_assert(std::is_same_v<decltype(NormalPolarModified::scale_from_complement(0.5f)), float>);
-    static_assert(std::is_same_v<decltype(NormalPolarModified::scale_from_complement(0.5)), double>);
-    EXPECT_TRUE(std::isinf(NormalPolarClassical::scale(0.0f, 1.0f)));
-    EXPECT_FLOAT_EQ(NormalPolarModified::scale_from_complement(1.0f), std::sqrt(2.0f)); // the limit, not 0/0
+    using mmj::numerics::distribution::NormalPolarScaleClassical;
+    using mmj::numerics::distribution::NormalPolarScaleModified;
+    static_assert(std::is_same_v<decltype(NormalPolarScaleClassical::scale(0.5f, 0.5f)), float>);
+    static_assert(std::is_same_v<decltype(NormalPolarScaleModified::scale_from_complement(0.5f)), float>);
+    static_assert(std::is_same_v<decltype(NormalPolarScaleModified::scale_from_complement(0.5)), double>);
+    EXPECT_TRUE(std::isinf(NormalPolarScaleClassical::scale(0.0f, 1.0f)));
+    EXPECT_FLOAT_EQ(NormalPolarScaleModified::scale_from_complement(1.0f), std::sqrt(2.0f)); // the limit, not 0/0
     // u = 1 − 2⁻⁴⁰ rounds to 1; the complement still gives √(2 · 2⁻⁴⁰).
-    EXPECT_FLOAT_EQ(NormalPolarClassical::scale(1.0f, 0x1p-40f), std::sqrt(2.0f) * 0x1p-20f);
+    EXPECT_FLOAT_EQ(NormalPolarScaleClassical::scale(1.0f, 0x1p-40f), std::sqrt(2.0f) * 0x1p-20f);
 }
 
-// ---- the polar formulas in double (distribution/normal_polar.hpp) ----
+// ---- the polar formulas in double (distribution/normal_polar_scale.hpp) ----
 
 TEST(NormalPolarScale, MatchesScalarReference)
 {
-    using mmj::numerics::distribution::NormalPolarClassical;
-    using mmj::numerics::distribution::NormalPolarModified;
+    using mmj::numerics::distribution::NormalPolarScaleClassical;
+    using mmj::numerics::distribution::NormalPolarScaleModified;
     // Every 32-bit input is exact in double, and so is its complement.
     for (std::uint64_t x = 1; x < (std::uint64_t{1} << 32); x += 65'521)
     {
         const double u = double(x) * 0x1p-32;
-        ASSERT_EQ(float(NormalPolarClassical::scale(u)), NormalPolarClassical::reference(std::uint32_t(x))) << x;
-        ASSERT_EQ(float(NormalPolarModified::scale_from_complement(1.0 - u)), NormalPolarModified::reference(std::uint32_t(x))) << x;
+        ASSERT_EQ(float(NormalPolarScaleClassical::scale(u)), NormalPolarScaleClassical::reference(std::uint32_t(x))) << x;
+        ASSERT_EQ(float(NormalPolarScaleModified::scale_from_complement(1.0 - u)), NormalPolarScaleModified::reference(std::uint32_t(x))) << x;
     }
 }
 
 TEST(NormalPolarScale, Ends)
 {
-    using mmj::numerics::distribution::NormalPolarClassical;
-    using mmj::numerics::distribution::NormalPolarModified;
-    EXPECT_TRUE(std::isinf(NormalPolarClassical::scale(0.0)));
-    EXPECT_DOUBLE_EQ(NormalPolarModified::scale_from_complement(1.0), std::sqrt(2.0)); // the limit, not 0/0
-    EXPECT_DOUBLE_EQ(NormalPolarModified::scale_from_complement(1.0 - 0x1p-53), std::sqrt(2.0));
+    using mmj::numerics::distribution::NormalPolarScaleClassical;
+    using mmj::numerics::distribution::NormalPolarScaleModified;
+    EXPECT_TRUE(std::isinf(NormalPolarScaleClassical::scale(0.0)));
+    EXPECT_DOUBLE_EQ(NormalPolarScaleModified::scale_from_complement(1.0), std::sqrt(2.0)); // the limit, not 0/0
+    EXPECT_DOUBLE_EQ(NormalPolarScaleModified::scale_from_complement(1.0 - 0x1p-53), std::sqrt(2.0));
 }
 
 // ---- selecting a version of a distribution class (distribution/accuracy.hpp) ----
@@ -689,18 +719,18 @@ static_assert(HasAccuracy<CosineHemisphere, Accuracy::Improved>);
 static_assert(HasAccuracy<UniformHemisphere, Accuracy::Improved>);
 static_assert(HasAccuracy<UniformSphere, Accuracy::Improved>);
 static_assert(!HasAccuracy<Exponential, Accuracy::Improved>);
-static_assert(!HasAccuracy<NormalInverseCdf, Accuracy::Improved>);
-static_assert(!HasAccuracy<NormalPolarClassical, Accuracy::Improved>);
-static_assert(!HasAccuracy<NormalPolarModified, Accuracy::Improved>);
+static_assert(!HasAccuracy<Normal, Accuracy::Improved>);
+static_assert(!HasAccuracy<NormalPolarScaleClassical, Accuracy::Improved>);
+static_assert(!HasAccuracy<NormalPolarScaleModified, Accuracy::Improved>);
 static_assert(!HasAccuracy<UniformHemisphereFloat, Accuracy::Improved>);
 static_assert(!HasAccuracy<UniformHemisphereReverseFloat, Accuracy::Improved>);
-static_assert(std::is_same_v<InputType<NormalPolarClassical>, std::uint32_t>);
+static_assert(std::is_same_v<InputType<NormalPolarScaleClassical>, std::uint32_t>);
 static_assert(std::is_same_v<InputType<UniformHemisphereFloat>, float>);
 
 template <class D>
 struct AccuracySelection : testing::Test {};
 
-using Distributions = testing::Types<CosineHemisphere, Exponential, NormalInverseCdf, NormalPolarClassical, NormalPolarModified, UniformHemisphere,
+using Distributions = testing::Types<CosineHemisphere, Exponential, Normal, NormalPolarScaleClassical, NormalPolarScaleModified, UniformHemisphere,
                                      UniformHemisphereFloat, UniformHemisphereReverseFloat, UniformSphere>;
 
 } // namespace

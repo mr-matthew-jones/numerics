@@ -291,195 +291,195 @@
    "value": 1.33,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.avx2": {
+  "distribution.NormalPolarScaleClassical.accurate.avx2": {
    "value": 4.547,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.avx2_fast": {
+  "distribution.NormalPolarScaleClassical.accurate.avx2_fast": {
    "value": 1.046,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.avx512": {
+  "distribution.NormalPolarScaleClassical.accurate.avx512": {
    "value": 4.2,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.avx512_fast": {
+  "distribution.NormalPolarScaleClassical.accurate.avx512_fast": {
    "value": 0.8062,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.large": {
+  "distribution.NormalPolarScaleClassical.accurate.large": {
    "value": 4.563,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.parallel": {
+  "distribution.NormalPolarScaleClassical.accurate.parallel": {
    "value": 1.095,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.small": {
+  "distribution.NormalPolarScaleClassical.accurate.small": {
    "value": 4.109,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.accurate.x86_64_fast": {
+  "distribution.NormalPolarScaleClassical.accurate.x86_64_fast": {
    "value": 2.544,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.avx2": {
+  "distribution.NormalPolarScaleClassical.reference.avx2": {
    "value": 5.297,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.avx2_fast": {
+  "distribution.NormalPolarScaleClassical.reference.avx2_fast": {
    "value": 1.852,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.avx512": {
+  "distribution.NormalPolarScaleClassical.reference.avx512": {
    "value": 5.371,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.avx512_fast": {
+  "distribution.NormalPolarScaleClassical.reference.avx512_fast": {
    "value": 1.764,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.large": {
+  "distribution.NormalPolarScaleClassical.reference.large": {
    "value": 5.276,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.parallel": {
+  "distribution.NormalPolarScaleClassical.reference.parallel": {
    "value": 1.377,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.small": {
+  "distribution.NormalPolarScaleClassical.reference.small": {
    "value": 4.961,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.reference.x86_64_fast": {
+  "distribution.NormalPolarScaleClassical.reference.x86_64_fast": {
    "value": 4.073,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.avx2": {
+  "distribution.NormalPolarScaleClassical.standard.avx2": {
    "value": 4.862,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.avx2_fast": {
+  "distribution.NormalPolarScaleClassical.standard.avx2_fast": {
    "value": 1.319,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.avx512": {
+  "distribution.NormalPolarScaleClassical.standard.avx512": {
    "value": 4.11,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.avx512_fast": {
+  "distribution.NormalPolarScaleClassical.standard.avx512_fast": {
    "value": 1.422,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.large": {
+  "distribution.NormalPolarScaleClassical.standard.large": {
    "value": 4.597,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.parallel": {
+  "distribution.NormalPolarScaleClassical.standard.parallel": {
    "value": 1.18,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.small": {
+  "distribution.NormalPolarScaleClassical.standard.small": {
    "value": 4.389,
    "unit": "ns"
   },
-  "distribution.NormalPolarClassical.standard.x86_64_fast": {
+  "distribution.NormalPolarScaleClassical.standard.x86_64_fast": {
    "value": 2.373,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.avx2": {
+  "distribution.NormalPolarScaleModified.accurate.avx2": {
    "value": 3.889,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.avx2_fast": {
+  "distribution.NormalPolarScaleModified.accurate.avx2_fast": {
    "value": 0.8509,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.avx512": {
+  "distribution.NormalPolarScaleModified.accurate.avx512": {
    "value": 3.967,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.avx512_fast": {
+  "distribution.NormalPolarScaleModified.accurate.avx512_fast": {
    "value": 0.7236,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.large": {
+  "distribution.NormalPolarScaleModified.accurate.large": {
    "value": 3.899,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.parallel": {
+  "distribution.NormalPolarScaleModified.accurate.parallel": {
    "value": 1.045,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.small": {
+  "distribution.NormalPolarScaleModified.accurate.small": {
    "value": 3.734,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.accurate.x86_64_fast": {
+  "distribution.NormalPolarScaleModified.accurate.x86_64_fast": {
    "value": 2.173,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.avx2": {
+  "distribution.NormalPolarScaleModified.reference.avx2": {
    "value": 5.329,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.avx2_fast": {
+  "distribution.NormalPolarScaleModified.reference.avx2_fast": {
    "value": 1.894,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.avx512": {
+  "distribution.NormalPolarScaleModified.reference.avx512": {
    "value": 5.285,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.avx512_fast": {
+  "distribution.NormalPolarScaleModified.reference.avx512_fast": {
    "value": 1.803,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.large": {
+  "distribution.NormalPolarScaleModified.reference.large": {
    "value": 5.491,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.parallel": {
+  "distribution.NormalPolarScaleModified.reference.parallel": {
    "value": 1.434,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.small": {
+  "distribution.NormalPolarScaleModified.reference.small": {
    "value": 5.233,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.reference.x86_64_fast": {
+  "distribution.NormalPolarScaleModified.reference.x86_64_fast": {
    "value": 4.292,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.avx2": {
+  "distribution.NormalPolarScaleModified.standard.avx2": {
    "value": 4.685,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.avx2_fast": {
+  "distribution.NormalPolarScaleModified.standard.avx2_fast": {
    "value": 1.328,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.avx512": {
+  "distribution.NormalPolarScaleModified.standard.avx512": {
    "value": 4.453,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.avx512_fast": {
+  "distribution.NormalPolarScaleModified.standard.avx512_fast": {
    "value": 1.425,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.large": {
+  "distribution.NormalPolarScaleModified.standard.large": {
    "value": 4.883,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.parallel": {
+  "distribution.NormalPolarScaleModified.standard.parallel": {
    "value": 1.198,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.small": {
+  "distribution.NormalPolarScaleModified.standard.small": {
    "value": 4.628,
    "unit": "ns"
   },
-  "distribution.NormalPolarModified.standard.x86_64_fast": {
+  "distribution.NormalPolarScaleModified.standard.x86_64_fast": {
    "value": 2.578,
    "unit": "ns"
   },

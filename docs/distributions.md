@@ -75,9 +75,9 @@ is guaranteed to return the same results in every release, including the version
 | `UniformHemisphereReverseFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − ū²) = √(u(2 − u)) with ū = 1 − u, the same with z = ū, so the caller supplies the complement |
 | `UniformSphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
 | `Exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
-| `NormalInverseCdf` | `normal_inverse_cdf.hpp` | `uint32_t` | Φ⁻¹(u), a standard normal variate |
-| `NormalPolarClassical` | `normal_polar.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
-| `NormalPolarModified` | `normal_polar.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
+| `Normal` | `normal.hpp` | `uint32_t` | Φ⁻¹(u), a standard normal variate |
+| `NormalPolarScaleClassical` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
+| `NormalPolarScaleModified` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
 ## Density, distribution and quantile functions
 
@@ -146,9 +146,9 @@ What each class returns is in the [Quick reference](#quick-reference).
 | `UniformHemisphereFloat` | Reversed | – | – | Same geometry, for a `float` input |
 | `UniformHemisphereReverseFloat` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
 | `UniformSphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
-| `NormalInverseCdf` | Forward | ≈ −6.34 | ≈ 6.34 | Keeps the order of the input, and finite and symmetric at both ends |
-| `NormalPolarClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
-| `NormalPolarModified` | Forward, Q(u) / √u | √2, the limit | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
+| `Normal` | Forward | ≈ −6.34 | ≈ 6.34 | Keeps the order of the input, and finite and symmetric at both ends |
+| `NormalPolarScaleClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
+| `NormalPolarScaleModified` | Forward, Q(u) / √u | √2, the limit | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
 
 The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes have no
 x.
@@ -290,11 +290,11 @@ way round, because it needs ln u rather than ln ū: ln s for s ≥ 0, and log1p(
 The cost is the branch. It depends on the top bit of the sample, so for input in random order the
 processor mispredicts it half the time. That made these functions slower than `reference`, up to twice
 the time on large arrays. The split is kept as a comment in the source of `Exponential::accurate` and
-`NormalPolarClassical::scale`.
+`NormalPolarScaleClassical::scale`.
 
 ### 5. Correct the logarithm for the rounding of its argument
 
-`Exponential`, `NormalPolarClassical` and `NormalPolarModified` need the logarithm of a value that can
+`Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified` need the logarithm of a value that can
 be close to 1, where `float` is too coarse. The `accurate` versions form that value exactly in integers,
 round it to a `float` t, take a plain `log` of t, and make up for the rounding. There is no branch, no
 `log1p` and no `double`.
@@ -305,7 +305,7 @@ round it to a `float` t, take a plain `log` of t, and make up for the rounding. 
 - **Classical polar: scale by the complement.** ln u ≈ ln t · [ū / (1 − t)], with t kept below 1. If t were
   exactly u, the bracket would be 1. Otherwise it makes up for the rounding, because ln t / (1 − t) hardly
   changes near t = 1. This is due to Kahan, and is Theorem 4 of Goldberg (1991); see
-  [further reading](#prior-art-and-what-is-new-here). The comment on `NormalPolarClassical::scale(u, u_bar)`
+  [further reading](#prior-art-and-what-is-new-here). The comment on `NormalPolarScaleClassical::scale(u, u_bar)`
   explains it step by step and compares it with the split.
 - **Modified polar: nothing to correct.** The function needs ln ū / u, which is ln ū / (1 − ū). Using the same
   rounded ū in both places cancels the error for the same reason.
@@ -486,7 +486,7 @@ float distance = Exponential::transform(x) / sigma_t;
 ### Normal distribution by the inverse CDF
 
 The inverse Φ⁻¹ of the normal distribution function turns one uniform sample into one normal variate. It has no
-closed form, so `NormalInverseCdf` approximates it. It is the default of
+closed form, so `Normal` approximates it. It is the default of
 [`NormalDistributionSampler`](#sampling-from-a-generator-of-pairs).
 
 | Version | Method | Error over all 2³² inputs |
@@ -511,10 +511,18 @@ pair of independent standard normal variates. No angle is needed. The squared ra
 r² = x² + y² is uniform on [0, 1), so it serves as u. The kernel is the scale factor
 k = r′ / r, where r′ is the radius of the result, and the method returns (k x, k y):
 
-- `NormalPolarClassical`: r′ = √(−2 ln r²), so k = √(−2 ln u / u). The radius r′ has the Rayleigh
+- `NormalPolarScaleClassical`: r′ = √(−2 ln r²), so k = √(−2 ln u / u). The radius r′ has the Rayleigh
   distribution.
-- `NormalPolarModified`: r′ = √(−2 ln(1 − r²)), so k = √(−2 ln ū / u). This is the same
+- `NormalPolarScaleModified`: r′ = √(−2 ln(1 − r²)), so k = √(−2 ln ū / u). This is the same
   distribution in the opposite direction.
+
+The factor k has a distribution of its own, which is not the Rayleigh distribution of r′. With
+z = k² / 2 and W the Lambert W function, its distribution function has a closed form:
+
+| Class | Range of k | P(K ≤ k) | As u rises, k |
+|---|---|---|---|
+| `NormalPolarScaleClassical` | (0, ∞) | 1 − W(z) / z | falls, so the class inverts the survival function 1 − P |
+| `NormalPolarScaleModified` | (√2, ∞) | 1 + W(−z e⁻ᶻ) / z | rises, so the class inverts P itself |
 
 Both classes return k. They take u as a 32-bit fixed-point input, so a disc point is converted
 first:
@@ -523,7 +531,7 @@ first:
 // (px, py): a point inside the unit disc, for example from a concentric square-to-disc map
 double   s = double(px) * px + double(py) * py;                       // r² = u, one rounding
 uint32_t x = uint32_t(std::min(s * 0x1p32, 0x1p32 - 1));            // u as 0.32 fixed point
-float    k = NormalPolarModified::transform(x);                     // r′ / r
+float    k = NormalPolarScaleModified::transform(x);                     // r′ / r
 float   g0 = px * k;                                                // two independent
 float   g1 = py * k;                                                // standard normal variates
 ```
@@ -540,10 +548,10 @@ The conversion has these effects:
   rounded. Near the rim, ū is small, so that step is a noticeable part of ū. The result there
   is accurate to a relative error of about 2⁻³³ / (ū |ln ū|), for example about 10⁻⁴ at
   ū = 2⁻²⁴, rather than to `float` precision.
-- **r² = 0, and r² below 2⁻³².** These give x = 0, where `NormalPolarModified::transform` returns the
+- **r² = 0, and r² below 2⁻³².** These give x = 0, where `NormalPolarScaleModified::transform` returns the
   limit of k, √2. So points near the centre keep their resolution, and the centre maps to the origin.
 
-For `NormalPolarClassical`, the centre maps to infinity. x = 0 gives ∞, and near the centre k grows like
+For `NormalPolarScaleClassical`, the centre maps to infinity. x = 0 gives ∞, and near the centre k grows like
 1/√u, so the truncation to the input step gives a relative error of up to about 2⁻³³ / u. Reject
 or clamp points with r² below the input step, and expect lower accuracy in the far tail.
 
@@ -555,16 +563,16 @@ no conversion is needed:
 float u   = fixed_point_cast<float>(x0);
 float r   = std::sqrt(u);
 float phi = two_pi * fixed_point_cast<float>(x1);
-float k   = NormalPolarModified::transform(x0);
+float k   = NormalPolarScaleModified::transform(x0);
 float g0  = r * std::cos(phi) * k;   // two independent standard normal variates
 float g1  = r * std::sin(phi) * k;
 ```
 
-`NormalPolarClassical` is the classical, reversed mapping. The centre of the disc goes to infinity and the
+`NormalPolarScaleClassical` is the classical, reversed mapping. The centre of the disc goes to infinity and the
 rim goes to the origin, so the outermost part of the disc becomes the most probable region, near
 the mode.
 
-`NormalPolarModified` is the forward mapping. The origin stays at the origin, the rim goes to
+`NormalPolarScaleModified` is the forward mapping. The origin stays at the origin, the rim goes to
 infinity, and the mapping grows steadily outward. This preserves the local structure of a
 low-discrepancy or blue-noise input around the origin much better than the classical mapping does.
 
@@ -588,10 +596,10 @@ here takes u as its 32-bit input, for both mappings.
 
 | Version | Method | Behaviour |
 |---|---|---|
-| `NormalPolarClassical::standard` | √(−2 ln u / u) | Loses precision near the mode, where u → 1 and ln u → 0. |
-| `NormalPolarClassical::accurate` | `scale(u, u_bar)` in `float`: ln t · ū / (1 − t) for ln u, with t = u kept below 1 | Accurate at both ends. |
-| `NormalPolarModified::standard` | √(−2 ln ū / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
-| `NormalPolarModified::accurate` | `scale_from_complement(u_bar)` in `float`: √(−2 ln ū / (1 − ū)), with ū kept below 1 | Accurate at both ends. |
+| `NormalPolarScaleClassical::standard` | √(−2 ln u / u) | Loses precision near the mode, where u → 1 and ln u → 0. |
+| `NormalPolarScaleClassical::accurate` | `scale(u, u_bar)` in `float`: ln t · ū / (1 − t) for ln u, with t = u kept below 1 | Accurate at both ends. |
+| `NormalPolarScaleModified::standard` | √(−2 ln ū / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
+| `NormalPolarScaleModified::accurate` | `scale_from_complement(u_bar)` in `float`: √(−2 ln ū / (1 − ū)), with ū kept below 1 | Accurate at both ends. |
 
 For normal pairs straight from a generator of 32-bit pairs, see
 [Sampling from a generator of pairs](#sampling-from-a-generator-of-pairs).
@@ -633,7 +641,7 @@ type, so changing it is a one-word change:
   See [How fast normal sampling converges](convergence.md) for the measurements and charts.
 - **Which input drives which output:** with `InverseCdf`, x depends only on the first number of the pair and y only on the
   second. The other methods mix the two. `sample<Size>` uses one point for each two variates, so the structure is kept
-  within each pair and not across them. For a sequence with more dimensions, use `NormalInverseCdf` on each.
+  within each pair and not across them. For a sequence with more dimensions, use `Normal` on each.
 
 `Real` is the type of the arithmetic, `double` by default. With `float`, only integers and `float` are used.
 
@@ -679,8 +687,8 @@ method that calls `next` only once.
 
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
-| `NormalDistributionSampler`, the `Modified` methods | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarModified::scale_from_complement(ū)`, with ū formed exactly in integers |
-| `NormalDistributionSampler`, the `Classical` methods | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarClassical::scale(u)`, the formula as published |
+| `NormalDistributionSampler`, the `Modified` methods | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarScaleModified::scale_from_complement(ū)`, with ū formed exactly in integers |
+| `NormalDistributionSampler`, the `Classical` methods | `normal_distribution.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarScaleClassical::scale(u)`, the formula as published |
 | `CosineHemisphereSampler` | `directions.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √ū), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − u), y√(2 − u), ū) | Exact integers for 2 − u and ū |
 | `UniformSphereSampler` | `directions.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√ū, 2y√ū, 1 − 2u), Marsaglia (1972) | Exact integers for ū and 1 − 2u |
@@ -696,12 +704,12 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-using Normal = NormalDistributionSampler<>;   // or, for example, <NormalMethod::PolarModified, float>
+using Sampler = NormalDistributionSampler<>; // or, for example, <NormalMethod::PolarModified, float>
 
-NormalVariates g = Normal::sample(next);                     // g.x, g.y
-auto [n0, n1, n2] = Normal::sample<3>(next);                 // std::array<float, 3>
+NormalVariates g = Sampler::sample(next);                   // g.x, g.y
+auto [n0, n1, n2] = Sampler::sample<3>(next);               // std::array<float, 3>
 std::vector<NormalVariates> many(1000);
-Normal::sample(many, next);                                  // 1000 pairs, faster than one at a time
+Sampler::sample(many, next);                                // 1000 pairs, faster than one at a time
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);
@@ -723,7 +731,7 @@ fill<NormalDistributionSampler<NormalMethod::PolarClassical>>(next, normals);
 ### Precision of the disc methods
 
 - **Normal pairs use the full squared radius.** The formulas are in the distribution layer, as
-  `NormalPolarClassical::scale` and `NormalPolarModified::scale_from_complement`. By default they work in `double` on the point's own u or ū,
+  `NormalPolarScaleClassical::scale` and `NormalPolarScaleModified::scale_from_complement`. By default they work in `double` on the point's own u or ū,
   rather than on the 32-bit input of `accurate`, so the results are correctly rounded or very close
   to it. The sampling layer does the rejection and handles the centre.
   - *Radii are in units of σ*, because each variate has σ = 1. The probability of a radius above r is
@@ -750,7 +758,7 @@ fill<NormalDistributionSampler<NormalMethod::PolarClassical>>(next, normals);
   - *Why not `log1p`?* On its own, log1p(−ū) loses the small u in the classical tail. Splitting at
     u = ½, with `log` on one side and `log1p` on the other, works and is slightly more accurate: at
     most 1.7 ulp for the classical scale factor, against 2.3. But it takes about twice the time. The
-    comment on `NormalPolarClassical::scale` shows it, with the measurements.
+    comment on `NormalPolarScaleClassical::scale` shows it, with the measurements.
   - Measured over 240 million random points, the error of each variate is about 0.5 ulp on average,
     and at most 3.8 ulp (classical) or 3.1 ulp (modified). The `double` version is correctly rounded
     or very close to it. This is with a `std::log(float)` accurate to 1 ulp. Some standard libraries,
@@ -767,15 +775,15 @@ The exponential needs only one input, so it has no disc form.
 
 ## Selecting a version by template argument
 
-To use one version, call it by name, such as `NormalPolarClassical::accurate(x)`. Code that runs over several
+To use one version, call it by name, such as `NormalPolarScaleClassical::accurate(x)`. Code that runs over several
 versions, such as a test or a benchmark, can select them with `distribution/accuracy.hpp` instead:
 
 ```cpp
 #include <mmj/numerics/distribution/accuracy.hpp>
 
-float y = evaluate<NormalPolarClassical, Accuracy::Accurate>(x);  // NormalPolarClassical::accurate(x)
+float y = evaluate<NormalPolarScaleClassical, Accuracy::Accurate>(x);  // NormalPolarScaleClassical::accurate(x)
 
-static_assert(!HasAccuracy<NormalPolarClassical, Accuracy::Improved>);  // not all classes have all versions
+static_assert(!HasAccuracy<NormalPolarScaleClassical, Accuracy::Improved>);  // not all classes have all versions
 
 for_each_accuracy<UniformSphere>([&]<Accuracy A>(AccuracyConstant<A>) {
     run(to_string(A), evaluate<UniformSphere, A>);             // each version the class has
@@ -823,10 +831,10 @@ below 2 ulp.
 | `UniformSphere::accurate` | all | 86.6% | 75,505,680 | 24.14 | 0.13 | 1 |
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 4.70 | 16,646,144 |
 | `Exponential::accurate` | all | 78.4% | 119,867,031 | 25.84 | 0.22 | 1 |
-| `NormalPolarClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.78 | 2.09 | 16,711,552 |
-| `NormalPolarClassical::accurate` | all except zero | 71.5% | 98,351,875 | 25.44 | 0.29 | 2 |
-| `NormalPolarModified::standard` | all except zero | 59.0% | 50,436,200 | 24.23 | 2.14 | 11,863,283 |
-| `NormalPolarModified::accurate` | all except zero | 77.2% | 17,871,594 | 23.00 | 0.23 | 2 |
+| `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.78 | 2.09 | 16,711,552 |
+| `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 98,351,875 | 25.44 | 0.29 | 2 |
+| `NormalPolarScaleModified::standard` | all except zero | 59.0% | 50,436,200 | 24.23 | 2.14 | 11,863,283 |
+| `NormalPolarScaleModified::accurate` | all except zero | 77.2% | 17,871,594 | 23.00 | 0.23 | 2 |
 
 The very large maximum errors of the `standard` versions are where the reference is close to zero,
 at the rim or the poles, and the standard formula returns zero or a value many times too large.
@@ -834,7 +842,7 @@ at the rim or the poles, and the standard formula returns zero or a value many t
 Two cases need care when reading the table:
 
 - The polar normal classes return a scale factor, not the sample itself. For small u the scale
-  factor of `NormalPolarModified` is close to √2 and changes slowly, so many inputs round to the
+  factor of `NormalPolarScaleModified` is close to √2 and changes slowly, so many inputs round to the
   same float even when every result is correctly rounded. The sample itself, √u times the scale
   factor, keeps the resolution. The `standard` version shows more distinct outputs only because
   its errors scatter neighbouring results.
@@ -859,8 +867,8 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 | `UniformHemisphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `UniformSphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `Exponential` | 0.22, 1 | 0.71, 4 | 0.71, 4 | 0.71, 4 |
-| `NormalPolarClassical` | 0.29, 2 | 0.75, 7 | 0.74, 6 | 0.62, 6 |
-| `NormalPolarModified` | 0.23, 2 | 0.68, 5 | 0.67, 5 | 0.57, 4 |
+| `NormalPolarScaleClassical` | 0.29, 2 | 0.75, 7 | 0.74, 6 | 0.62, 6 |
+| `NormalPolarScaleModified` | 0.23, 2 | 0.68, 5 | 0.67, 5 | 0.57, 4 |
 
 - Without `-ffast-math`, the `accurate` versions give the same errors on all three instruction sets.
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
@@ -876,12 +884,12 @@ The [results page](index.html#distributions) has every version, with the timings
 
 ## Known limitations
 
-- `NormalPolarClassical::accurate(0)` and `NormalPolarClassical::standard(0)` return infinity, because u = 0 has
+- `NormalPolarScaleClassical::accurate(0)` and `NormalPolarScaleClassical::standard(0)` return infinity, because u = 0 has
   no finite image under the classical polar method. Exclude x = 0, or handle it, when using that class.
-  `NormalPolarModified::accurate(0)` returns the limit, √2. `NormalPolarModified::standard(0)` and
-  `NormalPolarModified::reference(0)` return NaN, because they compute 0/0 there, so the accuracy
+  `NormalPolarScaleModified::accurate(0)` returns the limit, √2. `NormalPolarScaleModified::standard(0)` and
+  `NormalPolarScaleModified::reference(0)` return NaN, because they compute 0/0 there, so the accuracy
   tests of both classes cover all inputs except zero.
-- `NormalPolarClassical::standard` and `NormalPolarModified::standard` round u to nearest, so the last 128
+- `NormalPolarScaleClassical::standard` and `NormalPolarScaleModified::standard` round u to nearest, so the last 128
   inputs, 0xffffff80 and above, give u = 1. There the classical one returns 0 and the modified one
   infinity. They are baselines only.
 - The 32-bit `accurate` versions use only integers, some of them 64-bit, and `float`. Some baselines
@@ -899,7 +907,7 @@ The [results page](index.html#distributions) has every version, with the timings
 **The modified polar mapping.** The standard Marsaglia–Bray method is correct for independent random
 samples, but its radial mapping can badly distort the local structure of low-discrepancy or blue-noise
 input. The modified method uses the complementary radial mapping, which preserves that structure much
-better around the origin, where the normal distribution is densest. It is `NormalPolarModified` and
+better around the origin, where the normal distribution is densest. It is `NormalPolarScaleModified` and
 `NormalMethod::PolarModified`, with radius √(−2 ln ū) instead of √(−2 ln u). See
 [the polar method](#normal-distribution-by-the-polar-method) for the comparison, and the notebook
 [Marsaglia Polar Method for Structured Random Sequences](https://observablehq.com/@workspace-zero/marsaglia-modified)
@@ -916,10 +924,10 @@ techniques so that neither end of the input range loses precision. Which one dep
 
 | Technique | Used by |
 |---|---|
-| [Logarithm corrected for rounding](#5-correct-the-logarithm-for-the-rounding-of-its-argument) | `accurate` in `Exponential`, `NormalPolarClassical` and `NormalPolarModified`, and `NormalDistributionSampler`, except the classical mapping in `double` |
-| [Split at ½](#4-the-split-representation-with-log1p), with `log` on one side and `log1p` on the other | None now. Kept as a commented alternative in `Exponential::accurate` and `NormalPolarClassical::scale` |
+| [Logarithm corrected for rounding](#5-correct-the-logarithm-for-the-rounding-of-its-argument) | `accurate` in `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, and `NormalDistributionSampler`, except the classical mapping in `double` |
+| [Split at ½](#4-the-split-representation-with-log1p), with `log` on one side and `log1p` on the other | None now. Kept as a commented alternative in `Exponential::accurate` and `NormalPolarScaleClassical::scale` |
 | Split at ½, without a logarithm | `UniformSphere::improved` |
-| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarClassical` and `NormalPolarModified`, the direction samplers, and `NormalDistributionSampler`, except the classical mapping in `double`, which needs only u |
+| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, the direction samplers, and `NormalDistributionSampler`, except the classical mapping in `double`, which needs only u |
 | [Exact 64-bit integer polynomial](#2-compute-polynomials-exactly-in-64-bit-integers) | `UniformHemisphere::accurate` and `UniformSphere::accurate` |
 | [Factored difference of squares](#3-factor-out-the-cancellation) | `accurate` in `UniformHemisphereFloat` and `UniformHemisphereReverseFloat` |
 
@@ -960,7 +968,7 @@ bit. So no extra random bit is needed and stratification is kept.
   complement directly. M. B. Giles,
   [*Approximation of the inverse Poisson cumulative distribution function*](https://people.maths.ox.ac.uk/gilesm/codes/poissinv/paper.pdf),
   ACM Transactions on Mathematical Software, passes u and 1 − u together, like
-  `NormalPolarClassical::scale(u, u_bar)`.
+  `NormalPolarScaleClassical::scale(u, u_bar)`.
 - *A centred uniform.* Juan Lucas Rey's draft C++ proposal `std::generate_canonical_centered`
   ([draft, July 2025](https://lists.isocpp.org/std-proposals/att-16111/generate_canonical_centered.pdf);
   [discussion, December 2025](https://lists.isocpp.org/std-proposals/2025/12/16141.php)) generates a
@@ -994,7 +1002,7 @@ bit. So no extra random bit is needed and stratification is kept.
   textbook forms of these transforms.
 - D. Goldberg, [*What Every Computer Scientist Should Know About Floating-Point Arithmetic*](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html),
   ACM Computing Surveys 23(1), 1991. Theorem 4 is the way to compute ln(1 + x) from a plain `log`
-  that `NormalPolarClassical::scale` uses in `float`. N. J. Higham
+  that `NormalPolarScaleClassical::scale` uses in `float`. N. J. Higham
   [credits it to William Kahan](https://www.johndcook.com/blog/2012/07/25/trick-for-computing-log1x/).
 - Sun Microsystems, [*fdlibm*, `s_log1p.c`](https://www.netlib.org/fdlibm/s_log1p.c), 1993. The comment at the top
   describes the correction term c/u that `Exponential::accurate` uses in the form d. The same code is in

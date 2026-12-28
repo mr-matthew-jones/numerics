@@ -6,7 +6,7 @@
 //
 //   standard   the textbook formula in float, from the squared radius u rounded to float. It loses
 //              precision where 1 - u, 1 - 2u or 2 - u cancels. The normal pairs take the logarithm as
-//              NormalPolarClassical::standard and NormalPolarModified::standard do.
+//              NormalPolarScaleClassical::standard and NormalPolarScaleModified::standard do.
 //   accurate   the library's sampler. For the normal pairs, the one that works in float.
 //   reference  the formula in double, rounded once to float at the end. For the normal pairs this is
 //              the library's own sampler in double, which is its default.

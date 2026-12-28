@@ -4,8 +4,8 @@
 /// @file
 /// @brief Standard normal variates from a generator of 32-bit pairs, by a choice of methods.
 ///
-/// Include this for normal variates. The formulas are in `mmj/numerics/distribution/normal_inverse_cdf.hpp`
-/// and `normal_polar.hpp`. The polar methods work on a point of the unit disc, from `disc.hpp`, and this
+/// Include this for normal variates. The formulas are in `mmj/numerics/distribution/normal.hpp`
+/// and `normal_polar_scale.hpp`. The polar methods work on a point of the unit disc, from `disc.hpp`, and this
 /// file handles that step.
 #pragma once
 
@@ -19,8 +19,8 @@
 #include <type_traits>
 
 #include "../distribution/detail/conversion.hpp"
-#include "../distribution/normal_inverse_cdf.hpp"
-#include "../distribution/normal_polar.hpp"
+#include "../distribution/normal.hpp"
+#include "../distribution/normal_polar_scale.hpp"
 #include "disc.hpp"
 
 namespace mmj::numerics::sampling {
@@ -55,15 +55,15 @@ enum class NormalMethod
 {
     /// The inverse of the distribution function, applied to each uniform sample separately. x depends only on
     /// the first sample of the pair and y only on the second, so each keeps its own stratification, and
-    /// neighbouring points stay neighbours. Uses `distribution::NormalInverseCdf`.
+    /// neighbouring points stay neighbours. Uses `distribution::Normal`.
     InverseCdf,
     /// The polar method with rejection, where the centre of the disc maps to the mode. With independent
     /// samples it is as good as any. With structured points, rejection adds an error in the tail.
     /// See https://observablehq.com/@workspace-zero/marsaglia-modified.
-    /// Uses `distribution::NormalPolarModified`.
+    /// Uses `distribution::NormalPolarScaleModified`.
     PolarModified,
     /// The Marsaglia–Bray polar method with rejection. The rim of the disc maps to the mode, which destroys
-    /// the spacing of structured points there. Uses `distribution::NormalPolarClassical`.
+    /// the spacing of structured points there. Uses `distribution::NormalPolarScaleClassical`.
     PolarClassical,
     /// PolarModified with Shirley and Chiu's concentric map from the square to the disc, instead of
     /// rejection. See DiscMethod::Concentric. The best of the disc methods for structured points.
@@ -76,12 +76,12 @@ enum class NormalMethod
 /// @brief Standard normal variates from a generator of pairs of 32-bit samples.
 ///
 /// ```cpp
-/// using Normal = NormalDistributionSampler<>;           // the default method, for any generator
-/// NormalVariates n = Normal::sample(next);              // a pair, n.x and n.y
-/// auto [a, b, c]   = Normal::sample<3>(next);           // any number, as a std::array<float, 3>
+/// using Sampler = NormalDistributionSampler<>;         // the default method, for any generator
+/// NormalVariates n = Sampler::sample(next);            // a pair, n.x and n.y
+/// auto [a, b, c]   = Sampler::sample<3>(next);         // any number, as a std::array<float, 3>
 ///
 /// std::vector<NormalVariates> many(1000);
-/// Normal::sample(many, next);                           // many pairs at once, which can be much faster
+/// Sampler::sample(many, next);                         // many pairs at once, which can be much faster
 ///
 /// // Another method, and without double:
 /// using Polar = NormalDistributionSampler<NormalMethod::PolarModified, float>;
@@ -93,7 +93,7 @@ enum class NormalMethod
 ///         `float`, only integers and `float` are used.
 ///
 /// **Structured points.** Each call of `next` is one 2D point, and gives one pair of variates. The structure is
-/// kept within each pair. For a point with more dimensions, apply `distribution::NormalInverseCdf` to
+/// kept within each pair. For a point with more dimensions, apply `distribution::Normal` to
 /// each coordinate instead.
 template <NormalMethod Method = NormalMethod::InverseCdf, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
@@ -117,7 +117,7 @@ public:
     ///
     /// Accuracy is stated here for `Real = double`; `float` is described at the end.
     ///
-    /// **Classical**, k = √(−2 ln u / u), from `distribution::NormalPolarClassical::scale(u)`.
+    /// **Classical**, k = √(−2 ln u / u), from `distribution::NormalPolarScaleClassical::scale(u)`.
     /// This is Marsaglia's method as published. The 1/√u in k cancels the length of p, which leaves a
     /// radius of √(−2 ln u) in the direction of p.
     ///
@@ -128,7 +128,7 @@ public:
     ///   is below 2 × 10⁻⁸.
     ///
     /// **Modified**, k = √(−2 ln ū / u), from
-    /// `distribution::NormalPolarModified::scale_from_complement(u_bar)`. It leaves a radius of √(−2 ln ū).
+    /// `distribution::NormalPolarScaleModified::scale_from_complement(u_bar)`. It leaves a radius of √(−2 ln ū).
     ///
     /// - ū is formed exactly in integers and rounded once, so the tail keeps its precision.
     /// - The centre maps to the origin, because k is finite there, √2.
@@ -168,9 +168,9 @@ public:
         if constexpr (Method == NormalMethod::InverseCdf)
         {
             auto [a, b] = next();
-            using distribution::NormalInverseCdf;
-            return {NormalInverseCdf::quantile<Real>(static_cast<std::uint32_t>(a)),
-                    NormalInverseCdf::quantile<Real>(static_cast<std::uint32_t>(b))};
+            using distribution::Normal;
+            return {Normal::quantile<Real>(static_cast<std::uint32_t>(a)),
+                    Normal::quantile<Real>(static_cast<std::uint32_t>(b))};
         }
         else if constexpr (concentric)
         {
@@ -239,7 +239,7 @@ public:
     ///
     /// - The mapping is vectorised only with `-ffast-math`, because of the logarithm. `Real = float` gains most. For
     ///   `InverseCdf`, that evaluates both of its formulas for every sample and chooses one: see
-    ///   distribution::NormalInverseCdf::quantile().
+    ///   distribution::Normal::quantile().
     /// - The drawing is vectorised only if the compiler can inline `next` and each result comes from a counter,
     ///   as with SplitMix64. A generator where each state depends on the one before, such as
     ///   `std::mt19937`, still works but is called one pair at a time.
@@ -285,10 +285,10 @@ private:
         {
             constexpr bool branch_free =
                 std::is_same_v<Real, float> ? distribution::detail::fast_log : distribution::detail::fast_log_double;
-            using distribution::NormalInverseCdf;
+            using distribution::Normal;
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = {NormalInverseCdf::quantile<Real, branch_free>(as[i]),
-                          NormalInverseCdf::quantile<Real, branch_free>(bs[i])};
+                out[i] = {Normal::quantile<Real, branch_free>(as[i]),
+                          Normal::quantile<Real, branch_free>(bs[i])};
         }
         else
         {
@@ -327,19 +327,19 @@ private:
         {
             const float u_bar = fixed62::to_real<float, Vector>(fixed62::one - p.r2);
             if constexpr (classical)
-                k = distribution::NormalPolarClassical::scale(fixed62::to_real<float, Vector>(p.r2), u_bar) * fixed31::scale;
+                k = distribution::NormalPolarScaleClassical::scale(fixed62::to_real<float, Vector>(p.r2), u_bar) * fixed31::scale;
             else
-                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
+                k = distribution::NormalPolarScaleModified::scale_from_complement(u_bar) * fixed31::scale;
         }
         else if constexpr (classical)
         {
             const double u = fixed62::to_real<double, Vector>(p.r2);
-            k = distribution::NormalPolarClassical::scale(u) * fixed31::scale;
+            k = distribution::NormalPolarScaleClassical::scale(u) * fixed31::scale;
         }
         else
         {
             const double u_bar = fixed62::to_real<double, Vector>(fixed62::one - p.r2);
-            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
+            k = distribution::NormalPolarScaleModified::scale_from_complement(u_bar) * fixed31::scale;
         }
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
