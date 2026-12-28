@@ -66,6 +66,9 @@ VARIANTS = ['standard', 'improved', 'accurate', 'reference']
 
 # What C++ itself provides, for the classes that have an equivalent. It is measured as the version 'language'.
 LANGUAGE = {'Exponential': 'std::exponential_distribution<float>'}
+# What tests/numerics/sampling/platform_accuracy.cpp compares the samplers with.
+SAMPLER_TRUTH = ('a separate, more precise calculation in <code>long double</code> '
+                 '(for <code>InverseCdf</code>, <code>Normal::reference</code>)')
 
 
 def read_json(path):
@@ -162,8 +165,8 @@ const DATA = JSON.parse(document.getElementById('data').textContent);
 // language is what C++ itself provides. Only some classes have an equivalent, and it has no source here.
 const VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference'];
 // A column heading. language also names the standard library it was measured with, from the benchmark's record.
-const heading = (v, bench) => {
-  const th = el('th', {}, v), library = DATA.meta[bench]?.library;
+const heading = (v, bench, label = v) => {
+  const th = el('th', {}, label), library = DATA.meta[bench]?.library;
   if (v === 'language' && library) th.append(el('div', {class: 'sub'}, library));
   return th;
 };
@@ -560,6 +563,11 @@ const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['Unif
   ['NormalDistributionSampler.InverseCdf', 'NormalDistributionSampler<InverseCdf>'],
   ['NormalDistributionSampler.ConcentricModified', 'NormalDistributionSampler<ConcentricModified>'],
   ['NormalDistributionSampler.ConcentricClassical', 'NormalDistributionSampler<ConcentricClassical>']];
+// The columns of each table: the version's name in the measurements, and its heading. For the normal pairs, accurate and
+// reference are the library's sampler with Real = float and Real = double. Neither is what the errors are measured against.
+const SAMPLER_GROUPS = [
+  {first: 'Direction', has: (key) => !key.startsWith('Normal'), cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
+  {first: 'Normal pair', has: (key) => key.startsWith('Normal'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
 const SAMPLER_CONTEXT = [['generator', 'Generator alone, one pair'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates']];
 // The language version of a normal pair is std::normal_distribution, called twice. It has no batch form or mapping.
@@ -584,6 +592,19 @@ function timeCell(t, a) {
   return [td, t];
 }
 
+// The tables of the samplers on platform p. Only the normal pairs have a batch form, so the other table is left out there.
+const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => step !== 'batch' || first === 'Normal pair').map(({first, has, cols}) => {
+  const tb = el('tbody');
+  for (const [key, label] of SAMPLERS.filter(([key]) => has(key))) {
+    const cells = cols.map(([v]) => timeCell(samplerTime(key, v, step, p), samplerAcc(key, v, step, p)));
+    rank(cells.map(([td, t]) => [td.firstChild, t]), true);
+    tb.append(el('tr', {}, el('td', {}, el('code', {}, label)), ...cells.map(([td]) => td)));
+  }
+  const t = el('table', {class: 'num build'});
+  t.append(el('thead', {}, el('tr', {}, el('th', {}, first), ...cols.map(([v, label]) => heading(v, p === 'x86_64' ? 'sampler' : `sampler_${p}`, label)))), tb);
+  return el('div', {class: 'scroll'}, t);
+});
+
 // ---- benchmarks: one build at a time ----
 const build = {arch: 'x86_64', ext: 'x86_64', math: '', step: 'sample'};
 
@@ -602,7 +623,6 @@ function drawBuild() {
     t.append(el('thead', {}, el('tr', {}, el('th', {}, first), ...versions.map((v) => heading(v, p === 'x86_64' ? kind : `${kind}_${p}`)))), tb);
     return el('div', {class: 'scroll'}, t);
   };
-  const smp = SAMPLERS.map(([key, label]) => [label, null, (v) => samplerTime(key, v, build.step, p), (v) => samplerAcc(key, v, build.step, p)]);
   const dist = DATA.classes.map(([cls]) => [cls, '#' + cls, (v) => platformTime(cls, v, p, 'small'), (v) => v === 'reference' ? null : platformAcc(cls, v, p)]);
   const measured = (rows) => rows.some(([, , get]) => versions.some((v) => get(v) != null));
   const when = (kind) => {
@@ -610,18 +630,13 @@ function drawBuild() {
     return el('p', {class: 'meta'}, m ? `Measured ${m.date} with ${m.compiler} on ${m.machine}.` : 'Not measured yet.');
   };
   document.getElementById('build-flags').textContent = DATA.flags[p];
-  document.getElementById('build-smp').replaceChildren(table('Sampler', smp, 'sampler'), when('sampler'));
+  document.getElementById('build-smp').replaceChildren(...samplerTables(build.step, p), when('sampler'));
   document.getElementById('build-dist').replaceChildren(table('Function', dist, 'distribution'), when('distribution'));
-  document.getElementById('build-howto').hidden = measured(smp) && measured(dist);
+  document.getElementById('build-howto').hidden = SAMPLERS.some(([key]) => versions.some((v) => samplerTime(key, v, build.step, p) != null)) && measured(dist);
 }
 
 function drawSamplers(step) {
-  const rows = SAMPLERS.map(([key, label]) => {
-    const cells = ['standard', 'accurate', 'language', 'reference'].map((v) => timeCell(samplerTime(key, v, step, 'x86_64'), samplerAcc(key, v, step, 'x86_64')));
-    rank(cells.map(([td, t]) => [td.firstChild, t]), true);
-    return el('tr', {}, el('td', {}, el('code', {}, label)), ...cells.map(([td]) => td));
-  });
-  document.getElementById('smp-table').tBodies[0].replaceChildren(...rows);
+  document.getElementById('smp-tables').replaceChildren(...samplerTables(step, 'x86_64'));
 }
 
 // ---- set up ----
@@ -877,7 +892,8 @@ python3 tools/docs/build_docs.py''', 'Shell')}
 <h2>Samplers</h2>
 <p>Time per direction or pair of normal variates. The whole sample includes the generator and the candidates that are rejected.
 In a batch, one call fills 1024 results. Only the normal pairs have that form. Below each time is the largest error of any
-component, over 2<sup>26</sup> random points. See <a href="#samplers">Samplers</a>.</p>
+component, over 2<sup>26</sup> random points, measured against {SAMPLER_TRUTH}. For the normal pairs, <strong>float</strong> and
+<strong>double</strong> are the library's sampler with that type as <code>Real</code>. See <a href="#samplers">Samplers</a>.</p>
 <div class="ctl" id="build-smp-ctl"></div>
 <div id="build-smp"></div>
 <h2>Distribution functions</h2>
@@ -961,18 +977,24 @@ lands inside the unit disc, then map that point. The <code>InverseCdf</code> and
 mapping alone. <code>NormalDistributionSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
 <h2>Performance</h2>
-<p>Time per direction or pair of normal variates, on one thread; lower is better. Each mapping is timed in three versions,
-from the same disc point. <strong>accurate</strong> is the library's sampler, <strong>standard</strong> is the textbook formula in
-<code>float</code>, and <strong>reference</strong> is the formula in <code>double</code>, rounded once. For the normal pairs, accurate is
-<code>NormalDistributionSampler&lt;Method, float&gt;</code>, and reference is the same in <code>double</code>. In each row,
+<p>Time per direction or pair of normal variates, on one thread; lower is better. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
 <div class="ctl" id="smp-ctl"></div>
-<div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th>standard</th><th>accurate</th><th>language{f'<div class="sub">{esc(library)}</div>' if (library := bmeta.get('sampler', {}).get('library')) else ''}</th><th>reference</th></tr></thead><tbody></tbody></table></div>
-<p><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called twice with the same generator. It
-makes one value at a time, so it has no batch form. C++ has no equivalent for directions.</p>
-<p>Below each time is the largest error of any component of the result, over 2<sup>26</sup> random points. A sampler takes 64 random
+<div id="smp-tables"></div>
+<ul>
+<li><strong>standard</strong> is the textbook formula in <code>float</code>.</li>
+<li>For directions, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
+<code>double</code>, rounded once.</li>
+<li>For normal pairs, <strong>float</strong> and <strong>double</strong> are the library's sampler,
+<code>NormalDistributionSampler&lt;Method, Real&gt;</code>, with that type as <code>Real</code>. The default is <code>double</code>.</li>
+<li><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called twice with the same generator. It
+makes one value at a time, so it has no batch form. C++ has no equivalent for directions.</li>
+</ul>
+<p>Below each time is the largest error of any component of the result, over 2<sup>26</sup> random points. It is measured against
+{SAMPLER_TRUTH}, so no column is 0 by definition. A sampler takes 64 random
 bits, too many to try them all, so rarer points can have larger errors. The concentric methods store the disc point to 2<sup>−31</sup>, so
-a component very close to 0 has few correct digits, and that is the large error shown. Their mean error is below 1 ulp.</p>
+a component very close to 0 has few correct digits, and that is the large error shown. It is the same for <code>float</code> and
+<code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</p>
 <h3>For comparison</h3>
 <p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>

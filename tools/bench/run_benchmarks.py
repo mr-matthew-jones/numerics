@@ -222,7 +222,12 @@ SAMPLERS = [
     ('NormalDistributionSampler.ConcentricModified', '`NormalDistributionSampler<ConcentricModified>`'),
     ('NormalDistributionSampler.ConcentricClassical', '`NormalDistributionSampler<ConcentricClassical>`'),
 ]
-SAMPLER_VERSIONS = ['standard', 'accurate', 'reference']
+# The tables, each with the columns' names in the metrics and their headings. For the normal pairs, accurate and reference
+# are the library's sampler with Real = float and Real = double.
+SAMPLER_TABLES = [
+    ('Direction', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
+    ('Normal pair', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
+]
 SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('batch', 'the same, all in one call'),
                  ('transform', 'the mapping alone')]
 SAMPLER_CONTEXT = [
@@ -297,23 +302,20 @@ def write_tables(data):
         out += ['## Samplers', '',
                 f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
                 f"{smeta.get('machine', '?')}. Time per direction or pair of normal variates, on one "
-                'thread, 1024 at a time. `accurate` is the library\'s sampler. `standard` is the textbook '
-                'formula in `float`, and `reference` the formula in `double`, rounded once. For the '
-                'normal pairs, `accurate` is `NormalDistributionSampler<Method, float>`, and `reference` is '
-                'the default, `double`.', '']
+                'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the '
+                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and '
+                '`double` are `NormalDistributionSampler<Method, Real>` with that type as `Real`. The default is `double`.', '']
         for size in ('small', *PLATFORMS):
             if not any(k.startswith('sampling.') and k.endswith('.' + size) for k in m):
                 continue
             for step, desc in SAMPLER_STEPS:
                 where = '' if size == 'small' else f'{PLATFORMS[size]}, '
-                head = '| Sampler | ' + ' | '.join(SAMPLER_VERSIONS) + ' |'
-                rows = [f'### {where}{step} ({desc})', '', head, '|---|' + '---:|' * len(SAMPLER_VERSIONS)]
-                for c, label in SAMPLERS:
-                    if not any(f'sampling.{c}.{v}.{step}.{size}' in m for v in SAMPLER_VERSIONS):
-                        continue  # only the normal pairs have a batch form
-                    cells = [_cell(m, f'sampling.{c}.{v}.{step}.{size}') for v in SAMPLER_VERSIONS]
-                    rows.append(f'| {label} | ' + ' | '.join(cells) + ' |')
-                out += rows + ['']
+                out += [f'### {where}{step} ({desc})', '']
+                for first, samplers, versions in SAMPLER_TABLES:
+                    rows = [f'| {label} | ' + ' | '.join(_cell(m, f'sampling.{c}.{v}.{step}.{size}') for v, _ in versions) + ' |'
+                            for c, label in samplers if any(f'sampling.{c}.{v}.{step}.{size}' in m for v, _ in versions)]
+                    if rows:  # only the normal pairs have a batch form
+                        out += [f'| {first} | ' + ' | '.join(h for _, h in versions) + ' |', '|---|' + '---:|' * len(versions), *rows, '']
         rows = ['### For comparison, x86-64', '', '| | Time |', '|---|---:|']
         rows += [f"| {label} | {_cell(m, f'sampling.{c}.sample.small')} |" for c, label in SAMPLER_CONTEXT]
         out += rows + ['']
