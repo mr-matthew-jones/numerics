@@ -620,7 +620,7 @@ function drawSamplers(step) {
   });
   drawExtensions();
   seg(mathRow, 'Options:', {'': 'None', _fast: '-ffast-math'}, build.math, (k) => { build.math = k; drawBuild(); });
-  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', transform: 'Mapping alone'}, build.step, (k) => { build.step = k; drawBuild(); });
+  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, build.step, (k) => { build.step = k; drawBuild(); });
   drawBuild();
 }
 let sizeSeg;
@@ -647,7 +647,7 @@ seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
 drawRound('small');
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
 drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, 'small');
-seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', transform: 'Mapping alone'}, 'sample', drawSamplers);
+seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, 'sample', drawSamplers);
 drawSamplers('sample');
 document.getElementById('smp-context').tBodies[0].append(...SAMPLER_CONTEXT.map(([key, label]) =>
   el('tr', {}, el('td', {html: label}), el('td', {}, fmtNs(metric(`sampling.${key}.sample.small`))))));
@@ -847,7 +847,7 @@ python3 tools/docs/build_docs.py''', 'Shell')}
 </div>
 <h2>Samplers</h2>
 <p>Time per direction or pair of normal variates. The whole sample includes the generator and the candidates that are rejected.
-See <a href="#samplers">Samplers</a>.</p>
+In a batch, one call fills 1024 results. Only the normal pairs have that form. See <a href="#samplers">Samplers</a>.</p>
 <div class="ctl" id="build-smp-ctl"></div>
 <div id="build-smp"></div>
 <h2>Distribution functions</h2>
@@ -923,7 +923,8 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <h1>Samplers</h1>
 <p>Each class draws 32-bit pairs from a generator until one lands inside the unit disc, then maps that point to a
 direction or to a pair of normal variates. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
-mapping alone.</p>
+mapping alone. <code>NormalDistributionSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
+same results in blocks that the compiler can vectorise.</p>
 <h2>Performance</h2>
 <p>Time per direction or pair of normal variates, on one thread; lower is better. Each mapping is timed in three versions,
 from the same disc point. <strong>accurate</strong> is the library's sampler, <strong>standard</strong> is the textbook formula in

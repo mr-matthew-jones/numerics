@@ -594,6 +594,15 @@ Every sampler has the same two static functions: `sample(next)` draws from a gen
 `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code that does not want its normal
 variates in pairs. It draws as many pairs as it needs and drops the spare variate if `Size` is odd.
 
+**For many normal pairs, use a batch.** `NormalDistributionSampler::sample(out, next)` fills a span of
+`NormalVariates`. It gives the same pairs as calling `sample(next)` once for each, from the same calls to
+`next`, but it draws, rejects and maps up to 256 points at a time in separate loops. That avoids mispredicted
+branches in every build, and lets the compiler vectorise each step where it can. The mapping needs
+`-ffast-math` for that, and the results can then differ from single samples in the last few bits. The drawing needs a `next`
+that the compiler can inline and that hashes a counter, rather than one like `std::mt19937`, where each
+state depends on the one before.
+The [results page](index.html#benchmarks) has the timings for each build.
+
 **`next` must give a new pair on each call.** `sample` loops until a point is accepted, so a generator
 that repeats a rejected pair never lets it return. OpenQMC's `drawSample` is an example: it is `const`,
 so on one domain it always gives the same values. Move to a new domain on each call.
@@ -622,6 +631,8 @@ using Normal = NormalDistributionSampler<PolarMapping::Modified>;   // or <Polar
 
 NormalVariates g = Normal::sample(next);                     // g.x, g.y
 auto [n0, n1, n2] = Normal::sample<3>(next);                 // std::array<float, 3>
+std::vector<NormalVariates> many(1000);
+Normal::sample(many, next);                                  // 1000 pairs, faster than one at a time
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);

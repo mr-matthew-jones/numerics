@@ -201,7 +201,8 @@ SAMPLERS = [
     ('NormalDistributionSampler.Modified', '`NormalDistributionSampler<Modified>`'),
 ]
 SAMPLER_VERSIONS = ['standard', 'accurate', 'reference']
-SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('transform', 'the mapping alone')]
+SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('batch', 'the same, all in one call'),
+                 ('transform', 'the mapping alone')]
 SAMPLER_CONTEXT = [
     ('generator', 'Generator alone, one pair'),
     ('DiscSampler', '`DiscSampler`: generator and rejection, no mapping'),
@@ -285,6 +286,8 @@ def write_tables(data):
                 head = '| Sampler | ' + ' | '.join(SAMPLER_VERSIONS) + ' |'
                 rows = [f'### {where}{step} ({desc})', '', head, '|---|' + '---:|' * len(SAMPLER_VERSIONS)]
                 for c, label in SAMPLERS:
+                    if not any(f'sampling.{c}.{v}.{step}.{size}' in m for v in SAMPLER_VERSIONS):
+                        continue  # only the normal pairs have a batch form
                     cells = [_cell(m, f'sampling.{c}.{v}.{step}.{size}') for v in SAMPLER_VERSIONS]
                     rows.append(f'| {label} | ' + ' | '.join(cells) + ' |')
                 out += rows + ['']
