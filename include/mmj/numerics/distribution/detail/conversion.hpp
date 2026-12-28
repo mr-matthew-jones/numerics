@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Matthew Jones
 // distribution/detail/conversion.hpp
 /// @file
-/// @brief The integer-to-float conversions of the `accurate` functions, in a form that suits the target.
+/// @brief The integer-to-float conversions of the `accurate` functions, in a form that suits the target, and
+/// keep_branch().
 ///
 /// The `accurate` functions round 2³² − x to `float` once. That value needs 33 bits, so the plain way is
 /// to convert a 64-bit integer. In scalar code that is one instruction. AVX-512 has a vector form of it
@@ -58,6 +59,37 @@ inline constexpr bool fast_log_double = fast_log;
 
 /// Whether loops over a logarithm should use the vector form.
 inline constexpr bool vector_log = fast_log && no_vector_int64;
+
+/// Whether a loop that evaluates both formulas of an inverse normal in `double` is slower than one that branches, so
+/// that the branch is worth keeping. Only GCC with AVX-512 gains from evaluating both.
+#if defined(__AVX512F__) && !defined(__clang__)
+inline constexpr bool branch_double = false;
+#else
+inline constexpr bool branch_double = true;
+#endif
+
+/// The same for the textbook formula in `float`, where vectors are already faster with AVX2.
+#if defined(__AVX2__)
+inline constexpr bool branch_float = false;
+#else
+inline constexpr bool branch_float = true;
+#endif
+
+/// Marks a rarely used, slow path, such as one with a logarithm. If `When`, a loop over it is not vectorised, so the
+/// path runs only for the inputs that need it.
+///
+/// With `-ffast-math`, GCC and Clang can turn a branch into a choice between two results, to vectorise the loop. Then
+/// every input pays for the slow path. An empty `asm` statement prevents that, because compilers do not run one
+/// speculatively, and it adds no instructions. It is used only on x86-64, where it was measured, and
+/// does nothing with MSVC.
+template <bool When>
+inline void keep_branch() noexcept
+{
+#if defined(__GNUC__) && defined(__x86_64__) && defined(__FAST_MATH__)
+    if constexpr (When)
+        __asm__("");
+#endif
+}
 
 /// v, rounded once to `Real`, for code that will not be vectorised. The result is that of a plain cast.
 ///

@@ -19930,16 +19930,16 @@
    },
    "Normal.standard": {
     "count": 4294967296,
-    "exact": 987755480,
-    "unique": 28098910,
+    "exact": 1085057411,
+    "unique": 28635380,
     "infinity": 129,
     "nan": 0,
-    "entropy_bits": 24.446178969004144,
-    "quality": 76.39430927813795,
-    "exactness": 22.997974418103695,
+    "entropy_bits": 24.473929746306556,
+    "quality": 76.48103045720799,
+    "exactness": 25.263461540453136,
     "ulp": {
-     "mean": 5.874706574212095,
-     "rms": 3077.138373560145,
+     "mean": 5.7368034573848465,
+     "rms": 3077.1382954218434,
      "max": 16755988
     }
    },
@@ -20188,7 +20188,7 @@
  "sampler_meta": {
   "date": "28 Dec 2026",
   "compiler": "GCC 13.3",
-  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+  "machine": "4 logical CPUs, Intel Xeon Processor"
  },
  "samplers": {
   "avx2": {
