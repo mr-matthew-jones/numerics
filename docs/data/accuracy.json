@@ -4337,7 +4337,7 @@
     ]
    }
   },
-  "NormalPolarClassical.accurate": {
+  "NormalPolarScaleClassical.accurate": {
    "begin": 1,
    "end": 4294967295,
    "count": 4294967295,
@@ -5059,7 +5059,7 @@
     ]
    }
   },
-  "NormalPolarClassical.standard": {
+  "NormalPolarScaleClassical.standard": {
    "begin": 1,
    "end": 4294967295,
    "count": 4294967295,
@@ -5781,7 +5781,7 @@
     ]
    }
   },
-  "NormalPolarModified.accurate": {
+  "NormalPolarScaleModified.accurate": {
    "begin": 1,
    "end": 4294967295,
    "count": 4294967295,
@@ -6503,7 +6503,7 @@
     ]
    }
   },
-  "NormalPolarModified.standard": {
+  "NormalPolarScaleModified.standard": {
    "begin": 1,
    "end": 4294967295,
    "count": 4294967295,
@@ -11775,7 +11775,7 @@
      "max": 16646144
     }
    },
-   "NormalPolarClassical.accurate": {
+   "NormalPolarScaleClassical.accurate": {
     "count": 4294967295,
     "exact": 3072419653,
     "unique": 98351878,
@@ -11790,7 +11790,7 @@
      "max": 2
     }
    },
-   "NormalPolarClassical.standard": {
+   "NormalPolarScaleClassical.standard": {
     "count": 4294967295,
     "exact": 2496769134,
     "unique": 60381184,
@@ -11805,7 +11805,7 @@
      "max": 16711552
     }
    },
-   "NormalPolarModified.accurate": {
+   "NormalPolarScaleModified.accurate": {
     "count": 4294967295,
     "exact": 3317171894,
     "unique": 17871597,
@@ -11820,7 +11820,7 @@
      "max": 2
     }
    },
-   "NormalPolarModified.standard": {
+   "NormalPolarScaleModified.standard": {
     "count": 4294967295,
     "exact": 2535938003,
     "unique": 50436203,
@@ -12077,7 +12077,7 @@
      "max": 16646144
     }
    },
-   "NormalPolarClassical.accurate": {
+   "NormalPolarScaleClassical.accurate": {
     "count": 4294967295,
     "exact": 1746540320,
     "unique": 96304685,
@@ -12092,7 +12092,7 @@
      "max": 6
     }
    },
-   "NormalPolarClassical.standard": {
+   "NormalPolarScaleClassical.standard": {
     "count": 4294967295,
     "exact": 2325250192,
     "unique": 60357426,
@@ -12107,7 +12107,7 @@
      "max": 16711552
     }
    },
-   "NormalPolarModified.accurate": {
+   "NormalPolarScaleModified.accurate": {
     "count": 4294967295,
     "exact": 1883910771,
     "unique": 21559728,
@@ -12122,7 +12122,7 @@
      "max": 5
     }
    },
-   "NormalPolarModified.standard": {
+   "NormalPolarScaleModified.standard": {
     "count": 4294967295,
     "exact": 2245193076,
     "unique": 50411709,
@@ -12379,7 +12379,7 @@
      "max": 16646144
     }
    },
-   "NormalPolarClassical.accurate": {
+   "NormalPolarScaleClassical.accurate": {
     "count": 4294967295,
     "exact": 3072419653,
     "unique": 98351878,
@@ -12394,7 +12394,7 @@
      "max": 2
     }
    },
-   "NormalPolarClassical.standard": {
+   "NormalPolarScaleClassical.standard": {
     "count": 4294967295,
     "exact": 2496769134,
     "unique": 60381184,
@@ -12409,7 +12409,7 @@
      "max": 16711552
     }
    },
-   "NormalPolarModified.accurate": {
+   "NormalPolarScaleModified.accurate": {
     "count": 4294967295,
     "exact": 3317171894,
     "unique": 17871597,
@@ -12424,7 +12424,7 @@
      "max": 2
     }
    },
-   "NormalPolarModified.standard": {
+   "NormalPolarScaleModified.standard": {
     "count": 4294967295,
     "exact": 2535938003,
     "unique": 50436203,
@@ -12681,7 +12681,7 @@
      "max": 16646144
     }
    },
-   "NormalPolarClassical.accurate": {
+   "NormalPolarScaleClassical.accurate": {
     "count": 4294967295,
     "exact": 1993725154,
     "unique": 94051986,
@@ -12696,7 +12696,7 @@
      "max": 6
     }
    },
-   "NormalPolarClassical.standard": {
+   "NormalPolarScaleClassical.standard": {
     "count": 4294967295,
     "exact": 2325250192,
     "unique": 60357426,
@@ -12711,7 +12711,7 @@
      "max": 16711552
     }
    },
-   "NormalPolarModified.accurate": {
+   "NormalPolarScaleModified.accurate": {
     "count": 4294967295,
     "exact": 2105545124,
     "unique": 20491730,
@@ -12726,7 +12726,7 @@
      "max": 4
     }
    },
-   "NormalPolarModified.standard": {
+   "NormalPolarScaleModified.standard": {
     "count": 4294967295,
     "exact": 2245193080,
     "unique": 50411709,
@@ -12983,7 +12983,7 @@
      "max": 16646144
     }
    },
-   "NormalPolarClassical.accurate": {
+   "NormalPolarScaleClassical.accurate": {
     "count": 4294967295,
     "exact": 3072419653,
     "unique": 98351878,
@@ -12998,7 +12998,7 @@
      "max": 2
     }
    },
-   "NormalPolarClassical.standard": {
+   "NormalPolarScaleClassical.standard": {
     "count": 4294967295,
     "exact": 2496769134,
     "unique": 60381184,
@@ -13013,7 +13013,7 @@
      "max": 16711552
     }
    },
-   "NormalPolarModified.accurate": {
+   "NormalPolarScaleModified.accurate": {
     "count": 4294967295,
     "exact": 3317171894,
     "unique": 17871597,
@@ -13028,7 +13028,7 @@
      "max": 2
     }
    },
-   "NormalPolarModified.standard": {
+   "NormalPolarScaleModified.standard": {
     "count": 4294967295,
     "exact": 2535938003,
     "unique": 50436203,
@@ -13285,7 +13285,7 @@
      "max": 16646144
     }
    },
-   "NormalPolarClassical.accurate": {
+   "NormalPolarScaleClassical.accurate": {
     "count": 4294967295,
     "exact": 1734106991,
     "unique": 95747358,
@@ -13300,7 +13300,7 @@
      "max": 7
     }
    },
-   "NormalPolarClassical.standard": {
+   "NormalPolarScaleClassical.standard": {
     "count": 4294967295,
     "exact": 2324470454,
     "unique": 60344821,
@@ -13315,7 +13315,7 @@
      "max": 16711552
     }
    },
-   "NormalPolarModified.accurate": {
+   "NormalPolarScaleModified.accurate": {
     "count": 4294967295,
     "exact": 1866417750,
     "unique": 21538976,
@@ -13330,7 +13330,7 @@
      "max": 5
     }
    },
-   "NormalPolarModified.standard": {
+   "NormalPolarScaleModified.standard": {
     "count": 4294967295,
     "exact": 2244312561,
     "unique": 50397939,

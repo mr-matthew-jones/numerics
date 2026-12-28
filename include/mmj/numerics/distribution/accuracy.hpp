@@ -6,7 +6,7 @@
 ///        template argument.
 ///
 /// The distribution classes name their versions as static functions, such as
-/// `NormalPolarClassical::accurate`. That is the simplest way to call one. This header is for code
+/// `NormalPolarScaleClassical::accurate`. That is the simplest way to call one. This header is for code
 /// that runs over several versions, such as tests and benchmarks. It works with any class that has
 /// the same static functions, and the distribution headers do not depend on it.
 #pragma once
@@ -78,7 +78,7 @@ using InputType = typename detail::InputOf<decltype(&D::reference)>::type;
 
 /// @brief Evaluates the version `A` of the distribution class `D`.
 ///
-/// `evaluate<NormalPolarClassical, Accuracy::Accurate>(x)` is `NormalPolarClassical::accurate(x)`.
+/// `evaluate<NormalPolarScaleClassical, Accuracy::Accurate>(x)` is `NormalPolarScaleClassical::accurate(x)`.
 /// Asking for a version that the class does not have is a compile error; see HasAccuracy.
 ///
 /// @tparam D A distribution class.

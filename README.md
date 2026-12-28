@@ -54,8 +54,8 @@ auto  d = sampling::CosineHemisphereSampler::sample(pair);    // unit vector d.x
 | Headers | Contents | Guide |
 |---|---|---|
 | `mmj/numerics/conversion/` | `round_cast`: integer to float, rounding down, up, toward zero or to nearest. `fixed_point_cast`: a fixed-point sample to a float in [0, 1) or a range centred on zero. | [Rounding and conversion](docs/conversion.md) |
-| `mmj/numerics/distribution/` | Transforms of one uniform sample: cosine and uniform hemisphere, uniform sphere, exponential, and normal by the polar method. | [Distributions](docs/distributions.md) |
-| `mmj/numerics/sampling/` | Normal pairs, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/distributions.md#sampling-from-a-generator-of-pairs) |
+| `mmj/numerics/distribution/` | Transforms of one uniform sample: cosine and uniform hemisphere, uniform sphere, exponential, and normal by the inverse CDF and the polar method. | [Distributions](docs/distributions.md) |
+| `mmj/numerics/sampling/` | Normal variates by a choice of methods, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/distributions.md#sampling-from-a-generator-of-pairs), [How fast normal sampling converges](docs/convergence.md) |
 
 ## Building and testing
 

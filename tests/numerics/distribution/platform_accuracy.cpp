@@ -26,7 +26,7 @@
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal_polar.hpp>
+#include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
 
@@ -278,8 +278,8 @@ const std::uint32_t one = std::bit_cast<std::uint32_t>(1.0f);
 
 TEST(PlatformAccuracy, CosineHemisphere) { sweep<dist::CosineHemisphere>("CosineHemisphere", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, Exponential) { sweep<dist::Exponential>("Exponential", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, NormalPolarClassical) { sweep<dist::NormalPolarClassical>("NormalPolarClassical", 1, max32, 2, 9); }
-TEST(PlatformAccuracy, NormalPolarModified) { sweep<dist::NormalPolarModified>("NormalPolarModified", 1, max32, 2, 9); }
+TEST(PlatformAccuracy, NormalPolarScaleClassical) { sweep<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", 1, max32, 2, 9); }
+TEST(PlatformAccuracy, NormalPolarScaleModified) { sweep<dist::NormalPolarScaleModified>("NormalPolarScaleModified", 1, max32, 2, 9); }
 TEST(PlatformAccuracy, UniformHemisphere) { sweep<dist::UniformHemisphere>("UniformHemisphere", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, UniformHemisphereFloat) { sweep<dist::UniformHemisphereFloat>("UniformHemisphereFloat", 1, one, 1, 9); }
 TEST(PlatformAccuracy, UniformHemisphereReverseFloat)

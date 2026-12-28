@@ -40,7 +40,7 @@
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal_polar.hpp>
+#include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
 #include "numerics/support/std_exponential.hpp"  // in tests/
@@ -158,8 +158,8 @@ int main(int argc, char** argv) {
     add_class<dist::CosineHemisphere>("CosineHemisphere", full);
     add_class<dist::Exponential>("Exponential", full);
     add("distribution.Exponential.language", full, [](std::uint32_t x) { return std_exponential(x); });
-    add_class<dist::NormalPolarClassical>("NormalPolarClassical", not_zero);
-    add_class<dist::NormalPolarModified>("NormalPolarModified", not_zero);
+    add_class<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", not_zero);
+    add_class<dist::NormalPolarScaleModified>("NormalPolarScaleModified", not_zero);
     add_class<dist::UniformHemisphere>("UniformHemisphere", full);
     add_class<dist::UniformHemisphereFloat>("UniformHemisphereFloat", unit_float);
     add_class<dist::UniformHemisphereReverseFloat>("UniformHemisphereReverseFloat", unit_float);

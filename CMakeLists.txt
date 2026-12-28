@@ -21,6 +21,8 @@
 #                                              it downloads, and the results page beside it
 #                                              (default OFF)
 #   MMJ_NUMERICS_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
+#   MMJ_NUMERICS_TEST_OPENQMC                  also build the convergence test, on OpenQMC's Sobol
+#                                              sequence, which it downloads (default OFF)
 #   MMJ_NUMERICS_WARNINGS_AS_ERRORS            treat compiler warnings as errors (default ON)
 #
 # Every target is named mmj_numerics or mmj_numerics_*, because CMake target names are global
@@ -48,6 +50,10 @@ option(MMJ_NUMERICS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in the
 # Tests: on by default only when this is the top-level project, so that an application that adds
 # the library does not build them or download GoogleTest.
 option(MMJ_NUMERICS_BUILD_TESTS "Build the tests (downloads GoogleTest)" ${PROJECT_IS_TOP_LEVEL})
+# OpenQMC: a dependency of one test, and never of the library. Off by default, so that the other tests
+# do not download it.
+# It also adds the target mmj_numerics_convergence, for tools/convergence/.
+option(MMJ_NUMERICS_TEST_OPENQMC "Build the convergence test (downloads OpenQMC)" OFF)
 # Benchmarks, on Google Benchmark: off by default, so that using the library never pulls it in.
 option(MMJ_NUMERICS_BUILD_BENCHMARKS
        "Build the benchmarks (downloads Google Benchmark if not installed)" OFF)
@@ -182,6 +188,26 @@ mmj_numerics_gtest(distribution.std_exponential_test SOURCES ${TS}/distribution/
 mmj_numerics_gtest(sampling.normal_distribution_test SOURCES ${TS}/sampling/normal_distribution_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
+# How fast each normal method converges on a low-discrepancy sequence. OpenQMC (Apache-2.0) is used as
+# plain headers: SOURCE_SUBDIR names a directory without a CMakeLists.txt, so its own build, which needs a
+# newer CMake and adds an uninstall target, is not run. For offline builds, point
+# FETCHCONTENT_SOURCE_DIR_OPENQMC at a local copy of the same release.
+if(MMJ_NUMERICS_TEST_OPENQMC)
+    FetchContent_Declare(openqmc
+        GIT_REPOSITORY https://github.com/AcademySoftwareFoundation/openqmc.git
+        GIT_TAG 72617f52751d53a4ca49f60fd0cb4f5946236f2f   # v0.7.1
+        SOURCE_SUBDIR include/oqmc)
+    FetchContent_MakeAvailable(openqmc)
+    mmj_numerics_gtest(sampling.convergence_test SOURCES ${TS}/sampling/convergence_test.cpp LABELS unit)
+    target_include_directories(mmj_numerics_sampling.convergence_test SYSTEM PRIVATE ${openqmc_SOURCE_DIR}/include)
+    # The full comparison, whose results are docs/convergence.md. Built on request, by
+    # tools/convergence/run_convergence.py.
+    find_package(Threads REQUIRED)
+    add_executable(mmj_numerics_convergence EXCLUDE_FROM_ALL tools/convergence/normal_convergence.cpp)
+    target_link_libraries(mmj_numerics_convergence PRIVATE mmj::numerics Threads::Threads)
+    target_include_directories(mmj_numerics_convergence SYSTEM PRIVATE ${openqmc_SOURCE_DIR}/include)
+endif()
+
 # The two forms of the conversions in distribution/detail/conversion.hpp agree, also when vectorised.
 mmj_numerics_gtest(distribution.conversion_test SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
 include(cmake/platforms.cmake)
@@ -216,7 +242,8 @@ mmj_numerics_gtest(distribution.accuracy
     SOURCES
         ${TS}/distribution/cosine_hemisphere.cpp
         ${TS}/distribution/exponential.cpp
-        ${TS}/distribution/normal_polar.cpp
+        ${TS}/distribution/normal.cpp
+        ${TS}/distribution/normal_polar_scale.cpp
         ${TS}/distribution/uniform_hemisphere.cpp
         ${TS}/distribution/uniform_sphere.cpp
     LABELS accuracy)
