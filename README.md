@@ -26,6 +26,16 @@ library. CI tests it with Clang 18. It has also passed its tests with GCC 11 and
 and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library to
 [Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
 
+The documentation is online at
+[mr-matthew-jones.github.io/numerics](https://mr-matthew-jones.github.io/numerics/):
+the [reference](https://mr-matthew-jones.github.io/numerics/), the
+[benchmark results](https://mr-matthew-jones.github.io/numerics/#benchmarks), the
+[accuracy of each distribution](https://mr-matthew-jones.github.io/numerics/#distributions), and the guides to
+[rounding and conversion](https://mr-matthew-jones.github.io/numerics/conversion.html),
+[distributions](https://mr-matthew-jones.github.io/numerics/distributions.html) and
+[how fast normal sampling converges](https://mr-matthew-jones.github.io/numerics/convergence.html).
+The same pages are in this repository, under [docs](docs).
+
 > **Status:** pre-release. The API may still change before the first tagged release.
 
 ## Example
@@ -75,8 +85,9 @@ distribution, so they run in Release builds only.
 
 ## Documentation and results
 
-[docs/index.html](docs/index.html) is the reference page, with the timings and the accuracy of every
-function: mean, RMS and maximum ulp error, exactness, infinities and NaNs. It is built by
+The [reference page](https://mr-matthew-jones.github.io/numerics/) has the timings and the accuracy of every
+function: mean, RMS and maximum ulp error, exactness, infinities and NaNs. It is served from
+[docs/index.html](docs/index.html), which is built by
 `tools/docs/build_docs.py` from `benchmarks/results/metrics.json` and `docs/data/accuracy.json`; see
 its "How measured" tab for how to rebuild them.
 
