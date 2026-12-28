@@ -2,7 +2,7 @@
  "meta": {
   "date": "28 Dec 2026",
   "compiler": "GCC 13.3",
-  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+  "machine": "4 logical CPUs, Intel Xeon Processor"
  },
  "functions": {
   "CosineHemisphere.accurate": {
@@ -53,6 +53,18 @@
    "entropy_bits": 24.47393,
    "distinct": 28635380
   },
+  "NormalF.accurate": {
+   "entropy_bits": 24.726991,
+   "distinct": 37901302
+  },
+  "NormalF.reference": {
+   "entropy_bits": 24.726991,
+   "distinct": 37901302
+  },
+  "NormalF.standard": {
+   "entropy_bits": 24.47393,
+   "distinct": 28635378
+  },
   "NormalPolarScaleClassical.accurate": {
    "entropy_bits": 25.42688,
    "distinct": 97636390
@@ -93,29 +105,29 @@
    "entropy_bits": 22.637182,
    "distinct": 9267494
   },
-  "UniformHemisphereFloat.accurate": {
-   "entropy_bits": 22.628675,
-   "distinct": 9373506
-  },
-  "UniformHemisphereFloat.reference": {
-   "entropy_bits": 22.713846,
-   "distinct": 9827867
-  },
-  "UniformHemisphereFloat.standard": {
-   "entropy_bits": 22.637182,
-   "distinct": 9267494
-  },
-  "UniformHemisphereReverseFloat.accurate": {
+  "UniformHemisphereComplementF.accurate": {
    "entropy_bits": 23.086021,
    "distinct": 41872898
   },
-  "UniformHemisphereReverseFloat.reference": {
+  "UniformHemisphereComplementF.reference": {
    "entropy_bits": 23.157817,
    "distinct": 41951217
   },
-  "UniformHemisphereReverseFloat.standard": {
+  "UniformHemisphereComplementF.standard": {
    "entropy_bits": 22.607187,
    "distinct": 9250812
+  },
+  "UniformHemisphereF.accurate": {
+   "entropy_bits": 22.628675,
+   "distinct": 9373506
+  },
+  "UniformHemisphereF.reference": {
+   "entropy_bits": 22.713846,
+   "distinct": 9827867
+  },
+  "UniformHemisphereF.standard": {
+   "entropy_bits": 22.637182,
+   "distinct": 9267494
   },
   "UniformSphere.accurate": {
    "entropy_bits": 23.139646,

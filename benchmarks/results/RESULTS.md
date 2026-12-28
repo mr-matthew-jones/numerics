@@ -79,11 +79,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 0.80 ns | 1.03 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.51 ns | – | 3.68 ns | 3.45 ns | 4.70 ns |
 | `Normal` | all | 3.71 ns | 3.66 ns | 4.52 ns | – | 6.51 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.99 ns | – | 4.26 ns | – | 6.79 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.47 ns | – | 4.14 ns | – | 5.12 ns |
 | `NormalPolarScaleModified` | all except zero | 4.68 ns | – | 3.89 ns | – | 5.34 ns |
 | `UniformHemisphere` | all | 0.82 ns | 1.60 ns | 0.79 ns | – | 1.57 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.78 ns | – | 0.79 ns | – | 1.57 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.78 ns | – | 0.79 ns | – | 1.57 ns |
 | `UniformSphere` | all | 1.13 ns | 1.15 ns | 0.80 ns | – | 1.56 ns |
 
 ### large (one thread, 4M elements)
@@ -93,11 +94,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 0.87 ns | 0.96 ns | 1.44 ns | – | 1.66 ns |
 | `Exponential` | all | 3.89 ns | – | 3.92 ns | 3.71 ns | 4.98 ns |
 | `Normal` | all | 5.44 ns | 5.57 ns | 6.19 ns | – | 7.43 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 4.53 ns | – | 4.73 ns | – | 10.13 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.71 ns | – | 4.96 ns | – | 5.39 ns |
 | `NormalPolarScaleModified` | all except zero | 5.04 ns | – | 4.42 ns | – | 5.68 ns |
 | `UniformHemisphere` | all | 1.13 ns | 2.41 ns | 0.85 ns | – | 1.96 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.82 ns | – | 0.83 ns | – | 1.65 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.82 ns | – | 0.84 ns | – | 1.66 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.82 ns | – | 0.83 ns | – | 1.65 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.82 ns | – | 0.84 ns | – | 1.66 ns |
 | `UniformSphere` | all | 1.43 ns | 1.46 ns | 0.99 ns | – | 1.63 ns |
 
 ### parallel (4M elements on every hardware thread, wall-clock)
@@ -107,11 +109,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 0.28 ns | 0.24 ns | 0.27 ns | – | 0.43 ns |
 | `Exponential` | all | 0.93 ns | – | 1.09 ns | 1.05 ns | 1.48 ns |
 | `Normal` | all | 1.45 ns | 1.50 ns | 1.58 ns | – | 1.92 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 1.16 ns | – | 1.22 ns | – | 2.58 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.25 ns | – | 1.23 ns | – | 1.72 ns |
 | `NormalPolarScaleModified` | all except zero | 1.36 ns | – | 1.23 ns | – | 1.51 ns |
 | `UniformHemisphere` | all | 0.25 ns | 0.47 ns | 0.24 ns | – | 0.44 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.23 ns | – | 0.24 ns | – | 0.43 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.24 ns | – | 0.23 ns | – | 0.43 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.23 ns | – | 0.24 ns | – | 0.43 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.24 ns | – | 0.23 ns | – | 0.43 ns |
 | `UniformSphere` | all | 0.33 ns | 0.32 ns | 0.25 ns | – | 0.43 ns |
 
 ### x86_64_fast (x86-64 with `-ffast-math`: one thread, 4096 elements, in cache)
@@ -121,11 +124,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 0.47 ns | 0.48 ns | 0.41 ns | – | 0.78 ns |
 | `Exponential` | all | 1.25 ns | – | 1.67 ns | 1.40 ns | 3.96 ns |
 | `Normal` | all | 6.38 ns | 3.89 ns | 8.48 ns | – | 9.46 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.82 ns | – | 8.77 ns | – | 11.02 ns |
 | `NormalPolarScaleClassical` | all except zero | 2.30 ns | – | 2.45 ns | – | 3.95 ns |
 | `NormalPolarScaleModified` | all except zero | 2.48 ns | – | 2.05 ns | – | 4.08 ns |
 | `UniformHemisphere` | all | 0.43 ns | 0.81 ns | 0.78 ns | – | 0.79 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.24 ns | – | 0.27 ns | – | 0.81 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.26 ns | – | 0.23 ns | – | 0.76 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.24 ns | – | 0.27 ns | – | 0.81 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.26 ns | – | 0.23 ns | – | 0.76 ns |
 | `UniformSphere` | all | 0.54 ns | 0.49 ns | 0.78 ns | – | 0.78 ns |
 
 ### avx2 (AVX2: one thread, 4096 elements, in cache)
@@ -135,11 +139,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 0.78 ns | 0.79 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.20 ns | – | 3.72 ns | 3.42 ns | 4.39 ns |
 | `Normal` | all | 2.79 ns | 2.64 ns | 3.22 ns | – | 4.34 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.29 ns | – | 2.96 ns | – | 4.92 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.30 ns | – | 4.12 ns | – | 5.24 ns |
 | `NormalPolarScaleModified` | all except zero | 4.67 ns | – | 3.88 ns | – | 5.33 ns |
 | `UniformHemisphere` | all | 0.79 ns | 1.57 ns | 0.79 ns | – | 1.57 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
 | `UniformSphere` | all | 0.91 ns | 1.12 ns | 0.80 ns | – | 1.57 ns |
 
 ### avx2_fast (AVX2 with `-ffast-math`: one thread, 4096 elements, in cache)
@@ -149,11 +154,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 0.20 ns | 0.20 ns | 0.18 ns | – | 0.78 ns |
 | `Exponential` | all | 0.48 ns | – | 0.70 ns | 0.55 ns | 1.46 ns |
 | `Normal` | all | 2.30 ns | 1.46 ns | 3.41 ns | – | 3.71 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.13 ns | – | 3.91 ns | – | 5.16 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.31 ns | – | 1.02 ns | – | 1.83 ns |
 | `NormalPolarScaleModified` | all except zero | 1.31 ns | – | 0.80 ns | – | 1.94 ns |
 | `UniformHemisphere` | all | 0.21 ns | 0.79 ns | 0.79 ns | – | 0.79 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.12 ns | – | 0.15 ns | – | 0.78 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.12 ns | – | 0.13 ns | – | 0.78 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.12 ns | – | 0.15 ns | – | 0.78 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.12 ns | – | 0.13 ns | – | 0.78 ns |
 | `UniformSphere` | all | 0.23 ns | 0.23 ns | 0.79 ns | – | 0.78 ns |
 
 ### avx512 (AVX-512: one thread, 4096 elements, in cache)
@@ -163,11 +169,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 1.17 ns | 0.79 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.58 ns | – | 3.70 ns | 3.16 ns | 4.29 ns |
 | `Normal` | all | 2.60 ns | 2.67 ns | 3.28 ns | – | 4.48 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.29 ns | – | 2.95 ns | – | 4.83 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.10 ns | – | 4.16 ns | – | 5.21 ns |
 | `NormalPolarScaleModified` | all except zero | 4.43 ns | – | 3.94 ns | – | 5.32 ns |
 | `UniformHemisphere` | all | 0.79 ns | 1.57 ns | 0.79 ns | – | 1.57 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.60 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.79 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.60 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.79 ns | – | 0.78 ns | – | 1.57 ns |
 | `UniformSphere` | all | 1.26 ns | 1.47 ns | 0.80 ns | – | 1.57 ns |
 
 ### avx512_fast (AVX-512 with `-ffast-math`: one thread, 4096 elements, in cache)
@@ -177,11 +184,12 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 | `CosineHemisphere` | all | 0.11 ns | 0.61 ns | 0.19 ns | – | 0.85 ns |
 | `Exponential` | all | 0.33 ns | – | 0.56 ns | 0.34 ns | 1.04 ns |
 | `Normal` | all | 1.44 ns | 1.11 ns | 2.71 ns | – | 2.78 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.15 ns | – | 2.56 ns | – | 3.27 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.44 ns | – | 1.24 ns | – | 1.76 ns |
 | `NormalPolarScaleModified` | all except zero | 1.43 ns | – | 0.69 ns | – | 1.77 ns |
 | `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.27 ns | – | 0.85 ns |
-| `UniformHemisphereFloat` | all, rounded to `float` | 0.09 ns | – | 0.12 ns | – | 0.85 ns |
-| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.10 ns | – | 0.11 ns | – | 0.85 ns |
+| `UniformHemisphereF` | all, rounded to `float` | 0.09 ns | – | 0.12 ns | – | 0.85 ns |
+| `UniformHemisphereComplementF` | all, rounded to `float` | 0.10 ns | – | 0.11 ns | – | 0.85 ns |
 | `UniformSphere` | all | 0.13 ns | 0.18 ns | 0.28 ns | – | 0.85 ns |
 
 ## Samplers

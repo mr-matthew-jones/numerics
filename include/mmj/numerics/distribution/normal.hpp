@@ -4,6 +4,8 @@
 /// @file
 /// @brief One uniform sample to one standard normal variate, by the inverse of the distribution function.
 ///
+/// `Normal` takes the 32 random bits, and `NormalF` a `float` u. Use `Normal` if you have the bits.
+///
 /// This is the building block of `sampling::NormalDistributionSampler` for its default method. Use it
 /// directly when each dimension of a point is needed on its own, such as a 3D or 4D low-discrepancy point:
 /// apply it to each coordinate, and the point keeps its structure.
@@ -141,6 +143,8 @@ public:
     static float reference(std::uint32_t x) { return static_cast<float>(wichura16(x)); }
 
 private:
+    friend class NormalF; // the same formulas
+
     /// Acklam's approximation changes from the middle formula to the tail one here.
     static constexpr double breakpoint = 0.02425;
 
@@ -181,7 +185,7 @@ private:
     }
 
     /// −Φ⁻¹(p) for the tail, by PPND7. AS 241 has another formula beyond √(−ln p) = 5, but p ≥ 2⁻³³ here, and
-    /// that ends at 4.79.
+    /// that ends at 4.79. NormalF has smaller inputs, and the other formula.
     static float wichura7_tail(float p)
     {
         const float r = std::sqrt(-std::log(p)) - 1.6f;
@@ -217,6 +221,12 @@ private:
     {
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
         const double q = (static_cast<double>(s) + 0.5) * 0x1p-32;
+        return wichura16(q, 0.5 - std::abs(q));
+    }
+
+    /// Φ⁻¹(½ + q) by PPND16, where p = ½ − |q| is the distance from the nearer end, at least e⁻²⁵.
+    static double wichura16(double q, double p)
+    {
         if (std::abs(q) <= 0.425)
         {
             const double r = 0.180625 - q * q;
@@ -230,7 +240,7 @@ private:
                                * r + 1.0;
             return q * num / den;
         }
-        const double r = std::sqrt(-std::log(0.5 - std::abs(q))) - 1.6;
+        const double r = std::sqrt(-std::log(p)) - 1.6;
         const double num = ((((((7.74545014278341407640e-4 * r + 2.27238449892691845833e-2) * r + 2.41780725177450611770e-1)
                            * r + 1.27045825245236838258e+0) * r + 3.64784832476320460504e+0)
                            * r + 5.76949722146069140550e+0) * r + 4.63033784615654529590e+0)
@@ -240,6 +250,126 @@ private:
                            * r + 1.67638483018380384940e+0) * r + 2.05319162663775882187e+0)
                            * r + 1.0;
         return std::copysign(num / den, q);
+    }
+};
+
+/// @brief A standard normal variate Φ⁻¹(u), for a `float` input u.
+///
+/// The F is for the input: every class returns `float`. This class is for code that already has u as a `float`. If you
+/// have the random bits, use Normal: rounding them to `float` loses detail that no version here can recover.
+///
+/// - **Near the median**, floats just above ½ are 2⁻²⁴ apart, so the results near 0 are that much coarser than
+///   those of Normal.
+/// - **In the upper tail**, the largest `float` below 1 is 1 − 2⁻²⁴, so the tail is coarse and stops early. The
+///   largest finite results are about 5.29, 5.17 and 5.09, where Normal goes on smoothly to 6.34.
+/// - **In the lower tail**, floats go on down to 2⁻¹⁴⁹, where the result is about −14.12.
+///
+/// Every version returns the limits at the ends, −∞ for u = 0 and +∞ for u = 1. A sampler that must stay finite has to
+/// avoid both. `fixed_point_cast<float>` rounds down, so it never gives 1, but it does give 0 for x = 0.
+///
+/// Every version is a fixed function of its one input and draws no extra random bits, so
+/// stratified and low-discrepancy sample sets keep their structure.
+///
+/// @see [Accuracy and timing results](results.html#NormalF)
+class NormalF
+{
+public:
+    /// @brief Φ⁻¹(u) by Wichura's PPND7 (Algorithm AS 241) as published, in `float`.
+    ///
+    /// @param u A uniform sample in [0, 1].
+    /// @return The normal variate, −∞ for u = 0 and +∞ for u = 1. PPND7 itself reports an error for those two.
+    ///
+    /// This is the same formula as Normal::standard, whose large errors come from rounding u to `float`. Here
+    /// that rounding is not part of the function, so there are none. It uses no `double`.
+    ///
+    /// Measured over x / 2³², rounded to `float`, for every 32-bit x: maximum error 6 ulp, and 0.81 ulp on average.
+    /// Over every float in (0, 1) the maximum is 7 ulp.
+    static float standard(float u)
+    {
+        if (u == 0.0f || u == 1.0f)
+            return infinite(u);
+        const float q = u - 0.5f;
+        if (std::abs(q) <= 0.425f)
+            return Normal::wichura7_centre(q);
+        return q < 0.0f ? -tail7(u) : tail7(1.0f - u);
+    }
+
+    /// @brief Φ⁻¹(u) by P. J. Acklam's approximation in `double`, rounded once to `float`.
+    ///
+    /// @param u A uniform sample in [0, 1].
+    /// @return The normal variate, −∞ for u = 0 and +∞ for u = 1.
+    ///
+    /// The formula is the one in Normal::accurate. In `double`, u − ½ and 1 − u are exact wherever they are used,
+    /// so `accurate(1 - u)` is exactly `-accurate(u)` whenever 1 − u is exact in `float`.
+    ///
+    /// Measured over every float in (0, 1), and over x / 2³², rounded to `float`, for every 32-bit x: maximum error under
+    /// 2 ulp against `reference`, and equal to it for 99.1% of inputs. The recommended version.
+    static float accurate(float u)
+    {
+        if (u == 0.0f || u == 1.0f)
+            return infinite(u);
+        // The middle comes first, so that the branch on the sign, which is unpredictable, is only in the tails. They
+        // share one call, or with -ffast-math the compiler may evaluate a logarithm for each.
+        const double q = static_cast<double>(u) - 0.5;
+        if (std::abs(q) <= 0.5 - Normal::breakpoint)
+            return static_cast<float>(Normal::acklam_centre(q));
+        const double p = q < 0.0 ? static_cast<double>(u) : 1.0 - static_cast<double>(u);
+        const double v = Normal::acklam_tail(p);
+        return static_cast<float>(q < 0.0 ? v : -v);
+    }
+
+    /// @brief The standard normal variate Φ⁻¹(u), by the recommended version. Call this one by default.
+    ///
+    /// @param u A uniform sample in [0, 1].
+    /// @return The normal variate, −∞ for u = 0 and +∞ for u = 1.
+    ///
+    /// This is always the recommended function in the current release of the library. At present it
+    /// forwards to `accurate`.
+    static float transform(float u) { return accurate(u); }
+
+    /// @brief Φ⁻¹(u) to nearly full `double` precision, rounded once to `float`.
+    ///
+    /// The accuracy tests compare every other version with this one. It is not meant for production use.
+    ///
+    /// @param u A uniform sample in [0, 1].
+    /// @return Wichura's PPND16 approximation (AS 241), whose relative error is about 10⁻¹⁶.
+    static float reference(float u)
+    {
+        if (u == 0.0f || u == 1.0f)
+            return infinite(u);
+        const double p = u, q = p - 0.5, tail = p < 0.5 ? p : 1.0 - p;
+        // e⁻²⁵ is where AS 241 changes to the formula for the far tail. Only small u get there.
+        return static_cast<float>(tail < 0x1.e8a37a45fc32ep-37 ? -wichura16_far(tail) : Normal::wichura16(q, tail));
+    }
+
+private:
+    /// −∞ for u = 0 and +∞ for u = 1, also with -ffast-math.
+    static float infinite(float u) { return std::bit_cast<float>(u == 0.0f ? 0xff80'0000u : 0x7f80'0000u); }
+
+    /// −Φ⁻¹(p) for either tail, by PPND7, with its formula for the far tail too.
+    static float tail7(float p)
+    {
+        if (p >= 0x1.e8a37ap-37f) // e⁻²⁵, where √(−ln p) = 5
+            return Normal::wichura7_tail(p);
+        const float r = std::sqrt(-std::log(p)) - 5.0f;
+        const float num = ((0.017337203997f * r + 0.42868294337f) * r + 3.0812263860f) * r + 6.6579051150f;
+        const float den = (0.012258202635f * r + 0.24197894225f) * r + 1.0f;
+        return num / den;
+    }
+
+    /// −Φ⁻¹(p) for p < e⁻²⁵, by PPND16.
+    static double wichura16_far(double p)
+    {
+        const double r = std::sqrt(-std::log(p)) - 5.0;
+        const double num = ((((((2.01033439929228813265e-7 * r + 2.71155556874348757815e-5) * r + 1.24266094738807843860e-3)
+                           * r + 2.65321895265761230930e-2) * r + 2.96560571828504891230e-1)
+                           * r + 1.78482653991729133580e+0) * r + 5.46378491116411436990e+0)
+                           * r + 6.65790464350110377720e+0;
+        const double den = ((((((2.04426310338993978564e-15 * r + 1.42151175831644588870e-7) * r + 1.84631831751005468180e-5)
+                           * r + 7.86869131145613259100e-4) * r + 1.48753612908506148525e-2)
+                           * r + 1.36929880922735805310e-1) * r + 5.99832206555887937690e-1)
+                           * r + 1.0;
+        return num / den;
     }
 };
 

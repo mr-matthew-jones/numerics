@@ -99,7 +99,7 @@ public:
     }
 };
 
-/// @brief √(1 − u²) for a `float` input u.
+/// @brief √(1 − u²) for a `float` input u. The F is for the input: every class returns `float`.
 ///
 /// The `accurate` version uses the difference of two squares, 1 − u² = (1 + u)(1 − u). The two sides
 /// are equal algebraically, and the factored side is used only for its precision in floating point.
@@ -108,8 +108,8 @@ public:
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#UniformHemisphereFloat)
-class UniformHemisphereFloat
+/// @see [Accuracy and timing results](results.html#UniformHemisphereF)
+class UniformHemisphereF
 {
 public:
     /// @brief √(1 − u²) in `float`.
@@ -171,8 +171,8 @@ public:
 /// Every version is a fixed function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
 ///
-/// @see [Accuracy and timing results](results.html#UniformHemisphereReverseFloat)
-class UniformHemisphereReverseFloat
+/// @see [Accuracy and timing results](results.html#UniformHemisphereComplementF)
+class UniformHemisphereComplementF
 {
 public:
     /// @brief √(1 − ū²) in `float`, with ū = 1 − u.

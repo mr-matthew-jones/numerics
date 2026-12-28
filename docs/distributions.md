@@ -10,7 +10,7 @@ transform comes in several versions. They differ only in how much precision they
 
 The input is usually a 32-bit unsigned integer `x`. It is read as a 0.32 fixed-point number, so
 it stands for the uniform value u = x · 2⁻³² in [0, 1) (see [Terms](#terms)). This is the natural
-output of a random number generator, a low-discrepancy sequence or a blue-noise table. Two classes
+output of a random number generator, a low-discrepancy sequence or a blue-noise table. A few classes
 take a `float` in [0, 1] instead. The conversions underneath are described in
 [Rounding and conversion](conversion.md).
 
@@ -69,15 +69,18 @@ with the same signature:
 `transform` always gives the recommended function for the current release of the library. No function
 is guaranteed to return the same results in every release, including the versions called by name.
 
+An `F` at the end of a class name means that its input is a `float`. Every class returns a `float`.
+
 | Class | Header | Input | Returns |
 |---|---|---|---|
 | `CosineHemisphere` | `cosine_hemisphere.hpp` | `uint32_t` | cos θ = √ū, the z component of a cosine-weighted direction on the hemisphere |
 | `UniformHemisphere` | `uniform_hemisphere.hpp` | `uint32_t` | sin θ = √(1 − u²), the distance from the axis of a uniformly distributed direction with z = u |
-| `UniformHemisphereFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − u²) |
-| `UniformHemisphereReverseFloat` | `uniform_hemisphere.hpp` | `float` u | √(1 − ū²) = √(u(2 − u)) with ū = 1 − u, the same with z = ū, so the caller supplies the complement |
+| `UniformHemisphereF` | `uniform_hemisphere.hpp` | `float` u | √(1 − u²) |
+| `UniformHemisphereComplementF` | `uniform_hemisphere.hpp` | `float` u | √(1 − ū²) = √(u(2 − u)) with ū = 1 − u, the same with z = ū, so the caller supplies the complement |
 | `UniformSphere` | `uniform_sphere.hpp` | `uint32_t` | sin θ = √(1 − z²), the distance from the axis of a uniformly distributed point on the sphere with z = 1 − 2u |
 | `Exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
 | `Normal` | `normal.hpp` | `uint32_t` | Φ⁻¹(u), a standard normal variate |
+| `NormalF` | `normal.hpp` | `float` u | Φ⁻¹(u), for a u that is already a `float`. Prefer `Normal` if you have the random bits: they keep the tail precise |
 | `NormalPolarScaleClassical` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
 | `NormalPolarScaleModified` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
@@ -145,17 +148,18 @@ What each class returns is in the [Quick reference](#quick-reference).
 | `Exponential` | Forward | 0 | ≈ 22.18 | Finite at x = 0, and keeps the order of the input |
 | `CosineHemisphere` | Reversed | 1, the pole | 2⁻¹⁶ | Malley's method: z partners the disc radius √u from the same input |
 | `UniformHemisphere` | Reversed | 1, the rim | 2⁻¹⁵·⁵ | Partners z = u, which is uniform (Archimedes' theorem) |
-| `UniformHemisphereFloat` | Reversed | – | – | Same geometry, for a `float` input |
-| `UniformHemisphereReverseFloat` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
+| `UniformHemisphereF` | Reversed | – | – | Same geometry, for a `float` input |
+| `UniformHemisphereComplementF` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
 | `UniformSphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
 | `Normal` | Forward | ≈ −6.34 | ≈ 6.34 | Keeps the order of the input, and finite and symmetric at both ends |
+| `NormalF` | Forward | – | – | Same function, for a `float` input. −∞ at u = 0 and +∞ at u = 1 |
 | `NormalPolarScaleClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
 | `NormalPolarScaleModified` | Forward, Q(u) / √u | √2, the limit | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](#normal-distribution-by-the-polar-method)) |
 
 The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes have no
 x.
 
-Only `UniformHemisphereReverseFloat` chose its direction for precision. Elsewhere precision
+Only `UniformHemisphereComplementF` chose its direction for precision. Elsewhere precision
 does not depend on the direction. It comes from the next two sections: obtaining ū, or the product
 that contains it, exactly, and correcting the logarithm for rounding where there is one.
 
@@ -447,7 +451,7 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 | `improved` | √(v(2 − v)) with v the bitwise complement `~x` | Resolution near u → 1, one input step from the reference. |
 | `accurate` | √((2<sup>64</sup> − 1 − x²) · 2<sup>−64</sup>), exact integer product | One rounding before the square root. Subtracting from 2<sup>64</sup> − 1 avoids overflow, and halving the integer lets a signed conversion be used, which is faster. Both change the result by far less than the rounding does. |
 
-`UniformHemisphereFloat` and `UniformHemisphereReverseFloat` do the same for a `float` input
+`UniformHemisphereF` and `UniformHemisphereComplementF` do the same for a `float` input
 in [0, 1]. The first computes √((1 + u)(1 − u)) for z = u (technique 3). The second computes
 √(u(2 − u)) for z = 1 − u.
 
@@ -510,6 +514,24 @@ closed form, so `Normal` approximates it. It is the default of
   `improved` uses another one.
 - **The tails are the slow part,** because they need a logarithm and a square root. Both types use the tail formula for
   about 5% of inputs. PPND7's own middle formula stops sooner and would leave 15% to it.
+
+`NormalF` is the same function for a `float` input u in [0, 1], for code that already has one:
+
+| Version | Method | Error over x · 2⁻³², rounded to `float`, for every x | Error over every float in (0, 1) |
+|---|---|---|---|
+| `standard` | PPND7 as published, in `float` | At most 6 ulp, 0.81 ulp on average | At most 7 ulp |
+| `accurate` | Acklam's formula in `double` | At most 1 ulp. 99.1% of results equal the reference | At most 1 ulp |
+| `reference` | PPND16 in `double` | – | – |
+
+- **If you have the random bits, use `Normal`.** The errors above are for the exact value of the `float` u. Rounding
+  the bits to `float` first loses detail that cannot be recovered. Floats just above ½ are 2⁻²⁴ apart, so results
+  near 0 are coarser, and the largest `float` below 1 is 1 − 2⁻²⁴, so the upper tail
+  is coarse and stops early: the largest results are 5.29, 5.17 and 5.09, where `Normal` goes on smoothly to 6.34.
+- **`standard` has no large errors here.** Those of `Normal::standard` come from rounding u, not from the formula.
+- **The ends are infinite:** −∞ for u = 0 and +∞ for u = 1. `fixed_point_cast<float>` never gives 1, but gives 0 for
+  x = 0. `Normal` is finite for every input.
+- **The lower tail goes further,** to about −14.12 for the smallest `float`, 2⁻¹⁴⁹. So these versions include AS 241's
+  formula for the far tail, which `Normal` does not need.
 
 ### Normal distribution by the polar method
 
@@ -835,10 +857,10 @@ below 2 ulp.
 | `UniformHemisphere::standard` | all | 70.5% | 9,267,494 | 22.6 | 0.5 | 2.00 | 16,711,551 |
 | `UniformHemisphere::improved` | all | 91.0% | 41,951,217 | 23.2 | < 0.1 | 0.11 | 11,863,283 |
 | `UniformHemisphere::accurate` | all | 86.6% | 41,945,939 | 23.1 | < 0.1 | 0.13 | 1 |
-| `UniformHemisphereFloat::standard` | all, rounded | 76.7% | 9,267,494 | 22.6 | < 0.1 | 0.49 | 512 |
-| `UniformHemisphereFloat::accurate` | all, rounded | 78.7% | 9,373,506 | 22.6 | < 0.1 | 0.21 | 1 |
-| `UniformHemisphereReverseFloat::standard` | all, rounded | 69.8% | 9,250,812 | 22.6 | 0.6 | 2.01 | 16,711,551 |
-| `UniformHemisphereReverseFloat::accurate` | all, rounded | 78.7% | 41,872,898 | 23.1 | < 0.1 | 0.21 | 1 |
+| `UniformHemisphereF::standard` | all, rounded | 76.7% | 9,267,494 | 22.6 | < 0.1 | 0.49 | 512 |
+| `UniformHemisphereF::accurate` | all, rounded | 78.7% | 9,373,506 | 22.6 | < 0.1 | 0.21 | 1 |
+| `UniformHemisphereComplementF::standard` | all, rounded | 69.8% | 9,250,812 | 22.6 | 0.6 | 2.01 | 16,711,551 |
+| `UniformHemisphereComplementF::accurate` | all, rounded | 78.7% | 41,872,898 | 23.1 | < 0.1 | 0.21 | 1 |
 | `UniformSphere::standard` | all | 55.5% | 9,250,812 | 22.5 | 0.7 | 4.42 | 125,829,120 |
 | `UniformSphere::improved` | all | 72.3% | 37,679,747 | 23.1 | < 0.1 | 0.28 | 2 |
 | `UniformSphere::accurate` | all | 86.6% | 37,752,841 | 23.1 | < 0.1 | 0.13 | 1 |
@@ -847,6 +869,8 @@ below 2 ulp.
 | `Normal::standard` | all | 25.3% | 28,635,380 | 24.5 | 2.0 | 5.74 | 16,755,988 |
 | `Normal::improved` | all | 57.0% | 134,731,230 | 25.9 | 0.6 | 0.46 | 6 |
 | `Normal::accurate` | all | 99.1% | 175,556,548 | 26.5 | < 0.1 | 0.01 | 1 |
+| `NormalF::standard` | all, rounded, except 0 and 1 | 38.1% | 28,635,378 | 24.5 | 0.3 | 0.81 | 6 |
+| `NormalF::accurate` | all, rounded, except 0 and 1 | 99.1% | 37,901,302 | 24.7 | < 0.1 | 0.01 | 1 |
 | `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.8 | 0.8 | 2.09 | 16,711,552 |
 | `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 97,636,390 | 25.4 | 0.2 | 0.29 | 2 |
 | `NormalPolarScaleModified::standard` | all except zero | 59.0% | 7,611,564 | 22.6 | 0.2 | 2.14 | 11,863,283 |
@@ -857,10 +881,11 @@ at the rim or the poles, and the standard formula returns zero or a value many t
 
 Two cases need care when reading the table:
 
-- The two classes with a `float` input get x · 2⁻³² rounded to `float`, for every 32-bit x. That is what a sampler would
+- The classes with a `float` input get x · 2⁻³² rounded to `float`, for every 32-bit x. That is what a sampler would
   pass: the inputs are uniform, and a float that several x round to counts once for each. It leaves out the floats
   that never arise this way, such as those between 0 and 2⁻³². For the `accurate` versions, a separate test covers
-  every float in (0, 1].
+  every float in (0, 1]. `NormalF` leaves out x = 0 and the last 128 x, which round to 0 and 1, where the result is
+  infinite.
 - The polar normal classes return a scale factor, not the sample itself. For small u the scale
   factor of `NormalPolarScaleModified` is close to √2 and changes slowly, so many inputs round to the
   same float even when every result is correctly rounded. The sample itself, √u times the scale
@@ -880,21 +905,22 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 |---|---:|---:|---:|---:|
 | `CosineHemisphere` | 0.13, 1 | 0.45, 4 | 0.44, 3 | 0.30, 2 |
 | `UniformHemisphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
-| `UniformHemisphereFloat` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
-| `UniformHemisphereReverseFloat` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
+| `UniformHemisphereF` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
+| `UniformHemisphereComplementF` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
 | `UniformSphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `Exponential` | 0.22, 1 | 0.71, 4 | 0.71, 4 | 0.71, 4 |
 | `Normal` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
+| `NormalF` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `NormalPolarScaleClassical` | 0.29, 2 | 0.75, 7 | 0.74, 6 | 0.62, 6 |
 | `NormalPolarScaleModified` | 0.23, 2 | 0.68, 5 | 0.67, 5 | 0.57, 4 |
 
 - Without `-ffast-math`, the `accurate` versions give the same errors on all three instruction sets.
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
   from the formula, so they stay.
-- `Normal::accurate` gives the same errors on every platform, because it works in `double` and rounds once at the
-  end. In a plain loop `-ffast-math` makes it slower on x86-64, 8.5 ns against 4.5 ns. For many values at once,
+- `Normal::accurate` and `NormalF::accurate` give the same errors on every platform, because they work in `double` and
+  round once at the end. In a plain loop `-ffast-math` makes them about twice as slow on x86-64: 8.5 ns against 4.5 ns for `Normal`. For many values at once,
   `NormalDistributionSampler` has a batch form that is written to vectorise.
-- `UniformHemisphereReverseFloat::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
+- `UniformHemisphereComplementF::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
   smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which
   overflows. Integers scaled to [0, 1] never give inputs that small, so the results do not include them.
 - The errors depend on the compiler and its maths library, so measure them for yours.
@@ -939,7 +965,7 @@ formula as `Exponential::standard`, with u rounded to nearest instead of down. O
   inputs, 0xffffff80 and above, give u = 1. There the classical one returns 0 and the modified one
   infinity. They are baselines only.
 - The 32-bit `accurate` versions use only integers, some of them 64-bit, and `float`, except that `Normal::accurate`
-  uses `double`; `Normal::improved` does not. Some baselines
+  uses `double`; `Normal::improved` does not. `NormalF::accurate` uses `double` too, and `NormalF::standard` does not. Some baselines
   compute part of the formula in `double`: `standard` in the polar normal classes, and
   `UniformHemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
   GPUs, timing and accuracy will differ from the figures here.
@@ -976,7 +1002,7 @@ techniques so that neither end of the input range loses precision. Which one dep
 | Split at ½, without a logarithm | `UniformSphere::improved` |
 | [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, the direction samplers, and `NormalDistributionSampler`, except the classical mapping in `double`, which needs only u |
 | [Exact 64-bit integer polynomial](#2-compute-polynomials-exactly-in-64-bit-integers) | `UniformHemisphere::accurate` and `UniformSphere::accurate` |
-| [Factored difference of squares](#3-factor-out-the-cancellation) | `accurate` in `UniformHemisphereFloat` and `UniformHemisphereReverseFloat` |
+| [Factored difference of squares](#3-factor-out-the-cancellation) | `accurate` in `UniformHemisphereF` and `UniformHemisphereComplementF` |
 
 Splitting one sample at ½ is not new: see the related work below. In this library the split is formed
 in fixed point, before anything is rounded to `float`, and the half is given by the sample's own top

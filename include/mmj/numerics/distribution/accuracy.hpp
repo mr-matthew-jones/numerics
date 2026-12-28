@@ -70,7 +70,7 @@ struct InputOf<float (*)(T)>
 
 } // namespace detail
 
-/// @brief The input type of the distribution class `D`: `uint32_t`, or `float` for the `*Float` classes.
+/// @brief The input type of the distribution class `D`: `uint32_t`, or `float` for the `*F` classes.
 ///
 /// @tparam D A distribution class.
 template <class D>

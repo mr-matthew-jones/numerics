@@ -265,9 +265,11 @@ constexpr std::uint32_t max32 = 0xffff'ffffu;
 TEST(PlatformAccuracy, CosineHemisphere) { sweep<dist::CosineHemisphere>("CosineHemisphere", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, Exponential) { sweep<dist::Exponential>("Exponential", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, Normal) { sweep<dist::Normal>("Normal", 0, max32, 1, 9); }
+// Without the inputs that round to 0 and 1, where the result is infinite.
+TEST(PlatformAccuracy, NormalF) { sweep<dist::NormalF>("NormalF", 1, 0xffff'ff7fu, 1, 9); }
 TEST(PlatformAccuracy, NormalPolarScaleClassical) { sweep<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", 1, max32, 2, 9); }
 TEST(PlatformAccuracy, NormalPolarScaleModified) { sweep<dist::NormalPolarScaleModified>("NormalPolarScaleModified", 1, max32, 2, 9); }
 TEST(PlatformAccuracy, UniformHemisphere) { sweep<dist::UniformHemisphere>("UniformHemisphere", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, UniformHemisphereFloat) { sweep<dist::UniformHemisphereFloat>("UniformHemisphereFloat", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, UniformHemisphereReverseFloat) { sweep<dist::UniformHemisphereReverseFloat>("UniformHemisphereReverseFloat", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, UniformHemisphereF) { sweep<dist::UniformHemisphereF>("UniformHemisphereF", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, UniformHemisphereComplementF) { sweep<dist::UniformHemisphereComplementF>("UniformHemisphereComplementF", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, UniformSphere) { sweep<dist::UniformSphere>("UniformSphere", 0, max32, 1, 9); }

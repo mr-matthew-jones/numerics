@@ -9,7 +9,7 @@
   "distribution": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz (NormalF: another Intel Xeon)",
    "library": "GCC 13 library"
   },
   "sampler": {
@@ -21,31 +21,31 @@
   "distribution_avx2": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz (NormalF: another Intel Xeon)",
    "library": "GCC 13 library"
   },
   "distribution_avx512": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz (NormalF: another Intel Xeon)",
    "library": "GCC 13 library"
   },
   "distribution_x86_64_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz (NormalF: another Intel Xeon)",
    "library": "GCC 13 library"
   },
   "distribution_avx2_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz (NormalF: another Intel Xeon)",
    "library": "GCC 13 library"
   },
   "distribution_avx512_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz (NormalF: another Intel Xeon)",
    "library": "GCC 13 library"
   },
   "sampler_x86_64_fast": {
@@ -464,6 +464,102 @@
    "value": 6.378,
    "unit": "ns"
   },
+  "distribution.NormalF.accurate.avx2": {
+   "value": 2.955,
+   "unit": "ns"
+  },
+  "distribution.NormalF.accurate.avx2_fast": {
+   "value": 3.911,
+   "unit": "ns"
+  },
+  "distribution.NormalF.accurate.avx512": {
+   "value": 2.948,
+   "unit": "ns"
+  },
+  "distribution.NormalF.accurate.avx512_fast": {
+   "value": 2.558,
+   "unit": "ns"
+  },
+  "distribution.NormalF.accurate.large": {
+   "value": 4.728,
+   "unit": "ns"
+  },
+  "distribution.NormalF.accurate.parallel": {
+   "value": 1.223,
+   "unit": "ns"
+  },
+  "distribution.NormalF.accurate.small": {
+   "value": 4.259,
+   "unit": "ns"
+  },
+  "distribution.NormalF.accurate.x86_64_fast": {
+   "value": 8.768,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.avx2": {
+   "value": 4.916,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.avx2_fast": {
+   "value": 5.163,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.avx512": {
+   "value": 4.826,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.avx512_fast": {
+   "value": 3.269,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.large": {
+   "value": 10.13,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.parallel": {
+   "value": 2.576,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.small": {
+   "value": 6.792,
+   "unit": "ns"
+  },
+  "distribution.NormalF.reference.x86_64_fast": {
+   "value": 11.02,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.avx2": {
+   "value": 2.29,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.avx2_fast": {
+   "value": 2.13,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.avx512": {
+   "value": 2.291,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.avx512_fast": {
+   "value": 2.152,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.large": {
+   "value": 4.527,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.parallel": {
+   "value": 1.162,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.small": {
+   "value": 2.987,
+   "unit": "ns"
+  },
+  "distribution.NormalF.standard.x86_64_fast": {
+   "value": 2.823,
+   "unit": "ns"
+  },
   "distribution.NormalPolarScaleClassical.accurate.avx2": {
    "value": 4.124,
    "unit": "ns"
@@ -784,195 +880,195 @@
    "value": 0.4309,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.avx2": {
+  "distribution.UniformHemisphereF.accurate.avx2": {
    "value": 0.783,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.avx2_fast": {
+  "distribution.UniformHemisphereF.accurate.avx2_fast": {
    "value": 0.1492,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.avx512": {
+  "distribution.UniformHemisphereF.accurate.avx512": {
    "value": 0.7842,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.avx512_fast": {
+  "distribution.UniformHemisphereF.accurate.avx512_fast": {
    "value": 0.1164,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.large": {
+  "distribution.UniformHemisphereF.accurate.large": {
    "value": 0.8259,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.parallel": {
+  "distribution.UniformHemisphereF.accurate.parallel": {
    "value": 0.241,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.small": {
+  "distribution.UniformHemisphereF.accurate.small": {
    "value": 0.7841,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.accurate.x86_64_fast": {
+  "distribution.UniformHemisphereF.accurate.x86_64_fast": {
    "value": 0.2748,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.avx2": {
+  "distribution.UniformHemisphereF.reference.avx2": {
    "value": 1.568,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.avx2_fast": {
+  "distribution.UniformHemisphereF.reference.avx2_fast": {
    "value": 0.7836,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.avx512": {
+  "distribution.UniformHemisphereF.reference.avx512": {
    "value": 1.598,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.avx512_fast": {
+  "distribution.UniformHemisphereF.reference.avx512_fast": {
    "value": 0.8515,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.large": {
+  "distribution.UniformHemisphereF.reference.large": {
    "value": 1.647,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.parallel": {
+  "distribution.UniformHemisphereF.reference.parallel": {
    "value": 0.43,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.small": {
+  "distribution.UniformHemisphereF.reference.small": {
    "value": 1.568,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.reference.x86_64_fast": {
+  "distribution.UniformHemisphereF.reference.x86_64_fast": {
    "value": 0.8123,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.avx2": {
+  "distribution.UniformHemisphereF.standard.avx2": {
    "value": 0.7835,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.avx2_fast": {
+  "distribution.UniformHemisphereF.standard.avx2_fast": {
    "value": 0.1178,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.avx512": {
+  "distribution.UniformHemisphereF.standard.avx512": {
    "value": 0.7826,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.avx512_fast": {
+  "distribution.UniformHemisphereF.standard.avx512_fast": {
    "value": 0.08979,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.large": {
+  "distribution.UniformHemisphereF.standard.large": {
    "value": 0.8202,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.parallel": {
+  "distribution.UniformHemisphereF.standard.parallel": {
    "value": 0.2325,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.small": {
+  "distribution.UniformHemisphereF.standard.small": {
    "value": 0.7833,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereFloat.standard.x86_64_fast": {
+  "distribution.UniformHemisphereF.standard.x86_64_fast": {
    "value": 0.244,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.avx2": {
+  "distribution.UniformHemisphereComplementF.accurate.avx2": {
    "value": 0.7835,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.avx2_fast": {
+  "distribution.UniformHemisphereComplementF.accurate.avx2_fast": {
    "value": 0.1288,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.avx512": {
+  "distribution.UniformHemisphereComplementF.accurate.avx512": {
    "value": 0.7848,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.avx512_fast": {
+  "distribution.UniformHemisphereComplementF.accurate.avx512_fast": {
    "value": 0.1111,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.large": {
+  "distribution.UniformHemisphereComplementF.accurate.large": {
    "value": 0.8402,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.parallel": {
+  "distribution.UniformHemisphereComplementF.accurate.parallel": {
    "value": 0.2299,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.small": {
+  "distribution.UniformHemisphereComplementF.accurate.small": {
    "value": 0.7865,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.accurate.x86_64_fast": {
+  "distribution.UniformHemisphereComplementF.accurate.x86_64_fast": {
    "value": 0.2292,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.avx2": {
+  "distribution.UniformHemisphereComplementF.reference.avx2": {
    "value": 1.566,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.avx2_fast": {
+  "distribution.UniformHemisphereComplementF.reference.avx2_fast": {
    "value": 0.7847,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.avx512": {
+  "distribution.UniformHemisphereComplementF.reference.avx512": {
    "value": 1.568,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.avx512_fast": {
+  "distribution.UniformHemisphereComplementF.reference.avx512_fast": {
    "value": 0.8515,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.large": {
+  "distribution.UniformHemisphereComplementF.reference.large": {
    "value": 1.66,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.parallel": {
+  "distribution.UniformHemisphereComplementF.reference.parallel": {
    "value": 0.4307,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.small": {
+  "distribution.UniformHemisphereComplementF.reference.small": {
    "value": 1.566,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.reference.x86_64_fast": {
+  "distribution.UniformHemisphereComplementF.reference.x86_64_fast": {
    "value": 0.7631,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.avx2": {
+  "distribution.UniformHemisphereComplementF.standard.avx2": {
    "value": 0.7818,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.avx2_fast": {
+  "distribution.UniformHemisphereComplementF.standard.avx2_fast": {
    "value": 0.1174,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.avx512": {
+  "distribution.UniformHemisphereComplementF.standard.avx512": {
    "value": 0.7852,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.avx512_fast": {
+  "distribution.UniformHemisphereComplementF.standard.avx512_fast": {
    "value": 0.1009,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.large": {
+  "distribution.UniformHemisphereComplementF.standard.large": {
    "value": 0.823,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.parallel": {
+  "distribution.UniformHemisphereComplementF.standard.parallel": {
    "value": 0.2401,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.small": {
+  "distribution.UniformHemisphereComplementF.standard.small": {
    "value": 0.7832,
    "unit": "ns"
   },
-  "distribution.UniformHemisphereReverseFloat.standard.x86_64_fast": {
+  "distribution.UniformHemisphereComplementF.standard.x86_64_fast": {
    "value": 0.2634,
    "unit": "ns"
   },

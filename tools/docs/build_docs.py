@@ -51,6 +51,11 @@ CLASSES = [
      'The improved version forms u exactly in integers and works in float, so it is always finite and has no large errors. '
      'The accurate version reads u from the integer in double and uses the symmetry of the two halves, '
      'so both tails have the same precision.'),
+    ('NormalF', 'normal.hpp', 'x = Φ⁻¹(u), float u',
+     'The same function for a float input u in [0, 1], for code that already has one. With the random bits, use Normal: '
+     'rounding them to float loses detail near the median and in the upper tail, which no version here can recover. '
+     'The standard version is Wichura\'s PPND7 as published, in float. The accurate version works in double. '
+     'Both return −∞ for u = 0 and +∞ for u = 1.'),
     ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r = √(−2 ln s / s)',
      'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
      'squared radius s, times r gives two independent standard normal variates.'),
@@ -62,12 +67,12 @@ CLASSES = [
     ('UniformHemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²)',
      'The sine of the polar angle for directions uniform on a hemisphere, where cos θ = u is '
      'uniform. The accurate version forms 1 − u² exactly in 64-bit integers.'),
-    ('UniformHemisphereFloat', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
+    ('UniformHemisphereF', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
      'The same function for a float input u in [0, 1]. The accurate version factors 1 − u² as '
      '(1 + u)(1 − u), which is exact near u = 1.'),
-    ('UniformHemisphereReverseFloat', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
-     'The hemisphere function with the input reversed, u′ = 1 − u, for a float input in [0, 1]. '
-     'The accurate version uses the factored form u (2 − u) directly.'),
+    ('UniformHemisphereComplementF', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
+     'The hemisphere function for a float input u in [0, 1] that is the complement of the height, u = 1 − z. '
+     'The accurate version uses the factored form u (2 − u) directly, so it never forms z.'),
     ('UniformSphere', 'uniform_sphere.hpp', 'sin θ, cos θ = 1 − 2u',
      'The sine of the polar angle for directions uniform on the whole sphere, where '
      'cos θ = 1 − 2u. The accurate version forms 1 − cos² θ exactly in 64-bit integers.'),
@@ -75,7 +80,7 @@ CLASSES = [
 VARIANTS = ['standard', 'improved', 'accurate', 'reference']
 
 # The classes that take a float. They are measured on x / 2^32, rounded to float, for every 32-bit x.
-FLOAT_INPUT = ['UniformHemisphereFloat', 'UniformHemisphereReverseFloat']
+FLOAT_INPUT = ['NormalF', 'UniformHemisphereF', 'UniformHemisphereComplementF']
 
 # What C++ itself provides, for the classes that have an equivalent. It is measured as the version 'language'.
 LANGUAGE = {'Exponential': 'std::exponential_distribution<float>'}
@@ -852,7 +857,8 @@ def fmt_range(r):
     if not r:
         return ''
     b, e = r['begin'], r['end']
-    what = {(0, 0xffffffff): 'all', (1, 0xffffffff): 'all except zero'}[b, e]
+    what = {(0, 0xffffffff): 'all', (1, 0xffffffff): 'all except zero',
+            (1, 0xffffff7f): 'all except those that round to 0 or 1'}[b, e]
     return f'{what} ({r["count"]:,} inputs)'
 
 
@@ -971,9 +977,12 @@ def brief_class(name, metrics, accuracy, entropy):
         return ''
     t, t_fast, std, std_fast = needed
 
-    inputs = {(0, 0xffffffff): 'every input', (1, 0xffffffff): 'every input except zero'}[swept['begin'], swept['end']]
+    inputs = {(0, 0xffffffff): 'every input', (1, 0xffffffff): 'every input except zero',
+              (1, 0xffffff7f): 'every input'}[swept['begin'], swept['end']]
     if name in FLOAT_INPUT:
         inputs = f'{inputs} <a href="#float-inputs">x / 2<sup>32</sup></a>'
+        if swept['end'] != 0xffffffff:
+            inputs += ' that does not round to 0 or 1'
     text = f'<code>{name}</code> is within {largest(ours)} {ULP} for {inputs}. It is {speed(t, std)} the textbook formula'
     textbook_ulp = fmt_ulp(largest(textbook))
     infinite = f' and is infinite for {bad(textbook)} inputs' if bad(textbook) else ''
@@ -1256,7 +1265,7 @@ See <a href="#distributions">Distributions</a>.</p>
 <section class="page" id="distributions">
 <div class="crumb">Numerics &rsaquo; mmj::numerics::distribution</div>
 <h1>Distributions</h1>
-<p>Each class maps one 32-bit input (or one float, for the <code>Float</code> classes) to one float. Most offer a
+<p>Each class maps one 32-bit input (or one float, for the classes whose names end in <code>F</code>) to one float. Most offer a
 <strong>standard</strong> version, the textbook formula in float; an <strong>accurate</strong> version that keeps
 precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Where C++ itself has an
 equivalent, it is shown as <strong>language</strong>. Each is
@@ -1373,10 +1382,11 @@ result. <code>DiscSampler</code> has no mapping, so its time is the part that ev
 <p>The accuracy sweeps (<code>ctest -L accuracy</code>) run each function on every input in its range, up to all
 2<sup>32</sup>, and compare each output with the reference function computed in double and rounded to float.
 <code>tools/docs/run_accuracy.py</code> records the statistics in <code>docs/data/accuracy.json</code>.</p>
-<p id="float-inputs">The two classes with a <code>float</code> input, <code>UniformHemisphereFloat</code> and
-<code>UniformHemisphereReverseFloat</code>, get x / 2<sup>32</sup> rounded to <code>float</code>, for every 32-bit x. That is what a
+<p id="float-inputs">The classes with a <code>float</code> input, <code>NormalF</code>, <code>UniformHemisphereF</code> and
+<code>UniformHemisphereComplementF</code>, get x / 2<sup>32</sup> rounded to <code>float</code>, for every 32-bit x. That is what a
 sampler would pass: the inputs are uniform, and a float that several x round to counts once for each. It leaves out
-the floats that never arise this way, such as those between 0 and 2<sup>−32</sup>, so the errors and times do not cover them.</p>
+the floats that never arise this way, such as those between 0 and 2<sup>−32</sup>, so the errors and times do not cover them.
+<code>NormalF</code> also leaves out x = 0 and the last 128 x, which round to 0 and 1, where the result is infinite.</p>
 <dl class="def">
 <dt>ulp error</dt><dd>The distance from the reference in units in the last place of the reference value, in whole ulps.
 Mean, RMS (root mean square) and maximum over all inputs.</dd>
