@@ -736,9 +736,8 @@ def build():
         'classes': [[c[0], c[2]] for c in CLASSES],
     }
 
-    nav = [('overview', 'Overview'), ('round-cast', 'round_cast'), ('fixed-point', 'fixed_point_cast'),
-           ('benchmarks', 'Benchmarks'), ('distributions', 'Distributions'), ('samplers', 'Samplers'),
-           ('method', 'How measured')]
+    nav = [('overview', 'Overview'), ('conversions', 'Conversions'), ('distributions', 'Distributions'),
+           ('samplers', 'Samplers'), ('benchmarks', 'Benchmarks'), ('method', 'How measured')]
     out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            '<title>Numerics: reference and results</title>',
@@ -757,43 +756,74 @@ def build():
 <section class="page on" id="overview">
 <div class="crumb">Numerics &rsaquo; mmj::numerics</div>
 <h1>Numerics</h1>
-<p>Header-only C++20 for converting integers to floating point with a chosen rounding direction, for
-turning fixed-point random bits into floats without bias, and for sampling common distributions
-from those bits with known, tested accuracy.</p>
+<p>Header-only C++20 for sampling common distributions, from uniform random bits to a finished sample, with
+known, tested accuracy.</p>
 <div class="cards">
-<div><h3><a href="#round-cast">round_cast</a></h3><p>Integer to float with directed rounding (down, up, nearest, towards zero), by integer
-masking rather than changing the floating-point environment. About as fast as <code>static_cast</code>.</p></div>
-<div><h3><a href="#fixed-point">fixed_point_cast</a></h3><p>A fixed-point integer to a float in [0, 1) or a symmetric range, with the
-rounding direction chosen so the result never reaches 1.0.</p></div>
+<div><h3><a href="#conversions">Conversions</a></h3><p>Integers and fixed-point samples to floating point, with a chosen
+rounding direction.</p></div>
 <div><h3><a href="#distributions">Distributions</a></h3><p>Exponential, normal (polar method), and hemisphere and sphere directions, each
 as a standard, improved and accurate function, measured against a double-precision reference over every input.</p></div>
+<div><h3><a href="#samplers">Samplers</a></h3><p>A generator of 32-bit pairs to a pair of normal variates, or to a direction on
+the hemisphere or sphere.</p></div>
 </div>
 <p>The distribution functions are written for stratified inputs, such as a jittered grid or a low-discrepancy
 sequence: each output depends only on its one input, with no extra random bits, so the structure of
 the input carries through to the output.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
+<tr><td><code>mmj/numerics/conversion/*.hpp</code></td><td>The <a href="#conversions">conversions</a>, in <code>mmj::numerics</code></td></tr>
+<tr><td><code>mmj/numerics/distribution/*.hpp</code></td><td>The <a href="#distributions">distribution classes</a>, in <code>mmj::numerics::distribution</code></td></tr>
+<tr><td><code>mmj/numerics/sampling/*.hpp</code></td><td>The <a href="#samplers">samplers</a>, in <code>mmj::numerics::sampling</code></td></tr>
+</tbody></table>
+{example('''#include <array>
+#include <cstdint>
+#include <random>
+#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/sampling/directions.hpp>
+using namespace mmj::numerics;
+
+std::uint32_t bits = 0x8000'0000;  // one stratified sample
+float x = distribution::Exponential::transform(bits);
+
+std::mt19937 rng;
+auto pair = [&] { return std::array{std::uint32_t(rng()), std::uint32_t(rng())}; };
+auto d = sampling::CosineHemisphereSampler::sample(pair);  // unit vector d.x, d.y, d.z''')}
+</section>""")
+
+    # ---- conversions ----
+    out.append(f"""
+<section class="page" id="conversions">
+<div class="crumb">Numerics &rsaquo; Conversions</div>
+<h1>Conversions</h1>
+<p>Convert integers to floating point with a chosen rounding direction, and turn fixed-point random bits into
+floats without bias. The distributions and samplers are built on these functions, and they are useful on their own.</p>
+<div class="cards">
+<div><h3><a href="#round-cast">round_cast</a></h3><p>Integer to float with directed rounding (down, up, nearest, towards zero), by integer
+masking rather than changing the floating-point environment. About as fast as <code>static_cast</code>.</p></div>
+<div><h3><a href="#fixed-point">fixed_point_cast</a></h3><p>A fixed-point integer to a float in [0, 1) or a symmetric range, with the
+rounding direction chosen so the result never reaches 1.0.</p></div>
+</div>
+<h2>Headers</h2>
+<table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
 <tr><td><code>mmj/numerics/conversion/round_cast.hpp</code></td><td><code>round_cast</code>, <code>round_down</code>, <code>round_up</code>, <code>round_truncate</code>, <code>round_down_limited</code>, <code>RoundDirection</code></td></tr>
 <tr><td><code>mmj/numerics/conversion/fixed_point.hpp</code></td><td><code>fixed_point_cast</code>, <code>FixedRange</code></td></tr>
-<tr><td><code>mmj/numerics/distribution/*.hpp</code></td><td>The distribution classes in <code>mmj::numerics::distribution</code></td></tr>
-<tr><td><code>mmj/numerics/sampling/*.hpp</code></td><td>Normal pairs and directions from a generator of 32-bit pairs, in <code>mmj::numerics::sampling</code></td></tr>
 </tbody></table>
-{example('''#include <mmj/numerics/conversion/round_cast.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
+{example('''#include <mmj/numerics/conversion/fixed_point.hpp>
+#include <mmj/numerics/conversion/round_cast.hpp>
 using namespace mmj::numerics;
 
 std::uint64_t n = 0x1234'5678'9abc'def1;
 float lo = round_down<float>(n);   // largest float <= n
 float hi = round_up<float>(n);     // smallest float >= n
 
-std::uint32_t bits = 0x8000'0000;  // one stratified sample
-float x = distribution::Exponential::transform(bits);''')}
+std::uint32_t bits = 0xffff'ffff;
+float u = fixed_point_cast<float>(bits);  // in [0, 1): rounds down, so never 1.0f''')}
 </section>""")
 
     # ---- round_cast ----
     out.append(f"""
-<section class="page" id="round-cast">
-<div class="crumb">Numerics &rsaquo; mmj::numerics &rsaquo; round_cast</div>
+<section class="page" id="round-cast" data-nav="conversions">
+<div class="crumb">Numerics &rsaquo; <a href="#conversions">Conversions</a> &rsaquo; round_cast</div>
 <h1>round_cast</h1>
 <p><code>round_cast&lt;Float, RoundDirection&gt;(integer)</code> converts any integer type to <code>float</code> or
 <code>double</code>, rounding down, up, to nearest or towards zero. It works on the integer bits, so it neither reads nor
@@ -819,8 +849,8 @@ else runs in between. <code>round_cast</code> needs neither.</p></div>
 
     # ---- fixed_point ----
     out.append(f"""
-<section class="page" id="fixed-point">
-<div class="crumb">Numerics &rsaquo; mmj::numerics &rsaquo; fixed_point_cast</div>
+<section class="page" id="fixed-point" data-nav="conversions">
+<div class="crumb">Numerics &rsaquo; <a href="#conversions">Conversions</a> &rsaquo; fixed_point_cast</div>
 <h1>fixed_point_cast</h1>
 <p><code>fixed_point_cast&lt;Float, FixedRange, RoundDirection&gt;(integer)</code> reads an unsigned integer as a fixed-point
 fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [−1, 1), <code>Half</code> to [−½, ½) by translation, and
