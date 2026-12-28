@@ -5063,29 +5063,29 @@
    "begin": 0,
    "end": 4294967295,
    "count": 4294967296,
-   "exact": 1774624149,
-   "inexact": 2520343147,
-   "unique": 37901304,
+   "exact": 1085057411,
+   "inexact": 3209909885,
+   "unique": 28635380,
    "infinity": 129,
    "nan": 0,
    "domain_bits": 32,
-   "entropy_bits": 24.726990919428157,
-   "loss_bits": 7.273009080571843,
-   "quality": 77.271846623213,
-   "exactness": 41.318688285537064,
+   "entropy_bits": 24.473929746306556,
+   "loss_bits": 7.526070253693444,
+   "quality": 76.48103045720799,
+   "exactness": 25.263461540453136,
    "abs": {
-    "mean": 8.910515110370878e-08,
-    "rms": 1.7695323522798262e-05,
-    "max": 0.12458229064941406
+    "mean": 1.2194939113183736e-07,
+    "rms": 1.769558586579531e-05,
+    "max": 0.12458181381225586
    },
    "rel": {
-    "mean": 4.4318912033011005e-07,
-    "rms": 0.00024897328245458326,
+    "mean": 4.7289897231332705e-07,
+    "rms": 0.00024897329703349333,
     "max": 1
    },
    "ulp": {
-    "mean": 5.369586232043017,
-    "rms": 3077.1380904185867,
+    "mean": 5.7368034573848465,
+    "rms": 3077.1382749552736,
     "max": 16755988
    },
    "ends": {
@@ -5098,27 +5098,27 @@
       "domain_bits": 16,
       "entropy_bits": 16,
       "ref_entropy_bits": 16,
-      "ulp_max": 133863
+      "ulp_max": 133860
      },
      {
       "k": 20,
       "count": 1048576,
-      "exact": 152856,
-      "unique": 1048576,
+      "exact": 207873,
+      "unique": 858017,
       "domain_bits": 20,
-      "entropy_bits": 20,
+      "entropy_bits": 19.618862012277212,
       "ref_entropy_bits": 20,
-      "ulp_max": 133863
+      "ulp_max": 133860
      },
      {
       "k": 24,
       "count": 16777216,
-      "exact": 14113044,
-      "unique": 4514742,
+      "exact": 2368970,
+      "unique": 2820786,
       "domain_bits": 24,
-      "entropy_bits": 21.645021827422497,
+      "entropy_bits": 20.805440996547926,
       "ref_entropy_bits": 21.645021608937068,
-      "ulp_max": 133863
+      "ulp_max": 133860
      }
     ],
     "tail": [
@@ -5130,27 +5130,27 @@
       "domain_bits": 16,
       "entropy_bits": 8.003910459042972,
       "ref_entropy_bits": 16,
-      "ulp_max": 261268
+      "ulp_max": 261267
      },
      {
       "k": 20,
       "count": 1048576,
-      "exact": 1116,
+      "exact": 1886,
       "unique": 4097,
       "domain_bits": 20,
       "entropy_bits": 12.00023408470484,
       "ref_entropy_bits": 20,
-      "ulp_max": 261268
+      "ulp_max": 261267
      },
      {
       "k": 24,
       "count": 16777216,
-      "exact": 406776,
+      "exact": 408423,
       "unique": 65537,
       "domain_bits": 24,
       "entropy_bits": 16.00000431131928,
       "ref_entropy_bits": 21.645021608991314,
-      "ulp_max": 261268
+      "ulp_max": 261267
      }
     ]
    },
@@ -5159,152 +5159,152 @@
      {
       "j": 1,
       "count": 1073741824,
-      "exact": 360904288,
-      "unique": 8388609,
+      "exact": 291311643,
+      "unique": 8145700,
       "domain_bits": 30,
-      "entropy_bits": 22.999956092942526,
+      "entropy_bits": 22.94190679065895,
       "ref_entropy_bits": 24.969637140215603,
       "ulp_max": 16755988
      },
      {
       "j": 2,
       "count": 536870912,
-      "exact": 429208681,
-      "unique": 6713437,
+      "exact": 184743525,
+      "unique": 3572708,
       "domain_bits": 29,
-      "entropy_bits": 22.600502215867373,
+      "entropy_bits": 21.5709394641581,
       "ref_entropy_bits": 22.648185344042194,
-      "ulp_max": 1
+      "ulp_max": 6
      },
      {
       "j": 3,
       "count": 268435456,
-      "exact": 242584925,
-      "unique": 3219307,
+      "exact": 95973487,
+      "unique": 1898593,
       "domain_bits": 28,
-      "entropy_bits": 21.586259425588693,
+      "entropy_bits": 20.75480505184111,
       "ref_entropy_bits": 21.602588370411578,
-      "ulp_max": 1
+      "ulp_max": 5
      },
      {
       "j": 4,
       "count": 134217728,
-      "exact": 123095271,
-      "unique": 2756592,
+      "exact": 19358227,
+      "unique": 1478938,
       "domain_bits": 27,
-      "entropy_bits": 21.36089356208861,
+      "entropy_bits": 20.4000537255779,
       "ref_entropy_bits": 21.37594268789185,
-      "ulp_max": 1
+      "ulp_max": 5
      },
      {
       "j": 5,
       "count": 67108864,
-      "exact": 63422437,
-      "unique": 1796887,
+      "exact": 20956905,
+      "unique": 1079942,
       "domain_bits": 26,
-      "entropy_bits": 20.737343828201727,
+      "entropy_bits": 19.95000810691864,
       "ref_entropy_bits": 20.74343150789889,
-      "ulp_max": 1
+      "ulp_max": 5
      },
      {
       "j": 6,
       "count": 33554432,
-      "exact": 32329615,
-      "unique": 1105973,
+      "exact": 13366044,
+      "unique": 680248,
       "domain_bits": 25,
-      "entropy_bits": 20.052812570602494,
+      "entropy_bits": 19.331033521759704,
       "ref_entropy_bits": 20.05520511934037,
-      "ulp_max": 1
+      "ulp_max": 4
      },
      {
       "j": 7,
       "count": 16777216,
-      "exact": 15925073,
-      "unique": 1017156,
+      "exact": 6940002,
+      "unique": 618080,
       "domain_bits": 24,
-      "entropy_bits": 19.930513228722546,
+      "entropy_bits": 19.180863985165544,
       "ref_entropy_bits": 19.93316893162814,
-      "ulp_max": 1
+      "ulp_max": 4
      },
      {
       "j": 8,
       "count": 8388608,
-      "exact": 7841256,
-      "unique": 946099,
+      "exact": 1521216,
+      "unique": 544242,
       "domain_bits": 23,
-      "entropy_bits": 19.826786282190106,
+      "entropy_bits": 18.96159048089801,
       "ref_entropy_bits": 19.826786205504764,
-      "ulp_max": 1
+      "ulp_max": 5
      },
      {
       "j": 9,
       "count": 4194304,
-      "exact": 3753307,
-      "unique": 887659,
+      "exact": 282140,
+      "unique": 512700,
       "domain_bits": 22,
-      "entropy_bits": 19.730109193107857,
+      "entropy_bits": 18.87407745185609,
       "ref_entropy_bits": 19.730109396896847,
-      "ulp_max": 1
+      "ulp_max": 5
      },
      {
       "j": 10,
       "count": 2097152,
-      "exact": 1699378,
-      "unique": 838544,
+      "exact": 137417,
+      "unique": 474703,
       "domain_bits": 21,
-      "entropy_bits": 19.635725430399845,
+      "entropy_bits": 18.755764307912493,
       "ref_entropy_bits": 19.63572519664235,
-      "ulp_max": 1
+      "ulp_max": 5
      },
      {
       "j": 11,
       "count": 1048576,
-      "exact": 666247,
-      "unique": 793866,
+      "exact": 220324,
+      "unique": 431127,
       "domain_bits": 20,
-      "entropy_bits": 19.514179229736328,
+      "entropy_bits": 18.56764745036675,
       "ref_entropy_bits": 19.514177322387695,
-      "ulp_max": 1
+      "ulp_max": 5
      },
      {
       "j": 12,
       "count": 524288,
-      "exact": 152856,
-      "unique": 524288,
+      "exact": 169683,
+      "unique": 355632,
       "domain_bits": 19,
-      "entropy_bits": 19,
+      "entropy_bits": 18.321651695511182,
       "ref_entropy_bits": 19,
-      "ulp_max": 2
+      "ulp_max": 5
      },
      {
       "j": 13,
       "count": 262144,
-      "exact": 0,
-      "unique": 262144,
+      "exact": 36892,
+      "unique": 240535,
       "domain_bits": 18,
-      "entropy_bits": 18,
+      "entropy_bits": 17.83438770007873,
       "ref_entropy_bits": 18,
-      "ulp_max": 2
+      "ulp_max": 7
      },
      {
       "j": 14,
       "count": 131072,
-      "exact": 0,
-      "unique": 131072,
+      "exact": 1295,
+      "unique": 130778,
       "domain_bits": 17,
-      "entropy_bits": 17,
+      "entropy_bits": 16.995513916015625,
       "ref_entropy_bits": 17,
-      "ulp_max": 4
+      "ulp_max": 8
      },
      {
       "j": 15,
       "count": 65536,
-      "exact": 0,
+      "exact": 3,
       "unique": 65536,
       "domain_bits": 16,
       "entropy_bits": 16,
       "ref_entropy_bits": 16,
-      "ulp_max": 4
+      "ulp_max": 6
      },
      {
       "j": 16,
@@ -5314,7 +5314,7 @@
       "domain_bits": 15,
       "entropy_bits": 15,
       "ref_entropy_bits": 15,
-      "ulp_max": 8
+      "ulp_max": 10
      },
      {
       "j": 17,
@@ -5324,7 +5324,7 @@
       "domain_bits": 14,
       "entropy_bits": 14,
       "ref_entropy_bits": 14,
-      "ulp_max": 14
+      "ulp_max": 16
      },
      {
       "j": 18,
@@ -5334,7 +5334,7 @@
       "domain_bits": 13,
       "entropy_bits": 13,
       "ref_entropy_bits": 13,
-      "ulp_max": 27
+      "ulp_max": 29
      },
      {
       "j": 19,
@@ -5344,7 +5344,7 @@
       "domain_bits": 12,
       "entropy_bits": 12,
       "ref_entropy_bits": 12,
-      "ulp_max": 52
+      "ulp_max": 54
      },
      {
       "j": 20,
@@ -5354,7 +5354,7 @@
       "domain_bits": 11,
       "entropy_bits": 11,
       "ref_entropy_bits": 11,
-      "ulp_max": 101
+      "ulp_max": 102
      },
      {
       "j": 21,
@@ -5364,7 +5364,7 @@
       "domain_bits": 10,
       "entropy_bits": 10,
       "ref_entropy_bits": 10,
-      "ulp_max": 196
+      "ulp_max": 197
      },
      {
       "j": 22,
@@ -5384,7 +5384,7 @@
       "domain_bits": 8,
       "entropy_bits": 8,
       "ref_entropy_bits": 8,
-      "ulp_max": 748
+      "ulp_max": 749
      },
      {
       "j": 24,
@@ -5404,7 +5404,7 @@
       "domain_bits": 6,
       "entropy_bits": 6,
       "ref_entropy_bits": 6,
-      "ulp_max": 2857
+      "ulp_max": 2856
      },
      {
       "j": 26,
@@ -5414,7 +5414,7 @@
       "domain_bits": 5,
       "entropy_bits": 5,
       "ref_entropy_bits": 5,
-      "ulp_max": 5579
+      "ulp_max": 5577
      },
      {
       "j": 27,
@@ -5424,7 +5424,7 @@
       "domain_bits": 4,
       "entropy_bits": 4,
       "ref_entropy_bits": 4,
-      "ulp_max": 10861
+      "ulp_max": 10860
      },
      {
       "j": 28,
@@ -5434,7 +5434,7 @@
       "domain_bits": 3,
       "entropy_bits": 3,
       "ref_entropy_bits": 3,
-      "ulp_max": 21008
+      "ulp_max": 21006
      },
      {
       "j": 29,
@@ -5444,7 +5444,7 @@
       "domain_bits": 2,
       "entropy_bits": 2,
       "ref_entropy_bits": 2,
-      "ulp_max": 40110
+      "ulp_max": 40107
      },
      {
       "j": 30,
@@ -5454,7 +5454,7 @@
       "domain_bits": 1,
       "entropy_bits": 1,
       "ref_entropy_bits": 1,
-      "ulp_max": 74767
+      "ulp_max": 74765
      },
      {
       "j": 31,
@@ -5464,159 +5464,159 @@
       "domain_bits": 1,
       "entropy_bits": 1,
       "ref_entropy_bits": 1,
-      "ulp_max": 133863
+      "ulp_max": 133860
      }
     ],
     "tail": [
      {
       "j": 1,
       "count": 1073741824,
-      "exact": 186025334,
-      "unique": 4194305,
+      "exact": 182381148,
+      "unique": 4192667,
       "domain_bits": 30,
-      "entropy_bits": 21.99998923284047,
+      "entropy_bits": 21.999208182171778,
       "ref_entropy_bits": 24.969637144092243,
       "ulp_max": 16755988
      },
      {
       "j": 2,
       "count": 536870912,
-      "exact": 175621740,
-      "unique": 2097153,
+      "exact": 154517879,
+      "unique": 2079905,
       "domain_bits": 29,
-      "entropy_bits": 20.999989472051134,
+      "entropy_bits": 20.98354067848881,
       "ref_entropy_bits": 22.648185344247203,
-      "ulp_max": 3
+      "ulp_max": 7
      },
      {
       "j": 3,
       "count": 268435456,
-      "exact": 89333254,
-      "unique": 1048577,
+      "exact": 77930452,
+      "unique": 1046301,
       "domain_bits": 28,
-      "entropy_bits": 19.99998995047245,
+      "entropy_bits": 19.995648872766836,
       "ref_entropy_bits": 21.60258837039617,
-      "ulp_max": 3
+      "ulp_max": 7
      },
      {
       "j": 4,
       "count": 134217728,
-      "exact": 26180093,
+      "exact": 19334929,
       "unique": 524289,
       "domain_bits": 27,
       "entropy_bits": 18.99999090778075,
       "ref_entropy_bits": 21.375942687845786,
-      "ulp_max": 4
+      "ulp_max": 7
      },
      {
       "j": 5,
       "count": 67108864,
-      "exact": 10263833,
+      "exact": 10255599,
       "unique": 262145,
       "domain_bits": 26,
       "entropy_bits": 17.999992822630173,
       "ref_entropy_bits": 20.743431507934837,
-      "ulp_max": 5
+      "ulp_max": 9
      },
      {
       "j": 6,
       "count": 33554432,
-      "exact": 4095170,
+      "exact": 4095291,
       "unique": 131073,
       "domain_bits": 25,
       "entropy_bits": 16.999996652212612,
       "ref_entropy_bits": 20.055205119371376,
-      "ulp_max": 6
+      "ulp_max": 8
      },
      {
       "j": 7,
       "count": 16777216,
-      "exact": 1114615,
+      "exact": 1114887,
       "unique": 65537,
       "domain_bits": 24,
       "entropy_bits": 16.00000431131928,
       "ref_entropy_bits": 19.933168931679916,
-      "ulp_max": 11
+      "ulp_max": 14
      },
      {
       "j": 8,
       "count": 8388608,
-      "exact": 299654,
+      "exact": 299822,
       "unique": 32769,
       "domain_bits": 23,
       "entropy_bits": 15.000019629532614,
       "ref_entropy_bits": 19.82678620549985,
-      "ulp_max": 21
+      "ulp_max": 24
      },
      {
       "j": 9,
       "count": 4194304,
-      "exact": 79680,
+      "exact": 79946,
       "unique": 16385,
       "domain_bits": 22,
       "entropy_bits": 14.000050265988389,
       "ref_entropy_bits": 19.730109396876394,
-      "ulp_max": 39
+      "ulp_max": 42
      },
      {
       "j": 10,
       "count": 2097152,
-      "exact": 21017,
+      "exact": 21161,
       "unique": 8193,
       "domain_bits": 21,
       "entropy_bits": 13.000111538892659,
       "ref_entropy_bits": 19.635725196642447,
-      "ulp_max": 73
+      "ulp_max": 76
      },
      {
       "j": 11,
       "count": 1048576,
-      "exact": 5309,
+      "exact": 5608,
       "unique": 4097,
       "domain_bits": 20,
       "entropy_bits": 12.00023408470484,
       "ref_entropy_bits": 19.514177322387695,
-      "ulp_max": 138
+      "ulp_max": 140
      },
      {
       "j": 12,
       "count": 524288,
-      "exact": 1116,
+      "exact": 1442,
       "unique": 2049,
       "domain_bits": 19,
       "entropy_bits": 11.000479176327381,
       "ref_entropy_bits": 19,
-      "ulp_max": 263
+      "ulp_max": 265
      },
      {
       "j": 13,
       "count": 262144,
-      "exact": 0,
+      "exact": 396,
       "unique": 1025,
       "domain_bits": 18,
       "entropy_bits": 10.000969359572466,
       "ref_entropy_bits": 18,
-      "ulp_max": 504
+      "ulp_max": 503
      },
      {
       "j": 14,
       "count": 131072,
-      "exact": 0,
+      "exact": 45,
       "unique": 513,
       "domain_bits": 17,
       "entropy_bits": 9.001949726062634,
       "ref_entropy_bits": 17,
-      "ulp_max": 937
+      "ulp_max": 936
      },
      {
       "j": 15,
       "count": 65536,
-      "exact": 0,
+      "exact": 3,
       "unique": 257,
       "domain_bits": 16,
       "entropy_bits": 8.003910459042972,
       "ref_entropy_bits": 16,
-      "ulp_max": 931
+      "ulp_max": 930
      },
      {
       "j": 16,
@@ -5626,7 +5626,7 @@
       "domain_bits": 15,
       "entropy_bits": 7.007831925003534,
       "ref_entropy_bits": 15,
-      "ulp_max": 1796
+      "ulp_max": 1797
      },
      {
       "j": 17,
@@ -5696,7 +5696,7 @@
       "domain_bits": 8,
       "entropy_bits": 0.9999559719934972,
       "ref_entropy_bits": 8,
-      "ulp_max": 154908
+      "ulp_max": 154909
      },
      {
       "j": 24,
@@ -5706,7 +5706,7 @@
       "domain_bits": 7,
       "entropy_bits": 0,
       "ref_entropy_bits": 7,
-      "ulp_max": 261268
+      "ulp_max": 261267
      },
      {
       "j": 25,
@@ -16004,16 +16004,16 @@
    },
    "Normal.standard": {
     "count": 4294967296,
-    "exact": 1774624148,
-    "unique": 37901304,
+    "exact": 1113879108,
+    "unique": 29021001,
     "infinity": 129,
     "nan": 0,
-    "entropy_bits": 24.726990919428157,
-    "quality": 77.271846623213,
-    "exactness": 41.318688262254,
+    "entropy_bits": 24.491357898087305,
+    "quality": 76.53549343152282,
+    "exactness": 25.934518966823816,
     "ulp": {
-     "mean": 5.369586232275847,
-     "rms": 3077.138110993794,
+     "mean": 5.71066181004871,
+     "rms": 3077.1382769649085,
      "max": 16755988
     }
    },
@@ -16336,16 +16336,16 @@
    },
    "Normal.standard": {
     "count": 4294967296,
-    "exact": 1774624148,
-    "unique": 37901304,
+    "exact": 1010552238,
+    "unique": 28406850,
     "infinity": 129,
     "nan": 0,
-    "entropy_bits": 24.726990919428157,
-    "quality": 77.271846623213,
-    "exactness": 41.318688262254,
+    "entropy_bits": 24.461442319286842,
+    "quality": 76.44200724777139,
+    "exactness": 23.528752801939845,
     "ulp": {
-     "mean": 5.369586232275847,
-     "rms": 3077.138110993794,
+     "mean": 5.8497326671181975,
+     "rms": 3077.138353789368,
      "max": 16755988
     }
    },
@@ -16668,16 +16668,16 @@
    },
    "Normal.standard": {
     "count": 4294967296,
-    "exact": 1774624148,
-    "unique": 37901304,
+    "exact": 1113879108,
+    "unique": 29021001,
     "infinity": 129,
     "nan": 0,
-    "entropy_bits": 24.726990919428157,
-    "quality": 77.271846623213,
-    "exactness": 41.318688262254,
+    "entropy_bits": 24.491357898087305,
+    "quality": 76.53549343152282,
+    "exactness": 25.934518966823816,
     "ulp": {
-     "mean": 5.369586232275847,
-     "rms": 3077.138110993794,
+     "mean": 5.71066181004871,
+     "rms": 3077.1382769649085,
      "max": 16755988
     }
    },
@@ -17000,16 +17000,16 @@
    },
    "Normal.standard": {
     "count": 4294967296,
-    "exact": 1774624148,
-    "unique": 37901304,
+    "exact": 1110036856,
+    "unique": 28742563,
     "infinity": 129,
     "nan": 0,
-    "entropy_bits": 24.726990919428157,
-    "quality": 77.271846623213,
-    "exactness": 41.318688262254,
+    "entropy_bits": 24.483452030552627,
+    "quality": 76.51078759547696,
+    "exactness": 25.84505956619978,
     "ulp": {
-     "mean": 5.369586232275847,
-     "rms": 3077.138110993794,
+     "mean": 5.722563806737478,
+     "rms": 3077.138287236817,
      "max": 16755988
     }
    },
@@ -17332,16 +17332,16 @@
    },
    "Normal.standard": {
     "count": 4294967296,
-    "exact": 1774624149,
-    "unique": 37901304,
+    "exact": 1085057411,
+    "unique": 28635380,
     "infinity": 129,
     "nan": 0,
-    "entropy_bits": 24.726990919428157,
-    "quality": 77.271846623213,
-    "exactness": 41.318688285537064,
+    "entropy_bits": 24.473929746306556,
+    "quality": 76.48103045720799,
+    "exactness": 25.263461540453136,
     "ulp": {
-     "mean": 5.369586232043017,
-     "rms": 3077.138110993794,
+     "mean": 5.7368034573848465,
+     "rms": 3077.1382954218434,
      "max": 16755988
     }
    },
@@ -17664,16 +17664,16 @@
    },
    "Normal.standard": {
     "count": 4294967296,
-    "exact": 1774624149,
-    "unique": 37901304,
+    "exact": 987755480,
+    "unique": 28098910,
     "infinity": 129,
     "nan": 0,
-    "entropy_bits": 24.726990919428157,
-    "quality": 77.271846623213,
-    "exactness": 41.318688285537064,
+    "entropy_bits": 24.446178969004144,
+    "quality": 76.39430927813795,
+    "exactness": 22.997974418103695,
     "ulp": {
-     "mean": 5.369586232043017,
-     "rms": 3077.138110993794,
+     "mean": 5.874706574212095,
+     "rms": 3077.138373560145,
      "max": 16755988
     }
    },

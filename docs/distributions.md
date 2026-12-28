@@ -493,8 +493,8 @@ closed form, so `Normal` approximates it. It is the default of
 
 | Version | Method | Error over all 2³² inputs |
 |---|---|---|
-| `standard` | Acklam's formula, with u rounded to `float` first | Loses precision near the median and in the upper tail, and is infinite at both ends |
-| `accurate` | The same in `double`, with the distances from ½ and from the nearer end formed in integers | At most 1 ulp. 99.15% of results equal the reference |
+| `standard` | Wichura's PPND7 (AS 241) as published, in `float`, with u rounded to `float` first | Loses precision near the median and in the upper tail, and is infinite at both ends |
+| `accurate` | Acklam's formula in `double`, with the distances from ½ and from the nearer end formed in integers | At most 1 ulp. 99.15% of results equal the reference |
 | `quantile<float>` | A formula fitted for `float` in the middle and Wichura's PPND7 (AS 241) in the tails, using only integers and `float` | At most 6 ulp, 0.46 ulp on average |
 | `reference` | Wichura's PPND16 (AS 241) in `double` | – |
 
@@ -502,6 +502,9 @@ closed form, so `Normal` approximates it. It is the default of
   exactly `−accurate(x)`. The tail ends at Φ⁻¹(1 − 2⁻³³) ≈ 6.34.
 - **It works in any number of dimensions.** Each output depends on one input, so a point of a 3D or 4D sequence
   becomes a 3D or 4D normal point: apply `transform` to each coordinate.
+- **AS 241 is the usual choice.** Its double-precision routine, PPND16, is behind R's `qnorm` and Python's
+  `NormalDist.inv_cdf`. PPND7 is its single-precision one, so it is the `standard` version here. PPND7 reports an error
+  for u = 0 and u = 1, where `standard` returns an infinity.
 - **Acklam's approximation needs `double`.** Its relative error is about 10⁻⁹, which disappears when the result is
   rounded to `float`. But evaluated in `float`, its terms cancel, and the error reaches about 3000 ulp. That is why
   `quantile<float>` uses another one.
@@ -841,7 +844,7 @@ below 2 ulp.
 | `UniformSphere::accurate` | all | 86.6% | 37,752,841 | 23.1 | < 0.1 | 0.13 | 1 |
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.9 | 1.8 | 4.70 | 16,646,144 |
 | `Exponential::accurate` | all | 78.4% | 110,270,077 | 25.7 | < 0.1 | 0.22 | 1 |
-| `Normal::standard` | all | 41.3% | 37,901,304 | 24.7 | 1.7 | 5.37 | 16,755,988 |
+| `Normal::standard` | all | 25.3% | 28,635,380 | 24.5 | 2.0 | 5.74 | 16,755,988 |
 | `Normal::accurate` | all | 99.1% | 175,556,548 | 26.5 | < 0.1 | 0.01 | 1 |
 | `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.8 | 0.8 | 2.09 | 16,711,552 |
 | `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 97,636,390 | 25.4 | 0.2 | 0.29 | 2 |
@@ -888,7 +891,7 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
   from the formula, so they stay.
 - `Normal::accurate` gives the same errors on every platform, because it works in `double` and rounds once at the
-  end. In a plain loop `-ffast-math` makes it slower on x86-64, 8.6 ns against 4.5 ns. For many values at once,
+  end. In a plain loop `-ffast-math` makes it slower on x86-64, 8.5 ns against 4.5 ns. For many values at once,
   `NormalDistributionSampler` has a batch form that is written to vectorise.
 - `UniformHemisphereReverseFloat::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
   smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which

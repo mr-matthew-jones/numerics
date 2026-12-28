@@ -581,6 +581,27 @@ TEST(Normal, StandardIsInfiniteAtTheEnds)
     using mmj::numerics::distribution::Normal;
     EXPECT_EQ(Normal::standard(0), -std::numeric_limits<float>::infinity());
     EXPECT_EQ(Normal::standard(0xffff'ffffu), std::numeric_limits<float>::infinity());
+    // u rounds to 1 for exactly the last 128 inputs.
+    EXPECT_EQ(Normal::standard(0xffff'ff80u), std::numeric_limits<float>::infinity());
+    EXPECT_TRUE(std::isfinite(Normal::standard(0xffff'ff7fu)));
+    EXPECT_TRUE(std::isfinite(Normal::standard(1)));
+}
+
+// Where u is a multiple of 2⁻¹⁶, it converts to float exactly, so PPND7 keeps its published accuracy: about 1 part in 10⁷,
+// and here the rounding of the arithmetic in float.
+TEST(Normal, StandardIsPpnd7)
+{
+    using mmj::numerics::distribution::Normal;
+    for (std::uint32_t i = 1; i < 0x1'0000u; ++i)
+    {
+        const double u = double(i) * 0x1p-16;
+        const double v = Normal::standard(i << 16);
+        // The slope of Φ turns an error in v into one in u. Compared on the side of the nearer end.
+        const double tail = 0.5 * std::erfc(std::abs(v) / std::numbers::sqrt2);
+        const double density = std::exp(-v * v / 2) / std::sqrt(2 * std::numbers::pi);
+        ASSERT_LE(std::abs(tail - std::min(u, 1 - u)) / density, 1e-6 * std::abs(v)) << i;
+        ASSERT_EQ(std::signbit(v), u < 0.5) << i;
+    }
 }
 
 // Φ(Φ⁻¹(u)) = u, with Φ from the standard library's erfc. This does not depend on either approximation.
