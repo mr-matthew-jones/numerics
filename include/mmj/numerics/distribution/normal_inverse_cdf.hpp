@@ -9,10 +9,10 @@
 /// apply it to each coordinate, and the point keeps its structure.
 #pragma once
 
+#include <bit>
 #include <cmath>
 #include <concepts>
 #include <cstdint>
-#include <limits>
 #include <type_traits>
 
 #include "../conversion/fixed_point.hpp"
@@ -44,7 +44,7 @@ public:
         const float u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         const double p = u, p_bar = 1.0 - p;
         if (p == 0 || p_bar == 0)
-            return p == 0 ? -std::numeric_limits<float>::infinity() : std::numeric_limits<float>::infinity();
+            return std::bit_cast<float>(p == 0 ? 0xff80'0000u : 0x7f80'0000u); // −∞ or +∞, also with -ffast-math
         if (p < breakpoint)
             return static_cast<float>(acklam_tail(p));
         if (p_bar < breakpoint)
@@ -55,6 +55,9 @@ public:
     /// @brief Φ⁻¹(u) in the arithmetic of `Real`, from u formed exactly in integers.
     ///
     /// @tparam Real `double` or `float`. With `float`, only integers and `float` are used.
+    /// @tparam BranchFree Whether to evaluate both formulas, for the middle and the tail, and choose
+    ///         one. The results are the same. A single call is slower, but a compiler that has a vector
+    ///         logarithm, usually only with `-ffast-math`, can then vectorise a loop of calls.
     /// @param x A uniform sample, read as u = (x + ½) / 2³².
     /// @return The normal variate, in [−6.34, 6.34].
     ///
@@ -68,48 +71,21 @@ public:
     ///   Points of the Normal Distribution, Applied Statistics 37(3), 1988. Acklam's coefficients
     ///   cancel too much for `float`: evaluated in `float`, they are off by up to about 3000 ulp.
     ///   Measured over all 2³² inputs, the error of this version is at most 6 ulp, and 0.84 ulp on average.
-    template <class Real>
+    template <class Real, bool BranchFree = false>
         requires std::same_as<Real, double> || std::same_as<Real, float>
     static float quantile(std::uint32_t x)
     {
-        // |u − ½| = (|s| + ½) · 2⁻³², from the magnitude so that both sides round alike.
+        // |u − ½| = (h + ½) · 2⁻³², from the magnitude so that both sides round alike. The distance from the nearer
+        // end is then (m + ½) · 2⁻³². Both integers fit in 31 bits.
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
-        const Real q = (static_cast<Real>(s < 0 ? ~s : s) + Real(0.5)) * Real(0x1p-32);
-        const std::uint32_t m = tail_steps(s, x);
+        const std::int32_t h = s < 0 ? ~s : s, m = 0x7fff'ffff - h;
+        const Real q = (static_cast<Real>(h) + Real(0.5)) * Real(0x1p-32);
+        const Real p = (static_cast<Real>(m) + Real(0.5)) * Real(0x1p-32);
         Real v;
         if constexpr (std::is_same_v<Real, double>)
-        {
-            const double p = (static_cast<double>(m) + 0.5) * 0x1p-32;
-            v = p >= breakpoint ? acklam_centre(q) : -acklam_tail(p);
-        }
+            v = choose<BranchFree>(p >= breakpoint, [&] { return acklam_centre(q); }, [&] { return -acklam_tail(p); });
         else
-        {
-            if (q <= 0.425f)
-            {
-                const float r = 0.180625f - q * q;
-                const float num = ((59.109374720f * r + 159.29113202f) * r + 50.434271938f) * r + 3.3871327179f;
-                const float den = ((67.187563600f * r + 78.757757664f) * r + 17.895169469f) * r + 1.0f;
-                v = q * num / den;
-            }
-            else
-            {
-                float r = std::sqrt(-std::log((static_cast<float>(m) + 0.5f) * 0x1p-32f));
-                float num, den;
-                if (r <= 5.0f)
-                {
-                    r -= 1.6f;
-                    num = ((0.17023821103f * r + 1.3067284816f) * r + 2.7568153900f) * r + 1.4234372777f;
-                    den = (0.12021132975f * r + 0.73700164250f) * r + 1.0f;
-                }
-                else
-                {
-                    r -= 5.0f;
-                    num = ((0.017337203997f * r + 0.42868294337f) * r + 3.0812263860f) * r + 6.6579051150f;
-                    den = (0.012258202635f * r + 0.24197894225f) * r + 1.0f;
-                }
-                v = num / den;
-            }
-        }
+            v = choose<BranchFree>(q <= 0.425f, [&] { return wichura7_centre(q); }, [&] { return wichura7_tail(p); });
         return static_cast<float>(s < 0 ? -v : v);
     }
 
@@ -143,8 +119,37 @@ private:
     /// Acklam's approximation changes from the middle formula to the tail one here.
     static constexpr double breakpoint = 0.02425;
 
-    /// The whole steps between u and the nearer end of [0, 1]: x below the median, ~x above it.
-    static std::uint32_t tail_steps(std::int32_t s, std::uint32_t x) { return s < 0 ? x : ~x; }
+    /// centre() or tail(), either evaluating only the one that is needed or both.
+    template <bool Both, class Centre, class Tail>
+    static auto choose(bool in_centre, Centre centre, Tail tail)
+    {
+        if constexpr (Both)
+        {
+            const auto c = centre(), t = tail();
+            return in_centre ? c : t;
+        }
+        else
+            return in_centre ? centre() : tail();
+    }
+
+    /// Φ⁻¹(½ + q) for 0 ≤ q ≤ 0.425, by PPND7.
+    static float wichura7_centre(float q)
+    {
+        const float r = 0.180625f - q * q;
+        const float num = ((59.109374720f * r + 159.29113202f) * r + 50.434271938f) * r + 3.3871327179f;
+        const float den = ((67.187563600f * r + 78.757757664f) * r + 17.895169469f) * r + 1.0f;
+        return q * num / den;
+    }
+
+    /// −Φ⁻¹(p) for the tail, by PPND7. AS 241 has another formula beyond √(−ln p) = 5, but p ≥ 2⁻³³ here, and
+    /// that ends at 4.79.
+    static float wichura7_tail(float p)
+    {
+        const float r = std::sqrt(-std::log(p)) - 1.6f;
+        const float num = ((0.17023821103f * r + 1.3067284816f) * r + 2.7568153900f) * r + 1.4234372777f;
+        const float den = (0.12021132975f * r + 0.73700164250f) * r + 1.0f;
+        return num / den;
+    }
 
     /// Φ⁻¹(½ + q) for |q| ≤ ½ − breakpoint.
     static double acklam_centre(double q)
@@ -168,6 +173,7 @@ private:
         return num / den;
     }
 
+    /// Φ⁻¹(u) by PPND16. Like wichura7_tail(), it leaves out the formula for p < e⁻²⁵.
     static double wichura16(std::uint32_t x)
     {
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
@@ -175,30 +181,25 @@ private:
         if (std::abs(q) <= 0.425)
         {
             const double r = 0.180625 - q * q;
-            const double num = (((((((2.5090809287301226727e+3 * r + 3.3430575583588128105e+4) * r + 6.7265770927008700853e+4) * r + 4.5921953931549871457e+4)
-                               * r + 1.3731693765509461125e+4) * r + 1.9715909503065514427e+3) * r + 1.3314166789178437745e+2) * r + 3.3871328727963666080e+0);
-            const double den = (((((((5.2264952788528545610e+3 * r + 2.8729085735721942674e+4) * r + 3.9307895800092710610e+4) * r + 2.1213794301586595867e+4)
-                               * r + 5.3941960214247511077e+3) * r + 6.8718700749205790830e+2) * r + 4.2313330701600911252e+1) * r + 1.0);
+            const double num = ((((((2.5090809287301226727e+3 * r + 3.3430575583588128105e+4) * r + 6.7265770927008700853e+4)
+                               * r + 4.5921953931549871457e+4) * r + 1.3731693765509461125e+4)
+                               * r + 1.9715909503065514427e+3) * r + 1.3314166789178437745e+2)
+                               * r + 3.3871328727963666080e+0;
+            const double den = ((((((5.2264952788528545610e+3 * r + 2.8729085735721942674e+4) * r + 3.9307895800092710610e+4)
+                               * r + 2.1213794301586595867e+4) * r + 5.3941960214247511077e+3)
+                               * r + 6.8718700749205790830e+2) * r + 4.2313330701600911252e+1)
+                               * r + 1.0;
             return q * num / den;
         }
-        double r = std::sqrt(-std::log((static_cast<double>(tail_steps(s, x)) + 0.5) * 0x1p-32));
-        double num, den;
-        if (r <= 5.0)
-        {
-            r -= 1.6;
-            num = (((((((7.74545014278341407640e-4 * r + 2.27238449892691845833e-2) * r + 2.41780725177450611770e-1) * r + 1.27045825245236838258e+0)
-                  * r + 3.64784832476320460504e+0) * r + 5.76949722146069140550e+0) * r + 4.63033784615654529590e+0) * r + 1.42343711074968357734e+0);
-            den = (((((((1.05075007164441684324e-9 * r + 5.47593808499534494600e-4) * r + 1.51986665636164571966e-2) * r + 1.48103976427480074590e-1)
-                  * r + 6.89767334985100004550e-1) * r + 1.67638483018380384940e+0) * r + 2.05319162663775882187e+0) * r + 1.0);
-        }
-        else
-        {
-            r -= 5.0;
-            num = (((((((2.01033439929228813265e-7 * r + 2.71155556874348757815e-5) * r + 1.24266094738807843860e-3) * r + 2.65321895265761230930e-2)
-                  * r + 2.96560571828504891230e-1) * r + 1.78482653991729133580e+0) * r + 5.46378491116411436990e+0) * r + 6.65790464350110377720e+0);
-            den = (((((((2.04426310338993978564e-15 * r + 1.42151175831644588870e-7) * r + 1.84631831751005468180e-5) * r + 7.86869131145613259100e-4)
-                  * r + 1.48753612908506148525e-2) * r + 1.36929880922735805310e-1) * r + 5.99832206555887937690e-1) * r + 1.0);
-        }
+        const double r = std::sqrt(-std::log(0.5 - std::abs(q))) - 1.6;
+        const double num = ((((((7.74545014278341407640e-4 * r + 2.27238449892691845833e-2) * r + 2.41780725177450611770e-1)
+                           * r + 1.27045825245236838258e+0) * r + 3.64784832476320460504e+0)
+                           * r + 5.76949722146069140550e+0) * r + 4.63033784615654529590e+0)
+                           * r + 1.42343711074968357734e+0;
+        const double den = ((((((1.05075007164441684324e-9 * r + 5.47593808499534494600e-4) * r + 1.51986665636164571966e-2)
+                           * r + 1.48103976427480074590e-1) * r + 6.89767334985100004550e-1)
+                           * r + 1.67638483018380384940e+0) * r + 2.05319162663775882187e+0)
+                           * r + 1.0;
         return std::copysign(num / den, q);
     }
 };

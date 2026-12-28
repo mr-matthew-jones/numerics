@@ -98,10 +98,14 @@ its result. The mapping is timed in three versions, named as in the distribution
   library's sampler in `double`, which is the default.
 
 The other versions are in `numerics/support/sampler_versions.hpp`. They are for comparison and are not
-part of the library. Each version is timed in two ways, so that the parts can be told apart:
+part of the library. Each version is timed in up to three ways, so that the parts can be told apart:
 
 - **`sample`** is the whole cost, including the generator and the rejected candidates.
 - **`transform`** is the mapping alone, on disc points drawn beforehand.
+- **`batch`** is the whole cost again, but with one call that fills all 1024 results. Only
+  `NormalDistributionSampler` has it, so only its `accurate` and `reference` versions are timed.
+- The `InverseCdf` and `Concentric` methods of `NormalDistributionSampler` reject nothing, and are timed only as `sample`
+  and `batch`, in `float` (`accurate`) and `double` (`reference`).
 - **`DiscSampler`** has no mapping, so its `sample` is the generator and the rejection, which every
   other sampler shares. **`generator`** is one call of the generator.
 

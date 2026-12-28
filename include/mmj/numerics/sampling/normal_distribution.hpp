@@ -9,13 +9,16 @@
 /// file handles that step.
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <type_traits>
 
+#include "../distribution/detail/conversion.hpp"
 #include "../distribution/normal_inverse_cdf.hpp"
 #include "../distribution/normal_polar.hpp"
 #include "disc.hpp"
@@ -76,6 +79,9 @@ enum class NormalMethod
 /// using Normal = NormalDistributionSampler<>;           // the default method, for any generator
 /// NormalVariates n = Normal::sample(next);              // a pair, n.x and n.y
 /// auto [a, b, c]   = Normal::sample<3>(next);           // any number, as a std::array<float, 3>
+///
+/// std::vector<NormalVariates> many(1000);
+/// Normal::sample(many, next);                           // many pairs at once, which can be much faster
 ///
 /// // Another method, and without double:
 /// using Polar = NormalDistributionSampler<NormalMethod::PolarModified, float>;
@@ -138,31 +144,7 @@ public:
     static NormalVariates transform(DiscSampler::Point p)
         requires(Method != NormalMethod::InverseCdf)
     {
-        using namespace detail;
-        assert(p.valid());
-        if constexpr (classical)
-            assert(p.r2 != 0);
-
-        Real k;
-        if constexpr (std::is_same_v<Real, float>)
-        {
-            const float u_bar = fixed62::to_float(fixed62::one - p.r2);
-            if constexpr (classical)
-                k = distribution::NormalPolarClassical::scale(fixed62::to_float(p.r2), u_bar) * fixed31::scale;
-            else
-                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
-        }
-        else if constexpr (classical)
-        {
-            const double u = static_cast<double>(p.r2) * fixed62::scale;
-            k = distribution::NormalPolarClassical::scale(u) * fixed31::scale;
-        }
-        else
-        {
-            const double u_bar = static_cast<double>(fixed62::one - p.r2) * fixed62::scale;
-            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
-        }
-        return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
+        return map<false>(p);
     }
 
     /// @brief Draws one pair of normal variates.
@@ -234,6 +216,132 @@ public:
                 variates[i + 1] = n.y;
         }
         return variates;
+    }
+
+    /// @brief Fills `out` with pairs of normal variates, in blocks that the compiler can vectorise.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param out Where to write the pairs. It can have any size, including 0.
+    /// @param next The generator. Its state must not overlap `out`.
+    ///
+    /// This does the same as `for (auto& n : out) n = sample(next);`. The pairs come from the same candidates
+    /// in the same order, and `next` is called exactly as many times, so the two can be mixed freely. The
+    /// results are identical too, except with `-ffast-math`, where the vector logarithm can differ
+    /// from the scalar one in the last few bits. Measured there with GCC 13 and glibc 2.39 over 40 million
+    /// variates, the largest error of the `Polar` methods in `float` was 7.6 ulp (classical) and 6.5 ulp (modified),
+    /// and in `double` the results were still correctly rounded or very close to it.
+    ///
+    /// Each block draws its points, then maps them. The `Polar` methods drop the rejected candidates in between,
+    /// without a branch. A block never has more candidates than there are pairs still to fill, so none is drawn and wasted.
+    /// The last few pairs, fewer than 8, are drawn one at a time, because a short block is slower than that.
+    ///
+    /// How much faster it is depends on the build and on `next`:
+    ///
+    /// - The mapping is vectorised only with `-ffast-math`, because of the logarithm. `Real = float` gains most. For
+    ///   `InverseCdf`, that evaluates both of its formulas for every sample and chooses one: see
+    ///   distribution::NormalInverseCdf::quantile().
+    /// - The drawing is vectorised only if the compiler can inline `next` and each result comes from a counter,
+    ///   as with SplitMix64. A generator where each state depends on the one before, such as
+    ///   `std::mt19937`, still works but is called one pair at a time.
+    ///
+    /// @warning For the `Polar` methods, `next` must give a new pair on each call, or this may never return.
+    template <class Generator>
+        requires std::invocable<Generator&>
+    static void sample(std::span<NormalVariates> out, Generator&& next)
+    {
+        while (out.size() >= detail::min_block_size)
+        {
+            const std::size_t n = std::min(out.size(), detail::block_size);
+            std::size_t kept = n;
+            if constexpr (Method == NormalMethod::InverseCdf || concentric)
+            {
+                std::uint32_t as[detail::block_size], bs[detail::block_size];
+                for (std::size_t i = 0; i < n; ++i)
+                {
+                    auto [a, b] = next();
+                    as[i] = static_cast<std::uint32_t>(a);
+                    bs[i] = static_cast<std::uint32_t>(b);
+                }
+                map_pairs(as, bs, out.data(), n);
+            }
+            else
+            {
+                DiscSampler::Point points[detail::block_size];
+                kept = detail::draw_block<classical>(next, points, n);
+                for (std::size_t i = 0; i < kept; ++i)
+                    out[i] = map<distribution::detail::vector_log>(points[i]);
+            }
+            out = out.subspan(kept);
+        }
+        for (NormalVariates& n : out)
+            n = sample(next);
+    }
+
+private:
+    /// The methods that give a pair of variates for every pair of samples, for a block of them.
+    static void map_pairs(const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
+    {
+        if constexpr (Method == NormalMethod::InverseCdf)
+        {
+            constexpr bool branch_free =
+                std::is_same_v<Real, float> ? distribution::detail::fast_log : distribution::detail::fast_log_double;
+            using distribution::NormalInverseCdf;
+            for (std::size_t i = 0; i < n; ++i)
+                out[i] = {NormalInverseCdf::quantile<Real, branch_free>(as[i]),
+                          NormalInverseCdf::quantile<Real, branch_free>(bs[i])};
+        }
+        else
+        {
+            DiscSampler::Point points[detail::block_size];
+            if constexpr (std::is_same_v<Real, float>)
+            {
+                for (std::size_t i = 0; i < n; ++i)
+                    points[i] = DiscSampler::concentric<float>(as[i], bs[i]);
+            }
+            else
+            {
+                // Clang 18 can call the wrong vector sine and cosine here: see distribution::detail::fast_log_double.
+#if defined(__clang__) && defined(__x86_64__) && !defined(__AVX2__)
+#pragma clang loop vectorize(disable)
+#endif
+                for (std::size_t i = 0; i < n; ++i)
+                    points[i] = DiscSampler::concentric<double>(as[i], bs[i]);
+            }
+            for (std::size_t i = 0; i < n; ++i)
+                out[i] = map<distribution::detail::vector_log>(points[i]);
+        }
+    }
+
+    /// transform(), with the integer conversions in the form that `Vector` selects: see fixed62::to_real().
+    /// Only the batch uses the vector form, because it is slower for a single point.
+    template <bool Vector>
+    static NormalVariates map(DiscSampler::Point p)
+    {
+        using namespace detail;
+        assert(p.valid());
+        if constexpr (classical)
+            assert(p.r2 != 0);
+
+        Real k;
+        if constexpr (std::is_same_v<Real, float>)
+        {
+            const float u_bar = fixed62::to_real<float, Vector>(fixed62::one - p.r2);
+            if constexpr (classical)
+                k = distribution::NormalPolarClassical::scale(fixed62::to_real<float, Vector>(p.r2), u_bar) * fixed31::scale;
+            else
+                k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
+        }
+        else if constexpr (classical)
+        {
+            const double u = fixed62::to_real<double, Vector>(p.r2);
+            k = distribution::NormalPolarClassical::scale(u) * fixed31::scale;
+        }
+        else
+        {
+            const double u_bar = fixed62::to_real<double, Vector>(fixed62::one - p.r2);
+            k = distribution::NormalPolarModified::scale_from_complement(u_bar) * fixed31::scale;
+        }
+        return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
     }
 };
 

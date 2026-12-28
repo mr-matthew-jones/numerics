@@ -8,6 +8,7 @@
 //   sample     Draws a disc point from the generator below and maps it. This is the whole cost: about
 //              1.27 candidate pairs, the rejection test and the mapping.
 //   transform  The mapping alone, on disc points drawn beforehand.
+//   batch      The same as sample, with one call for the whole array. Only the normal pairs have it.
 //
 // The mapping is timed in three versions, standard, accurate and reference; accurate is the library's.
 // See support/sampler_versions.hpp.
@@ -23,7 +24,7 @@
 // std::normal_distribution<float> is the baseline for the normal samplers. It is timed for two
 // variates, to match a NormalVariates, and takes the same 32-bit values from the same generator.
 //
-// Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform>.small, where
+// Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
 // <sampler> is a class name or NormalDistributionSampler.<mapping>; and sampling.<name>.sample.small for
 // generator, DiscSampler and std_normal_distribution.
 //
@@ -129,12 +130,48 @@ void add_sampler(const std::string& name) {
     add_version<Reference>("sampling." + name + ".reference");
 }
 
+// The library's own batch form: Sampler::sample(out, next).
+template <class Sampler>
+void add_batch(const std::string& name) {
+    mmj_bench::reg(name + ".batch." MMJ_BENCH_SIZE, [](state& s) {
+        std::vector<sampling::NormalVariates> out(count);
+        SplitMix next{1};
+        for (auto _ : s) {
+            Sampler::sample(out, next);
+            benchmark::DoNotOptimize(out.data());
+            benchmark::ClobberMemory();
+        }
+        mmj_bench::per_op_each(s, double(count));
+    });
+}
+
 template <sampling::NormalMethod Mapping>
 void add_normal(const std::string& mapping) {
     add_sampler<sampler_versions::NormalStandard<Mapping>,
                 sampling::NormalDistributionSampler<Mapping, float>,
                 sampling::NormalDistributionSampler<Mapping, double>>("NormalDistributionSampler." +
                                                                       mapping);
+    add_batch<sampling::NormalDistributionSampler<Mapping, float>>(
+        "sampling.NormalDistributionSampler." + mapping + ".accurate");
+    add_batch<sampling::NormalDistributionSampler<Mapping, double>>(
+        "sampling.NormalDistributionSampler." + mapping + ".reference");
+}
+
+// The other normal methods. They have no rejection, and the textbook version of each is not of interest here,
+// so only the library's own sample and batch are timed.
+template <sampling::NormalMethod Method, class Real>
+void add_method_version(const std::string& name) {
+    using Sampler = sampling::NormalDistributionSampler<Method, Real>;
+    mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::sample(next); });
+    });
+    add_batch<Sampler>(name);
+}
+
+template <sampling::NormalMethod Method>
+void add_method(const std::string& method) {
+    add_method_version<Method, float>("sampling.NormalDistributionSampler." + method + ".accurate");
+    add_method_version<Method, double>("sampling.NormalDistributionSampler." + method + ".reference");
 }
 
 }  // namespace
@@ -165,6 +202,9 @@ int main(int argc, char** argv) {
                 versions::UniformSphere<double>>("UniformSphereSampler");
     add_normal<sampling::NormalMethod::PolarClassical>("Classical");
     add_normal<sampling::NormalMethod::PolarModified>("Modified");
+    add_method<sampling::NormalMethod::InverseCdf>("InverseCdf");
+    add_method<sampling::NormalMethod::ConcentricModified>("ConcentricModified");
+    add_method<sampling::NormalMethod::ConcentricClassical>("ConcentricClassical");
     mmj_bench::reg("sampling.std_normal_distribution.sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMixBits{{1}}, normal = std::normal_distribution<float>{}](
                     std::size_t) mutable {

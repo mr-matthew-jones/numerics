@@ -637,6 +637,26 @@ type, so changing it is a one-word change:
 
 `Real` is the type of the arithmetic, `double` by default. With `float`, only integers and `float` are used.
 
+**For many pairs, use a batch.** `NormalDistributionSampler<...>::sample(out, next)` fills a span of
+`NormalVariates`. It gives the same pairs as calling `sample(next)` once for each, from the same calls to
+`next`, but it works on up to 256 points at a time in separate loops. That avoids mispredicted
+branches, and lets the compiler vectorise each step where it can. The logarithm needs
+`-ffast-math` for that, and the results can then differ from single samples in the last few bits. The drawing needs a `next`
+that the compiler can inline and that hashes a counter, rather than one like `std::mt19937`, where each
+state depends on the one before.
+
+Drawing and mapping one pair in `float`, with SplitMix64 as the generator (GCC 13):
+
+| `NormalMethod` | One at a time | Batch | Batch, AVX2 and `-ffast-math` | Batch, AVX-512 and `-ffast-math` |
+|---|---:|---:|---:|---:|
+| `InverseCdf` | 21.4 ns | 19.5 ns | 4.8 ns | 2.7 ns |
+| `PolarModified` | 13.1 ns | 9.9 ns | 5.6 ns | 3.3 ns |
+| `PolarClassical` | 13.7 ns | 9.9 ns | 6.4 ns | 3.5 ns |
+| `ConcentricModified` | 22.5 ns | 20.9 ns | 7.5 ns | 3.9 ns |
+| `ConcentricClassical` | 23.5 ns | 21.4 ns | 8.1 ns | 4.1 ns |
+
+The [results page](index.html#samplers) has every build.
+
 ### The unit disc
 
 The directions, and every normal method except `InverseCdf`, start from a point of the unit disc. Most code never sees
@@ -680,6 +700,8 @@ using Normal = NormalDistributionSampler<>;   // or, for example, <NormalMethod:
 
 NormalVariates g = Normal::sample(next);                     // g.x, g.y
 auto [n0, n1, n2] = Normal::sample<3>(next);                 // std::array<float, 3>
+std::vector<NormalVariates> many(1000);
+Normal::sample(many, next);                                  // 1000 pairs, faster than one at a time
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);

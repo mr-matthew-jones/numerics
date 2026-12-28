@@ -35,13 +35,28 @@ inline constexpr bool vector_sqrt = no_vector_int64;
 inline constexpr bool vector_sqrt = false;
 #endif
 
-/// Whether loops over a logarithm should use the vector form. Vector logarithms are less accurate than
+/// Whether the compiler can vectorise a loop over a logarithm. Vector logarithms are less accurate than
 /// scalar ones, so compilers use them only with `-ffast-math` or `/fp:fast`.
 #if defined(__FAST_MATH__) || defined(_M_FP_FAST)
-inline constexpr bool vector_log = no_vector_int64;
+inline constexpr bool fast_log = true;
 #else
-inline constexpr bool vector_log = false;
+inline constexpr bool fast_log = false;
 #endif
+
+/// Whether that is also worth it for a loop that takes the logarithm of a `double` made from a 32-bit
+/// integer. Not with SSE, where only two values fit in a register.
+///
+/// Clang 18 with `-fveclib=libmvec` also gets such a loop wrong there. It works on four values at a time, because of
+/// the integers, and calls glibc's AVX2 function, _ZGVdN4v_log, with its argument in two SSE registers. Half of the
+/// results are then garbage. The same goes for a sine or cosine.
+#if defined(__x86_64__) && !defined(__AVX2__)
+inline constexpr bool fast_log_double = false;
+#else
+inline constexpr bool fast_log_double = fast_log;
+#endif
+
+/// Whether loops over a logarithm should use the vector form.
+inline constexpr bool vector_log = fast_log && no_vector_int64;
 
 /// x, rounded once to `float`.
 template <bool Vector>
