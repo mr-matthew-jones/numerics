@@ -39,6 +39,23 @@ TEST(UniformHemisphereFloat, Accurate)
     EXPECT_TRUE(result.finite);
 }
 
+// The sweeps above try inputs that a sampler produces. These two also cover tiny inputs.
+TEST(UniformHemisphereFloat, AccurateEveryFloat)
+{
+    using D = distribution::UniformHemisphereFloat;
+    auto result = analyse_parallel_float("Uniform Hemisphere Accurate (Every Float)", D::accurate, D::reference);
+    EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_TRUE(result.finite);
+}
+
+TEST(UniformHemisphereReverseFloat, AccurateEveryFloat)
+{
+    using D = distribution::UniformHemisphereReverseFloat;
+    auto result = analyse_parallel_float("Reverse Circle Accurate (Every Float)", D::accurate, D::reference);
+    EXPECT_LE(result.ulp_err.max, 1.0);
+    EXPECT_TRUE(result.finite);
+}
+
 TEST(UniformHemisphereReverseFloat, Standard)
 {
     sweep<distribution::UniformHemisphereReverseFloat, distribution::Accuracy::Standard>("Reverse Circle Standard Float Input");

@@ -13,7 +13,7 @@
 struct PlatformKernel {
     const char* distribution;   // such as "Exponential"
     const char* version;        // such as "accurate", or "language" for the C++ standard library's
-    void (*evaluate)(std::uint32_t first, std::size_t n, float* out);   // inputs first, first + 1, ...
+    void (*evaluate)(std::uint32_t first, std::size_t n, float* out);   // inputs first, first + 1, ...; see fixed_input.hpp
 };
 
 struct PlatformKernels {

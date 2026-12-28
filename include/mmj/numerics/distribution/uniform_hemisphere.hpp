@@ -117,7 +117,7 @@ public:
     /// @param u A uniform sample in [0, 1].
     /// @return √(1 − u²) in [0, 1].
     ///
-    /// Measured over every float in (0, 1]: maximum error 512 ulp, near u → 1.
+    /// Measured over x / 2³², rounded to `float`, for every 32-bit x: maximum error 512 ulp, near u → 1.
     static float standard(float u)
     {
         return std::sqrt(1.0f - u * u);
@@ -132,7 +132,8 @@ public:
     /// large compared with the small difference. Here 1 − u is exact for u ≥ ½, so nothing is lost
     /// where the result is small.
     ///
-    /// Measured over every float in (0, 1]: maximum error under 2 ulp against `reference`. The recommended version.
+    /// Measured over every float in (0, 1], and over x / 2³², rounded to `float`, for every 32-bit x: maximum error under
+    /// 2 ulp against `reference`. The recommended version.
     static float accurate(float u)
     {
         return std::sqrt((1.0f + u) * (1.0f - u));
@@ -179,7 +180,8 @@ public:
     /// @param u A uniform sample in [0, 1].
     /// @return √(u (2 − u)) in [0, 1].
     ///
-    /// Forming ū in `float` loses small u entirely. Measured over every float in (0, 1]: maximum error about 1.7 × 10⁷ ulp, exact for only 2% of inputs.
+    /// Forming ū in `float` loses small u entirely. Measured over x / 2³², rounded to `float`, for every 32-bit x: maximum
+    /// error about 1.7 × 10⁷ ulp, exact for 70% of inputs.
     static float standard(float u)
     {
         float uc = 1.0f - u;
@@ -191,7 +193,8 @@ public:
     /// @param u A uniform sample in [0, 1].
     /// @return √(u (2 − u)) in [0, 1].
     ///
-    /// Measured over every float in (0, 1]: maximum error under 2 ulp against `reference`. The recommended version.
+    /// Measured over every float in (0, 1], and over x / 2³², rounded to `float`, for every 32-bit x: maximum error under
+    /// 2 ulp against `reference`. The recommended version.
     static float accurate(float u)
     {
         return std::sqrt(u * (2.0f - u));

@@ -11,9 +11,9 @@
 //             element, so lower means more throughput)
 //
 // Inputs are stratified over the whole input range and shuffled; see inputs() below. The NormalPolar*
-// classes leave out zero, where the formula is singular. The *Float classes take a float in (0, 1];
-// their inputs are bit patterns from the smallest denormal up to 1.0. The accuracy tests in
-// tests/numerics/distribution/ sweep the same ranges.
+// classes leave out zero, where the formula is singular. The *Float classes take a float in [0, 1]:
+// the same 32-bit inputs times 2^-32, rounded to float before the timing starts. The accuracy tests in
+// tests/numerics/distribution/ sweep the same inputs.
 //
 // The same source also builds distribution_bench_<platform> for each platform in cmake/platforms.cmake, such
 // as avx2_fast, with MMJ_BENCH_PLATFORM naming it. They time the small size only, and report it under the
@@ -57,6 +57,7 @@ constexpr std::size_t small_n = 4096;
 struct Range {
     std::uint32_t begin = 0;
     std::uint32_t end = std::numeric_limits<std::uint32_t>::max();
+    bool as_float = false;  // give the bits of the float x * 2^-32 instead of x
 };
 
 const Range full{};
@@ -66,8 +67,8 @@ const Range full{};
 // random order, so no variant gains from a predictable branch pattern. Each output is a function
 // of its one input only. The same array is returned for the same arguments.
 const std::vector<std::uint32_t>& inputs(std::size_t n, Range r) {
-    static std::map<std::tuple<std::size_t, std::uint32_t, std::uint32_t>, std::vector<std::uint32_t>> cache;
-    auto& v = cache[{n, r.begin, r.end}];
+    static std::map<std::tuple<std::size_t, std::uint32_t, std::uint32_t, bool>, std::vector<std::uint32_t>> cache;
+    auto& v = cache[{n, r.begin, r.end, r.as_float}];
     if (v.empty()) {
         std::mt19937_64 rng(0x5eed + n);
         std::uniform_real_distribution<double> jitter(0.0, 1.0);
@@ -76,6 +77,9 @@ const std::vector<std::uint32_t>& inputs(std::size_t n, Range r) {
         for (std::size_t i = 0; i < n; ++i) {
             const double at = (double(i) + jitter(rng)) * span / double(n);
             v[i] = r.begin + static_cast<std::uint32_t>(std::min(at, span - 1.0));
+            if (r.as_float) {
+                v[i] = std::bit_cast<std::uint32_t>(static_cast<float>(v[i]) * 0x1p-32f);
+            }
         }
         std::shuffle(v.begin(), v.end(), rng);
     }
@@ -132,8 +136,7 @@ float from_bits(std::uint32_t x) {
     return dist::evaluate<D, A>(std::bit_cast<dist::InputType<D>>(x));
 }
 
-const Range unit_float{std::bit_cast<std::uint32_t>(std::numeric_limits<float>::denorm_min()),
-                       std::bit_cast<std::uint32_t>(1.0f)};
+const Range unit_float{0, std::numeric_limits<std::uint32_t>::max(), true};
 
 // Adds every version the class D has.
 template <class D>

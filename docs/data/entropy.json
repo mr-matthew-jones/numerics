@@ -89,6 +89,30 @@
    "entropy_bits": 22.637182,
    "distinct": 9267494
   },
+  "UniformHemisphereFloat.accurate": {
+   "entropy_bits": 22.628675,
+   "distinct": 9373506
+  },
+  "UniformHemisphereFloat.reference": {
+   "entropy_bits": 22.713846,
+   "distinct": 9827867
+  },
+  "UniformHemisphereFloat.standard": {
+   "entropy_bits": 22.637182,
+   "distinct": 9267494
+  },
+  "UniformHemisphereReverseFloat.accurate": {
+   "entropy_bits": 23.086021,
+   "distinct": 41872898
+  },
+  "UniformHemisphereReverseFloat.reference": {
+   "entropy_bits": 23.157817,
+   "distinct": 41951217
+  },
+  "UniformHemisphereReverseFloat.standard": {
+   "entropy_bits": 22.607187,
+   "distinct": 9250812
+  },
   "UniformSphere.accurate": {
    "entropy_bits": 23.139646,
    "distinct": 37752841

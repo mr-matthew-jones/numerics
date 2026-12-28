@@ -61,16 +61,19 @@ CLASSES = [
      'The sine of the polar angle for directions uniform on a hemisphere, where cos θ = u is '
      'uniform. The accurate version forms 1 − u² exactly in 64-bit integers.'),
     ('UniformHemisphereFloat', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
-     'The same function for a float input u in (0, 1]. The accurate version factors 1 − u² as '
+     'The same function for a float input u in [0, 1]. The accurate version factors 1 − u² as '
      '(1 + u)(1 − u), which is exact near u = 1.'),
     ('UniformHemisphereReverseFloat', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
-     'The hemisphere function with the input reversed, u′ = 1 − u, for a float input in (0, 1]. '
+     'The hemisphere function with the input reversed, u′ = 1 − u, for a float input in [0, 1]. '
      'The accurate version uses the factored form u (2 − u) directly.'),
     ('UniformSphere', 'uniform_sphere.hpp', 'sin θ, cos θ = 1 − 2u',
      'The sine of the polar angle for directions uniform on the whole sphere, where '
      'cos θ = 1 − 2u. The accurate version forms 1 − cos² θ exactly in 64-bit integers.'),
 ]
 VARIANTS = ['standard', 'improved', 'accurate', 'reference']
+
+# The classes that take a float. They are measured on x / 2^32, rounded to float, for every 32-bit x.
+FLOAT_INPUT = ['UniformHemisphereFloat', 'UniformHemisphereReverseFloat']
 
 # What C++ itself provides, for the classes that have an equivalent. It is measured as the version 'language'.
 LANGUAGE = {'Exponential': 'std::exponential_distribution<float>'}
@@ -142,8 +145,9 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 80px}
 .page{display:none}.page.on{display:block}
 .crumb{color:var(--mute);font-size:14px;margin-top:18px}
 .note{border-left:4px solid var(--acc);padding:4px 14px;margin:1em 0;background:var(--box)}
-.brief{border-left:4px solid var(--good);padding:10px 14px;margin:.8em 0 1em;background:var(--box)}
+.brief{border-left:4px solid var(--v-accurate);padding:10px 14px;margin:.8em 0 1em;background:var(--box)}
 .formula{font-size:20px;margin:.9em 0 .6em}
+.dir{display:block;font-size:.8em;font-weight:400;color:var(--mute)}
 .meta{color:var(--mute);font-size:14px}
 .ex{border:1px solid var(--line);background:var(--box);margin:.6em 0}
 .ex pre{margin:0;padding:12px 14px;line-height:1.45}
@@ -216,6 +220,10 @@ function fmt(v, d = 3) {
   return v.toFixed(d);
 }
 const pct = (v) => v == null ? '–' : v.toFixed(2) + '%';
+// Quality and entropy are rough measures, so they are shown to one decimal place.
+const pct1 = (v) => v == null ? '–' : v.toFixed(1) + '%';
+const bits1 = (v) => v == null ? '–' : v.toFixed(1);
+const direction = (lower) => lower == null ? '' : lower ? 'lower is better' : 'higher is better';
 const metric = (k) => ns(DATA.metrics[k]);
 const acc = (cls, v) => DATA.accuracy[cls + '.' + v];
 
@@ -238,21 +246,20 @@ const MEASURES = {
   ulp_rms: {label: 'RMS ulp', get: (a) => a.ulp.rms, show: (v) => fmt(v, 4), lower: true},
   ulp_max: {label: 'Max ulp', get: (a) => a.ulp.max, show: (v) => fmt(v, 0), lower: true},
   exactness: {label: 'Exact', get: (a) => a.exactness, show: pct, lower: false},
-  quality: {label: 'Quality', get: (a) => a.quality, show: pct, lower: false},
+  quality: {label: 'Quality', get: (a) => a.quality, show: pct1, lower: false},
 };
 const SIZES = {small: 'One thread, in cache', large: 'One thread, 4M samples', parallel: 'All threads'};
 
-// Marks the best (green) and worst (red) of a set of [cell, value] pairs.
+// Marks the best (green) and worst (red) of a set of [cell, value] pairs. It goes by the values as shown, so
+// cells that read the same get the same colour, and a set that all reads the same gets none.
 function rank(cells, lower) {
-  const vals = cells.filter(([, v]) => v != null && isFinite(v));
+  const vals = cells.filter(([, v]) => v != null && isFinite(v)).sort(([, a], [, b]) => lower ? a - b : b - a);
   if (vals.length < 2) return;
-  const best = Math.min(...vals.map(([, v]) => lower ? v : -v));
-  const worst = Math.max(...vals.map(([, v]) => lower ? v : -v));
+  const best = vals[0][0].textContent, worst = vals.at(-1)[0].textContent;
   if (best === worst) return;
-  for (const [c, v] of vals) {
-    const k = lower ? v : -v;
-    if (k === best) c.classList.add('good');
-    else if (k === worst) c.classList.add('bad');
+  for (const [c] of vals) {
+    if (c.textContent === best) c.classList.add('good');
+    else if (c.textContent === worst) c.classList.add('bad');
   }
 }
 
@@ -288,7 +295,8 @@ const accOf = (cls, v) => platformAcc(cls, v, state.isa + state.math);
 function drawComparison() {
   const tb = document.querySelector('#cmp-table tbody');
   tb.replaceChildren();
-  document.querySelector('#cmp-measure').textContent = MEASURES[state.measure].label;
+  document.querySelector('#cmp-measure').replaceChildren(
+    MEASURES[state.measure].label, el('span', {class: 'dir'}, direction(MEASURES[state.measure].lower)));
   const maxT = Math.max(...DATA.classes.flatMap(([c]) => VARIANTS.map((v) => timeOf(c, v) ?? 0)));
   for (const [cls] of DATA.classes) {
     tb.append(el('tr', {class: 'grp'}, el('td', {colspan: '6'}, el('a', {href: '#' + cls}, cls))));
@@ -418,7 +426,8 @@ const entropyLost = (cls, v) => {
   const a = DATA.entropy[cls + '.' + v], ref = DATA.entropy[cls + '.reference'];
   return a && ref ? ref.entropy_bits - a.entropy_bits : null;
 };
-const fmtLost = (x) => (Math.abs(x) < 0.005 ? '0.00' : x.toFixed(2)).replace('-', '−');
+// A small gap reads as such, because the rounded entropies can differ by 0.1 when the real ones hardly do.
+const fmtLost = (x) => x == null ? '–' : Math.abs(x) < 0.1 ? '< 0.1' : x.toFixed(1).replace('-', '−');
 
 function drawClass(cls) {
   const root = document.getElementById('detail-' + cls);
@@ -431,10 +440,10 @@ function drawClass(cls) {
     ['RMS error, ulp', (v) => acc(cls, v)?.ulp.rms, (x) => fmt(x, 4), true],
     ['Max error, ulp', (v) => acc(cls, v)?.ulp.max, (x) => fmt(x, 0), true],
     ['Exact (equal to the reference)', (v) => acc(cls, v)?.exactness, pct, false],
-    ['Quality (resolution kept)', (v) => acc(cls, v)?.quality, pct, false],
+    ['Quality (resolution kept)', (v) => acc(cls, v)?.quality, pct1, false],
     ...(DATA.entropy[cls + '.reference'] ? [
-      ['Output entropy, bits', (v) => DATA.entropy[cls + '.' + v]?.entropy_bits, (x) => fmt(x, 2), null],
-      ['Entropy lost beyond the reference, bits', (v) => entropyLost(cls, v), (x) => x == null ? '–' : fmtLost(x), true],
+      ['Output entropy, bits', (v) => DATA.entropy[cls + '.' + v]?.entropy_bits, bits1, null],
+      ['Entropy lost beyond the reference, bits', (v) => entropyLost(cls, v), fmtLost, true],
       ['Distinct outputs', (v) => DATA.entropy[cls + '.' + v]?.distinct, (x) => x == null ? '–' : x.toLocaleString('en'), null],
     ] : []),
     ['Infinities', (v) => acc(cls, v)?.infinity, (x) => x == null ? '–' : String(x), true],
@@ -450,7 +459,7 @@ function drawClass(cls) {
   const tb = el('tbody');
   for (const [label, get, show, lower] of rows) {
     const cells = [];
-    const tr = el('tr', {}, el('td', {}, label));
+    const tr = el('tr', {}, el('td', {}, label, el('span', {class: 'dir'}, direction(lower))));
     for (const v of vs) {
       const x = get(v);
       const measured = label.startsWith('Time') || label === 'Output entropy, bits' || label === 'Distinct outputs';
@@ -478,14 +487,14 @@ function drawPlatforms(cls) {
     ['Mean error, ulp', (v, p) => platformAcc(cls, v, p)?.ulp.mean, (x) => fmt(x, 4), true],
     ['Max error, ulp', (v, p) => platformAcc(cls, v, p)?.ulp.max, (x) => fmt(x, 0), true],
     ['Exact (equal to the reference)', (v, p) => platformAcc(cls, v, p)?.exactness, pct, false],
-    ['Quality (resolution kept)', (v, p) => platformAcc(cls, v, p)?.quality, pct, false],
+    ['Quality (resolution kept)', (v, p) => platformAcc(cls, v, p)?.quality, pct1, false],
     ['Infinities and NaNs', (v, p) => { const a = platformAcc(cls, v, p); return a && a.infinity + a.nan; }, (x) => x == null ? '–' : x.toLocaleString('en'), null],
   ];
   const t = el('table', {class: 'num'});
   t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ...vs.map((v) => heading(v, 'distribution')))));
   const tb = el('tbody');
   for (const [label, get, show, lower] of groups) {
-    tb.append(el('tr', {class: 'grp'}, el('td', {colspan: String(vs.length + 1)}, label)));
+    tb.append(el('tr', {class: 'grp'}, el('td', {colspan: String(vs.length + 1)}, label, el('span', {class: 'dir'}, direction(lower ?? true)))));
     for (const isa of [...Object.keys(ISAS), 'arm64']) for (const math of Object.keys(MATHS)) {
       if (vs.every((v) => platformTime(cls, v, isa + math, 'small') == null && !platformAcc(cls, v, isa + math))) continue;
       const cells = [];
@@ -525,7 +534,7 @@ function endsTable(cls, vs) {
     ['head', 'tail'].forEach((end, e) => (e ? tailKs : ks).forEach((k, i) => {
       const w = v === 'reference' ? refOf(end, k) : get(v, end, k);
       const x = w ? (v === 'reference' ? w.ref_entropy_bits : w.entropy_bits) : null;
-      const td = el('td', {}, x == null ? '–' : x.toFixed(2));
+      const td = el('td', {}, bits1(x));
       if (w && v !== 'reference') td.title = `${pct(100 * w.exact / w.count)} exact, max ${fmt(w.ulp_max, 2)} ulp`;
       if (v === 'reference') td.style.color = 'var(--mute)'; else cols[e * ks.length + i].push([td, x]);
       tr.append(td);
@@ -597,7 +606,7 @@ function octaveChart(cls, vs) {
     const q = all[+c.dataset.i], o = q.o;
     const where = q.end === 'head' ? `u in [2^−${q.j + 1}, 2^−${q.j})` : `1 − u in (2^−${q.j + 1}, 2^−${q.j}]`;
     const ent = q.v === 'reference' ? o.ref_entropy_bits : o.entropy_bits;
-    tip.innerHTML = `${cls}::${q.v}<br>${where}<br>${o.count.toLocaleString('en')} inputs, ${ent.toFixed(2)} of ${o.domain_bits.toFixed(0)} bits` +
+    tip.innerHTML = `${cls}::${q.v}<br>${where}<br>${o.count.toLocaleString('en')} inputs, ${bits1(ent)} of ${o.domain_bits.toFixed(0)} bits` +
       (q.v === 'reference' ? '' : `<br>${pct(100 * o.exact / o.count)} exact, max ${fmt(o.ulp_max, 2)} ulp`);
     tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
   };
@@ -836,8 +845,7 @@ def fmt_range(r):
     if not r:
         return ''
     b, e = r['begin'], r['end']
-    what = {(0, 0xffffffff): 'all', (1, 0xffffffff): 'all except zero',
-            (1, 0x3f800000): 'every float from 0 to 1, except zero'}[b, e]
+    what = {(0, 0xffffffff): 'all', (1, 0xffffffff): 'all except zero'}[b, e]
     return f'{what} ({r["count"]:,} inputs)'
 
 
@@ -905,21 +913,30 @@ def brief_entropy(name, entropy):
     if None in (best, ours, textbook):
         return ''
 
-    def below(v):
+    # Gaps come from the unrounded entropies. More entropy than perfect rounding is scatter, not accuracy.
+    def gap(v):
         d = best - v
-        if abs(d) < 0.005:
-            return 'the same as'
-        return f'{d:.2f} below' if d > 0 else f'{-d:.2f} above, from scattered errors,'
+        if abs(d) < 0.1:
+            return 'within 0.1 bits'
+        return f'{d:.1f} bits worse' if d > 0 else f'{-d:.1f} bits higher because its errors scatter the results'
 
-    rivals = f'The textbook formula is {below(textbook)}'
+    close = gap(ours) == 'within 0.1 bits'
+    than = '' if close else ' than perfect rounding'
+    own = 'within 0.1 bits of perfect rounding' if close else gap(ours) + than
+
+    def rival(v):
+        near = gap(v) == 'within 0.1 bits'
+        return f'{"also " if close else ""}within 0.1 bits' if near else gap(v) + than
+
     language = bits('language')
-    if language is not None:
+    if language is None:
+        rivals = f'The textbook formula is {rival(textbook)}'
+    else:
         name_only = f'<code>{esc(LANGUAGE[name].split("<")[0])}</code>'
-        same = below(language) == below(textbook)
-        rivals = (f'The textbook formula and {name_only} are both {below(textbook)}' if same else
-                  f'{rivals} it, and {name_only} is {below(language)}')
-    return (f'<br><a href="#method">Output entropy</a>: {ours:.2f} bits, {below(ours)} perfect rounding to <code>float</code>'
-            f'{"" if abs(best - ours) < 0.005 else f" ({best:.2f})"}. {rivals} it.')
+        rivals = (f'The textbook formula and {name_only} are both {rival(textbook)}'
+                  if gap(language) == gap(textbook) else
+                  f'The textbook formula is {rival(textbook)}, and {name_only} is {rival(language)}')
+    return f'<br><a href="#method">Output entropy</a>: {ours:.1f} bits, {own}. {rivals}.'
 
 
 def brief_class(name, metrics, accuracy, entropy):
@@ -947,8 +964,9 @@ def brief_class(name, metrics, accuracy, entropy):
         return ''
     t, t_fast, std, std_fast = needed
 
-    inputs = {(0, 0xffffffff): 'every input', (1, 0xffffffff): 'every input except zero',
-              (1, 0x3f800000): 'every float input in (0, 1]'}[swept['begin'], swept['end']]
+    inputs = {(0, 0xffffffff): 'every input', (1, 0xffffffff): 'every input except zero'}[swept['begin'], swept['end']]
+    if name in FLOAT_INPUT:
+        inputs = f'{inputs} <a href="#float-inputs">x / 2<sup>32</sup></a>'
     text = f'<code>{name}</code> is within {largest(ours)} {ULP} for {inputs}. It is {speed(t, std)} the textbook formula'
     textbook_ulp = fmt_ulp(largest(textbook))
     infinite = f' and is infinite for {bad(textbook)} inputs' if bad(textbook) else ''
@@ -965,7 +983,7 @@ def brief_class(name, metrics, accuracy, entropy):
     text += brief_entropy(name, entropy)
     text += f'<br><span class="meta">With {FAST_MATH}, it is within {largest(fast)} ulp and {speed(t_fast, std_fast)} the textbook formula'
     if bad(fast):
-        text += f', but {bad(fast):,} of the smallest inputs do not give a finite result on some instruction sets'
+        text += f', but {bad(fast):,} inputs do not give a finite result on some instruction sets'
     return brief(text + '.</span>')
 
 
@@ -1177,6 +1195,7 @@ fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [�
 <code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
 after a <code>static_cast</code> can round up to exactly 1.0; rounding down cannot.</p>
 <h2>Performance</h2>
+<p>Time per element; lower is better.</p>
 <div class="ctl" id="fp-ctl"></div>
 <div class="scroll"><table class="num" id="fp-table"><thead><tr><th>Variant</th><th><code>u32 → f32</code></th><th><code>u64 → f64</code></th></tr></thead><tbody></tbody></table></div>
 {meta_line(bmeta.get('round_cast'), 'timings')}
@@ -1241,7 +1260,7 @@ is one, to accurate. Each version has its own colour there; green and red are on
 click it, or tap it again, for its page.</p>
 <div class="ctl" id="cmp-ctl"></div>
 <figure class="chart"><svg id="scatter" viewBox="0 0 760 420" role="img" aria-label="Time against accuracy, one point per function, with an arrow from the standard to the accurate version of each class"></svg></figure>
-<div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time</th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp</th><th class="hide-sm">Exact</th><th class="hide-sm">Inf + NaN</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time<span class="dir">lower is better</span></th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp<span class="dir">lower is better</span></th><th class="hide-sm">Exact<span class="dir">higher is better</span></th><th class="hide-sm">Inf + NaN<span class="dir">lower is better</span></th></tr></thead><tbody></tbody></table></div>
 {meta_line(bmeta.get('distribution'), 'timings')}
 {meta_line(ameta, 'accuracy')}
 </section>""")
@@ -1254,6 +1273,9 @@ click it, or tap it again, for its page.</p>
         language = LANGUAGE.get(name)
         note = (f'<p><strong>language</strong> is <code>{esc(language)}</code>, from {esc(bmeta.get("distribution", {}).get("library", "the standard library"))}, given the same inputs. '
                 'It is measured for comparison and is not part of this library.</p>') if language else ''
+        float_note = ('<p>The input is x / 2<sup>32</sup>, rounded to <code>float</code>, for every 32-bit x. Floats that this never gives, '
+                      'such as those between 0 and 2<sup>−32</sup>, are not covered. See <a href="#float-inputs">How measured</a>.</p>'
+                      ) if name in FLOAT_INPUT else ''
         code = ''.join(example(sources[f'{name}.{v}'], f'{name}::{v}') for v in variants)
         out.append(f"""
 <section class="page" id="{name}" data-nav="distributions">
@@ -1266,7 +1288,7 @@ click it, or tap it again, for its page.</p>
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
 variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
-{note}<div id="detail-{name}"></div>
+{note}{float_note}<div id="detail-{name}"></div>
 <h2>By platform</h2>
 <p>The results above are for x86-64 without <code>-ffast-math</code>. These are for each instruction set, with and without it.</p>
 <div id="platforms-{name}"></div>
@@ -1333,19 +1355,22 @@ result. <code>DiscSampler</code> has no mapping, so its time is the part that ev
 <p>The accuracy sweeps (<code>ctest -L accuracy</code>) run each function on every input in its range, up to all
 2<sup>32</sup>, and compare each output with the reference function computed in double and rounded to float.
 <code>tools/docs/run_accuracy.py</code> records the statistics in <code>docs/data/accuracy.json</code>.</p>
+<p id="float-inputs">The two classes with a <code>float</code> input, <code>UniformHemisphereFloat</code> and
+<code>UniformHemisphereReverseFloat</code>, get x / 2<sup>32</sup> rounded to <code>float</code>, for every 32-bit x. That is what a
+sampler would pass: the inputs are uniform, and a float that several x round to counts once for each. It leaves out
+the floats that never arise this way, such as those between 0 and 2<sup>−32</sup>, so the errors and times do not cover them.</p>
 <dl class="def">
 <dt>ulp error</dt><dd>The distance from the reference in units in the last place of the reference value, in whole ulps.
 Mean, RMS (root mean square) and maximum over all inputs.</dd>
 <dt>Exact</dt><dd>The share of inputs whose output equals the reference exactly.</dd>
 <dt>Quality</dt><dd>How much of the input's resolution survives: the entropy of the outputs as a share of the input's bits.
-100% means every input gives a different output. It is counted from runs of equal neighbouring outputs, so it reads high
-for a function that rises and falls, such as <code>UniformSphere</code>, or whose errors make it waver.</dd>
+100% would mean that every input gives a different output.</dd>
 <dt>Output entropy</dt><dd>How much of a 32-bit input the output still tells apart, in bits, with every input equally likely. It is
-counted over all inputs, with each output value counted once wherever it occurs
-(<code>tools/docs/run_entropy.py</code>). Even a perfect function is well below 32 bits, because many inputs round to the
+measured by counting how often each value occurs over all inputs. The figures come from
+<code>tools/docs/run_entropy.py</code>, which also measures the reference. Even a perfect function is well below 32 bits, because many inputs round to the
 same float. So the figure to compare is the entropy <strong>lost beyond the reference</strong>, whose output is the double result
 rounded once to float. Errors can also scatter outputs and add entropy, so more entropy does not mean more
-accuracy. Measured without <code>-ffast-math</code>, and not for the classes with a float input.</dd>
+accuracy. Measured without <code>-ffast-math</code>.</dd>
 <dt>Distinct outputs</dt><dd>The number of different values the function returns over the range, counted in the same way.</dd>
 <dt>Infinities, NaNs</dt><dd>Inputs that give an infinite or NaN output. A function meant for sampling should give none.
 They count as not exact, and the error statistics leave them out.</dd>
@@ -1354,7 +1379,8 @@ They count as not exact, and the error statistics leave them out.</dd>
 next to the entropy of the reference's outputs for the same inputs. Measured in a separate exact pass.</dd>
 <dt>Octaves</dt><dd>The same entropy for each octave of distance from the nearest end: head octave j holds the inputs with
 u in [2<sup>−(j+1)</sup>, 2<sup>−j</sup>), and tail octave j those with 1 − u in (2<sup>−(j+1)</sup>, 2<sup>−j</sup>].
-Bits lost is the octave's input bits minus that entropy. Measured in the main sweep at no extra cost. Entropy alone rewards
+Bits lost is the octave's input bits minus that entropy. Measured in the main sweep at no extra cost, from runs of equal neighbouring outputs,
+which reads high where errors make a function waver. Entropy alone rewards
 noise: a variant whose errors scatter its outputs can score above the reference, so read it with the exact share.</dd>
 <dt>ulp error, ends and octaves</dt><dd>Not rounded to whole ulps, unlike the whole-range figures.</dd>
 </dl>
@@ -1363,8 +1389,9 @@ Every component is compared with the exact result, computed in <code>long double
 in libstdc++ is the classical polar method, so it can be compared with the exact result for the same two inputs.</p>
 <h2>Performance</h2>
 <p>Timings come from Google Benchmark (<code>benchmarks/</code>; see <code>benchmarks/README.md</code>), best of 5
-repetitions, as time per element. Distribution inputs are stratified over the whole input range, without zero for the
-normal polar classes and the <code>Float</code> classes, one per stratum, then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
+repetitions, as time per element. The machine is shared, which only ever adds time, so the distribution timings are the best of
+at least two such runs. 4M samples also wait for memory, so they vary the most. Distribution inputs are stratified over the whole input range, without zero for the
+normal polar classes, one per stratum, then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
 <strong>4M samples</strong> is too large for any cache, and <strong>all threads</strong> splits the 4M samples across every
 hardware thread and reports wall-clock time per sample. The other platforms are timed in cache only.
 The samplers are timed on one thread, 1024 results at a time, with the

@@ -15,6 +15,8 @@
 #include <thread>
 #include <vector>
 
+#include "fixed_input.hpp"
+#include "output_counts.hpp"
 #include <mmj/numerics/distribution/accuracy.hpp>
 
 using Function = float (*)(uint32_t);
@@ -67,8 +69,9 @@ struct ErrorStats {
 // entropy of the reference's outputs over the same inputs. The reference is correctly rounded,
 // so its entropy is what float precision allows there. A candidate can score above the
 // reference only by scattering its outputs with error, which is why the exact share is
-// reported next to it. As for the whole range, entropy is counted from runs of equal
-// consecutive outputs, which is exact for a monotone function. ulp errors here are not rounded.
+// reported next to it. Entropy here is counted from runs of equal consecutive outputs, which is
+// exact for a monotone function and reads high for one whose errors make it waver. The whole-range
+// entropy counts each value once: see output_counts.hpp. ulp errors here are not rounded.
 
 constexpr int OctaveCount = 31;
 constexpr int WindowBits[] = {16, 20, 24};
@@ -212,7 +215,6 @@ struct AnalyseResult {
 // ---- internal accumulators (per-thread) ----
 struct Accumulator {
     uint64_t count = 0;
-    uint64_t unique = 0;
     uint64_t exact = 0;
     uint64_t infinity = 0;
     uint64_t nan = 0;
@@ -223,19 +225,9 @@ struct Accumulator {
     double sum_rel = 0.0, sum_rel2 = 0.0;
     double sum_ulp = 0.0, sum_ulp2 = 0.0;
 
-    double sum_n_log_n = 0.0;
-
-    uint64_t run_length = 0;
-    float run_value = 0.0f;
-    bool has_run = false;
-
     double max_abs = 0.0;
     double max_rel = 0.0;
     double max_ulp = 0.0;
-
-    float first = 0.0f;
-    float last  = 0.0f;
-    bool has_value = false;
 
     std::vector<ResolutionStats> octaves;   // 2 * OctaveCount when measuring resolution
     int octave = -1;
@@ -248,10 +240,10 @@ static void worker(
     Function2 reference,
     uint32_t begin,
     uint32_t end,
-    Accumulator& acc
+    Accumulator& acc,
+    OutputCounts& outputs
 ) {
-    float prev = 0.0f;
-    bool first = true;
+    OutputCounts::Adder counted(outputs);
 
     for (uint64_t i = begin; i <= end; i += Speedup) {
         uint32_t x = static_cast<uint32_t>(i);
@@ -259,35 +251,9 @@ static void worker(
         float ref = reference(x);
         float cand = candidate(x);
 
-        if (!acc.has_value) {
-            acc.first = cand;
-            acc.has_value = true;
-        }
-        acc.last = cand;
-
         acc.count++;
 
-        if (first || cand != prev) {
-            acc.unique++;
-            prev = cand;
-            first = false;
-        }
-
-        if (!acc.has_run) {
-            acc.run_value = cand;
-            acc.run_length = 1;
-            acc.has_run = true;
-        } else if (cand == acc.run_value) {
-            acc.run_length++;
-        } else {
-            // finalize previous run
-            double n = (double)acc.run_length;
-            acc.sum_n_log_n += n * std::log2(n);
-
-            // start new run
-            acc.run_value = cand;
-            acc.run_length = 1;
-        }
+        counted.add(cand);
 
         if (cand == ref) {
             acc.exact++;
@@ -342,11 +308,6 @@ static void worker(
         acc.max_ulp = std::max(acc.max_ulp, ulp_d);
 
         if (end - i < Speedup) break; // prevent overflow
-    }
-
-    if (acc.has_run) {
-        double n = (double)acc.run_length;
-        acc.sum_n_log_n += n * std::log2(n);
     }
 
     if (acc.octave >= 0)
@@ -513,6 +474,7 @@ AnalyseResult analyse_parallel(
     
     std::vector<std::thread> threads;
     std::vector<Accumulator> accs(num_threads);
+    OutputCounts outputs;
     if (fixed_point_input)
         for (auto& a : accs)
             a.octaves.resize(2 * OctaveCount);
@@ -534,7 +496,8 @@ AnalyseResult analyse_parallel(
                 reference,
                 s,
                 e - 1,
-                std::ref(accs[t])
+                std::ref(accs[t]),
+                std::ref(outputs)
             );
         }
     }
@@ -547,11 +510,6 @@ AnalyseResult analyse_parallel(
     double sum_abs = 0.0, sum_abs2 = 0.0;
     double sum_rel = 0.0, sum_rel2 = 0.0;
     double sum_ulp = 0.0, sum_ulp2 = 0.0;
-
-    float prev_last = 0.0f;
-    bool first_block = true;
-
-    double total_sum_n_log_n = 0.0;
 
     for (uint32_t t = 0; t < num_threads; ++t) {
         const auto& a = accs[t];
@@ -575,20 +533,6 @@ AnalyseResult analyse_parallel(
 
         result.inexact_min = std::min(result.inexact_min, a.inexact_min);
         result.inexact_max = std::max(result.inexact_max, a.inexact_max);
-
-        // Fix unique across boundaries
-        if (a.count > 0) {
-            result.unique += a.unique;
-
-            if (!first_block && a.first == prev_last) {
-                result.unique--; // adjust overlap
-            }
-
-            prev_last = a.last;
-            first_block = false;
-        }
-
-        total_sum_n_log_n += a.sum_n_log_n;
     }
 
     result.inexact = result.count - result.exact;
@@ -606,7 +550,9 @@ AnalyseResult analyse_parallel(
 
     double N = (double)result.count;
     double domainBits = std::log2(N);
-    double entropy = domainBits - (total_sum_n_log_n / N);
+    const OutputCounts::Summary counted = outputs.summarise();
+    result.unique = counted.distinct;
+    double entropy = counted.entropy;
     double loss = domainBits - entropy;
 
     // Quality: fraction of input samples producing distinct output values,
@@ -677,6 +623,7 @@ AnalyseResult analyse_parallel(
     return result;
 }
 
+// Tries every float bit pattern in (0, 1] once, which covers the subnormal numbers.
 inline AnalyseResult analyse_parallel_float(
     std::string name,
     FunctionFloat candidate,
@@ -701,14 +648,15 @@ inline AnalyseResult analyse_parallel_float(
     return analyse_parallel(name, candidateWrapped, referenceWrapped, floatDenomMinBits, floatOneBits, false);
 }
 
-// Sweeps the version A of the distribution class D against its reference: every input from begin
-// to end, or every float in (0, 1] for the classes that take a float.
+// Sweeps the version A of the distribution class D against its reference, for every x from begin to end. The classes
+// that take a float get x * 2^-32, rounded: see fixed_input.hpp.
 template <class D, mmj::numerics::distribution::Accuracy A>
 AnalyseResult sweep(std::string name, uint32_t begin = 0, uint32_t end = 0xffff'ffff)
 {
     using namespace mmj::numerics::distribution;
     if constexpr (std::is_same_v<InputType<D>, float>)
-        return analyse_parallel_float(name, evaluate<D, A>, evaluate<D, Accuracy::Reference>);
+        return analyse_parallel(name, [](uint32_t x) { return evaluate<D, A>(fixed_input<float>(x)); },
+                                [](uint32_t x) { return evaluate<D, Accuracy::Reference>(fixed_input<float>(x)); }, begin, end);
     else
         return analyse_parallel(name, evaluate<D, A>, evaluate<D, Accuracy::Reference>, begin, end);
 }
