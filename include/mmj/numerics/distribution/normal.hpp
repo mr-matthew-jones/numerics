@@ -30,6 +30,8 @@ namespace mmj::numerics::distribution {
 ///
 /// Every version is a fixed, increasing function of its one input and draws no extra random bits, so
 /// stratified and low-discrepancy sample sets keep their structure.
+///
+/// @see [Accuracy and timing results](results.html#Normal)
 class Normal
 {
 public:

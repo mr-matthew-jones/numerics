@@ -336,6 +336,102 @@
    "value": 1.401,
    "unit": "ns"
   },
+  "distribution.Normal.accurate.avx2": {
+   "value": 4.086,
+   "unit": "ns"
+  },
+  "distribution.Normal.accurate.avx2_fast": {
+   "value": 4.166,
+   "unit": "ns"
+  },
+  "distribution.Normal.accurate.avx512": {
+   "value": 4.202,
+   "unit": "ns"
+  },
+  "distribution.Normal.accurate.avx512_fast": {
+   "value": 3.244,
+   "unit": "ns"
+  },
+  "distribution.Normal.accurate.large": {
+   "value": 8.028,
+   "unit": "ns"
+  },
+  "distribution.Normal.accurate.parallel": {
+   "value": 3.223,
+   "unit": "ns"
+  },
+  "distribution.Normal.accurate.small": {
+   "value": 5.777,
+   "unit": "ns"
+  },
+  "distribution.Normal.accurate.x86_64_fast": {
+   "value": 10.82,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.avx2": {
+   "value": 5.462,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.avx2_fast": {
+   "value": 4.402,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.avx512": {
+   "value": 5.835,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.avx512_fast": {
+   "value": 3.35,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.large": {
+   "value": 9.525,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.parallel": {
+   "value": 3.713,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.small": {
+   "value": 8.196,
+   "unit": "ns"
+  },
+  "distribution.Normal.reference.x86_64_fast": {
+   "value": 12.29,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.avx2": {
+   "value": 4.682,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.avx2_fast": {
+   "value": 7.239,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.avx512": {
+   "value": 4.584,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.avx512_fast": {
+   "value": 5.192,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.large": {
+   "value": 7.007,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.parallel": {
+   "value": 2.203,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.small": {
+   "value": 6.465,
+   "unit": "ns"
+  },
+  "distribution.Normal.standard.x86_64_fast": {
+   "value": 16.95,
+   "unit": "ns"
+  },
   "distribution.NormalPolarScaleClassical.accurate.avx2": {
    "value": 4.654,
    "unit": "ns"

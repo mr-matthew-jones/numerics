@@ -199,6 +199,7 @@ SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memo
 DIST_CLASSES = [
     ('CosineHemisphere', 'all'),
     ('Exponential', 'all'),
+    ('Normal', 'all'),
     ('NormalPolarScaleClassical', 'all except zero'),
     ('NormalPolarScaleModified', 'all except zero'),
     ('UniformHemisphere', 'all'),

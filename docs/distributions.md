@@ -831,6 +831,8 @@ below 2 ulp.
 | `UniformSphere::accurate` | all | 86.6% | 75,505,680 | 24.14 | 0.13 | 1 |
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 4.70 | 16,646,144 |
 | `Exponential::accurate` | all | 78.4% | 119,867,031 | 25.84 | 0.22 | 1 |
+| `Normal::standard` | all | 41.3% | 37,901,304 | 24.73 | 5.37 | 16,755,988 |
+| `Normal::accurate` | all | 99.1% | 175,556,548 | 26.45 | 0.01 | 1 |
 | `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.78 | 2.09 | 16,711,552 |
 | `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 98,351,875 | 25.44 | 0.29 | 2 |
 | `NormalPolarScaleModified::standard` | all except zero | 59.0% | 50,436,200 | 24.23 | 2.14 | 11,863,283 |
@@ -867,12 +869,16 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 | `UniformHemisphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `UniformSphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `Exponential` | 0.22, 1 | 0.71, 4 | 0.71, 4 | 0.71, 4 |
+| `Normal` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `NormalPolarScaleClassical` | 0.29, 2 | 0.75, 7 | 0.74, 6 | 0.62, 6 |
 | `NormalPolarScaleModified` | 0.23, 2 | 0.68, 5 | 0.67, 5 | 0.57, 4 |
 
 - Without `-ffast-math`, the `accurate` versions give the same errors on all three instruction sets.
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
   from the formula, so they stay.
+- `Normal::accurate` gives the same errors on every platform, because it works in `double` and rounds once at the
+  end. In a plain loop `-ffast-math` makes it slower on x86-64, 10.8 ns against 5.8 ns. For many values at once,
+  `NormalDistributionSampler` has a batch form that is written to vectorise.
 - `UniformHemisphereReverseFloat::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
   smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which
   overflows. Integers scaled to [0, 1] never give inputs that small.

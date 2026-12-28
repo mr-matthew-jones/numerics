@@ -41,6 +41,11 @@ CLASSES = [
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
      'longest tail. The accurate version forms 1 − u exactly in integers and corrects '
      'the logarithm for the rounding of 1 − u to float, so both ends keep full precision.'),
+    ('Normal', 'normal.hpp', 'x = Φ⁻¹(u)',
+     'A standard normal variate from one uniform sample, by a rational approximation of the inverse '
+     'distribution function. The standard version rounds u to float first, which loses the upper tail. '
+     'The accurate version reads u from the integer in double and uses the symmetry of the two halves, '
+     'so both tails have the same precision.'),
     ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r = √(−2 ln s / s)',
      'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
      'squared radius s, times r gives two independent standard normal variates.'),
