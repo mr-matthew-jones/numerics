@@ -147,11 +147,11 @@ if(MMJ_SAN_FLAGS)
     endforeach()
 endif()
 
-# mmj_numerics_gtest(<name> SOURCES <file>... [LIBS ...] [LABELS ...])
+# mmj_numerics_gtest(<name> SOURCES <file>... [LIBS ...] [LABELS ...] [BUILD_ONLY])
 #   A GoogleTest program: each of its tests becomes a CTest test named <name>.<Suite>.<Test>.
-#   The target is mmj_numerics_<name>; the program file is <name>.
+#   The target is mmj_numerics_<name>; the program file is <name>. With BUILD_ONLY, CTest doesn't run it.
 function(mmj_numerics_gtest name)
-    cmake_parse_arguments(T "" "" "SOURCES;LIBS;LABELS" ${ARGN})
+    cmake_parse_arguments(T "BUILD_ONLY" "" "SOURCES;LIBS;LABELS" ${ARGN})
     set(target mmj_numerics_${name})
     add_executable(${target} ${T_SOURCES})
     set_target_properties(${target} PROPERTIES OUTPUT_NAME ${name})
@@ -162,6 +162,9 @@ function(mmj_numerics_gtest name)
         if(NOT MSVC)
             target_link_options(${target} PRIVATE ${MMJ_SAN_FLAGS})
         endif()
+    endif()
+    if(T_BUILD_ONLY)
+        return()
     endif()
     # PRE_TEST: the tests are listed when CTest runs, so a build never runs a test program.
     gtest_discover_tests(${target}
@@ -211,10 +214,27 @@ endif()
 # The two forms of the conversions in distribution/detail/conversion.hpp agree, also when vectorised.
 mmj_numerics_gtest(distribution.conversion_test SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
 include(cmake/platforms.cmake)
+
+# A test program compiled for a platform crashes on a processor without it, even before main(), so it can't skip its own
+# tests. This sets MMJ_PLATFORM_<name>_TEST_OPTIONS to BUILD_ONLY for each platform that this machine can't run.
+include(CheckCXXSourceRuns)
+foreach(platform IN LISTS MMJ_PLATFORMS)
+    set(MMJ_PLATFORM_${platform}_TEST_OPTIONS "")
+    if(NOT CMAKE_CROSSCOMPILING OR CMAKE_CROSSCOMPILING_EMULATOR)
+        string(REGEX REPLACE "_fast$" "" isa ${platform})
+        check_cxx_source_runs("int main() { return ${MMJ_PLATFORM_${platform}_CPU} ? 0 : 1; }" MMJ_NUMERICS_CAN_RUN_${isa})
+        if(NOT MMJ_NUMERICS_CAN_RUN_${isa})
+            message(STATUS "Tests compiled for ${platform} are built but not run: this processor can't run them")
+            set(MMJ_PLATFORM_${platform}_TEST_OPTIONS BUILD_ONLY)
+        endif()
+    endif()
+endforeach()
+
 foreach(platform x86_64_fast avx2_fast)
     if(platform IN_LIST MMJ_PLATFORMS)
         set(test distribution.conversion_${platform}_test)
-        mmj_numerics_gtest(${test} SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
+        mmj_numerics_gtest(${test} SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit
+            ${MMJ_PLATFORM_${platform}_TEST_OPTIONS})
         target_compile_options(mmj_numerics_${test} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
         target_compile_definitions(mmj_numerics_${test} PRIVATE
             "MMJ_TEST_VECTOR_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
@@ -229,7 +249,8 @@ foreach(platform IN LISTS MMJ_PLATFORMS)
         mmj_numerics_gtest(${test}
             SOURCES ${TS}/sampling/normal_batch_test.cpp
             LIBS ${MMJ_PLATFORM_LIBS}
-            LABELS unit)
+            LABELS unit
+            ${MMJ_PLATFORM_${platform}_TEST_OPTIONS})
         target_compile_options(mmj_numerics_${test} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
         target_compile_definitions(mmj_numerics_${test} PRIVATE
             "MMJ_TEST_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")

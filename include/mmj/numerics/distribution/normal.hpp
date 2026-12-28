@@ -16,6 +16,7 @@
 #include <type_traits>
 
 #include "../conversion/fixed_point.hpp"
+#include "detail/conversion.hpp"
 
 namespace mmj::numerics::distribution {
 
@@ -67,10 +68,14 @@ public:
     /// - **`double`** uses P. J. Acklam's approximation. Its relative error is below 1.15 × 10⁻⁹, far less
     ///   than the rounding to `float`. Acklam made it freely available; for a description, see
     ///   [this account](https://stackedboxes.org/2017/05/01/acklams-normal-quantile-function/).
-    /// - **`float`** uses the single-precision form, PPND7, of M. J. Wichura, Algorithm AS 241: The Percentage
-    ///   Points of the Normal Distribution, Applied Statistics 37(3), 1988. Acklam's coefficients
-    ///   cancel too much for `float`: evaluated in `float`, they are off by up to about 3000 ulp.
-    ///   Measured over all 2³² inputs, the error of this version is at most 6 ulp, and 0.84 ulp on average.
+    /// - **`float`** uses a formula fitted for this library in the middle, and in the tails the single-precision
+    ///   form, PPND7, of M. J. Wichura, Algorithm AS 241: The Percentage Points of the Normal Distribution,
+    ///   Applied Statistics 37(3), 1988. Acklam's coefficients cancel too much for `float`: evaluated in
+    ///   `float`, they are off by up to about 3000 ulp.
+    ///   Measured over all 2³² inputs, the error of this version is at most 6 ulp, and 0.46 ulp on average.
+    ///
+    /// The tail formulas need a logarithm and a square root, so they are the slow part. Both types use them for
+    /// about 5% of the inputs. PPND7's own middle formula is narrower and would leave 15% to the tails.
     template <class Real, bool BranchFree = false>
         requires std::same_as<Real, double> || std::same_as<Real, float>
     static float quantile(std::uint32_t x)
@@ -79,13 +84,20 @@ public:
         // end is then (m + ½) · 2⁻³². Both integers fit in 31 bits.
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
         const std::int32_t h = s < 0 ? ~s : s, m = 0x7fff'ffff - h;
-        const Real q = (static_cast<Real>(h) + Real(0.5)) * Real(0x1p-32);
-        const Real p = (static_cast<Real>(m) + Real(0.5)) * Real(0x1p-32);
+        // Only the form without a branch can be vectorised, so the other one uses the scalar conversion.
+        const auto real = [](std::int32_t i) {
+            if constexpr (BranchFree)
+                return static_cast<Real>(i);
+            else
+                return detail::scalar_cast<Real>(i);
+        };
+        const Real q = (real(h) + Real(0.5)) * Real(0x1p-32);
+        const Real p = (real(m) + Real(0.5)) * Real(0x1p-32);
         Real v;
         if constexpr (std::is_same_v<Real, double>)
             v = choose<BranchFree>(p >= breakpoint, [&] { return acklam_centre(q); }, [&] { return -acklam_tail(p); });
         else
-            v = choose<BranchFree>(q <= 0.425f, [&] { return wichura7_centre(q); }, [&] { return wichura7_tail(p); });
+            v = choose<BranchFree>(q <= 0.4757f, [&] { return centre7(q); }, [&] { return wichura7_tail(p); });
         return static_cast<float>(s < 0 ? -v : v);
     }
 
@@ -132,13 +144,18 @@ private:
             return in_centre ? centre() : tail();
     }
 
-    /// Φ⁻¹(½ + q) for 0 ≤ q ≤ 0.425, by PPND7.
-    static float wichura7_centre(float q)
+    /// Φ⁻¹(½ + q) for 0 ≤ q ≤ 0.4757, as √(2π) · q + q³ · num / den.
+    ///
+    /// The first term is the slope at the median. It is the larger one, so rounding errors in the ratio count for
+    /// less, and near the median for almost nothing. The ratio is a minimax fit of degree (4, 4) in r = 0.4757² − q²,
+    /// found by linear programming. Before rounding, the relative error of the result is about 10⁻⁸. As in AS 241,
+    /// r ≥ 0 and every coefficient is positive, so nothing cancels.
+    static float centre7(float q)
     {
-        const float r = 0.180625f - q * q;
-        const float num = ((59.109374720f * r + 159.29113202f) * r + 50.434271938f) * r + 3.3871327179f;
-        const float den = ((67.187563600f * r + 78.757757664f) * r + 17.895169469f) * r + 1.0f;
-        return q * num / den;
+        const float s = q * q, r = 0.22629049f - s;
+        const float num = (((1681.879358f * r + 13538.64295f) * r + 4689.374738f) * r + 366.0425082f) * r + 7.242984161f;
+        const float den = (((9942.133671f * r + 7214.638123f) * r + 1211.799190f) * r + 64.15184575f) * r + 1.0f;
+        return 2.5066283f * q + q * s * num / den;
     }
 
     /// −Φ⁻¹(p) for the tail, by PPND7. AS 241 has another formula beyond √(−ln p) = 5, but p ≥ 2⁻³³ here, and

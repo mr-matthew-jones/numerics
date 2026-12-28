@@ -13707,8 +13707,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.756752,
-     "max": 5
+     "mean": 0.349084,
+     "max": 4
     }
    },
    "NormalDistributionSampler.InverseCdf.accurate.sample": {
@@ -13716,8 +13716,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.756752,
-     "max": 5
+     "mean": 0.349084,
+     "max": 4
     }
    },
    "NormalDistributionSampler.InverseCdf.reference.batch": {
@@ -14132,8 +14132,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.923184,
-     "max": 10
+     "mean": 0.353448,
+     "max": 7
     }
    },
    "NormalDistributionSampler.InverseCdf.accurate.sample": {
@@ -14141,8 +14141,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.899251,
-     "max": 7
+     "mean": 0.352594,
+     "max": 5
     }
    },
    "NormalDistributionSampler.InverseCdf.reference.batch": {
@@ -14557,8 +14557,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.756752,
-     "max": 5
+     "mean": 0.349084,
+     "max": 4
     }
    },
    "NormalDistributionSampler.InverseCdf.accurate.sample": {
@@ -14566,8 +14566,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.756752,
-     "max": 5
+     "mean": 0.349084,
+     "max": 4
     }
    },
    "NormalDistributionSampler.InverseCdf.reference.batch": {
@@ -14982,8 +14982,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.764271,
-     "max": 7
+     "mean": 0.352263,
+     "max": 6
     }
    },
    "NormalDistributionSampler.InverseCdf.accurate.sample": {
@@ -14991,8 +14991,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.899251,
-     "max": 7
+     "mean": 0.352594,
+     "max": 5
     }
    },
    "NormalDistributionSampler.InverseCdf.reference.batch": {
@@ -15407,8 +15407,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.806615,
-     "max": 6
+     "mean": 0.418336,
+     "max": 5
     }
    },
    "NormalDistributionSampler.InverseCdf.accurate.sample": {
@@ -15416,8 +15416,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.806615,
-     "max": 6
+     "mean": 0.418336,
+     "max": 5
     }
    },
    "NormalDistributionSampler.InverseCdf.reference.batch": {
@@ -15832,8 +15832,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.966006,
-     "max": 10
+     "mean": 0.423058,
+     "max": 7
     }
    },
    "NormalDistributionSampler.InverseCdf.accurate.sample": {
@@ -15841,8 +15841,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.941569,
-     "max": 7
+     "mean": 0.422093,
+     "max": 6
     }
    },
    "NormalDistributionSampler.InverseCdf.reference.batch": {
