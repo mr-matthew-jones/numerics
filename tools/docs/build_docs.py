@@ -109,6 +109,11 @@ def function_sources():
     return out
 
 
+# The guides, docs/*.md, as GitHub Pages serves them. The addresses are absolute because this page is also read
+# where the guides are not beside it: from a clone, and as results.html in the API reference.
+SITE = 'https://mr-matthew-jones.github.io/numerics/'
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -1105,6 +1110,13 @@ sphere and hemisphere, from a random or quasi-random sequence.</p></div>
 </div>
 <p>The library is designed to balance accuracy, speed and structure: low measured error, fast code, and mappings that
 help structured inputs, such as blue noise or low-discrepancy sequences, keep their structure.</p>
+<h2>Guides</h2>
+<ul>
+<li><a href="{SITE}conversion.html">Rounding and conversion</a>: how the casts work, and which to use.</li>
+<li><a href="{SITE}distributions.html">Distributions</a>: where the textbook formulas lose precision, and how each function keeps it.</li>
+<li><a href="{SITE}convergence.html">How fast normal sampling converges</a>: which sampling method leaves the least error, by number of
+samples and by time.</li>
+</ul>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
 <tr><td><code>mmj/numerics/conversion/*.hpp</code></td><td>The <a href="#conversions">conversions</a>, in <code>mmj::numerics</code></td></tr>
@@ -1133,6 +1145,7 @@ auto d = sampling::CosineHemisphereSampler::sample(pair);  // unit vector d.x, d
 <h1>Conversions</h1>
 <p>Convert integers to floating point with a chosen rounding direction, and turn fixed-point random bits into
 floats without bias. The distributions and samplers are built on these functions, and they are useful on their own.</p>
+<p>Guide: <a href="{SITE}conversion.html">Rounding and conversion</a>.</p>
 <div class="cards">
 <div><h3><a href="#round-cast">round_cast</a></h3><p>Integer to float with directed rounding (down, up, nearest, towards zero), by integer
 masking. Much faster than changing the floating-point environment around each conversion.</p></div>
@@ -1247,6 +1260,7 @@ precision where the standard one loses it; and sometimes an <strong>improved</st
 equivalent, it is shown as <strong>language</strong>. Each is
 measured against a double-precision <strong>reference</strong> over every input in its range. In ordinary code, call
 <code>transform</code>, which forwards to the recommended version, currently <code>accurate</code>.</p>
+<p>Guide: <a href="{SITE}distributions.html">Distributions</a>.</p>
 <h2>Classes</h2>
 <table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
 {''.join(f'<tr><td><a href="#{c[0]}"><code>{c[0]}</code></a></td><td>{esc(c[2])}</td></tr>' for c in CLASSES)}
@@ -1320,6 +1334,8 @@ lands inside the unit disc, then map that point. The <code>InverseCdf</code> and
 <code>NormalDistributionSampler</code> use every pair, so they suit structured inputs best. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalDistributionSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
+<p>Guides: <a href="{SITE}distributions.html#sampling-from-a-generator-of-pairs">Sampling from a generator of pairs</a> and
+<a href="{SITE}convergence.html">How fast normal sampling converges</a>, which compares the methods for normal variates.</p>
 <h2>Performance</h2>
 <p>Time per direction or pair of normal variates, on one thread; lower is better. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>

@@ -1,5 +1,7 @@
 # Rounding and conversion
 
+[Numerics home](https://mr-matthew-jones.github.io/numerics/)
+
 The headers in `include/mmj/numerics/conversion/` turn integers into floating point with control
 over the rounding. The [distributions](distributions.md) are built on them, and they are useful on
 their own.
