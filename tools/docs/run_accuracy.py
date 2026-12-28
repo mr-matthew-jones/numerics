@@ -41,6 +41,7 @@ NAMES = {
     'Exponential Standard': ('Exponential', 'standard'),
     'Exponential Accurate': ('Exponential', 'accurate'),
     'Normal Standard': ('Normal', 'standard'),
+    'Normal Improved': ('Normal', 'improved'),
     'Normal Accurate': ('Normal', 'accurate'),
     'Normal Polar Scale Classical Standard': ('NormalPolarScaleClassical', 'standard'),
     'Normal Polar Scale Classical Accurate': ('NormalPolarScaleClassical', 'accurate'),

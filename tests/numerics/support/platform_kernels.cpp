@@ -58,6 +58,7 @@ constexpr PlatformKernel kernels[] = {
     MMJ_KERNEL(Exponential, Accurate),
     PlatformKernel{"Exponential", "language", std_exponential_block},
     MMJ_KERNEL(Normal, Standard),
+    MMJ_KERNEL(Normal, Improved),
     MMJ_KERNEL(Normal, Accurate),
     MMJ_KERNEL(NormalPolarScaleClassical, Standard),
     MMJ_KERNEL(NormalPolarScaleClassical, Accurate),

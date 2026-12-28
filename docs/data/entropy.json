@@ -41,13 +41,17 @@
    "entropy_bits": 26.453984,
    "distinct": 175556548
   },
+  "Normal.improved": {
+   "entropy_bits": 25.895152,
+   "distinct": 134731230
+  },
   "Normal.reference": {
    "entropy_bits": 26.453984,
    "distinct": 175556548
   },
   "Normal.standard": {
-   "entropy_bits": 24.726991,
-   "distinct": 37901304
+   "entropy_bits": 24.47393,
+   "distinct": 28635380
   },
   "NormalPolarScaleClassical.accurate": {
    "entropy_bits": 25.42688,
