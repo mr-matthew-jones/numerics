@@ -24,9 +24,9 @@ TEST(UniformSphere, Improved)
 {
     auto result = sweep<distribution::UniformSphere, distribution::Accuracy::Improved>("Uniform Sphere Improved");
 
-    EXPECT_GT(result.quality, 75.0);
+    EXPECT_GT(result.quality, 72.0);
     EXPECT_GT(result.exactness, 70.0);
-    EXPECT_LE(result.loss, 7.5);
+    EXPECT_LE(result.loss, 9.0);
     EXPECT_LE(result.ulp_err.mean, 0.3);
     EXPECT_LE(result.ulp_err.rms, 0.6);
     EXPECT_LE(result.ulp_err.max, 2.0);

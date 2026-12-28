@@ -76,113 +76,113 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.91 ns | 0.84 ns | 0.90 ns | – | 1.63 ns |
-| `Exponential` | all | 3.89 ns | – | 3.99 ns | 3.81 ns | 4.93 ns |
-| `Normal` | all | 6.46 ns | – | 5.78 ns | – | 8.20 ns |
-| `NormalPolarScaleClassical` | all except zero | 4.93 ns | – | 4.90 ns | – | 5.40 ns |
-| `NormalPolarScaleModified` | all except zero | 4.83 ns | – | 4.63 ns | – | 6.15 ns |
-| `UniformHemisphere` | all | 0.97 ns | 1.71 ns | 0.85 ns | – | 1.71 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 5.54 ns | – | 0.83 ns | – | 1.44 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.85 ns | – | 1.43 ns | – | 1.64 ns |
-| `UniformSphere` | all | 1.18 ns | 1.32 ns | 0.88 ns | – | 1.58 ns |
+| `CosineHemisphere` | all | 0.80 ns | 1.03 ns | 0.78 ns | – | 1.57 ns |
+| `Exponential` | all | 3.51 ns | – | 3.68 ns | 3.45 ns | 4.70 ns |
+| `Normal` | all | 5.27 ns | – | 4.54 ns | – | 6.45 ns |
+| `NormalPolarScaleClassical` | all except zero | 4.47 ns | – | 4.14 ns | – | 5.12 ns |
+| `NormalPolarScaleModified` | all except zero | 4.68 ns | – | 3.89 ns | – | 5.34 ns |
+| `UniformHemisphere` | all | 0.82 ns | 1.60 ns | 0.79 ns | – | 1.57 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.78 ns | – | 0.79 ns | – | 1.57 ns |
+| `UniformSphere` | all | 1.13 ns | 1.15 ns | 0.80 ns | – | 1.56 ns |
 
 ### large (one thread, 4M elements)
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 1.01 ns | 1.00 ns | 0.99 ns | – | 1.75 ns |
-| `Exponential` | all | 4.40 ns | – | 4.26 ns | 4.04 ns | 5.80 ns |
-| `Normal` | all | 7.01 ns | – | 8.03 ns | – | 9.53 ns |
-| `NormalPolarScaleClassical` | all except zero | 5.26 ns | – | 5.50 ns | – | 5.68 ns |
-| `NormalPolarScaleModified` | all except zero | 5.79 ns | – | 4.80 ns | – | 6.31 ns |
-| `UniformHemisphere` | all | 1.23 ns | 1.82 ns | 1.10 ns | – | 1.79 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 5.58 ns | – | 0.95 ns | – | 1.56 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.95 ns | – | 1.50 ns | – | 1.60 ns |
-| `UniformSphere` | all | 1.35 ns | 1.50 ns | 1.03 ns | – | 1.89 ns |
+| `CosineHemisphere` | all | 0.87 ns | 0.96 ns | 1.44 ns | – | 1.66 ns |
+| `Exponential` | all | 3.89 ns | – | 3.92 ns | 3.71 ns | 4.98 ns |
+| `Normal` | all | 5.58 ns | – | 6.19 ns | – | 7.53 ns |
+| `NormalPolarScaleClassical` | all except zero | 4.71 ns | – | 4.96 ns | – | 5.39 ns |
+| `NormalPolarScaleModified` | all except zero | 5.04 ns | – | 4.42 ns | – | 5.68 ns |
+| `UniformHemisphere` | all | 1.13 ns | 2.41 ns | 0.85 ns | – | 1.96 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.82 ns | – | 0.83 ns | – | 1.65 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.82 ns | – | 0.84 ns | – | 1.66 ns |
+| `UniformSphere` | all | 1.43 ns | 1.46 ns | 0.99 ns | – | 1.63 ns |
 
 ### parallel (4M elements on every hardware thread, wall-clock)
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.33 ns | 0.32 ns | 0.30 ns | – | 0.48 ns |
-| `Exponential` | all | 1.12 ns | – | 1.21 ns | 1.10 ns | 1.51 ns |
-| `Normal` | all | 2.20 ns | – | 3.22 ns | – | 3.71 ns |
-| `NormalPolarScaleClassical` | all except zero | 1.51 ns | – | 1.42 ns | – | 1.67 ns |
-| `NormalPolarScaleModified` | all except zero | 1.66 ns | – | 1.36 ns | – | 1.79 ns |
-| `UniformHemisphere` | all | 0.34 ns | 0.53 ns | 0.32 ns | – | 0.51 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 1.60 ns | – | 0.27 ns | – | 0.44 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.29 ns | – | 0.41 ns | – | 0.52 ns |
-| `UniformSphere` | all | 0.43 ns | 0.45 ns | 0.34 ns | – | 0.52 ns |
+| `CosineHemisphere` | all | 0.28 ns | 0.24 ns | 0.27 ns | – | 0.43 ns |
+| `Exponential` | all | 0.93 ns | – | 1.09 ns | 1.05 ns | 1.48 ns |
+| `Normal` | all | 1.51 ns | – | 1.60 ns | – | 1.99 ns |
+| `NormalPolarScaleClassical` | all except zero | 1.25 ns | – | 1.23 ns | – | 1.72 ns |
+| `NormalPolarScaleModified` | all except zero | 1.36 ns | – | 1.23 ns | – | 1.51 ns |
+| `UniformHemisphere` | all | 0.25 ns | 0.47 ns | 0.24 ns | – | 0.44 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.23 ns | – | 0.24 ns | – | 0.43 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.24 ns | – | 0.23 ns | – | 0.43 ns |
+| `UniformSphere` | all | 0.33 ns | 0.32 ns | 0.25 ns | – | 0.43 ns |
 
 ### x86_64_fast (x86-64 with `-ffast-math`: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.51 ns | 0.58 ns | 0.46 ns | – | 0.86 ns |
-| `Exponential` | all | 1.40 ns | – | 1.83 ns | 1.50 ns | 4.70 ns |
-| `Normal` | all | 16.95 ns | – | 10.82 ns | – | 12.29 ns |
-| `NormalPolarScaleClassical` | all except zero | 2.67 ns | – | 2.87 ns | – | 4.49 ns |
-| `NormalPolarScaleModified` | all except zero | 2.96 ns | – | 2.27 ns | – | 4.34 ns |
-| `UniformHemisphere` | all | 0.48 ns | 0.88 ns | 0.82 ns | – | 0.83 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 3.89 ns | – | 0.31 ns | – | 0.73 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.34 ns | – | 0.57 ns | – | 0.84 ns |
-| `UniformSphere` | all | 0.59 ns | 0.55 ns | 0.82 ns | – | 0.85 ns |
+| `CosineHemisphere` | all | 0.47 ns | 0.48 ns | 0.41 ns | – | 0.78 ns |
+| `Exponential` | all | 1.25 ns | – | 1.67 ns | 1.40 ns | 3.96 ns |
+| `Normal` | all | 13.34 ns | – | 8.57 ns | – | 9.60 ns |
+| `NormalPolarScaleClassical` | all except zero | 2.30 ns | – | 2.45 ns | – | 3.95 ns |
+| `NormalPolarScaleModified` | all except zero | 2.48 ns | – | 2.05 ns | – | 4.08 ns |
+| `UniformHemisphere` | all | 0.43 ns | 0.81 ns | 0.78 ns | – | 0.79 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.24 ns | – | 0.27 ns | – | 0.81 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.26 ns | – | 0.23 ns | – | 0.76 ns |
+| `UniformSphere` | all | 0.54 ns | 0.49 ns | 0.78 ns | – | 0.78 ns |
 
 ### avx2 (AVX2: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.84 ns | 0.85 ns | 0.80 ns | – | 1.71 ns |
-| `Exponential` | all | 3.54 ns | – | 4.36 ns | 3.94 ns | 5.24 ns |
-| `Normal` | all | 4.68 ns | – | 4.09 ns | – | 5.46 ns |
-| `NormalPolarScaleClassical` | all except zero | 4.94 ns | – | 4.65 ns | – | 6.00 ns |
-| `NormalPolarScaleModified` | all except zero | 5.51 ns | – | 4.20 ns | – | 6.10 ns |
-| `UniformHemisphere` | all | 0.86 ns | 1.74 ns | 0.90 ns | – | 1.74 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 1.14 ns | – | 0.86 ns | – | 1.42 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.87 ns | – | 1.34 ns | – | 1.71 ns |
-| `UniformSphere` | all | 1.09 ns | 1.34 ns | 1.88 ns | – | 1.72 ns |
+| `CosineHemisphere` | all | 0.78 ns | 0.79 ns | 0.78 ns | – | 1.57 ns |
+| `Exponential` | all | 3.20 ns | – | 3.72 ns | 3.42 ns | 4.39 ns |
+| `Normal` | all | 3.93 ns | – | 3.21 ns | – | 4.36 ns |
+| `NormalPolarScaleClassical` | all except zero | 4.30 ns | – | 4.12 ns | – | 5.24 ns |
+| `NormalPolarScaleModified` | all except zero | 4.67 ns | – | 3.88 ns | – | 5.33 ns |
+| `UniformHemisphere` | all | 0.79 ns | 1.57 ns | 0.79 ns | – | 1.57 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformSphere` | all | 0.91 ns | 1.12 ns | 0.80 ns | – | 1.57 ns |
 
 ### avx2_fast (AVX2 with `-ffast-math`: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.24 ns | 0.25 ns | 0.22 ns | – | 0.93 ns |
-| `Exponential` | all | 0.57 ns | – | 0.72 ns | 0.66 ns | 1.66 ns |
-| `Normal` | all | 7.24 ns | – | 4.17 ns | – | 4.40 ns |
-| `NormalPolarScaleClassical` | all except zero | 1.55 ns | – | 1.13 ns | – | 2.04 ns |
-| `NormalPolarScaleModified` | all except zero | 1.44 ns | – | 0.91 ns | – | 2.28 ns |
-| `UniformHemisphere` | all | 0.24 ns | 0.88 ns | 0.86 ns | – | 0.91 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 0.46 ns | – | 0.17 ns | – | 0.79 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.14 ns | – | 0.48 ns | – | 0.93 ns |
-| `UniformSphere` | all | 0.27 ns | 0.28 ns | 0.88 ns | – | 0.88 ns |
+| `CosineHemisphere` | all | 0.20 ns | 0.20 ns | 0.18 ns | – | 0.78 ns |
+| `Exponential` | all | 0.48 ns | – | 0.70 ns | 0.55 ns | 1.46 ns |
+| `Normal` | all | 5.81 ns | – | 3.34 ns | – | 3.67 ns |
+| `NormalPolarScaleClassical` | all except zero | 1.31 ns | – | 1.02 ns | – | 1.83 ns |
+| `NormalPolarScaleModified` | all except zero | 1.31 ns | – | 0.80 ns | – | 1.94 ns |
+| `UniformHemisphere` | all | 0.21 ns | 0.79 ns | 0.79 ns | – | 0.79 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.12 ns | – | 0.15 ns | – | 0.78 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.12 ns | – | 0.13 ns | – | 0.78 ns |
+| `UniformSphere` | all | 0.23 ns | 0.23 ns | 0.79 ns | – | 0.78 ns |
 
 ### avx512 (AVX-512: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 1.30 ns | 0.87 ns | 0.85 ns | – | 1.70 ns |
-| `Exponential` | all | 4.00 ns | – | 4.10 ns | 3.49 ns | 4.77 ns |
-| `Normal` | all | 4.58 ns | – | 4.20 ns | – | 5.83 ns |
-| `NormalPolarScaleClassical` | all except zero | 4.50 ns | – | 4.55 ns | – | 5.54 ns |
-| `NormalPolarScaleModified` | all except zero | 4.79 ns | – | 4.20 ns | – | 5.46 ns |
-| `UniformHemisphere` | all | 0.85 ns | 1.70 ns | 0.87 ns | – | 1.70 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 1.19 ns | – | 0.88 ns | – | 1.45 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.85 ns | – | 1.29 ns | – | 1.71 ns |
-| `UniformSphere` | all | 1.47 ns | 1.77 ns | 0.85 ns | – | 1.66 ns |
+| `CosineHemisphere` | all | 1.17 ns | 0.79 ns | 0.78 ns | – | 1.57 ns |
+| `Exponential` | all | 3.58 ns | – | 3.70 ns | 3.16 ns | 4.29 ns |
+| `Normal` | all | 3.57 ns | – | 3.25 ns | – | 4.41 ns |
+| `NormalPolarScaleClassical` | all except zero | 4.10 ns | – | 4.16 ns | – | 5.21 ns |
+| `NormalPolarScaleModified` | all except zero | 4.43 ns | – | 3.94 ns | – | 5.32 ns |
+| `UniformHemisphere` | all | 0.79 ns | 1.57 ns | 0.79 ns | – | 1.57 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.78 ns | – | 0.78 ns | – | 1.60 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.79 ns | – | 0.78 ns | – | 1.57 ns |
+| `UniformSphere` | all | 1.26 ns | 1.47 ns | 0.80 ns | – | 1.57 ns |
 
 ### avx512_fast (AVX-512 with `-ffast-math`: one thread, 4096 elements, in cache)
 
 | Class | Inputs | standard | improved | accurate | language | reference |
 |---|---|---:|---:|---:|---:|---:|
-| `CosineHemisphere` | all | 0.24 ns | 0.61 ns | 0.18 ns | – | 0.88 ns |
-| `Exponential` | all | 0.40 ns | – | 0.69 ns | 0.42 ns | 1.18 ns |
-| `Normal` | all | 5.19 ns | – | 3.24 ns | – | 3.35 ns |
-| `NormalPolarScaleClassical` | all except zero | 1.66 ns | – | 0.84 ns | – | 1.79 ns |
-| `NormalPolarScaleModified` | all except zero | 1.47 ns | – | 0.70 ns | – | 1.80 ns |
-| `UniformHemisphere` | all | 0.11 ns | 1.69 ns | 0.31 ns | – | 0.89 ns |
-| `UniformHemisphereFloat` | 0 to 1, except zero | 0.45 ns | – | 0.14 ns | – | 0.90 ns |
-| `UniformHemisphereReverseFloat` | 0 to 1, except zero | 0.12 ns | – | 0.85 ns | – | 0.91 ns |
-| `UniformSphere` | all | 0.15 ns | 0.23 ns | 0.33 ns | – | 1.03 ns |
+| `CosineHemisphere` | all | 0.11 ns | 0.61 ns | 0.19 ns | – | 0.85 ns |
+| `Exponential` | all | 0.33 ns | – | 0.56 ns | 0.34 ns | 1.04 ns |
+| `Normal` | all | 4.55 ns | – | 2.96 ns | – | 2.83 ns |
+| `NormalPolarScaleClassical` | all except zero | 1.44 ns | – | 1.24 ns | – | 1.76 ns |
+| `NormalPolarScaleModified` | all except zero | 1.43 ns | – | 0.69 ns | – | 1.77 ns |
+| `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.27 ns | – | 0.85 ns |
+| `UniformHemisphereFloat` | all, rounded to `float` | 0.09 ns | – | 0.12 ns | – | 0.85 ns |
+| `UniformHemisphereReverseFloat` | all, rounded to `float` | 0.10 ns | – | 0.11 ns | – | 0.85 ns |
+| `UniformSphere` | all | 0.13 ns | 0.18 ns | 0.28 ns | – | 0.85 ns |
 
 ## Samplers
 

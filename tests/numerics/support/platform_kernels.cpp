@@ -28,6 +28,7 @@
 #include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include "fixed_input.hpp"
 #include "std_exponential.hpp"
 
 namespace {
@@ -38,7 +39,7 @@ template <class D, Accuracy A>
 void evaluate_block(std::uint32_t first, std::size_t n, float* out)
 {
     for (std::size_t i = 0; i < n; ++i)
-        out[i] = evaluate<D, A>(std::bit_cast<InputType<D>>(first + static_cast<std::uint32_t>(i)));
+        out[i] = evaluate<D, A>(fixed_input<InputType<D>>(first + static_cast<std::uint32_t>(i)));
 }
 
 void std_exponential_block(std::uint32_t first, std::size_t n, float* out)

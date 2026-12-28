@@ -806,9 +806,8 @@ The accuracy tests in `tests/numerics/distribution/` evaluate each version for e
 - **Unique:** the number of distinct output values.
 - **Entropy and loss:** the Shannon entropy of the output in bits, treating each input as equally
   likely, and how far it falls short of the 32 bits of the input. A version that merges many
-  inputs into one output loses entropy, even if each output is close to the reference. The sweeps count runs
-  of equal neighbouring outputs, which reads high for a function that rises and falls or whose errors make it waver.
-  The table below instead counts how often each value occurs over all inputs, with `tools/docs/run_entropy.py`.
+  inputs into one output loses entropy, even if each output is close to the reference. It is measured
+  by counting how often each value occurs over all inputs. `tools/docs/run_entropy.py` measures `reference` too.
 - **Quality:** entropy as a percentage of the input's 32 bits.
 - **Errors:** absolute, relative, and ulp error against the reference (mean, root mean square and
   maximum). The ulp error of each sample is rounded down to a whole number before it is
@@ -819,43 +818,47 @@ entropy. The aim is to keep the loss small, not to reach zero. So the figure to 
 version has than `reference`. Errors can also scatter outputs and add entropy, so more entropy does not mean more accuracy.
 
 These are the results of one run of the accuracy sweeps (GCC 13.3, Release build, x86-64).
-Entropy is out of the 32 bits of the input. Error statistics leave out infinite results. Maximum
+Entropy is out of the 32 bits of the input, and the gap to the reference is worked out before rounding. Error statistics leave out infinite results. Maximum
 ulp errors are whole numbers rounded down, as described above, so a maximum of 1 means an error
 below 2 ulp.
 
 | Version | Inputs | Exact | Distinct outputs | Entropy (bits) | Lost beyond the reference (bits) | Mean ulp | Max ulp |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `CosineHemisphere::standard` | all | 59.1% | 12,582,912 | 23.49 | 0.57 | 3.56 | 125,829,120 |
-| `CosineHemisphere::improved` | all | 73.0% | 46,137,344 | 24.01 | 0.04 | 0.29 | 8,388,608 |
-| `CosineHemisphere::accurate` | all | 86.8% | 46,137,344 | 24.01 | 0.04 | 0.13 | 1 |
-| `UniformHemisphere::standard` | all | 70.5% | 9,267,494 | 22.64 | 0.54 | 2.00 | 16,711,551 |
-| `UniformHemisphere::improved` | all | 91.0% | 41,951,217 | 23.16 | 0.02 | 0.11 | 11,863,283 |
-| `UniformHemisphere::accurate` | all | 86.6% | 41,945,939 | 23.14 | 0.03 | 0.13 | 1 |
-| `UniformSphere::standard` | all | 55.5% | 9,250,812 | 22.52 | 0.65 | 4.42 | 125,829,120 |
-| `UniformSphere::improved` | all | 72.3% | 37,679,747 | 23.08 | 0.09 | 0.28 | 2 |
-| `UniformSphere::accurate` | all | 86.6% | 37,752,841 | 23.14 | 0.03 | 0.13 | 1 |
-| `Exponential::standard` | all | 22.9% | 16,777,216 | 23.95 | 1.82 | 4.70 | 16,646,144 |
-| `Exponential::accurate` | all | 78.4% | 110,270,077 | 25.73 | 0.04 | 0.22 | 1 |
-| `Normal::standard` | all | 41.3% | 37,901,304 | 24.73 | 1.73 | 5.37 | 16,755,988 |
-| `Normal::accurate` | all | 99.1% | 175,556,548 | 26.45 | 0.00 | 0.01 | 1 |
-| `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.78 | 0.85 | 2.09 | 16,711,552 |
-| `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 97,636,390 | 25.43 | 0.20 | 0.29 | 2 |
-| `NormalPolarScaleModified::standard` | all except zero | 59.0% | 7,611,564 | 22.61 | 0.17 | 2.14 | 11,863,283 |
-| `NormalPolarScaleModified::accurate` | all except zero | 77.2% | 14,291,380 | 22.69 | 0.09 | 0.23 | 2 |
+| `CosineHemisphere::standard` | all | 59.1% | 12,582,912 | 23.5 | 0.6 | 3.56 | 125,829,120 |
+| `CosineHemisphere::improved` | all | 73.0% | 46,137,344 | 24.0 | < 0.1 | 0.29 | 8,388,608 |
+| `CosineHemisphere::accurate` | all | 86.8% | 46,137,344 | 24.0 | < 0.1 | 0.13 | 1 |
+| `UniformHemisphere::standard` | all | 70.5% | 9,267,494 | 22.6 | 0.5 | 2.00 | 16,711,551 |
+| `UniformHemisphere::improved` | all | 91.0% | 41,951,217 | 23.2 | < 0.1 | 0.11 | 11,863,283 |
+| `UniformHemisphere::accurate` | all | 86.6% | 41,945,939 | 23.1 | < 0.1 | 0.13 | 1 |
+| `UniformHemisphereFloat::standard` | all, rounded | 76.7% | 9,267,494 | 22.6 | < 0.1 | 0.49 | 512 |
+| `UniformHemisphereFloat::accurate` | all, rounded | 78.7% | 9,373,506 | 22.6 | < 0.1 | 0.21 | 1 |
+| `UniformHemisphereReverseFloat::standard` | all, rounded | 69.8% | 9,250,812 | 22.6 | 0.6 | 2.01 | 16,711,551 |
+| `UniformHemisphereReverseFloat::accurate` | all, rounded | 78.7% | 41,872,898 | 23.1 | < 0.1 | 0.21 | 1 |
+| `UniformSphere::standard` | all | 55.5% | 9,250,812 | 22.5 | 0.7 | 4.42 | 125,829,120 |
+| `UniformSphere::improved` | all | 72.3% | 37,679,747 | 23.1 | < 0.1 | 0.28 | 2 |
+| `UniformSphere::accurate` | all | 86.6% | 37,752,841 | 23.1 | < 0.1 | 0.13 | 1 |
+| `Exponential::standard` | all | 22.9% | 16,777,216 | 23.9 | 1.8 | 4.70 | 16,646,144 |
+| `Exponential::accurate` | all | 78.4% | 110,270,077 | 25.7 | < 0.1 | 0.22 | 1 |
+| `Normal::standard` | all | 41.3% | 37,901,304 | 24.7 | 1.7 | 5.37 | 16,755,988 |
+| `Normal::accurate` | all | 99.1% | 175,556,548 | 26.5 | < 0.1 | 0.01 | 1 |
+| `NormalPolarScaleClassical::standard` | all except zero | 58.1% | 60,381,181 | 24.8 | 0.8 | 2.09 | 16,711,552 |
+| `NormalPolarScaleClassical::accurate` | all except zero | 71.5% | 97,636,390 | 25.4 | 0.2 | 0.29 | 2 |
+| `NormalPolarScaleModified::standard` | all except zero | 59.0% | 7,611,564 | 22.6 | 0.2 | 2.14 | 11,863,283 |
+| `NormalPolarScaleModified::accurate` | all except zero | 77.2% | 14,291,380 | 22.7 | < 0.1 | 0.23 | 2 |
 
 The very large maximum errors of the `standard` versions are where the reference is close to zero,
 at the rim or the poles, and the standard formula returns zero or a value many times too large.
 
 Two cases need care when reading the table:
 
+- The two classes with a `float` input get x · 2⁻³² rounded to `float`, for every 32-bit x. That is what a sampler would
+  pass: the inputs are uniform, and a float that several x round to counts once for each. It leaves out the floats
+  that never arise this way, such as those between 0 and 2⁻³². For the `accurate` versions, a separate test covers
+  every float in (0, 1].
 - The polar normal classes return a scale factor, not the sample itself. For small u the scale
   factor of `NormalPolarScaleModified` is close to √2 and changes slowly, so many inputs round to the
   same float even when every result is correctly rounded. The sample itself, √u times the scale
   factor, keeps the resolution.
-- The `float`-input classes are tested over every float bit pattern from the smallest subnormal up
-  to 1, so their entropy counts are not comparable with the 32-bit classes. There,
-  `UniformHemisphereFloat::accurate` and `UniformHemisphereReverseFloat::accurate` have a
-  maximum error below 2 ulp, against 512 ulp and 16,777,215 ulp for their `standard` versions.
 
 ### Platforms and `-ffast-math`
 
@@ -871,6 +874,8 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 |---|---:|---:|---:|---:|
 | `CosineHemisphere` | 0.13, 1 | 0.45, 4 | 0.44, 3 | 0.30, 2 |
 | `UniformHemisphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
+| `UniformHemisphereFloat` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
+| `UniformHemisphereReverseFloat` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
 | `UniformSphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `Exponential` | 0.22, 1 | 0.71, 4 | 0.71, 4 | 0.71, 4 |
 | `Normal` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
@@ -881,11 +886,11 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
   from the formula, so they stay.
 - `Normal::accurate` gives the same errors on every platform, because it works in `double` and rounds once at the
-  end. In a plain loop `-ffast-math` makes it slower on x86-64, 10.8 ns against 5.8 ns. For many values at once,
+  end. In a plain loop `-ffast-math` makes it slower on x86-64, 8.6 ns against 4.5 ns. For many values at once,
   `NormalDistributionSampler` has a batch form that is written to vectorise.
 - `UniformHemisphereReverseFloat::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
   smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which
-  overflows. Integers scaled to [0, 1] never give inputs that small.
+  overflows. Integers scaled to [0, 1] never give inputs that small, so the results do not include them.
 - The errors depend on the compiler and its maths library, so measure them for yours.
 - When GCC links a program with `-ffast-math`, the program may also treat subnormal numbers as zero. The figures do
   not include that, because the flag was given only to the compiler.

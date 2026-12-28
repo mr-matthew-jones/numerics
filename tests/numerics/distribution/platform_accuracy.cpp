@@ -22,6 +22,8 @@
 #include <thread>
 #include <vector>
 
+#include "../support/fixed_input.hpp"
+#include "../support/output_counts.hpp"
 #include "../support/platform_kernels.hpp"
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
@@ -60,22 +62,12 @@ constexpr std::size_t lanes = 4;      // sums kept side by side, so that they ca
 struct Stats {
     std::uint64_t count = 0, exact = 0, unique = 0, infinity = 0, nan = 0;
     double sum_ulp = 0.0, sum_ulp2 = 0.0, max_ulp = 0.0;
-    double sum_n_log_n = 0.0;
-    float run_value = 0.0f;
-    std::uint64_t run_length = 0;
-
-    void flush()
-    {
-        if (run_length > 1)   // 1 * log2(1) is 0
-            sum_n_log_n += n_log_n(run_length);
-        run_length = 0;
-    }
+    double entropy = 0.0;   // this and unique are measured in a pass of their own, not added up here
 
     // Separate, simple loops, so that the compiler can vectorise most of them. n is at most `block`.
     void add(const float* cand, const float* ref, std::size_t n)
     {
         count += n;
-        add_runs(cand, n);
 
         std::uint32_t equal = 0, not_finite = 0;
         for (std::size_t i = 0; i < n; ++i)
@@ -129,41 +121,10 @@ struct Stats {
         return *std::max_element(m, m + lanes);
     }
 
-    // Counts how often each output repeats. The functions are monotonic, or nearly, so equal outputs are together.
-    void add_runs(const float* cand, std::size_t n)
-    {
-        for (std::size_t i = 0; i < n;)
-        {
-            if (run_length == 0 || cand[i] != run_value)
-            {
-                flush();
-                run_value = cand[i];
-                ++unique;
-            }
-            const std::size_t start = i++;
-            while (i < n && cand[i] == run_value)
-                ++i;
-            run_length += i - start;
-        }
-    }
-
-    static double n_log_n(std::uint64_t n)
-    {
-        static const std::vector<double> table = [] {
-            std::vector<double> t(1024);
-            for (std::size_t i = 1; i < t.size(); ++i)
-                t[i] = double(i) * std::log2(double(i));
-            return t;
-        }();
-        return n < table.size() ? table[n] : double(n) * std::log2(double(n));
-    }
-
-    // Runs split between threads are counted twice; there are only a few.
     void merge(const Stats& o)
     {
-        count += o.count, exact += o.exact, unique += o.unique, infinity += o.infinity, nan += o.nan;
+        count += o.count, exact += o.exact, infinity += o.infinity, nan += o.nan;
         sum_ulp += o.sum_ulp, sum_ulp2 += o.sum_ulp2, max_ulp = std::max(max_ulp, o.max_ulp);
-        sum_n_log_n += o.sum_n_log_n;
     }
 
     // 1 / ulp(r), as in ulp_distance() in accuracy_analysis.hpp, including 2^24 for r = 0. No reference here
@@ -181,15 +142,15 @@ void write_json(const std::string& platform, const PlatformKernel& k, const Stat
     if (path == nullptr || *path == '\0')
         return;
     const double n = double(s.count), finite = n - double(s.infinity) - double(s.nan);
-    const double bits = std::log2(n), entropy = bits - s.sum_n_log_n / n;
+    const double bits = std::log2(n);
     char line[1024];
     const int length = std::snprintf(line, sizeof line,
         "{\"platform\":\"%s\",\"function\":\"%s.%s\",\"count\":%" PRIu64 ",\"exact\":%" PRIu64
         ",\"unique\":%" PRIu64 ",\"infinity\":%" PRIu64 ",\"nan\":%" PRIu64
         ",\"entropy_bits\":%.17g,\"quality\":%.17g,\"exactness\":%.17g"
         ",\"ulp\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}}\n",
-        platform.c_str(), k.distribution, k.version, s.count, s.exact, s.unique, s.infinity, s.nan, entropy,
-        100.0 * entropy / bits, 100.0 * double(s.exact) / n, s.sum_ulp / finite, std::sqrt(s.sum_ulp2 / finite),
+        platform.c_str(), k.distribution, k.version, s.count, s.exact, s.unique, s.infinity, s.nan, s.entropy,
+        100.0 * s.entropy / bits, 100.0 * double(s.exact) / n, s.sum_ulp / finite, std::sqrt(s.sum_ulp2 / finite),
         s.max_ulp);
     ASSERT_TRUE(length > 0 && length < int(sizeof line));
     if (std::FILE* f = std::fopen(path, "a"))
@@ -199,12 +160,38 @@ void write_json(const std::string& platform, const PlatformKernel& k, const Stat
     }
 }
 
+// Counts how often each output occurs. It takes up to a few GB, so this is done for one function at a time.
+void count_outputs(const PlatformKernel& kernel, std::uint32_t first, std::uint64_t total, Stats& s)
+{
+    OutputCounts counts;
+    const unsigned threads = std::max(1u, std::thread::hardware_concurrency());
+    std::vector<std::thread> pool;
+    for (unsigned t = 0; t < threads; ++t)
+        pool.emplace_back([&, t] {
+            std::vector<float> out(block);
+            OutputCounts::Adder adder(counts);
+            const std::uint64_t end = first + total * (t + 1) / threads;
+            for (std::uint64_t x = first + total * t / threads; x < end; x += block)
+            {
+                const std::size_t n = std::size_t(std::min<std::uint64_t>(block, end - x));
+                kernel.evaluate(static_cast<std::uint32_t>(x), n, out.data());
+                for (std::size_t i = 0; i < n; ++i)
+                    adder.add(out[i]);
+            }
+        });
+    for (auto& th : pool)
+        th.join();
+    const OutputCounts::Summary counted = counts.summarise();
+    EXPECT_EQ(counted.count, total);
+    s.unique = counted.distinct;
+    s.entropy = counted.entropy;
+}
+
 // Sweeps every version of D on every platform over the inputs [first, last], and checks the accurate one:
 // at most max_default whole ulps of error, or max_fast with -ffast-math. The fast bound leaves room for
 // other compilers and maths libraries; the errors measured with GCC 13.3 and glibc 2.39 are up to 7.
 template <class D>
-void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t last, double max_default, double max_fast,
-           std::uint64_t max_fast_not_finite = 0)
+void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t last, double max_default, double max_fast)
 {
     struct Job {
         const Platform* platform;
@@ -237,15 +224,13 @@ void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t las
             {
                 const std::size_t n = std::size_t(std::min<std::uint64_t>(block, end - x));
                 for (std::size_t i = 0; i < n; ++i)
-                    ref[i] = D::reference(std::bit_cast<dist::InputType<D>>(static_cast<std::uint32_t>(x + i)));
+                    ref[i] = D::reference(fixed_input<dist::InputType<D>>(static_cast<std::uint32_t>(x + i)));
                 for (std::size_t j = 0; j < jobs.size(); ++j)
                 {
                     jobs[j].kernel->evaluate(static_cast<std::uint32_t>(x), n, cand.data());
                     mine[j].add(cand.data(), ref.data(), n);
                 }
             }
-            for (Stats& s : mine)
-                s.flush();
             stats[t] = mine;
         });
     for (auto& th : pool)
@@ -256,6 +241,7 @@ void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t las
         Stats& s = jobs[j].stats;
         for (const auto& mine : stats)
             s.merge(mine[j]);
+        count_outputs(*jobs[j].kernel, first, total, s);
         const std::string& platform = jobs[j].platform->name;
         const std::string_view version = jobs[j].kernel->version;
         std::printf("%-12s %-9s exact %6.2f%%  mean %10.4f  max %11.0f ulp  inf %" PRIu64 "  nan %" PRIu64 "\n",
@@ -266,14 +252,13 @@ void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t las
         {
             const bool fast = platform.ends_with("_fast");
             EXPECT_LE(s.max_ulp, fast ? max_fast : max_default) << platform;
-            EXPECT_LE(s.infinity + s.nan, fast ? max_fast_not_finite : 0u) << platform;
+            EXPECT_LE(s.infinity + s.nan, 0u) << platform;
         }
         write_json(platform, *jobs[j].kernel, s);
     }
 }
 
 constexpr std::uint32_t max32 = 0xffff'ffffu;
-const std::uint32_t one = std::bit_cast<std::uint32_t>(1.0f);
 
 } // namespace
 
@@ -283,11 +268,6 @@ TEST(PlatformAccuracy, Normal) { sweep<dist::Normal>("Normal", 0, max32, 1, 9); 
 TEST(PlatformAccuracy, NormalPolarScaleClassical) { sweep<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", 1, max32, 2, 9); }
 TEST(PlatformAccuracy, NormalPolarScaleModified) { sweep<dist::NormalPolarScaleModified>("NormalPolarScaleModified", 1, max32, 2, 9); }
 TEST(PlatformAccuracy, UniformHemisphere) { sweep<dist::UniformHemisphere>("UniformHemisphere", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, UniformHemisphereFloat) { sweep<dist::UniformHemisphereFloat>("UniformHemisphereFloat", 1, one, 1, 9); }
-TEST(PlatformAccuracy, UniformHemisphereReverseFloat)
-{
-    // With -ffast-math the square root is x times an estimate of 1 / sqrt(x), which overflows for subnormal x.
-    // There are 2^23 - 1 of those.
-    sweep<dist::UniformHemisphereReverseFloat>("UniformHemisphereReverseFloat", 1, one, 1, 9, (1u << 23) - 1);
-}
+TEST(PlatformAccuracy, UniformHemisphereFloat) { sweep<dist::UniformHemisphereFloat>("UniformHemisphereFloat", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, UniformHemisphereReverseFloat) { sweep<dist::UniformHemisphereReverseFloat>("UniformHemisphereReverseFloat", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, UniformSphere) { sweep<dist::UniformSphere>("UniformSphere", 0, max32, 1, 9); }

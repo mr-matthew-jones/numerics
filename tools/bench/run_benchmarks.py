@@ -203,8 +203,8 @@ DIST_CLASSES = [
     ('NormalPolarScaleClassical', 'all except zero'),
     ('NormalPolarScaleModified', 'all except zero'),
     ('UniformHemisphere', 'all'),
-    ('UniformHemisphereFloat', '0 to 1, except zero'),
-    ('UniformHemisphereReverseFloat', '0 to 1, except zero'),
+    ('UniformHemisphereFloat', 'all, rounded to `float`'),
+    ('UniformHemisphereReverseFloat', 'all, rounded to `float`'),
     ('UniformSphere', 'all'),
 ]
 DIST_VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference']
