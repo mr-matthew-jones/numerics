@@ -78,8 +78,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.80 ns | 1.03 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.51 ns | – | 3.68 ns | 3.45 ns | 4.70 ns |
-| `Normal` | all | 3.71 ns | 3.66 ns | 4.52 ns | – | 6.51 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.99 ns | – | 4.26 ns | – | 6.79 ns |
+| `Normal` | all | 3.64 ns | 3.85 ns | 4.76 ns | – | 6.52 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.85 ns | – | 4.21 ns | – | 6.49 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.47 ns | – | 4.14 ns | – | 5.12 ns |
 | `NormalPolarScaleModified` | all except zero | 4.68 ns | – | 3.89 ns | – | 5.34 ns |
 | `UniformHemisphere` | all | 0.82 ns | 1.60 ns | 0.79 ns | – | 1.57 ns |
@@ -93,8 +93,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.87 ns | 0.96 ns | 1.44 ns | – | 1.66 ns |
 | `Exponential` | all | 3.89 ns | – | 3.92 ns | 3.71 ns | 4.98 ns |
-| `Normal` | all | 5.44 ns | 5.57 ns | 6.19 ns | – | 7.43 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 4.53 ns | – | 4.73 ns | – | 10.13 ns |
+| `Normal` | all | 5.38 ns | 4.25 ns | 5.16 ns | – | 7.56 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 4.49 ns | – | 4.80 ns | – | 10.12 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.71 ns | – | 4.96 ns | – | 5.39 ns |
 | `NormalPolarScaleModified` | all except zero | 5.04 ns | – | 4.42 ns | – | 5.68 ns |
 | `UniformHemisphere` | all | 1.13 ns | 2.41 ns | 0.85 ns | – | 1.96 ns |
@@ -108,8 +108,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.28 ns | 0.24 ns | 0.27 ns | – | 0.43 ns |
 | `Exponential` | all | 0.93 ns | – | 1.09 ns | 1.05 ns | 1.48 ns |
-| `Normal` | all | 1.45 ns | 1.50 ns | 1.58 ns | – | 1.92 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 1.16 ns | – | 1.22 ns | – | 2.58 ns |
+| `Normal` | all | 1.41 ns | 1.12 ns | 1.32 ns | – | 1.92 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 1.17 ns | – | 1.23 ns | – | 2.56 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.25 ns | – | 1.23 ns | – | 1.72 ns |
 | `NormalPolarScaleModified` | all except zero | 1.36 ns | – | 1.23 ns | – | 1.51 ns |
 | `UniformHemisphere` | all | 0.25 ns | 0.47 ns | 0.24 ns | – | 0.44 ns |
@@ -123,8 +123,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.47 ns | 0.48 ns | 0.41 ns | – | 0.78 ns |
 | `Exponential` | all | 1.25 ns | – | 1.67 ns | 1.40 ns | 3.96 ns |
-| `Normal` | all | 6.38 ns | 3.89 ns | 8.48 ns | – | 9.46 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.82 ns | – | 8.77 ns | – | 11.02 ns |
+| `Normal` | all | 3.45 ns | 3.72 ns | 4.34 ns | – | 9.52 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.79 ns | – | 4.24 ns | – | 11.06 ns |
 | `NormalPolarScaleClassical` | all except zero | 2.30 ns | – | 2.45 ns | – | 3.95 ns |
 | `NormalPolarScaleModified` | all except zero | 2.48 ns | – | 2.05 ns | – | 4.08 ns |
 | `UniformHemisphere` | all | 0.43 ns | 0.81 ns | 0.78 ns | – | 0.79 ns |
@@ -138,8 +138,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.78 ns | 0.79 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.20 ns | – | 3.72 ns | 3.42 ns | 4.39 ns |
-| `Normal` | all | 2.79 ns | 2.64 ns | 3.22 ns | – | 4.34 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.29 ns | – | 2.96 ns | – | 4.92 ns |
+| `Normal` | all | 2.77 ns | 2.88 ns | 3.49 ns | – | 4.46 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.30 ns | – | 2.95 ns | – | 4.88 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.30 ns | – | 4.12 ns | – | 5.24 ns |
 | `NormalPolarScaleModified` | all except zero | 4.67 ns | – | 3.88 ns | – | 5.33 ns |
 | `UniformHemisphere` | all | 0.79 ns | 1.57 ns | 0.79 ns | – | 1.57 ns |
@@ -153,8 +153,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.20 ns | 0.20 ns | 0.18 ns | – | 0.78 ns |
 | `Exponential` | all | 0.48 ns | – | 0.70 ns | 0.55 ns | 1.46 ns |
-| `Normal` | all | 2.30 ns | 1.46 ns | 3.41 ns | – | 3.71 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.13 ns | – | 3.91 ns | – | 5.16 ns |
+| `Normal` | all | 2.26 ns | 1.39 ns | 3.08 ns | – | 3.69 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.12 ns | – | 3.04 ns | – | 4.85 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.31 ns | – | 1.02 ns | – | 1.83 ns |
 | `NormalPolarScaleModified` | all except zero | 1.31 ns | – | 0.80 ns | – | 1.94 ns |
 | `UniformHemisphere` | all | 0.21 ns | 0.79 ns | 0.79 ns | – | 0.79 ns |
@@ -168,8 +168,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 1.17 ns | 0.79 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.58 ns | – | 3.70 ns | 3.16 ns | 4.29 ns |
-| `Normal` | all | 2.60 ns | 2.67 ns | 3.28 ns | – | 4.48 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.29 ns | – | 2.95 ns | – | 4.83 ns |
+| `Normal` | all | 2.56 ns | 2.84 ns | 3.52 ns | – | 4.46 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.29 ns | – | 2.95 ns | – | 4.97 ns |
 | `NormalPolarScaleClassical` | all except zero | 4.10 ns | – | 4.16 ns | – | 5.21 ns |
 | `NormalPolarScaleModified` | all except zero | 4.43 ns | – | 3.94 ns | – | 5.32 ns |
 | `UniformHemisphere` | all | 0.79 ns | 1.57 ns | 0.79 ns | – | 1.57 ns |
@@ -183,8 +183,8 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.11 ns | 0.61 ns | 0.19 ns | – | 0.85 ns |
 | `Exponential` | all | 0.33 ns | – | 0.56 ns | 0.34 ns | 1.04 ns |
-| `Normal` | all | 1.44 ns | 1.11 ns | 2.71 ns | – | 2.78 ns |
-| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.15 ns | – | 2.56 ns | – | 3.27 ns |
+| `Normal` | all | 1.33 ns | 1.06 ns | 2.58 ns | – | 2.67 ns |
+| `NormalF` | all, rounded to `float`, except 0 and 1 | 2.12 ns | – | 2.64 ns | – | 3.31 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.44 ns | – | 1.24 ns | – | 1.76 ns |
 | `NormalPolarScaleModified` | all except zero | 1.43 ns | – | 0.69 ns | – | 1.77 ns |
 | `UniformHemisphere` | all | 0.10 ns | 1.65 ns | 0.27 ns | – | 0.85 ns |
@@ -194,7 +194,7 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 ## Samplers
 
-Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction or pair of normal variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and `double` are `NormalDistributionSampler<Method, Real>` with that type as `Real`. The default is `double`.
+Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz (InverseCdf: another Intel Xeon). Time per direction or pair of normal variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and `double` are `NormalDistributionSampler<Method, Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -208,7 +208,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | 10.28 ns | 10.79 ns | 12.75 ns |
 | `NormalDistributionSampler<PolarModified>` | 10.08 ns | 10.86 ns | 13.08 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 13.61 ns | 14.69 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 9.65 ns | 11.19 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 16.49 ns | 26.02 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 16.57 ns | 24.30 ns |
 
@@ -218,7 +218,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | – | 8.01 ns | 8.73 ns |
 | `NormalDistributionSampler<PolarModified>` | – | 7.66 ns | 9.56 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 12.61 ns | 13.32 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 9.65 ns | 11.42 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 15.03 ns | 23.20 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 16.32 ns | 22.29 ns |
 
@@ -247,7 +247,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | 10.90 ns | 11.43 ns | 12.63 ns |
 | `NormalDistributionSampler<PolarModified>` | 9.66 ns | 10.22 ns | 12.43 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 10.53 ns | 20.12 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 9.23 ns | 9.95 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 17.75 ns | 26.24 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 17.64 ns | 26.78 ns |
 
@@ -257,7 +257,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | – | 7.27 ns | 8.40 ns |
 | `NormalDistributionSampler<PolarModified>` | – | 6.78 ns | 8.90 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 10.47 ns | 20.44 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 8.84 ns | 10.23 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 10.71 ns | 18.09 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 12.11 ns | 17.27 ns |
 
@@ -286,7 +286,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | 10.38 ns | 10.83 ns | 11.15 ns |
 | `NormalDistributionSampler<PolarModified>` | 10.42 ns | 10.49 ns | 13.07 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 12.19 ns | 14.26 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 7.78 ns | 8.95 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 16.71 ns | 26.21 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 18.20 ns | 26.09 ns |
 
@@ -296,7 +296,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | – | 7.23 ns | 7.76 ns |
 | `NormalDistributionSampler<PolarModified>` | – | 6.89 ns | 9.28 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 12.12 ns | 12.36 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 7.31 ns | 8.42 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 15.26 ns | 24.49 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 16.72 ns | 23.31 ns |
 
@@ -325,7 +325,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | 10.22 ns | 10.97 ns | 11.71 ns |
 | `NormalDistributionSampler<PolarModified>` | 10.68 ns | 10.17 ns | 12.71 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 4.28 ns | 7.22 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 3.92 ns | 7.87 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 15.68 ns | 23.88 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 17.12 ns | 22.87 ns |
 
@@ -335,7 +335,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | – | 5.10 ns | 5.68 ns |
 | `NormalDistributionSampler<PolarModified>` | – | 4.46 ns | 5.24 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 3.55 ns | 7.62 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 3.64 ns | 7.46 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 6.04 ns | 7.62 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 6.41 ns | 7.32 ns |
 
@@ -364,7 +364,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | 10.76 ns | 11.43 ns | 11.93 ns |
 | `NormalDistributionSampler<PolarModified>` | 11.35 ns | 11.07 ns | 13.46 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 12.61 ns | 13.60 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 7.80 ns | 8.97 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 17.26 ns | 24.81 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 17.75 ns | 25.04 ns |
 
@@ -374,7 +374,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | – | 7.08 ns | 8.28 ns |
 | `NormalDistributionSampler<PolarModified>` | – | 7.59 ns | 9.46 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 11.33 ns | 11.92 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 7.72 ns | 8.86 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 17.55 ns | 25.08 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 15.61 ns | 25.39 ns |
 
@@ -403,7 +403,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | 11.21 ns | 10.72 ns | 13.38 ns |
 | `NormalDistributionSampler<PolarModified>` | 10.25 ns | 10.43 ns | 13.96 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 2.87 ns | 5.90 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 2.58 ns | 5.71 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 2.79 ns | 5.35 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 2.89 ns | 5.09 ns |
 
@@ -413,7 +413,7 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `NormalDistributionSampler<PolarClassical>` | – | 3.19 ns | 3.98 ns |
 | `NormalDistributionSampler<PolarModified>` | – | 3.18 ns | 4.75 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 2.54 ns | 5.30 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 2.38 ns | 5.23 ns |
 | `NormalDistributionSampler<ConcentricModified>` | – | 3.38 ns | 5.50 ns |
 | `NormalDistributionSampler<ConcentricClassical>` | – | 3.12 ns | 6.01 ns |
 

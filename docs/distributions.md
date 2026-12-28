@@ -514,6 +514,10 @@ closed form, so `Normal` approximates it. It is the default of
   `improved` uses another one.
 - **The tails are the slow part,** because they need a logarithm and a square root. Both types use the tail formula for
   about 5% of inputs. PPND7's own middle formula stops sooner and would leave 15% to it.
+- **With `-ffast-math`, the branch to the tail is kept where that is faster.** GCC and Clang would otherwise evaluate
+  both formulas for every input, to vectorise a loop. That suits `improved`. In `double` it pays only with GCC and
+  AVX-512, so elsewhere on x86-64 `accurate` keeps the branch, and so does `NormalF::accurate`. Both `standard`
+  versions keep it on x86-64 without AVX2.
 
 `NormalF` is the same function for a `float` input u in [0, 1], for code that already has one:
 
@@ -686,7 +690,7 @@ Drawing and mapping one pair in `float`, with SplitMix64 as the generator (GCC 1
 
 | `NormalMethod` | One at a time | Batch | Batch, AVX2 and `-ffast-math` | Batch, AVX-512 and `-ffast-math` |
 |---|---:|---:|---:|---:|
-| `InverseCdf` | 13.6 ns | 12.6 ns | 3.6 ns | 2.5 ns |
+| `InverseCdf` | 9.7 ns | 9.7 ns | 3.6 ns | 2.4 ns |
 | `PolarModified` | 10.9 ns | 7.7 ns | 4.5 ns | 3.2 ns |
 | `PolarClassical` | 10.8 ns | 8.0 ns | 5.1 ns | 3.2 ns |
 | `ConcentricModified` | 16.5 ns | 15.0 ns | 6.0 ns | 3.4 ns |
@@ -918,7 +922,7 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
   from the formula, so they stay.
 - `Normal::accurate` and `NormalF::accurate` give the same errors on every platform, because they work in `double` and
-  round once at the end. In a plain loop `-ffast-math` makes them about twice as slow on x86-64: 8.5 ns against 4.5 ns for `Normal`. For many values at once,
+  round once at the end. A plain loop over them is about as fast with `-ffast-math` as without: 4.3 ns against 4.8 ns for `Normal` on x86-64. For many values at once,
   `NormalDistributionSampler` has a batch form that is written to vectorise.
 - `UniformHemisphereComplementF::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
   smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which

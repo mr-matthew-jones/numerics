@@ -57,6 +57,7 @@ public:
         const float q = p - 0.5f;
         if (std::abs(q) <= 0.425f)
             return wichura7_centre(q);
+        detail::keep_branch<detail::branch_float>();
         return q < 0.0f ? -wichura7_tail(p) : wichura7_tail(1.0f - p);
     }
 
@@ -90,7 +91,7 @@ public:
         // |u − ½| = (h + ½) · 2⁻³², from the magnitude so that both sides round alike. The distance from the nearer
         // end is then (m + ½) · 2⁻³². Both integers fit in 31 bits.
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
-        const std::int32_t h = s < 0 ? ~s : s, m = 0x7fff'ffff - h;
+        const std::int32_t h = s ^ (s >> 31), m = 0x7fff'ffff - h;
         // Only the form without a branch can be vectorised, so the other one uses the scalar conversion.
         const auto real = [](std::int32_t i) {
             if constexpr (BranchFree)
@@ -102,10 +103,16 @@ public:
         const Real p = (real(m) + Real(0.5)) * Real(0x1p-32);
         Real v;
         if constexpr (std::is_same_v<Real, double>)
-            v = choose<BranchFree>(p >= breakpoint, [&] { return acklam_centre(q); }, [&] { return -acklam_tail(p); });
+            v = choose<BranchFree>(p >= breakpoint, [&] { return acklam_centre(q); }, [&] {
+                if constexpr (!BranchFree)
+                    detail::keep_branch<detail::branch_double>();
+                return -acklam_tail(p);
+            });
         else
             v = choose<BranchFree>(q <= 0.4757f, [&] { return centre7(q); }, [&] { return wichura7_tail(p); });
-        return static_cast<float>(s < 0 ? -v : v);
+        // v ≥ 0, so this sets the sign. As a branch it would be mispredicted for half of the inputs.
+        return std::bit_cast<float>(std::bit_cast<std::uint32_t>(static_cast<float>(v)) |
+                                    (static_cast<std::uint32_t>(s) & 0x8000'0000u));
     }
 
     /// @brief Φ⁻¹(u), by quantile() in `float`, using only integers and `float`.
@@ -291,6 +298,7 @@ public:
         const float q = u - 0.5f;
         if (std::abs(q) <= 0.425f)
             return Normal::wichura7_centre(q);
+        detail::keep_branch<detail::branch_float>();
         return q < 0.0f ? -tail7(u) : tail7(1.0f - u);
     }
 
@@ -313,6 +321,7 @@ public:
         const double q = static_cast<double>(u) - 0.5;
         if (std::abs(q) <= 0.5 - Normal::breakpoint)
             return static_cast<float>(Normal::acklam_centre(q));
+        detail::keep_branch<detail::branch_double>();
         const double p = q < 0.0 ? static_cast<double>(u) : 1.0 - static_cast<double>(u);
         const double v = Normal::acklam_tail(p);
         return static_cast<float>(q < 0.0 ? v : -v);
