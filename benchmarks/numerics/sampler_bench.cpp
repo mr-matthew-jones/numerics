@@ -145,7 +145,7 @@ void add_batch(const std::string& name) {
     });
 }
 
-template <sampling::PolarMapping Mapping>
+template <sampling::NormalMethod Mapping>
 void add_normal(const std::string& mapping) {
     add_sampler<sampler_versions::NormalStandard<Mapping>,
                 sampling::NormalDistributionSampler<Mapping, float>,
@@ -155,6 +155,23 @@ void add_normal(const std::string& mapping) {
         "sampling.NormalDistributionSampler." + mapping + ".accurate");
     add_batch<sampling::NormalDistributionSampler<Mapping, double>>(
         "sampling.NormalDistributionSampler." + mapping + ".reference");
+}
+
+// The other normal methods. They have no rejection, and the textbook version of each is not of interest here,
+// so only the library's own sample and batch are timed.
+template <sampling::NormalMethod Method, class Real>
+void add_method_version(const std::string& name) {
+    using Sampler = sampling::NormalDistributionSampler<Method, Real>;
+    mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::sample(next); });
+    });
+    add_batch<Sampler>(name);
+}
+
+template <sampling::NormalMethod Method>
+void add_method(const std::string& method) {
+    add_method_version<Method, float>("sampling.NormalDistributionSampler." + method + ".accurate");
+    add_method_version<Method, double>("sampling.NormalDistributionSampler." + method + ".reference");
 }
 
 }  // namespace
@@ -183,8 +200,11 @@ int main(int argc, char** argv) {
                 versions::UniformHemisphere<double>>("UniformHemisphereSampler");
     add_sampler<versions::UniformSphere<float>, sampling::UniformSphereSampler,
                 versions::UniformSphere<double>>("UniformSphereSampler");
-    add_normal<sampling::PolarMapping::Classical>("Classical");
-    add_normal<sampling::PolarMapping::Modified>("Modified");
+    add_normal<sampling::NormalMethod::PolarClassical>("Classical");
+    add_normal<sampling::NormalMethod::PolarModified>("Modified");
+    add_method<sampling::NormalMethod::InverseCdf>("InverseCdf");
+    add_method<sampling::NormalMethod::ConcentricModified>("ConcentricModified");
+    add_method<sampling::NormalMethod::ConcentricClassical>("ConcentricClassical");
     mmj_bench::reg("sampling.std_normal_distribution.sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMixBits{{1}}, normal = std::normal_distribution<float>{}](
                     std::size_t) mutable {

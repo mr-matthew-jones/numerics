@@ -6,7 +6,7 @@
 //
 //   standard   the textbook formula in float, from the squared radius u rounded to float. It loses
 //              precision where 1 - u, 1 - 2u or 2 - u cancels. The normal pairs take the logarithm as
-//              NormalPolarClassical::standard and NormalPolarModified::standard do.
+//              NormalPolarScaleClassical::standard and NormalPolarScaleModified::standard do.
 //   accurate   the library's sampler. For the normal pairs, the one that works in float.
 //   reference  the formula in double, rounded once to float at the end. For the normal pairs this is
 //              the library's own sampler in double, which is its default.
@@ -26,7 +26,7 @@ namespace sampler_versions {
 
 using mmj::numerics::sampling::NormalDistributionSampler;
 using mmj::numerics::sampling::NormalVariates;
-using mmj::numerics::sampling::PolarMapping;
+using mmj::numerics::sampling::NormalMethod;
 using mmj::numerics::sampling::UnitVector;
 using Point = mmj::numerics::sampling::DiscSampler::Point;
 
@@ -70,11 +70,11 @@ struct UniformSphere {
     }
 };
 
-template <PolarMapping Mapping>
+template <NormalMethod Mapping>
 struct NormalStandard {
     static NormalVariates transform(Point p) {
         const Disc<float> d(p);
-        const float v = Mapping == PolarMapping::Classical ? d.u : 1.0f - d.u;
+        const float v = Mapping == NormalMethod::PolarClassical ? d.u : 1.0f - d.u;
         const float k = static_cast<float>(std::sqrt(-2.0 * std::log(v) / d.u));
         return {d.x * k, d.y * k};
     }

@@ -41,10 +41,10 @@ CLASSES = [
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
      'longest tail. The accurate version forms 1 − u exactly in integers and corrects '
      'the logarithm for the rounding of 1 − u to float, so both ends keep full precision.'),
-    ('NormalPolarClassical', 'normal_polar.hpp', 'r = √(−2 ln s / s)',
+    ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r = √(−2 ln s / s)',
      'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
      'squared radius s, times r gives two independent standard normal variates.'),
-    ('NormalPolarModified', 'normal_polar.hpp', 'r = √(−2 ln(1 − s) / s)',
+    ('NormalPolarScaleModified', 'normal_polar_scale.hpp', 'r = √(−2 ln(1 − s) / s)',
      'A modified polar method that reverses the radial mapping, so the centre of the disc maps '
      'to the centre of the normal distribution and the rim maps to infinity. This keeps the '
      'low-discrepancy or blue-noise structure of the input points over most of the '
@@ -544,8 +544,11 @@ const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
-  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalDistributionSampler.Classical', 'NormalDistributionSampler<Classical>'],
-  ['NormalDistributionSampler.Modified', 'NormalDistributionSampler<Modified>']];
+  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalDistributionSampler.Classical', 'NormalDistributionSampler<PolarClassical>'],
+  ['NormalDistributionSampler.Modified', 'NormalDistributionSampler<PolarModified>'],
+  ['NormalDistributionSampler.InverseCdf', 'NormalDistributionSampler<InverseCdf>'],
+  ['NormalDistributionSampler.ConcentricModified', 'NormalDistributionSampler<ConcentricModified>'],
+  ['NormalDistributionSampler.ConcentricClassical', 'NormalDistributionSampler<ConcentricClassical>']];
 const SAMPLER_CONTEXT = [['generator', 'Generator alone, one pair'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates']];
 const samplerTime = (key, v, step, p) => metric(`sampling.${key}.${v}.${step}.${p === 'x86_64' ? 'small' : p}`);
@@ -921,15 +924,16 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="samplers">
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
-<p>Each class draws 32-bit pairs from a generator until one lands inside the unit disc, then maps that point to a
-direction or to a pair of normal variates. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
+<p>Each class turns 32-bit pairs from a generator into a direction or a pair of normal variates. Most draw pairs until one
+lands inside the unit disc, then map that point. The <code>InverseCdf</code> and <code>Concentric</code> methods of
+<code>NormalDistributionSampler</code> use every pair. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalDistributionSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
 <h2>Performance</h2>
 <p>Time per direction or pair of normal variates, on one thread; lower is better. Each mapping is timed in three versions,
 from the same disc point. <strong>accurate</strong> is the library's sampler, <strong>standard</strong> is the textbook formula in
 <code>float</code>, and <strong>reference</strong> is the formula in <code>double</code>, rounded once. For the normal pairs, accurate is
-<code>NormalDistributionSampler&lt;Mapping, float&gt;</code>, and reference is the default, which works in <code>double</code>. In each row,
+<code>NormalDistributionSampler&lt;Method, float&gt;</code>, and reference is the same in <code>double</code>. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
 <div class="ctl" id="smp-ctl"></div>
 <div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th>standard</th><th>accurate</th><th>reference</th></tr></thead><tbody></tbody></table></div>

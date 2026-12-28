@@ -77,12 +77,18 @@ std::int64_t ulps(float a, float b)
 }
 
 // Fills a batch of each size and compares it with single samples from a copy of the generator.
-template <PolarMapping Mapping, class Real, class Generator>
+template <NormalMethod Mapping, class Real, class Generator>
 void check_batch(Generator generator)
 {
     using Sampler = NormalDistributionSampler<Mapping, Real>;
     // Against the exact value, single samples are within 4 ulp and batches with -ffast-math were within 8.
     constexpr std::int64_t tolerance = exact ? 0 : 12;
+    // The concentric map rounds each coordinate to a multiple of 2⁻³¹, after a sine or cosine that can differ. In
+    // float the coordinate itself has only 24 bits.
+    constexpr bool concentric = Mapping == NormalMethod::ConcentricModified || Mapping == NormalMethod::ConcentricClassical;
+    const auto close = [](float a, float b) {
+        return ulps(a, b) <= tolerance || (!exact && concentric && std::abs(a - b) <= 4e-6f * (std::abs(b) + 1e-2f));
+    };
     constexpr NormalVariates untouched{123.0f, 456.0f};
 
     std::vector<std::size_t> sizes;
@@ -99,8 +105,8 @@ void check_batch(Generator generator)
         for (std::size_t i = 0; i < n; ++i)
         {
             const NormalVariates expected = Sampler::sample(single);
-            ASSERT_LE(ulps(out[i].x, expected.x), tolerance) << i << " of " << n << ": " << out[i].x << ", " << expected.x;
-            ASSERT_LE(ulps(out[i].y, expected.y), tolerance) << i << " of " << n << ": " << out[i].y << ", " << expected.y;
+            ASSERT_TRUE(close(out[i].x, expected.x)) << i << " of " << n << ": " << out[i].x << ", " << expected.x;
+            ASSERT_TRUE(close(out[i].y, expected.y)) << i << " of " << n << ": " << out[i].y << ", " << expected.y;
         }
         ASSERT_EQ(out[n].x, untouched.x) << "wrote past the end of " << n;
         ASSERT_EQ(out[n].y, untouched.y) << "wrote past the end of " << n;
@@ -112,14 +118,17 @@ void check_batch(Generator generator)
 template <class T>
 struct NormalBatch : testing::Test {};
 
-template <PolarMapping M, class R>
+template <NormalMethod M, class R>
 struct Case
 {
-    static constexpr PolarMapping mapping = M;
+    static constexpr NormalMethod mapping = M;
     using Real = R;
 };
-using Cases = testing::Types<Case<PolarMapping::Modified, float>, Case<PolarMapping::Modified, double>,
-                             Case<PolarMapping::Classical, float>, Case<PolarMapping::Classical, double>>;
+using Cases = testing::Types<Case<NormalMethod::PolarModified, float>, Case<NormalMethod::PolarModified, double>,
+                             Case<NormalMethod::PolarClassical, float>, Case<NormalMethod::PolarClassical, double>,
+                             Case<NormalMethod::InverseCdf, float>, Case<NormalMethod::InverseCdf, double>,
+                             Case<NormalMethod::ConcentricModified, float>, Case<NormalMethod::ConcentricModified, double>,
+                             Case<NormalMethod::ConcentricClassical, float>, Case<NormalMethod::ConcentricClassical, double>>;
 
 } // namespace
 
@@ -141,7 +150,7 @@ TYPED_TEST(NormalBatch, HandlesTheCentreAlike)
 TEST(NormalBatch, TakesAnyContiguousRangeAndGenerator)
 {
     SKIP_UNLESS_SUPPORTED();
-    using Sampler = NormalDistributionSampler<PolarMapping::Modified, float>;
+    using Sampler = NormalDistributionSampler<NormalMethod::PolarModified, float>;
     std::array<NormalVariates, 20> array{};
     std::vector<NormalVariates> vector(20);
     SplitMix a{13};
@@ -178,4 +187,22 @@ TEST(Fixed62ToReal, VectorFormMatches)
         differ += d != 0;
     }
     EXPECT_LE(differ, 2u);
+}
+
+// The form of the inverse CDF that the batch uses with -ffast-math gives the same result as the usual one.
+TEST(Normal, BranchFreeFormMatches)
+{
+    SKIP_UNLESS_SUPPORTED();
+    using mmj::numerics::distribution::Normal;
+    // In double it is not used where this is false, and Clang 18 gets it wrong there.
+    constexpr bool in_double = exact || mmj::numerics::distribution::detail::fast_log_double;
+    for (std::uint64_t i = 0; i < (std::uint64_t{1} << 32); i += 4'099)
+    {
+        const auto x = static_cast<std::uint32_t>(i);
+        ASSERT_LE(ulps(Normal::quantile<float, true>(x), Normal::quantile<float>(x)), exact ? 0 : 12) << x;
+        if constexpr (in_double)
+        {
+            ASSERT_LE(ulps(Normal::quantile<double, true>(x), Normal::quantile<double>(x)), exact ? 0 : 1) << x;
+        }
+    }
 }
