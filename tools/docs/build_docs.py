@@ -766,9 +766,10 @@ as a standard, improved and accurate function, measured against a double-precisi
 <div><h3><a href="#samplers">Samplers</a></h3><p>Efficient sampling of normal variates, and of points in the disc and on the
 sphere and hemisphere, from a random or quasi-random sequence.</p></div>
 </div>
-<p>The distribution functions are written for stratified inputs, such as a jittered grid or a low-discrepancy
-sequence: each output depends only on its one input, with no extra random bits, so the structure of
-the input carries through to the output.</p>
+<p>The library is designed to balance accuracy, speed and structure. Accuracy and speed are measured against the
+textbook formulas. Structured inputs, such as blue noise or a low-discrepancy sequence, keep as much of their
+structure as possible: each distribution is a fixed function of its one input, and the default normal sampler uses
+every point instead of rejecting some.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
 <tr><td><code>mmj/numerics/conversion/*.hpp</code></td><td>The <a href="#conversions">conversions</a>, in <code>mmj::numerics</code></td></tr>
