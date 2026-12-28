@@ -96,8 +96,8 @@ public:
         //   const float s = fixed_point_cast<float, FixedRange::Split, RoundDirection::Nearest>(x);
         //   return s >= 0.0f ? -std::log1p(-s) : -std::log(-s);   // s is u, or -u_bar from the median
 
-        const float t = detail::complement_to_float<detail::vector_log>(x);         // 2^32 - x, rounded
-        const float d = detail::complement_rounding<detail::vector_log>(x, t) / t;  // the exact loss, relative to t
+        const float t = detail::complement_to_float<detail::for_log>(x);         // 2^32 - x, rounded
+        const float d = detail::complement_rounding<detail::for_log>(x, t) / t;  // the exact loss, relative to t
         return d - std::log(t * 0x1p-32f);                                          // -ln(t) - ln(1 - d)
     }
 

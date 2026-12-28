@@ -62,7 +62,7 @@ public:
     /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
     static float accurate(uint32_t x)
     {
-        auto uc = detail::complement_to_float<detail::vector_sqrt>(x) * 0x1.0p-32f;
+        auto uc = detail::complement_to_float<detail::for_sqrt>(x) * 0x1.0p-32f;
         return std::sqrt(uc);
     }
 

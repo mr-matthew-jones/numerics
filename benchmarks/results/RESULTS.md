@@ -192,240 +192,240 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 7.42 ns | 7.39 ns | 7.77 ns |
-| `UniformHemisphereSampler` | 7.73 ns | 8.28 ns | 8.18 ns |
-| `UniformSphereSampler` | 7.70 ns | 8.21 ns | 8.60 ns |
+| `CosineHemisphereSampler` | 5.90 ns | 6.02 ns | 6.29 ns |
+| `UniformHemisphereSampler` | 6.26 ns | 6.64 ns | 6.69 ns |
+| `UniformSphereSampler` | 6.38 ns | 7.02 ns | 6.66 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 13.17 ns | 13.74 ns | 15.29 ns |
-| `NormalDistributionSampler<PolarModified>` | 12.93 ns | 13.06 ns | 16.43 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 21.36 ns | 19.22 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 22.46 ns | 33.01 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 23.47 ns | 32.91 ns |
+| `NormalDistributionSampler<PolarClassical>` | 10.28 ns | 10.79 ns | 12.75 ns |
+| `NormalDistributionSampler<PolarModified>` | 10.08 ns | 10.86 ns | 13.08 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 13.61 ns | 14.69 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 16.49 ns | 26.02 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 16.57 ns | 24.30 ns |
 
 ### batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 9.88 ns | 10.99 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 9.87 ns | 12.20 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 19.48 ns | 18.14 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 20.90 ns | 31.62 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 21.44 ns | 30.49 ns |
+| `NormalDistributionSampler<PolarClassical>` | – | 8.01 ns | 8.73 ns |
+| `NormalDistributionSampler<PolarModified>` | – | 7.66 ns | 9.56 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 12.61 ns | 13.32 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 15.03 ns | 23.20 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 16.32 ns | 22.29 ns |
 
 ### transform (the mapping alone)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 1.16 ns | 1.17 ns | 2.09 ns |
-| `UniformHemisphereSampler` | 1.51 ns | 1.78 ns | 2.08 ns |
-| `UniformSphereSampler` | 1.78 ns | 1.81 ns | 2.32 ns |
+| `CosineHemisphereSampler` | 0.95 ns | 0.96 ns | 1.70 ns |
+| `UniformHemisphereSampler` | 1.24 ns | 1.42 ns | 1.88 ns |
+| `UniformSphereSampler` | 1.47 ns | 1.58 ns | 1.77 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 6.23 ns | 6.32 ns | 7.02 ns |
-| `NormalDistributionSampler<PolarModified>` | 6.34 ns | 6.11 ns | 8.22 ns |
+| `NormalDistributionSampler<PolarClassical>` | 4.96 ns | 5.03 ns | 6.03 ns |
+| `NormalDistributionSampler<PolarModified>` | 5.46 ns | 4.65 ns | 6.64 ns |
 
 ### x86-64 with `-ffast-math`, sample (generator, rejection and mapping)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 7.14 ns | 7.26 ns | 7.73 ns |
-| `UniformHemisphereSampler` | 7.53 ns | 8.10 ns | 8.02 ns |
-| `UniformSphereSampler` | 7.66 ns | 7.68 ns | 8.24 ns |
+| `CosineHemisphereSampler` | 5.84 ns | 6.19 ns | 6.01 ns |
+| `UniformHemisphereSampler` | 5.63 ns | 6.73 ns | 6.45 ns |
+| `UniformSphereSampler` | 5.88 ns | 6.25 ns | 6.01 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 12.64 ns | 13.18 ns | 15.00 ns |
-| `NormalDistributionSampler<PolarModified>` | 13.02 ns | 12.48 ns | 15.53 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 12.35 ns | 24.74 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 20.94 ns | 30.90 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 21.67 ns | 32.17 ns |
+| `NormalDistributionSampler<PolarClassical>` | 10.90 ns | 11.43 ns | 12.63 ns |
+| `NormalDistributionSampler<PolarModified>` | 9.66 ns | 10.22 ns | 12.43 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 10.53 ns | 20.12 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 17.75 ns | 26.24 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 17.64 ns | 26.78 ns |
 
 ### x86-64 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 9.36 ns | 10.70 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 7.98 ns | 10.98 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 11.53 ns | 23.99 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 13.32 ns | 21.13 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 14.51 ns | 21.51 ns |
+| `NormalDistributionSampler<PolarClassical>` | – | 7.27 ns | 8.40 ns |
+| `NormalDistributionSampler<PolarModified>` | – | 6.78 ns | 8.90 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 10.47 ns | 20.44 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 10.71 ns | 18.09 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 12.11 ns | 17.27 ns |
 
 ### x86-64 with `-ffast-math`, transform (the mapping alone)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 1.12 ns | 1.41 ns | 2.10 ns |
-| `UniformHemisphereSampler` | 1.47 ns | 1.75 ns | 2.14 ns |
-| `UniformSphereSampler` | 1.59 ns | 1.71 ns | 2.13 ns |
+| `CosineHemisphereSampler` | 0.99 ns | 0.89 ns | 1.67 ns |
+| `UniformHemisphereSampler` | 1.15 ns | 1.39 ns | 1.75 ns |
+| `UniformSphereSampler` | 1.32 ns | 1.34 ns | 1.69 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 6.11 ns | 6.20 ns | 6.68 ns |
-| `NormalDistributionSampler<PolarModified>` | 6.35 ns | 5.56 ns | 7.39 ns |
+| `NormalDistributionSampler<PolarClassical>` | 5.23 ns | 5.55 ns | 5.45 ns |
+| `NormalDistributionSampler<PolarModified>` | 5.09 ns | 4.50 ns | 6.31 ns |
 
 ### AVX2, sample (generator, rejection and mapping)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 7.21 ns | 7.27 ns | 7.79 ns |
-| `UniformHemisphereSampler` | 7.34 ns | 8.22 ns | 8.11 ns |
-| `UniformSphereSampler` | 7.71 ns | 8.00 ns | 7.93 ns |
+| `CosineHemisphereSampler` | 5.91 ns | 5.87 ns | 6.41 ns |
+| `UniformHemisphereSampler` | 6.00 ns | 6.72 ns | 6.54 ns |
+| `UniformSphereSampler` | 6.33 ns | 6.61 ns | 6.72 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 12.86 ns | 13.41 ns | 15.19 ns |
-| `NormalDistributionSampler<PolarModified>` | 13.40 ns | 13.25 ns | 16.74 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 19.81 ns | 17.38 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 23.15 ns | 32.77 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 22.26 ns | 32.28 ns |
+| `NormalDistributionSampler<PolarClassical>` | 10.38 ns | 10.83 ns | 11.15 ns |
+| `NormalDistributionSampler<PolarModified>` | 10.42 ns | 10.49 ns | 13.07 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 12.19 ns | 14.26 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 16.71 ns | 26.21 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 18.20 ns | 26.09 ns |
 
 ### AVX2, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 8.84 ns | 10.43 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 8.78 ns | 11.47 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 17.77 ns | 15.67 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 20.53 ns | 29.80 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 20.26 ns | 29.80 ns |
+| `NormalDistributionSampler<PolarClassical>` | – | 7.23 ns | 7.76 ns |
+| `NormalDistributionSampler<PolarModified>` | – | 6.89 ns | 9.28 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 12.12 ns | 12.36 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 15.26 ns | 24.49 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 16.72 ns | 23.31 ns |
 
 ### AVX2, transform (the mapping alone)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 1.12 ns | 1.13 ns | 2.05 ns |
-| `UniformHemisphereSampler` | 1.46 ns | 1.75 ns | 2.10 ns |
-| `UniformSphereSampler` | 1.68 ns | 1.74 ns | 2.15 ns |
+| `CosineHemisphereSampler` | 0.94 ns | 0.95 ns | 1.74 ns |
+| `UniformHemisphereSampler` | 1.22 ns | 1.47 ns | 1.75 ns |
+| `UniformSphereSampler` | 1.43 ns | 1.44 ns | 1.80 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 6.20 ns | 6.15 ns | 7.17 ns |
-| `NormalDistributionSampler<PolarModified>` | 6.51 ns | 6.21 ns | 8.18 ns |
+| `NormalDistributionSampler<PolarClassical>` | 4.74 ns | 4.73 ns | 5.21 ns |
+| `NormalDistributionSampler<PolarModified>` | 5.31 ns | 4.91 ns | 6.16 ns |
 
 ### AVX2 with `-ffast-math`, sample (generator, rejection and mapping)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 6.75 ns | 6.74 ns | 7.08 ns |
-| `UniformHemisphereSampler` | 7.09 ns | 7.74 ns | 7.67 ns |
-| `UniformSphereSampler` | 7.27 ns | 7.51 ns | 7.82 ns |
+| `CosineHemisphereSampler` | 5.76 ns | 5.65 ns | 6.00 ns |
+| `UniformHemisphereSampler` | 5.78 ns | 6.64 ns | 6.74 ns |
+| `UniformSphereSampler` | 6.14 ns | 6.17 ns | 6.80 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 12.79 ns | 12.99 ns | 15.00 ns |
-| `NormalDistributionSampler<PolarModified>` | 13.07 ns | 12.72 ns | 16.23 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 5.11 ns | 10.09 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 21.44 ns | 31.67 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 22.31 ns | 31.75 ns |
+| `NormalDistributionSampler<PolarClassical>` | 10.22 ns | 10.97 ns | 11.71 ns |
+| `NormalDistributionSampler<PolarModified>` | 10.68 ns | 10.17 ns | 12.71 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 4.28 ns | 7.22 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 15.68 ns | 23.88 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 17.12 ns | 22.87 ns |
 
 ### AVX2 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 6.37 ns | 7.13 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 5.56 ns | 7.28 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 4.80 ns | 10.14 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 7.51 ns | 10.84 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 8.07 ns | 10.34 ns |
+| `NormalDistributionSampler<PolarClassical>` | – | 5.10 ns | 5.68 ns |
+| `NormalDistributionSampler<PolarModified>` | – | 4.46 ns | 5.24 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 3.55 ns | 7.62 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 6.04 ns | 7.62 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 6.41 ns | 7.32 ns |
 
 ### AVX2 with `-ffast-math`, transform (the mapping alone)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 1.08 ns | 1.05 ns | 1.94 ns |
-| `UniformHemisphereSampler` | 1.24 ns | 1.58 ns | 2.08 ns |
-| `UniformSphereSampler` | 1.32 ns | 1.56 ns | 2.04 ns |
+| `CosineHemisphereSampler` | 0.92 ns | 0.91 ns | 1.75 ns |
+| `UniformHemisphereSampler` | 1.20 ns | 1.38 ns | 1.62 ns |
+| `UniformSphereSampler` | 1.15 ns | 1.45 ns | 1.82 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 6.12 ns | 6.29 ns | 6.83 ns |
-| `NormalDistributionSampler<PolarModified>` | 6.47 ns | 5.61 ns | 7.89 ns |
+| `NormalDistributionSampler<PolarClassical>` | 5.42 ns | 4.70 ns | 5.04 ns |
+| `NormalDistributionSampler<PolarModified>` | 5.09 ns | 4.60 ns | 6.37 ns |
 
 ### AVX-512, sample (generator, rejection and mapping)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 7.14 ns | 7.11 ns | 7.70 ns |
-| `UniformHemisphereSampler` | 7.12 ns | 8.08 ns | 8.03 ns |
-| `UniformSphereSampler` | 7.53 ns | 7.95 ns | 7.99 ns |
+| `CosineHemisphereSampler` | 5.61 ns | 5.80 ns | 6.40 ns |
+| `UniformHemisphereSampler` | 6.33 ns | 6.58 ns | 6.86 ns |
+| `UniformSphereSampler` | 6.31 ns | 6.45 ns | 6.80 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 12.56 ns | 13.13 ns | 15.43 ns |
-| `NormalDistributionSampler<PolarModified>` | 12.68 ns | 12.92 ns | 16.36 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 18.68 ns | 16.93 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 22.24 ns | 33.10 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 22.54 ns | 32.13 ns |
+| `NormalDistributionSampler<PolarClassical>` | 10.76 ns | 11.43 ns | 11.93 ns |
+| `NormalDistributionSampler<PolarModified>` | 11.35 ns | 11.07 ns | 13.46 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 12.61 ns | 13.60 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 17.26 ns | 24.81 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 17.75 ns | 25.04 ns |
 
 ### AVX-512, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 8.20 ns | 9.58 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 8.05 ns | 10.62 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 17.14 ns | 14.88 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 19.12 ns | 29.83 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 19.18 ns | 28.13 ns |
+| `NormalDistributionSampler<PolarClassical>` | – | 7.08 ns | 8.28 ns |
+| `NormalDistributionSampler<PolarModified>` | – | 7.59 ns | 9.46 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 11.33 ns | 11.92 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 17.55 ns | 25.08 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 15.61 ns | 25.39 ns |
 
 ### AVX-512, transform (the mapping alone)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 1.10 ns | 1.13 ns | 2.04 ns |
-| `UniformHemisphereSampler` | 1.41 ns | 1.73 ns | 2.05 ns |
-| `UniformSphereSampler` | 1.68 ns | 1.67 ns | 2.13 ns |
+| `CosineHemisphereSampler` | 0.90 ns | 0.96 ns | 1.71 ns |
+| `UniformHemisphereSampler` | 1.20 ns | 1.43 ns | 1.74 ns |
+| `UniformSphereSampler` | 1.42 ns | 1.51 ns | 1.85 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 6.15 ns | 6.14 ns | 6.98 ns |
-| `NormalDistributionSampler<PolarModified>` | 6.17 ns | 6.17 ns | 8.22 ns |
+| `NormalDistributionSampler<PolarClassical>` | 5.09 ns | 4.92 ns | 5.54 ns |
+| `NormalDistributionSampler<PolarModified>` | 5.74 ns | 5.02 ns | 6.94 ns |
 
 ### AVX-512 with `-ffast-math`, sample (generator, rejection and mapping)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 6.82 ns | 8.23 ns | 7.55 ns |
-| `UniformHemisphereSampler` | 7.26 ns | 7.71 ns | 8.02 ns |
-| `UniformSphereSampler` | 7.32 ns | 7.82 ns | 8.07 ns |
+| `CosineHemisphereSampler` | 5.51 ns | 5.65 ns | 6.14 ns |
+| `UniformHemisphereSampler` | 6.05 ns | 6.34 ns | 6.76 ns |
+| `UniformSphereSampler` | 5.99 ns | 6.73 ns | 6.61 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 12.89 ns | 13.05 ns | 14.90 ns |
-| `NormalDistributionSampler<PolarModified>` | 12.54 ns | 12.35 ns | 15.65 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 3.02 ns | 6.96 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 3.13 ns | 6.17 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 3.50 ns | 5.85 ns |
+| `NormalDistributionSampler<PolarClassical>` | 11.21 ns | 10.72 ns | 13.38 ns |
+| `NormalDistributionSampler<PolarModified>` | 10.25 ns | 10.43 ns | 13.96 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 2.87 ns | 5.90 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 2.79 ns | 5.35 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 2.89 ns | 5.09 ns |
 
 ### AVX-512 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 3.53 ns | 4.80 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 3.35 ns | 4.90 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 2.75 ns | 6.53 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 3.88 ns | 6.71 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 4.10 ns | 6.42 ns |
+| `NormalDistributionSampler<PolarClassical>` | – | 3.19 ns | 3.98 ns |
+| `NormalDistributionSampler<PolarModified>` | – | 3.18 ns | 4.75 ns |
+| `NormalDistributionSampler<InverseCdf>` | – | 2.54 ns | 5.30 ns |
+| `NormalDistributionSampler<ConcentricModified>` | – | 3.38 ns | 5.50 ns |
+| `NormalDistributionSampler<ConcentricClassical>` | – | 3.12 ns | 6.01 ns |
 
 ### AVX-512 with `-ffast-math`, transform (the mapping alone)
 
 | Direction | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 0.90 ns | 0.94 ns | 1.19 ns |
-| `UniformHemisphereSampler` | 1.16 ns | 1.22 ns | 2.10 ns |
-| `UniformSphereSampler` | 1.11 ns | 1.28 ns | 1.30 ns |
+| `CosineHemisphereSampler` | 0.80 ns | 0.84 ns | 1.04 ns |
+| `UniformHemisphereSampler` | 1.03 ns | 1.10 ns | 1.86 ns |
+| `UniformSphereSampler` | 0.96 ns | 1.12 ns | 1.31 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 1.84 ns | 1.46 ns | 2.54 ns |
-| `NormalDistributionSampler<PolarModified>` | 1.82 ns | 1.22 ns | 2.69 ns |
+| `NormalDistributionSampler<PolarClassical>` | 1.69 ns | 1.36 ns | 2.58 ns |
+| `NormalDistributionSampler<PolarModified>` | 1.62 ns | 1.10 ns | 2.74 ns |
 
 ### For comparison, x86-64
 
 | | Time |
 |---|---:|
-| Generator alone, one pair | 1.07 ns |
-| `DiscSampler`: generator and rejection, no mapping | 6.40 ns |
-| `std::normal_distribution<float>`, two variates | 20.32 ns |
+| Generator alone, one pair | 0.74 ns |
+| `DiscSampler`: generator and rejection, no mapping | 5.14 ns |
+| `std::normal_distribution<float>`, two variates | 15.58 ns |

@@ -17,6 +17,8 @@
 #include <cstdint>
 #include <type_traits>
 
+#include "../distribution/detail/conversion.hpp"
+
 /// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
 
@@ -60,8 +62,10 @@ inline Real to_real(std::uint64_t v) noexcept
         const auto lo = static_cast<std::int32_t>(static_cast<std::uint32_t>(v));
         return static_cast<Real>(static_cast<double>(hi) * 0x1p32 + static_cast<double>(lo)) * Real{scale};
     }
-    else
+    else if constexpr (distribution::detail::fast_log)
         return static_cast<Real>(static_cast<std::int64_t>(v)) * Real{scale};
+    else  // the callers take a logarithm of it, so no loop is vectorised
+        return distribution::detail::scalar_cast<Real>(static_cast<std::int64_t>(v)) * Real{scale};
 }
 
 /// √(v · 2⁻⁶²) for an exact integer v: one rounding to `float`, then a correctly rounded square root.

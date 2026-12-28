@@ -493,7 +493,7 @@ closed form, so `Normal` approximates it. It is the default of
 |---|---|---|
 | `standard` | Acklam's formula, with u rounded to `float` first | Loses precision near the median and in the upper tail, and is infinite at both ends |
 | `accurate` | The same in `double`, with the distances from ½ and from the nearer end formed in integers | At most 1 ulp. 99.15% of results equal the reference |
-| `quantile<float>` | Wichura's PPND7 (AS 241), using only integers and `float` | At most 6 ulp, 0.84 ulp on average |
+| `quantile<float>` | A formula fitted for `float` in the middle and Wichura's PPND7 (AS 241) in the tails, using only integers and `float` | At most 6 ulp, 0.46 ulp on average |
 | `reference` | Wichura's PPND16 (AS 241) in `double` | – |
 
 - **The input is the middle of its step,** u = (x + ½) / 2³². So the result is never infinite, and `accurate(~x)` is
@@ -503,6 +503,8 @@ closed form, so `Normal` approximates it. It is the default of
 - **Acklam's approximation needs `double`.** Its relative error is about 10⁻⁹, which disappears when the result is
   rounded to `float`. But evaluated in `float`, its terms cancel, and the error reaches about 3000 ulp. That is why
   `quantile<float>` uses another one.
+- **The tails are the slow part,** because they need a logarithm and a square root. Both types use the tail formula for
+  about 5% of inputs. PPND7's own middle formula stops sooner and would leave 15% to it.
 
 ### Normal distribution by the polar method
 
@@ -657,11 +659,11 @@ Drawing and mapping one pair in `float`, with SplitMix64 as the generator (GCC 1
 
 | `NormalMethod` | One at a time | Batch | Batch, AVX2 and `-ffast-math` | Batch, AVX-512 and `-ffast-math` |
 |---|---:|---:|---:|---:|
-| `InverseCdf` | 21.4 ns | 19.5 ns | 4.8 ns | 2.7 ns |
-| `PolarModified` | 13.1 ns | 9.9 ns | 5.6 ns | 3.3 ns |
-| `PolarClassical` | 13.7 ns | 9.9 ns | 6.4 ns | 3.5 ns |
-| `ConcentricModified` | 22.5 ns | 20.9 ns | 7.5 ns | 3.9 ns |
-| `ConcentricClassical` | 23.5 ns | 21.4 ns | 8.1 ns | 4.1 ns |
+| `InverseCdf` | 13.6 ns | 12.6 ns | 3.6 ns | 2.5 ns |
+| `PolarModified` | 10.9 ns | 7.7 ns | 4.5 ns | 3.2 ns |
+| `PolarClassical` | 10.8 ns | 8.0 ns | 5.1 ns | 3.2 ns |
+| `ConcentricModified` | 16.5 ns | 15.0 ns | 6.0 ns | 3.4 ns |
+| `ConcentricClassical` | 16.6 ns | 16.3 ns | 6.4 ns | 3.1 ns |
 
 The [results page](index.html#samplers) has every build.
 
