@@ -9,7 +9,8 @@ samples, and after a given time.
 - **Structured points**, such as a Sobol, lattice, PMJ or blue noise sequence: use the default,
   `NormalMethod::InverseCdf`. On signals that favour no method it has the least error on average for the same time.
 - **Independent random numbers:** every method has the same error, so use the fastest one for your machine.
-  `NormalMethod::PolarModified` and `PolarClassical` are the fastest here with a fast generator.
+  Drawn one at a time with a fast generator, that is `NormalMethod::PolarModified` or `PolarClassical`. In
+  batches with `-ffast-math` and at least AVX2, it is the inverse CDF.
 - **If you want the disc**, for example to share points with a direction sampler: use
   `NormalMethod::ConcentricModified` with structured points. Avoid the `Polar` methods there, because rejection
   loses much of the benefit of the structure.
