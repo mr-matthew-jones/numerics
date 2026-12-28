@@ -82,10 +82,8 @@ as a standard, improved and accurate function, measured against a double-precisi
 <div><h3><a href="#samplers">Samplers</a></h3><p>Efficient sampling of normal variates, and of points in the disc and on the
 sphere and hemisphere, from a random or quasi-random sequence.</p></div>
 </div>
-<p>The library is designed to balance accuracy, speed and structure. Accuracy and speed are measured against the
-textbook formulas. Structured inputs, such as blue noise or a low-discrepancy sequence, keep as much of their
-structure as possible: each distribution is a fixed function of its one input, and the default normal sampler uses
-every point instead of rejecting some.</p>
+<p>The library is designed to balance accuracy, speed and structure: low measured error, fast code, and mappings that
+help structured inputs, such as blue noise or low-discrepancy sequences, keep their structure.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
 <tr><td><code>mmj/numerics/conversion/*.hpp</code></td><td>The <a href="#conversions">conversions</a>, in <code>mmj::numerics</code></td></tr>
@@ -574,7 +572,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 quasi-random sequence.</p>
 <p>Each class takes 32-bit pairs from a generator and returns a finished sample. Most draw pairs until one
 lands inside the unit disc, then map that point. The <code>InverseCdf</code> and <code>Concentric</code> methods of
-<code>NormalDistributionSampler</code> use every pair. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
+<code>NormalDistributionSampler</code> use every pair, so they suit structured inputs best. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalDistributionSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
 <h2>Performance</h2>
