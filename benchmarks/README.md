@@ -70,8 +70,8 @@ The distribution functions are written for stratified inputs, such as a jittered
 low-discrepancy sequence. Each output depends only on its one input, with no extra random bits, so
 the strata carry through. The benchmark feeds them the same way: one input from each of n equal
 strata over the whole input range, then shuffled so no variant gains from
-a predictable branch pattern. The normal polar classes leave out zero. The
-`*Float` classes get the same inputs as `float` values in [0, 1], rounded beforehand. The results say so. Sizes are **small** and **large** as above on one thread, plus
+a predictable branch pattern. The normal polar classes leave out zero, and `NormalF` leaves out 0 and 1. The
+`*F` classes get the same inputs as `float` values in [0, 1], rounded beforehand. The results say so. Sizes are **small** and **large** as above on one thread, plus
 **parallel**, which splits the large array across every hardware thread and reports wall-clock
 time per sample.
 

@@ -11,7 +11,7 @@
 //             element, so lower means more throughput)
 //
 // Inputs are stratified over the whole input range and shuffled; see inputs() below. The NormalPolar*
-// classes leave out zero, where the formula is singular. The *Float classes take a float in [0, 1]:
+// classes leave out zero, and NormalF 0 and 1, where the formula is singular. The *F classes take a float in [0, 1]:
 // the same 32-bit inputs times 2^-32, rounded to float before the timing starts. The accuracy tests in
 // tests/numerics/distribution/ sweep the same inputs.
 //
@@ -137,6 +137,7 @@ float from_bits(std::uint32_t x) {
 }
 
 const Range unit_float{0, std::numeric_limits<std::uint32_t>::max(), true};
+const Range open_unit_float{0x0000'0001u, 0xffff'ff7fu, true};  // without the inputs that round to 0 and 1
 
 // Adds every version the class D has.
 template <class D>
@@ -163,11 +164,12 @@ int main(int argc, char** argv) {
     add_class<dist::Exponential>("Exponential", full);
     add("distribution.Exponential.language", full, [](std::uint32_t x) { return std_exponential(x); });
     add_class<dist::Normal>("Normal", full);
+    add_class<dist::NormalF>("NormalF", open_unit_float);
     add_class<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", not_zero);
     add_class<dist::NormalPolarScaleModified>("NormalPolarScaleModified", not_zero);
     add_class<dist::UniformHemisphere>("UniformHemisphere", full);
-    add_class<dist::UniformHemisphereFloat>("UniformHemisphereFloat", unit_float);
-    add_class<dist::UniformHemisphereReverseFloat>("UniformHemisphereReverseFloat", unit_float);
+    add_class<dist::UniformHemisphereF>("UniformHemisphereF", unit_float);
+    add_class<dist::UniformHemisphereComplementF>("UniformHemisphereComplementF", unit_float);
     add_class<dist::UniformSphere>("UniformSphere", full);
 
     benchmark::Initialize(&argc, argv);

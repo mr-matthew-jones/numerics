@@ -621,6 +621,68 @@ TEST(Normal, InvertsTheDistributionFunction)
     }
 }
 
+// ---- NormalF ----
+
+TEST(NormalF, InfiniteOnlyAtTheEnds)
+{
+    using mmj::numerics::distribution::NormalF;
+    constexpr float inf = std::numeric_limits<float>::infinity();
+    for (const auto f : {NormalF::standard, NormalF::accurate, NormalF::transform, NormalF::reference})
+    {
+        EXPECT_EQ(f(0.0f), -inf);
+        EXPECT_EQ(f(-0.0f), -inf);
+        EXPECT_EQ(f(1.0f), inf);
+        EXPECT_EQ(f(0.5f), 0.0f);
+        // The next floats inwards.
+        EXPECT_NEAR(f(std::numeric_limits<float>::denorm_min()), -14.1214264, 1e-5);
+        EXPECT_NEAR(f(1.0f - 0x1p-24f), 5.294704, 1e-5);
+    }
+}
+
+// Φ(Φ⁻¹(u)) = u, over every binade down to the smallest subnormal. As above, the bound turns a relative error in the
+// variate into one in Φ. In the lower tail Φ is compared directly, and in the upper one 1 − Φ.
+TEST(NormalF, InvertsTheDistributionFunction)
+{
+    using mmj::numerics::distribution::NormalF;
+    for (std::uint32_t bits = 1; bits < 0x3f80'0000u; bits += 10'007)
+    {
+        const float u = std::bit_cast<float>(bits);
+        const double p = u < 0.5f ? double(u) : 1.0 - double(u);
+        for (const float v : {NormalF::standard(u), NormalF::accurate(u), NormalF::reference(u)})
+        {
+            const double phi = 0.5 * std::erfc(std::abs(double(v)) / std::numbers::sqrt2);
+            ASSERT_NEAR(phi, p, 8 * 0x1p-23 * (double(v) * v + 1) * p) << u;
+            ASSERT_EQ(v < 0.0f, u < 0.5f) << u;
+        }
+    }
+}
+
+// 1 − u is exact for these u, so both sides see the same distance from the end.
+TEST(NormalF, Symmetric)
+{
+    using mmj::numerics::distribution::NormalF;
+    for (std::uint32_t i = 1; i <= 0x80'0000u; i += 7)
+    {
+        const float u = float(i) * 0x1p-24f;
+        ASSERT_EQ(NormalF::accurate(1.0f - u), -NormalF::accurate(u)) << u;
+        ASSERT_EQ(NormalF::reference(1.0f - u), -NormalF::reference(u)) << u;
+    }
+}
+
+// Where u has the same value for both, the integer and float classes agree: u = (x + ½) / 2³² is exact in float when
+// x + ½ has at most 24 bits.
+TEST(NormalF, AgreesWithNormal)
+{
+    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::distribution::NormalF;
+    for (std::uint32_t x = 0; x < 0x80'0000u; x += 5)
+    {
+        const float u = (float(x) + 0.5f) * 0x1p-32f;
+        ASSERT_EQ(NormalF::reference(u), Normal::reference(x)) << x;
+        ASSERT_EQ(NormalF::accurate(u), Normal::accurate(x)) << x;
+    }
+}
+
 TEST(Normal, SymmetricAndIncreasing)
 {
     using mmj::numerics::distribution::Normal;
@@ -743,16 +805,18 @@ static_assert(!HasAccuracy<Exponential, Accuracy::Improved>);
 static_assert(HasAccuracy<Normal, Accuracy::Improved>);
 static_assert(!HasAccuracy<NormalPolarScaleClassical, Accuracy::Improved>);
 static_assert(!HasAccuracy<NormalPolarScaleModified, Accuracy::Improved>);
-static_assert(!HasAccuracy<UniformHemisphereFloat, Accuracy::Improved>);
-static_assert(!HasAccuracy<UniformHemisphereReverseFloat, Accuracy::Improved>);
+static_assert(!HasAccuracy<NormalF, Accuracy::Improved>);
+static_assert(!HasAccuracy<UniformHemisphereF, Accuracy::Improved>);
+static_assert(!HasAccuracy<UniformHemisphereComplementF, Accuracy::Improved>);
 static_assert(std::is_same_v<InputType<NormalPolarScaleClassical>, std::uint32_t>);
-static_assert(std::is_same_v<InputType<UniformHemisphereFloat>, float>);
+static_assert(std::is_same_v<InputType<UniformHemisphereF>, float>);
+static_assert(std::is_same_v<InputType<NormalF>, float>);
 
 template <class D>
 struct AccuracySelection : testing::Test {};
 
-using Distributions = testing::Types<CosineHemisphere, Exponential, Normal, NormalPolarScaleClassical, NormalPolarScaleModified, UniformHemisphere,
-                                     UniformHemisphereFloat, UniformHemisphereReverseFloat, UniformSphere>;
+using Distributions = testing::Types<CosineHemisphere, Exponential, Normal, NormalF, NormalPolarScaleClassical, NormalPolarScaleModified, UniformHemisphere,
+                                     UniformHemisphereF, UniformHemisphereComplementF, UniformSphere>;
 
 } // namespace
 

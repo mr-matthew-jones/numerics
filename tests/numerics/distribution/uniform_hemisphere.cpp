@@ -27,43 +27,43 @@ TEST(UniformHemisphere, Accurate)
     EXPECT_TRUE(result.finite);
 }
 
-TEST(UniformHemisphereFloat, Standard)
+TEST(UniformHemisphereF, Standard)
 {
-    sweep<distribution::UniformHemisphereFloat, distribution::Accuracy::Standard>("Uniform Hemisphere Standard (Float Input)");
+    sweep<distribution::UniformHemisphereF, distribution::Accuracy::Standard>("Uniform Hemisphere Standard (Float Input)");
 }
 
-TEST(UniformHemisphereFloat, Accurate)
+TEST(UniformHemisphereF, Accurate)
 {
-    auto result = sweep<distribution::UniformHemisphereFloat, distribution::Accuracy::Accurate>("Uniform Hemisphere Accurate (Float Input)");
+    auto result = sweep<distribution::UniformHemisphereF, distribution::Accuracy::Accurate>("Uniform Hemisphere Accurate (Float Input)");
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }
 
 // The sweeps above try inputs that a sampler produces. These two also cover tiny inputs.
-TEST(UniformHemisphereFloat, AccurateEveryFloat)
+TEST(UniformHemisphereF, AccurateEveryFloat)
 {
-    using D = distribution::UniformHemisphereFloat;
+    using D = distribution::UniformHemisphereF;
     auto result = analyse_parallel_float("Uniform Hemisphere Accurate (Every Float)", D::accurate, D::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }
 
-TEST(UniformHemisphereReverseFloat, AccurateEveryFloat)
+TEST(UniformHemisphereComplementF, AccurateEveryFloat)
 {
-    using D = distribution::UniformHemisphereReverseFloat;
-    auto result = analyse_parallel_float("Reverse Circle Accurate (Every Float)", D::accurate, D::reference);
+    using D = distribution::UniformHemisphereComplementF;
+    auto result = analyse_parallel_float("Uniform Hemisphere Complement Accurate (Every Float)", D::accurate, D::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }
 
-TEST(UniformHemisphereReverseFloat, Standard)
+TEST(UniformHemisphereComplementF, Standard)
 {
-    sweep<distribution::UniformHemisphereReverseFloat, distribution::Accuracy::Standard>("Reverse Circle Standard Float Input");
+    sweep<distribution::UniformHemisphereComplementF, distribution::Accuracy::Standard>("Uniform Hemisphere Complement Standard (Float Input)");
 }
 
-TEST(UniformHemisphereReverseFloat, Accurate)
+TEST(UniformHemisphereComplementF, Accurate)
 {
-    auto result = sweep<distribution::UniformHemisphereReverseFloat, distribution::Accuracy::Accurate>("Reverse Circle Accurate Float Input");
+    auto result = sweep<distribution::UniformHemisphereComplementF, distribution::Accuracy::Accurate>("Uniform Hemisphere Complement Accurate (Float Input)");
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }

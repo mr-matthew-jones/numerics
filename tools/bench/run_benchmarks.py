@@ -200,11 +200,12 @@ DIST_CLASSES = [
     ('CosineHemisphere', 'all'),
     ('Exponential', 'all'),
     ('Normal', 'all'),
+    ('NormalF', 'all, rounded to `float`, except 0 and 1'),
     ('NormalPolarScaleClassical', 'all except zero'),
     ('NormalPolarScaleModified', 'all except zero'),
     ('UniformHemisphere', 'all'),
-    ('UniformHemisphereFloat', 'all, rounded to `float`'),
-    ('UniformHemisphereReverseFloat', 'all, rounded to `float`'),
+    ('UniformHemisphereF', 'all, rounded to `float`'),
+    ('UniformHemisphereComplementF', 'all, rounded to `float`'),
     ('UniformSphere', 'all'),
 ]
 DIST_VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference']

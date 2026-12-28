@@ -72,7 +72,7 @@ public:
     /// @return A unit vector with z = 1 − s, which is uniform in (0, 1].
     ///
     /// The distance from the axis, √(s(2 − s)), is the value of
-    /// `distribution::UniformHemisphereReverseFloat` for u = s.
+    /// `distribution::UniformHemisphereComplementF` for u = s.
     static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
