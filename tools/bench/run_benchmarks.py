@@ -98,7 +98,7 @@ def machine():
     return f'{os.cpu_count()} logical CPUs, {cpu.strip()}'
 
 
-def compiler(build_dir):
+def compiler_path(build_dir):
     cache = os.path.join(build_dir, 'CMakeCache.txt')
     for up in ('..', os.path.join('..', '..')):
         if not os.path.exists(cache):
@@ -109,6 +109,11 @@ def compiler(build_dir):
             m = re.search(r'^CMAKE_CXX_COMPILER:\w+=(.+)$', f.read(), re.M)
             if m:
                 cxx = m.group(1)
+    return cxx
+
+
+def compiler(build_dir):
+    cxx = compiler_path(build_dir)
     try:
         text = subprocess.run([cxx, '--version'], capture_output=True, text=True).stdout
     except OSError:
@@ -124,6 +129,20 @@ def compiler(build_dir):
     if 'Microsoft' in text and m:
         return 'MSVC ' + m.group(1)
     return first.strip() or os.path.basename(cxx)
+
+
+def standard_library(build_dir):
+    """The C++ standard library that the compiler uses, such as "GCC 13 library", or None if it cannot be told."""
+    try:
+        text = subprocess.run([compiler_path(build_dir), '-std=c++20', '-dM', '-E', '-x', 'c++', '-'],
+                              input='#include <version>', capture_output=True, text=True).stdout
+    except OSError:
+        return None
+    for macro, name, scale in (('_GLIBCXX_RELEASE', 'GCC', 1), ('_LIBCPP_VERSION', 'LLVM', 10000)):
+        m = re.search(rf'^#define {macro} (\d+)', text, re.M)
+        if m:
+            return f'{name} {int(m.group(1)) // scale} library'
+    return None
 
 
 def configure_and_build(build_dir):
@@ -187,7 +206,7 @@ DIST_CLASSES = [
     ('UniformHemisphereReverseFloat', '0 to 1, except zero'),
     ('UniformSphere', 'all'),
 ]
-DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']
+DIST_VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference']
 DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
               ('large', 'one thread, 4M elements'),
               ('parallel', '4M elements on every hardware thread, wall-clock'),
@@ -203,7 +222,12 @@ SAMPLERS = [
     ('NormalDistributionSampler.ConcentricModified', '`NormalDistributionSampler<ConcentricModified>`'),
     ('NormalDistributionSampler.ConcentricClassical', '`NormalDistributionSampler<ConcentricClassical>`'),
 ]
-SAMPLER_VERSIONS = ['standard', 'accurate', 'reference']
+# The tables, each with the columns' names in the metrics and their headings. For the normal pairs, accurate and reference
+# are the library's sampler with Real = float and Real = double.
+SAMPLER_TABLES = [
+    ('Direction', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
+    ('Normal pair', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
+]
 SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('batch', 'the same, all in one call'),
                  ('transform', 'the mapping alone')]
 SAMPLER_CONTEXT = [
@@ -262,7 +286,8 @@ def write_tables(data):
                 f"Measured {dmeta.get('date', '?')} with {dmeta.get('compiler', '?')}. Time per "
                 'sample; – means the class has no such variant. Inputs are stratified over the range '
                 'shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables '
-                'are for other platforms: an instruction set, with or without `-ffast-math`.', '']
+                'are for other platforms: an instruction set, with or without `-ffast-math`. language is '
+                f'`std::exponential_distribution<float>`, from the {dmeta.get("library", "standard library of that compiler")}.', '']
         for size, desc in DIST_SIZES:
             if not any(k.startswith('distribution.') and k.endswith('.' + size) for k in m):
                 continue
@@ -277,23 +302,20 @@ def write_tables(data):
         out += ['## Samplers', '',
                 f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
                 f"{smeta.get('machine', '?')}. Time per direction or pair of normal variates, on one "
-                'thread, 1024 at a time. `accurate` is the library\'s sampler. `standard` is the textbook '
-                'formula in `float`, and `reference` the formula in `double`, rounded once. For the '
-                'normal pairs, `accurate` is `NormalDistributionSampler<Method, float>`, and `reference` is '
-                'the default, `double`.', '']
+                'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the '
+                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and '
+                '`double` are `NormalDistributionSampler<Method, Real>` with that type as `Real`. The default is `double`.', '']
         for size in ('small', *PLATFORMS):
             if not any(k.startswith('sampling.') and k.endswith('.' + size) for k in m):
                 continue
             for step, desc in SAMPLER_STEPS:
                 where = '' if size == 'small' else f'{PLATFORMS[size]}, '
-                head = '| Sampler | ' + ' | '.join(SAMPLER_VERSIONS) + ' |'
-                rows = [f'### {where}{step} ({desc})', '', head, '|---|' + '---:|' * len(SAMPLER_VERSIONS)]
-                for c, label in SAMPLERS:
-                    if not any(f'sampling.{c}.{v}.{step}.{size}' in m for v in SAMPLER_VERSIONS):
-                        continue  # only the normal pairs have a batch form
-                    cells = [_cell(m, f'sampling.{c}.{v}.{step}.{size}') for v in SAMPLER_VERSIONS]
-                    rows.append(f'| {label} | ' + ' | '.join(cells) + ' |')
-                out += rows + ['']
+                out += [f'### {where}{step} ({desc})', '']
+                for first, samplers, versions in SAMPLER_TABLES:
+                    rows = [f'| {label} | ' + ' | '.join(_cell(m, f'sampling.{c}.{v}.{step}.{size}') for v, _ in versions) + ' |'
+                            for c, label in samplers if any(f'sampling.{c}.{v}.{step}.{size}' in m for v, _ in versions)]
+                    if rows:  # only the normal pairs have a batch form
+                        out += [f'| {first} | ' + ' | '.join(h for _, h in versions) + ' |', '|---|' + '---:|' * len(versions), *rows, '']
         rows = ['### For comparison, x86-64', '', '| | Time |', '|---|---:|']
         rows += [f"| {label} | {_cell(m, f'sampling.{c}.sample.small')} |" for c, label in SAMPLER_CONTEXT]
         out += rows + ['']
@@ -327,6 +349,9 @@ def main():
         when = {'date': datetime.date.today().strftime('%-d %b %Y'),
                 'compiler': compiler(bindir),
                 'machine': machine()}
+        library = standard_library(bindir)
+        if library:
+            when['library'] = library
         for name in wanted:
             exe = os.path.join(bindir, BENCHES[name][0])
             if not os.path.exists(exe) and os.path.exists(exe + '.exe'):

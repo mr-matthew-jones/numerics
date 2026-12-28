@@ -7,7 +7,7 @@ Each sweep (ctest label "accuracy") tries every input of a distribution function
 double-precision reference. With MMJ_ACCURACY_JSON set, tests/numerics/support/accuracy_analysis.hpp
 appends one JSON line per sweep; this script collects them, names each by class and variant, and
 writes docs/data/accuracy.json for tools/docs/build_docs.py. The sweeps in platform_accuracy.cpp go
-under "platforms", by platform (see cmake/platforms.cmake). Sweeps that did not run, such as those for a
+under "platforms", by platform (see cmake/platforms.cmake), and those of the samplers under "samplers". Sweeps that did not run, such as those for a
 platform this processor lacks, keep their earlier results. On 64-bit Arm only platform_accuracy.cpp runs,
 because the "functions" are the x86-64 results.
 
@@ -37,6 +37,7 @@ NAMES = {
     'Cosine Hemisphere Standard': ('CosineHemisphere', 'standard'),
     'Cosine Hemisphere Improved': ('CosineHemisphere', 'improved'),
     'Cosine Hemisphere Accurate': ('CosineHemisphere', 'accurate'),
+    'Exponential Language': ('Exponential', 'language'),
     'Exponential Standard': ('Exponential', 'standard'),
     'Exponential Accurate': ('Exponential', 'accurate'),
     'Normal Standard': ('Normal', 'standard'),
@@ -63,12 +64,15 @@ def convert(jsonl, build_dir):
     if os.path.exists(OUT):
         with open(OUT) as f:
             earlier = json.load(f)
-    records, platforms = {}, {}
+    records, platforms, samplers = {}, {}, {}
     with open(jsonl) as f:
         for line in f:
             if not line.strip():
                 continue
             r = json.loads(line)
+            if 'sampler' in r:
+                samplers.setdefault(r.pop('platform'), {})[r.pop('sampler')] = r
+                continue
             if 'platform' in r:
                 platforms.setdefault(r.pop('platform'), {})[r.pop('function')] = r
                 continue
@@ -88,12 +92,15 @@ def convert(jsonl, build_dir):
         'platform_meta': meta if platforms else earlier.get('platform_meta', {}),
         'platforms': {p: dict(sorted({**earlier.get('platforms', {}).get(p, {}), **platforms.get(p, {})}.items()))
                       for p in sorted({*earlier.get('platforms', {}), *platforms})},
+        'sampler_meta': meta if samplers else earlier.get('sampler_meta', {}),
+        'samplers': {p: dict(sorted({**earlier.get('samplers', {}).get(p, {}), **samplers.get(p, {})}.items()))
+                     for p in sorted({*earlier.get('samplers', {}), *samplers})},
     }
     with open(OUT, 'w') as f:
         json.dump(data, f, indent=1)
         f.write('\n')
     print(f'{len(records)} sweeps, and {sum(map(len, platforms.values()))} on {len(platforms)} platforms, '
-          f'in {os.path.relpath(OUT, ROOT)}')
+          f'and {sum(map(len, samplers.values()))} of samplers, in {os.path.relpath(OUT, ROOT)}')
     if not records:
         return 0   # only the platforms were run
     missing = sorted(f'{c}.{v}' for c, v in NAMES.values() if f'{c}.{v}' not in records)

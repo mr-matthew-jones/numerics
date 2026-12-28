@@ -19,8 +19,10 @@
 // as avx2_fast, with MMJ_BENCH_PLATFORM naming it. They time the small size only, and report it under the
 // platform's name. distribution_bench itself is the platform x86_64.
 //
-// Metric names: distribution.<class>.<standard|improved|accurate|reference>.<size>, where <size> is small,
-// large, parallel or a platform
+// Exponential has one more version, language: std::exponential_distribution<float>, given the same inputs.
+//
+// Metric names: distribution.<class>.<standard|improved|accurate|reference|language>.<size>, where <size> is
+// small, large, parallel or a platform
 #include <algorithm>
 #include <bit>
 #include <cstddef>
@@ -41,6 +43,7 @@
 #include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include "numerics/support/std_exponential.hpp"  // in tests/
 
 namespace dist = mmj::numerics::distribution;
 using mmj_bench::state;
@@ -154,6 +157,7 @@ int main(int argc, char** argv) {
 
     add_class<dist::CosineHemisphere>("CosineHemisphere", full);
     add_class<dist::Exponential>("Exponential", full);
+    add("distribution.Exponential.language", full, [](std::uint32_t x) { return std_exponential(x); });
     add_class<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", not_zero);
     add_class<dist::NormalPolarScaleModified>("NormalPolarScaleModified", not_zero);
     add_class<dist::UniformHemisphere>("UniformHemisphere", full);

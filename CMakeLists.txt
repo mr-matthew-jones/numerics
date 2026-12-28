@@ -184,6 +184,7 @@ mmj_numerics_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cas
 mmj_numerics_gtest(round_cast.boundaries_test SOURCES ${TS}/conversion/round_cast_boundaries_test.cpp LABELS unit)
 mmj_numerics_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_point_test.cpp LABELS unit)
 mmj_numerics_gtest(distribution.endpoints_test SOURCES ${TS}/distribution/endpoints_test.cpp LABELS unit)
+mmj_numerics_gtest(distribution.std_exponential_test SOURCES ${TS}/distribution/std_exponential_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.normal_distribution_test SOURCES ${TS}/sampling/normal_distribution_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
@@ -267,4 +268,21 @@ if(MMJ_PLATFORMS)
         LIBS ${MMJ_PLATFORM_LIBS}
         LABELS accuracy)
     target_include_directories(mmj_numerics_distribution.platform_accuracy PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/platforms)
+
+    # The samplers in the same way, on random points.
+    set(kernels "")
+    foreach(platform IN LISTS MMJ_PLATFORMS)
+        set(object mmj_numerics_sampler_kernels_${platform})
+        add_library(${object} OBJECT ${TS}/support/sampler_kernels.cpp)
+        target_link_libraries(${object} PRIVATE mmj::numerics)
+        target_include_directories(${object} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks)
+        target_compile_options(${object} PRIVATE ${MMJ_WARNINGS} ${MMJ_PLATFORM_${platform}_FLAGS})
+        target_compile_definitions(${object} PRIVATE MMJ_PLATFORM=${platform})
+        list(APPEND kernels $<TARGET_OBJECTS:${object}>)
+    endforeach()
+    mmj_numerics_gtest(sampling.platform_accuracy
+        SOURCES ${TS}/sampling/platform_accuracy.cpp ${kernels}
+        LIBS ${MMJ_PLATFORM_LIBS}
+        LABELS accuracy)
+    target_include_directories(mmj_numerics_sampling.platform_accuracy PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/platforms)
 endif()

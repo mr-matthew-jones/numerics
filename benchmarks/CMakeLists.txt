@@ -71,6 +71,7 @@ mmj_numerics_bench(distribution_bench
     LIBS mmj::numerics)
 find_package(Threads REQUIRED)
 target_link_libraries(mmj_numerics_distribution_bench PRIVATE Threads::Threads)
+target_include_directories(mmj_numerics_distribution_bench PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 
 mmj_numerics_bench(sampler_bench
     SOURCES ${BM}/sampler_bench.cpp
@@ -90,6 +91,7 @@ foreach(platform IN LISTS MMJ_PLATFORMS)
             target_compile_options(mmj_numerics_${bench} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
             target_compile_definitions(mmj_numerics_${bench} PRIVATE
                 MMJ_BENCH_PLATFORM="${platform}" "MMJ_BENCH_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
+            target_include_directories(mmj_numerics_${bench} PRIVATE ${PROJECT_SOURCE_DIR}/tests)
             list(APPEND MMJ_PLATFORM_BENCHES mmj_numerics_${bench})
         endforeach()
     endif()

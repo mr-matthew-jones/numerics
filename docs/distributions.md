@@ -882,6 +882,31 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 
 The [results page](index.html#distributions) has every version, with the timings.
 
+## Compared with the C++ standard library
+
+`std::exponential_distribution<float>` is measured beside `Exponential` as the version `language`. The C++
+standard does not fix the algorithm, so this is about GCC's standard library, libstdc++ 13. It computes −ln(1 − u) in `float`, the same
+formula as `Exponential::standard`, with u rounded to nearest instead of down. Over all 2³² inputs, with GCC 13.3:
+
+| | `language` | `standard` | `accurate` |
+|---|---:|---:|---:|
+| Equal to `reference` | 34.70% | 22.85% | 78.38% |
+| Mean error, ulp | 4.08 | 4.70 | 0.22 |
+| Largest error, ulp | 16,646,144 | 16,646,144 | 1 |
+| Largest output | 16.64 | 16.64 | 22.18 |
+| Nonzero inputs that give 0 | 128 | 128 | 0 |
+
+- **Speed.** With GCC the three take about the same time. With Clang 18 and GCC 13's library, `language` takes 60 ns
+  or more against 4 ns, but not because of the logarithm of the random value. On every draw, `std::generate_canonical`
+  also works out how many random bits the generator gives per call, as log(max − min + 1) / log(2) in `long double`. Both
+  logarithms are of constants, the same for every draw. GCC evaluates them once, when it compiles. Clang computes them
+  again on each draw, though Clang 23 can move them out of a loop.
+- **GCC 16's library** no longer has those logarithms, and `language` takes about 4 ns with Clang 23. The table above is the same for it.
+  It differs only for the last 128 inputs, which round to 1: it discards them and draws again, where GCC 13's uses the float below 1.
+  [How measured](index.html#method) has the times.
+- **Structured samples.** The C++ classes take a generator, not a number, so a stratified or low-discrepancy sample
+  has to be wrapped in one. `std::normal_distribution` in libstdc++ also rejects samples and keeps a spare result between calls.
+
 ## Known limitations
 
 - `NormalPolarScaleClassical::accurate(0)` and `NormalPolarScaleClassical::standard(0)` return infinity, because u = 0 has
