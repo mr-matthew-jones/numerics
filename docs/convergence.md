@@ -19,6 +19,7 @@ samples, and after a given time.
 the nine signals that favour no method, with OpenQMC's Sobol sequence. The third column gives each method the same time instead of the same number of pairs.
 
 <!-- generated: summary -->
+
 | Method | Less error, 1,024 pairs | Less error, 20 µs | Time per pair, Sobol | Time per pair, fast random generator |
 |---|---:|---:|---:|---:|
 | Inverse CDF | 16.7× | 11.6× | 40 ns | 20 ns |
@@ -27,6 +28,7 @@ the nine signals that favour no method, with OpenQMC's Sobol sequence. The third
 | Rejection, modified | 3.7× | 3.1× | 38 ns | 14 ns |
 | Rejection, classical | 4.8× | 3.9× | 39 ns | 14 ns |
 | Box–Muller | 16.4× | 11.3× | 40 ns | 20 ns |
+
 <!-- end -->
 
 Box–Muller is in the comparison for reference, and is not in the library. It does about as well as the inverse CDF.
@@ -41,6 +43,7 @@ This is how many times smaller the error is than with independent random points,
 in each row is bold, with any that are within two standard errors of it.
 
 <!-- generated: neither -->
+
 | Signal | Inverse CDF | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical | Box–Muller |
 |---|---:|---:|---:|---:|---:|---:|
 | Rotated gradient: t | **79.0×** | 47.2× | 14.9× | 3.7× | 10.5× | 52.3× |
@@ -52,6 +55,7 @@ in each row is bold, with any that are within two standard errors of it.
 | Rotated tail event: 1 if t > 3, else 0 | **1.8×** | **1.7×** | 1.5× | 1.1× | 1.4× | 1.7× |
 | Off-centre spot: exp(−2 d²), d from a point 1σ away | **57.5×** | 43.3× | 40.4× | 9.6× | 9.9× | **57.7×** |
 | Zone plate: ½ + ½ cos(π d² / 128), d in pixels, σ = ½ pixel | **24.6×** | **23.7×** | 11.4× | 4.8× | 6.7× | **26.0×** |
+
 <!-- end -->
 
 In the formulas, t is the distance along an axis whose angle is different in each of the 1,024 randomisations.
@@ -84,6 +88,7 @@ means progressive multi-jittered. Each line is the geometric mean over the nine 
 This is how many times smaller the error is than with independent random points, at 1,024 pairs.
 
 <!-- generated: sequences -->
+
 | Sequence | Inverse CDF | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical | Box–Muller |
 |---|---:|---:|---:|---:|---:|---:|
 | Sobol | 16.7× | 14.6× | 8.1× | 3.7× | 4.8× | 16.4× |
@@ -92,12 +97,14 @@ This is how many times smaller the error is than with independent random points,
 | Sobol, blue noise | 16.9× | 14.7× | 8.3× | 3.6× | 4.8× | 16.5× |
 | Lattice, blue noise | 15.0× | 10.1× | 6.1× | 3.4× | 4.4× | 15.5× |
 | PMJ, blue noise | 16.6× | 14.6× | 8.3× | 3.6× | 4.9× | 16.7× |
+
 <!-- end -->
 
 This counts the signals on which one method beats the other, by more than two standard errors, at 1,024 pairs. The
 first two columns are over all 16 signals, and the last is over the nine that favour no method.
 
 <!-- generated: comparison -->
+
 | Sequence | Concentric: modified / tie / classical | Rejection: modified / tie / classical | Inverse CDF / tie / concentric, modified |
 |---|---:|---:|---:|
 | Sobol | 15 / 1 / 0 | 7 / 1 / 8 | 4 / 4 / 1 |
@@ -106,6 +113,7 @@ first two columns are over all 16 signals, and the last is over the nine that fa
 | Sobol, blue noise | 14 / 2 / 0 | 7 / 0 / 9 | 4 / 5 / 0 |
 | Lattice, blue noise | 14 / 1 / 1 | 7 / 0 / 9 | 3 / 4 / 2 |
 | PMJ, blue noise | 15 / 1 / 0 | 4 / 4 / 8 | 4 / 5 / 0 |
+
 <!-- end -->
 
 - **The order of the methods hardly depends on the sequence.** With the concentric map, the modified mapping beats the classical
@@ -121,6 +129,7 @@ an image with the same signal in every pixel, at 16 pairs per pixel, after a Gau
 many times less error is left than with independent random points.
 
 <!-- generated: blurred -->
+
 | Sequence | Inverse CDF | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical | Box–Muller |
 |---|---:|---:|---:|---:|---:|---:|
 | Sobol | 2.5× | 2.4× | 1.9× | 1.5× | 1.5× | 2.3× |
@@ -129,6 +138,7 @@ many times less error is left than with independent random points.
 | Sobol, blue noise | 3.1× | 3.0× | 2.5× | 1.7× | 1.8× | 2.8× |
 | Lattice, blue noise | 4.7× | 4.5× | 4.6× | 2.0× | 2.2× | 4.6× |
 | PMJ, blue noise | 3.4× | 3.3× | 2.9× | 1.8× | 1.9× | 3.3× |
+
 <!-- end -->
 
 Every method gains from the blue noise, and the `Polar` ones gain the least.
@@ -142,6 +152,7 @@ these would be misleading, so they are shown apart.
 ![RMS error for signals along an axis or centred on the mode](images/convergence-favouring.svg)
 
 <!-- generated: favouring -->
+
 | Signal | Inverse CDF | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical | Box–Muller |
 |---|---:|---:|---:|---:|---:|---:|
 | Horizontal gradient: x | **79.9×** | 49.1× | 15.6× | 3.7× | 11.2× | 49.2× |
@@ -151,6 +162,7 @@ these would be misleading, so they are shown apart.
 | Centred spot: exp(−2 r²) | 90.2× | 44.0× | 29.9× | 8.5× | 2.7× | **628×** |
 | Centred disc: 1 if r < 1, else 0 | 5.6× | 13.5× | 11.2× | 4.1× | 3.3× | **55.4×** |
 | Radial bowl: r⁴ | 5.0× | 4.6× | 4.5× | 1.4× | 3.9× | **8.4×** |
+
 <!-- end -->
 
 ## Rate of convergence
@@ -159,6 +171,7 @@ The slope of the error against the number of pairs, on log scales, from 64 to 16
 halve the error. At −1, twice the pairs do. So a steeper slope means that the lead grows with more samples.
 
 <!-- generated: slope -->
+
 | Signal | Inverse CDF | Concentric, modified | Concentric, classical | Rejection, modified | Rejection, classical | Box–Muller | Independent random points |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Rotated gradient | −1.08 | −1.05 | −0.95 | −0.69 | −0.91 | −1.11 | −0.50 |
@@ -177,6 +190,7 @@ halve the error. At −1, twice the pairs do. So a steeper slope means that the 
 | Centred spot | −1.41 | −1.24 | −1.17 | −0.83 | −0.72 | −1.49 | −0.50 |
 | Centred disc | −0.75 | −0.88 | −0.91 | −0.76 | −0.75 | −0.99 | −0.50 |
 | Radial bowl | −0.87 | −0.86 | −0.86 | −0.58 | −0.83 | −0.90 | −0.51 |
+
 <!-- end -->
 
 ## Spacing of the points
@@ -189,6 +203,7 @@ These are the distances between nearest neighbours within 0.5σ of the mode, whe
 Before any method the smallest distance is about 0.8.
 
 <!-- generated: spacing -->
+
 | Method | Smallest distance | Median distance |
 |---|---:|---:|
 | Inverse CDF | 0.78 | 0.85 |
@@ -197,6 +212,7 @@ Before any method the smallest distance is about 0.8.
 | Rejection, modified | 0.81 | 0.85 |
 | Rejection, classical | 0.15 | 0.54 |
 | Box–Muller | 0.35 | 0.82 |
+
 <!-- end -->
 
 The classical mapping and Box–Muller send the edge of the input to the mode, where the points then collide.
@@ -223,5 +239,7 @@ python3 tools/convergence/run_convergence.py --sequences Lattice    # one, keepi
 ```
 
 <!-- generated: machine -->
+
 Measured on 28 Dec 2026 with Clang 18.1, on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz.
+
 <!-- end -->

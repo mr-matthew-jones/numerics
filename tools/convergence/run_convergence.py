@@ -350,7 +350,8 @@ def outputs():
         'machine': f'Measured on {meta["date"]} with {meta["compiler"]}, on {meta["machine"]}.',
     }
     for name, text in blocks.items():
-        page, n = re.subn(rf'(<!-- generated: {name} -->\n).*?(<!-- end -->)', lambda m: m[1] + text + '\n' + m[2], page, flags=re.S)
+        # GitHub Pages needs the blank lines: its Markdown shows a table straight after a comment as plain text.
+        page, n = re.subn(rf'(<!-- generated: {name} -->\n).*?(<!-- end -->)', lambda m: f'{m[1]}\n{text}\n\n{m[2]}', page, flags=re.S)
         assert n == 1, f'{name}: {n} places in {PAGE}'
     return {
         os.path.join(IMAGES, 'convergence-pairs.svg'): line_chart(signal_panels(data, NEITHER, False), False),
