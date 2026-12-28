@@ -1,5 +1,7 @@
 # Distributions
 
+[Numerics home](https://mr-matthew-jones.github.io/numerics/)
+
 The headers in `include/mmj/numerics/distribution/` turn one uniformly distributed sample into the
 value that a sampling routine needs: the cosine of the polar angle for a cosine-weighted
 hemisphere, the radius of a point on the unit sphere, an exponential variate, and so on. Each
