@@ -64,6 +64,9 @@ CLASSES = [
 ]
 VARIANTS = ['standard', 'improved', 'accurate', 'reference']
 
+# What C++ itself provides, for the classes that have an equivalent. It is measured as the version 'language'.
+LANGUAGE = {'Exponential': 'std::exponential_distribution<float>'}
+
 
 def read_json(path):
     if not os.path.exists(path):
@@ -97,7 +100,7 @@ def esc(s):
 # ---- page text --------------------------------------------------------------------------------
 
 CSS = r"""
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16171b);--ink:light-dark(#1b1b1b,#e6e6e3);--mute:light-dark(#62656b,#9a9ca3);--line:light-dark(#d7d9de,#33363d);--box:light-dark(#f6f7f9,#1e2026);--head:light-dark(#eceef2,#262931);--link:light-dark(#0b4fb3,#7fb0ff);--acc:light-dark(#b3261e,#ff8a80);--good:light-dark(#18794e,#5fd38d);--bad:light-dark(#c62828,#ff8a80);--code:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16171b);--ink:light-dark(#1b1b1b,#e6e6e3);--mute:light-dark(#62656b,#9a9ca3);--line:light-dark(#d7d9de,#33363d);--box:light-dark(#f6f7f9,#1e2026);--head:light-dark(#eceef2,#262931);--link:light-dark(#0b4fb3,#7fb0ff);--acc:light-dark(#b3261e,#ff8a80);--good:light-dark(#18794e,#5fd38d);--lang:light-dark(#8a5a00,#f0b84a);--bad:light-dark(#c62828,#ff8a80);--code:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
@@ -156,7 +159,9 @@ dl.def dt{font-weight:600}dl.def dd{margin:0}
 
 SCRIPT = r"""
 const DATA = JSON.parse(document.getElementById('data').textContent);
-const VARIANTS = ['standard', 'improved', 'accurate', 'reference'];
+// language is what C++ itself provides. Only some classes have an equivalent, and it has no source here.
+const VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference'];
+const variantsOf = (cls) => VARIANTS.filter((v) => DATA.sources[cls + '.' + v] || (v === 'language' && DATA.language[cls]));
 const tip = document.querySelector('.tip');
 
 function ns(m) {
@@ -309,12 +314,12 @@ function drawScatter() {
   else for (let v = y0; v <= y1; v += 10) s += `<line class="ax" x1="${L}" y1="${Y(v)}" x2="${W - R}" y2="${Y(v)}" stroke-dasharray="2 4"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="mute">${v}%</text>`;
   s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">time per sample, ns (${platformName(state.isa, state.math)}, ${(state.isa + state.math === 'x86_64' ? SIZES[state.size] : SIZES.small).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())})</text>`;
   s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${MEASURES[state.measure].label}${isLog ? ' (log)' : ''}, ${isLog ? 'lower' : 'higher'} is better</text>`;
-  const colour = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)'};
+  const colour = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)', language: 'var(--lang)'};
   pts.forEach((p, i) => {
     s += `<circle data-i="${i}" cx="${X(p.t)}" cy="${Y(p.e)}" r="6" fill="${colour[p.v]}" fill-opacity=".8" stroke="var(--bg)"/>`;
   });
   let k = 0;
-  for (const [v, c] of Object.entries(colour)) { s += `<circle cx="${W - R - 260 + k * 90}" cy="${T + 8}" r="5" fill="${c}"/><text x="${W - R - 250 + k * 90}" y="${T + 12}">${v}</text>`; k++; }
+  for (const [v, c] of Object.entries(colour)) { s += `<circle cx="${W - R - 350 + k * 90}" cy="${T + 8}" r="5" fill="${c}"/><text x="${W - R - 340 + k * 90}" y="${T + 12}">${v}</text>`; k++; }
   svg.innerHTML = s;
   svg.onmousemove = (e) => {
     const c = e.target.closest('circle[data-i]');
@@ -349,7 +354,7 @@ function drawClass(cls) {
     ['Mean relative error', (v) => acc(cls, v)?.rel.mean, fmt, true],
     ['Max relative error', (v) => acc(cls, v)?.rel.max, fmt, true],
   ];
-  const vs = VARIANTS.filter((v) => DATA.sources[cls + '.' + v]);
+  const vs = variantsOf(cls);
   const t = el('table', {class: 'num'});
   t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Measure'), ...vs.map((v) => el('th', {}, v)))));
   const tb = el('tbody');
@@ -376,7 +381,7 @@ function drawClass(cls) {
 function drawPlatforms(cls) {
   const root = document.getElementById('platforms-' + cls);
   if (!root) return;
-  const vs = VARIANTS.filter((v) => DATA.sources[cls + '.' + v]);
+  const vs = variantsOf(cls);
   const groups = [
     ['Time, one thread, in cache', (v, p) => platformTime(cls, v, p, 'small'), fmtNs, true],
     ['Mean error, ulp', (v, p) => platformAcc(cls, v, p)?.ulp.mean, (x) => fmt(x, 4), true],
@@ -411,7 +416,7 @@ function drawPlatforms(cls) {
 }
 
 // ---- resolution near the ends of [0, 1) ----
-const END_COLOURS = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)', reference: 'var(--mute)'};
+const END_COLOURS = {standard: 'var(--bad)', improved: 'var(--link)', accurate: 'var(--good)', language: 'var(--lang)', reference: 'var(--mute)'};
 
 // Entropy over the first and last 2^k inputs, one row per variant. The reference row is the
 // entropy of the correctly rounded outputs: what float allows there.
@@ -506,7 +511,7 @@ function octaveChart(cls, vs) {
 function drawEnds(cls) {
   const root = document.getElementById('ends-' + cls);
   if (!root) return;
-  const vs = VARIANTS.filter((v) => DATA.sources[cls + '.' + v]);
+  const vs = variantsOf(cls);
   if (!vs.some((v) => acc(cls, v)?.octaves)) { root.closest('.ends').remove(); return; }
   const chart = octaveChart(cls, vs);
   root.replaceChildren(...(chart ? [chart] : []), el('div', {class: 'scroll'}, endsTable(cls, vs)));
@@ -548,14 +553,19 @@ const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['Unif
   ['NormalDistributionSampler.Modified', 'NormalDistributionSampler<Modified>']];
 const SAMPLER_CONTEXT = [['generator', 'Generator alone, one pair'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates']];
-const samplerTime = (key, v, step, p) => metric(`sampling.${key}.${v}.${step}.${p === 'x86_64' ? 'small' : p}`);
+// The language version of a normal pair is std::normal_distribution, called twice. It has no batch form or mapping.
+const samplerTime = (key, v, step, p) => {
+  const size = p === 'x86_64' ? 'small' : p;
+  if (v !== 'language') return metric(`sampling.${key}.${v}.${step}.${size}`);
+  return key.startsWith('Normal') && step === 'sample' ? metric(`sampling.std_normal_distribution.sample.${size}`) : null;
+};
 
 // ---- benchmarks: one build at a time ----
 const build = {arch: 'x86_64', ext: 'x86_64', math: '', step: 'sample'};
 
 function drawBuild() {
   const p = build.ext + build.math;
-  const versions = ['standard', 'accurate', 'reference'];
+  const versions = ['standard', 'accurate', 'language', 'reference'];
   const table = (first, rows) => {
     const tb = el('tbody');
     for (const [label, href, get, err] of rows) {
@@ -592,7 +602,7 @@ function drawBuild() {
 
 function drawSamplers(step) {
   const rows = SAMPLERS.map(([key, label]) => {
-    const cells = ['standard', 'accurate', 'reference'].map((v) => {
+    const cells = ['standard', 'accurate', 'language', 'reference'].map((v) => {
       const t = samplerTime(key, v, step, 'x86_64');
       return [el('td', {}, fmtNs(t)), t];
     });
@@ -730,6 +740,7 @@ def build():
         'flags': FLAGS,
         'platforms': accuracy.get('platforms', {}),
         'sources': {k: True for k in sources},
+        'language': LANGUAGE,
         'classes': [[c[0], c[2]] for c in CLASSES],
     }
 
@@ -836,8 +847,13 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 <h1>Benchmarks</h1>
 <p>Pick how the code is compiled. The tables show times for that build only, on one thread with the data in cache; lower is
 better. <strong>accurate</strong> is the library's version, <strong>standard</strong> is the textbook formula in <code>float</code>, and
-<strong>reference</strong> is the formula in <code>double</code>. In each row, <span class="good">green</span> is the fastest and
-<span class="bad">red</span> the slowest.</p>
+<strong>reference</strong> is the formula in <code>double</code>. <strong>language</strong> is what C++ itself provides, where it has
+an equivalent: <code>std::normal_distribution&lt;float&gt;</code> for the normal pairs and
+<code>std::exponential_distribution&lt;float&gt;</code> for <code>Exponential</code>. In each row, <span class="good">green</span> is
+the fastest and <span class="bad">red</span> the slowest.</p>
+<div class="note"><p>The C++ standard does not say how its distributions are computed, so <strong>language</strong> depends on the standard
+library and the compiler. These results are for libstdc++, the one that comes with GCC. Clang also uses it on Linux, but there it is
+much slower: see <a href="#method">How measured</a>.</p></div>
 <div id="build-ctl"></div>
 <p class="meta">Compiled with <code id="build-flags"></code></p>
 <div class="note" id="build-howto" hidden><p>Some of this build has not been measured yet. Timings need a real processor of that kind.
@@ -864,7 +880,8 @@ See <a href="#distributions">Distributions</a>.</p>
 <h1>Distributions</h1>
 <p>Each class maps one 32-bit input (or one float, for the <code>Float</code> classes) to one float. Most offer a
 <strong>standard</strong> version, the textbook formula in float; an <strong>accurate</strong> version that keeps
-precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Each is
+precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Where C++ itself has an
+equivalent, it is shown as <strong>language</strong>. Each is
 measured against a double-precision <strong>reference</strong> over every input in its range. In ordinary code, call
 <code>transform</code>, which forwards to the recommended version, currently <code>accurate</code>.</p>
 <p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
@@ -887,6 +904,9 @@ both change. Only x86-64 without <code>-ffast-math</code> is timed on more than 
         variants = [v for v in VARIANTS if f'{name}.{v}' in sources]
         ranges = ''.join(f'<li><code>{v}</code>: {fmt_range(funcs.get(f"{name}.{v}"))}</li>'
                          for v in variants if funcs.get(f'{name}.{v}'))
+        language = LANGUAGE.get(name)
+        note = (f'<p><strong>language</strong> is <code>{esc(language)}</code>, from libstdc++, given the same inputs. '
+                'It is measured for comparison and is not part of this library.</p>') if language else ''
         code = ''.join(example(sources[f'{name}.{v}'], f'{name}::{v}') for v in variants)
         out.append(f"""
 <section class="page" id="{name}" data-nav="distributions">
@@ -897,7 +917,7 @@ both change. Only x86-64 without <code>-ffast-math</code> is timed on more than 
 <h2>Results</h2>
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
 variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
-<div id="detail-{name}"></div>
+{note}<div id="detail-{name}"></div>
 <h2>By platform</h2>
 <p>The results above are for x86-64 without <code>-ffast-math</code>. These are for each instruction set, with and without it.</p>
 <div id="platforms-{name}"></div>
@@ -932,7 +952,9 @@ from the same disc point. <strong>accurate</strong> is the library's sampler, <s
 <code>NormalDistributionSampler&lt;Mapping, float&gt;</code>, and reference is the default, which works in <code>double</code>. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
 <div class="ctl" id="smp-ctl"></div>
-<div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th>standard</th><th>accurate</th><th>reference</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table class="num" id="smp-table"><thead><tr><th>Sampler</th><th>standard</th><th>accurate</th><th>language</th><th>reference</th></tr></thead><tbody></tbody></table></div>
+<p><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called twice with the same generator. It
+makes one value at a time, so it has no batch form. C++ has no equivalent for directions.</p>
 <h3>For comparison</h3>
 <p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
@@ -984,6 +1006,21 @@ the compiler and the maths library, so another compiler can give different ones.
 without <code>-ffast-math</code>.</p>
 <p>The flag was given to the compiler but not to the linker. When GCC links a program with <code>-ffast-math</code>, the
 program may also treat subnormal numbers as zero, which these results do not include.</p>
+<h2>The language version</h2>
+<p><code>std::exponential_distribution&lt;float&gt;</code> takes a generator instead of a number, so it is given one that returns the
+chosen 32-bit input. That lets it be timed and swept over every input like the other versions.
+<code>std::normal_distribution&lt;float&gt;</code> draws a varying number of inputs and keeps a spare result between calls, so it
+is only timed.</p>
+<p>In libstdc++ 13 the exponential is the same formula as <code>Exponential::standard</code>, with the input rounded to nearest
+instead of down. Every draw also works out how many random bits the generator gives, from two <code>long double</code> logarithms.
+GCC evaluates those when it compiles; Clang 18 calls the logarithm each time.</p>
+<p>Measured 28 Dec 2026 on an Intel Xeon at 2.10 GHz, plain x86-64, one value at a time, with the same libstdc++ 13:</p>
+<div class="scroll"><table class="num"><thead><tr><th>Function</th><th>GCC 13.3</th><th>Clang 18.1</th></tr></thead><tbody>
+<tr><td><code>std::exponential_distribution&lt;float&gt;</code></td><td>3.6 ns</td><td>64 ns</td></tr>
+<tr><td><code>Exponential::accurate</code></td><td>4.1 ns</td><td>4.2 ns</td></tr>
+<tr><td><code>std::normal_distribution&lt;float&gt;</code>, two values</td><td>16 ns</td><td>200 ns</td></tr>
+<tr><td><code>NormalDistributionSampler&lt;Modified, float&gt;</code>, one pair</td><td>11 ns</td><td>16 ns</td></tr>
+</tbody></table></div>
 <h2>Rebuilding this page</h2>
 {example('''cmake --preset release && cmake --build --preset release
 python3 tools/docs/run_accuracy.py --build-dir build/release   # accuracy sweeps, tens of minutes

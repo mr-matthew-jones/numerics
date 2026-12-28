@@ -37,6 +37,7 @@ NAMES = {
     'Cosine Hemisphere Standard': ('CosineHemisphere', 'standard'),
     'Cosine Hemisphere Improved': ('CosineHemisphere', 'improved'),
     'Cosine Hemisphere Accurate': ('CosineHemisphere', 'accurate'),
+    'Exponential Language': ('Exponential', 'language'),
     'Exponential Standard': ('Exponential', 'standard'),
     'Exponential Accurate': ('Exponential', 'accurate'),
     'Normal Polar Classical Standard': ('NormalPolarClassical', 'standard'),

@@ -12,7 +12,7 @@
 # Only the platforms of the target architecture are listed, and none for MSVC. All platforms are built with -O3, whatever the
 # build type is. The flags are not given to the linker, where -ffast-math would also make the whole program
 # treat subnormal numbers as zero.
-include_guard(GLOBAL)
+include_guard(DIRECTORY)   # not GLOBAL: the tests and the benchmarks each need the variables
 include(CheckCXXCompilerFlag)
 
 set(MMJ_PLATFORMS "")

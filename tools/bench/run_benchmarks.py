@@ -187,7 +187,7 @@ DIST_CLASSES = [
     ('UniformHemisphereReverseFloat', '0 to 1, except zero'),
     ('UniformSphere', 'all'),
 ]
-DIST_VARIANTS = ['standard', 'improved', 'accurate', 'reference']
+DIST_VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference']
 DIST_SIZES = [('small', 'one thread, 4096 elements, in cache'),
               ('large', 'one thread, 4M elements'),
               ('parallel', '4M elements on every hardware thread, wall-clock'),
@@ -259,7 +259,8 @@ def write_tables(data):
                 f"Measured {dmeta.get('date', '?')} with {dmeta.get('compiler', '?')}. Time per "
                 'sample; – means the class has no such variant. Inputs are stratified over the range '
                 'shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables '
-                'are for other platforms: an instruction set, with or without `-ffast-math`.', '']
+                'are for other platforms: an instruction set, with or without `-ffast-math`. language is '
+                '`std::exponential_distribution<float>`, from the standard library of that compiler.', '']
         for size, desc in DIST_SIZES:
             if not any(k.startswith('distribution.') and k.endswith('.' + size) for k in m):
                 continue

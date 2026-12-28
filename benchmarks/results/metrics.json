@@ -6,9 +6,9 @@
    "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
   },
   "distribution": {
-   "date": "27 Dec 2026",
+   "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
   },
   "sampler": {
    "date": "27 Dec 2026",
@@ -16,29 +16,29 @@
    "machine": "4 logical CPUs, Intel Xeon Processor @ 2.60GHz"
   },
   "distribution_avx2": {
-   "date": "27 Dec 2026",
+   "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
   },
   "distribution_avx512": {
-   "date": "27 Dec 2026",
+   "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
   },
   "distribution_x86_64_fast": {
-   "date": "27 Dec 2026",
+   "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
   },
   "distribution_avx2_fast": {
-   "date": "27 Dec 2026",
+   "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
   },
   "distribution_avx512_fast": {
-   "date": "27 Dec 2026",
+   "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
-   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
   },
   "sampler_x86_64_fast": {
    "date": "27 Dec 2026",
@@ -68,867 +68,899 @@
  },
  "metrics": {
   "distribution.CosineHemisphere.accurate.avx2": {
-   "value": 0.8007,
+   "value": 0.8036,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.avx2_fast": {
-   "value": 0.1839,
+   "value": 0.2243,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.avx512": {
-   "value": 0.7841,
+   "value": 0.8528,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.avx512_fast": {
-   "value": 0.1937,
+   "value": 0.1795,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.large": {
-   "value": 0.8401,
+   "value": 0.9868,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.parallel": {
-   "value": 0.2295,
+   "value": 0.3005,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.small": {
-   "value": 0.7778,
+   "value": 0.9047,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.accurate.x86_64_fast": {
-   "value": 0.4152,
+   "value": 0.4569,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.avx2": {
-   "value": 0.7858,
+   "value": 0.8491,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.avx2_fast": {
-   "value": 0.2254,
+   "value": 0.2475,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.avx512": {
-   "value": 0.7905,
+   "value": 0.8657,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.avx512_fast": {
-   "value": 0.6077,
+   "value": 0.6095,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.large": {
-   "value": 0.8443,
+   "value": 0.9977,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.parallel": {
-   "value": 0.2311,
+   "value": 0.3241,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.small": {
-   "value": 0.7826,
+   "value": 0.8434,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.improved.x86_64_fast": {
-   "value": 0.4981,
+   "value": 0.5804,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.avx2": {
-   "value": 1.798,
+   "value": 1.711,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.avx2_fast": {
-   "value": 0.7845,
+   "value": 0.9259,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.avx512": {
-   "value": 1.566,
+   "value": 1.703,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.avx512_fast": {
-   "value": 0.8504,
+   "value": 0.8786,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.large": {
-   "value": 2.427,
+   "value": 1.749,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.parallel": {
-   "value": 0.439,
+   "value": 0.4779,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.small": {
-   "value": 1.567,
+   "value": 1.634,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.reference.x86_64_fast": {
-   "value": 0.804,
+   "value": 0.8645,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.avx2": {
-   "value": 0.7861,
+   "value": 0.8373,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.avx2_fast": {
-   "value": 0.2261,
+   "value": 0.2426,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.avx512": {
-   "value": 1.16,
+   "value": 1.297,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.avx512_fast": {
-   "value": 0.138,
+   "value": 0.2393,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.large": {
-   "value": 0.8551,
+   "value": 1.015,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.parallel": {
-   "value": 0.2374,
+   "value": 0.3272,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.small": {
-   "value": 0.7954,
+   "value": 0.9128,
    "unit": "ns"
   },
   "distribution.CosineHemisphere.standard.x86_64_fast": {
-   "value": 0.5011,
+   "value": 0.5078,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.avx2": {
-   "value": 3.718,
+   "value": 4.355,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.avx2_fast": {
-   "value": 0.6983,
+   "value": 0.7188,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.avx512": {
-   "value": 3.739,
+   "value": 4.101,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.avx512_fast": {
-   "value": 0.5757,
+   "value": 0.687,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.large": {
-   "value": 3.828,
+   "value": 4.265,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.parallel": {
-   "value": 0.9795,
+   "value": 1.207,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.small": {
-   "value": 3.658,
+   "value": 3.99,
    "unit": "ns"
   },
   "distribution.Exponential.accurate.x86_64_fast": {
-   "value": 1.684,
+   "value": 1.831,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.avx2": {
+   "value": 3.936,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.avx2_fast": {
+   "value": 0.6647,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.avx512": {
+   "value": 3.489,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.avx512_fast": {
+   "value": 0.4226,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.large": {
+   "value": 4.043,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.parallel": {
+   "value": 1.102,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.small": {
+   "value": 3.807,
+   "unit": "ns"
+  },
+  "distribution.Exponential.language.x86_64_fast": {
+   "value": 1.499,
    "unit": "ns"
   },
   "distribution.Exponential.reference.avx2": {
-   "value": 4.497,
+   "value": 5.239,
    "unit": "ns"
   },
   "distribution.Exponential.reference.avx2_fast": {
-   "value": 1.487,
+   "value": 1.662,
    "unit": "ns"
   },
   "distribution.Exponential.reference.avx512": {
-   "value": 4.264,
+   "value": 4.771,
    "unit": "ns"
   },
   "distribution.Exponential.reference.avx512_fast": {
-   "value": 1.051,
+   "value": 1.179,
    "unit": "ns"
   },
   "distribution.Exponential.reference.large": {
-   "value": 4.832,
+   "value": 5.8,
    "unit": "ns"
   },
   "distribution.Exponential.reference.parallel": {
-   "value": 1.294,
+   "value": 1.511,
    "unit": "ns"
   },
   "distribution.Exponential.reference.small": {
-   "value": 4.541,
+   "value": 4.929,
    "unit": "ns"
   },
   "distribution.Exponential.reference.x86_64_fast": {
-   "value": 4.007,
+   "value": 4.699,
    "unit": "ns"
   },
   "distribution.Exponential.standard.avx2": {
-   "value": 3.491,
+   "value": 3.542,
    "unit": "ns"
   },
   "distribution.Exponential.standard.avx2_fast": {
-   "value": 0.4921,
+   "value": 0.5745,
    "unit": "ns"
   },
   "distribution.Exponential.standard.avx512": {
-   "value": 3.576,
+   "value": 4.002,
    "unit": "ns"
   },
   "distribution.Exponential.standard.avx512_fast": {
-   "value": 0.3301,
+   "value": 0.3997,
    "unit": "ns"
   },
   "distribution.Exponential.standard.large": {
-   "value": 3.901,
+   "value": 4.4,
    "unit": "ns"
   },
   "distribution.Exponential.standard.parallel": {
-   "value": 0.9257,
+   "value": 1.121,
    "unit": "ns"
   },
   "distribution.Exponential.standard.small": {
-   "value": 3.493,
+   "value": 3.888,
    "unit": "ns"
   },
   "distribution.Exponential.standard.x86_64_fast": {
-   "value": 1.33,
+   "value": 1.401,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.avx2": {
-   "value": 4.547,
+   "value": 4.654,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.avx2_fast": {
-   "value": 1.046,
+   "value": 1.127,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.avx512": {
-   "value": 4.2,
+   "value": 4.547,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.avx512_fast": {
-   "value": 0.8062,
+   "value": 0.8386,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.large": {
-   "value": 4.563,
+   "value": 5.504,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.parallel": {
-   "value": 1.095,
+   "value": 1.421,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.small": {
-   "value": 4.109,
+   "value": 4.902,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.accurate.x86_64_fast": {
-   "value": 2.544,
+   "value": 2.871,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.avx2": {
-   "value": 5.297,
+   "value": 5.995,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.avx2_fast": {
-   "value": 1.852,
+   "value": 2.041,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.avx512": {
-   "value": 5.371,
+   "value": 5.544,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.avx512_fast": {
-   "value": 1.764,
+   "value": 1.787,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.large": {
-   "value": 5.276,
+   "value": 5.68,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.parallel": {
-   "value": 1.377,
+   "value": 1.673,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.small": {
-   "value": 4.961,
+   "value": 5.404,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.reference.x86_64_fast": {
-   "value": 4.073,
+   "value": 4.485,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.avx2": {
-   "value": 4.862,
+   "value": 4.943,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.avx2_fast": {
-   "value": 1.319,
+   "value": 1.549,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.avx512": {
-   "value": 4.11,
+   "value": 4.497,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.avx512_fast": {
-   "value": 1.422,
+   "value": 1.661,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.large": {
-   "value": 4.597,
+   "value": 5.264,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.parallel": {
-   "value": 1.18,
+   "value": 1.51,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.small": {
-   "value": 4.389,
+   "value": 4.932,
    "unit": "ns"
   },
   "distribution.NormalPolarClassical.standard.x86_64_fast": {
-   "value": 2.373,
+   "value": 2.674,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.avx2": {
-   "value": 3.889,
+   "value": 4.199,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.avx2_fast": {
-   "value": 0.8509,
+   "value": 0.9106,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.avx512": {
-   "value": 3.967,
+   "value": 4.197,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.avx512_fast": {
-   "value": 0.7236,
+   "value": 0.7034,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.large": {
-   "value": 3.899,
+   "value": 4.804,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.parallel": {
-   "value": 1.045,
+   "value": 1.361,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.small": {
-   "value": 3.734,
+   "value": 4.633,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.accurate.x86_64_fast": {
-   "value": 2.173,
+   "value": 2.269,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.avx2": {
-   "value": 5.329,
+   "value": 6.101,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.avx2_fast": {
-   "value": 1.894,
+   "value": 2.278,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.avx512": {
-   "value": 5.285,
+   "value": 5.461,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.avx512_fast": {
-   "value": 1.803,
+   "value": 1.805,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.large": {
-   "value": 5.491,
+   "value": 6.312,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.parallel": {
-   "value": 1.434,
+   "value": 1.786,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.small": {
-   "value": 5.233,
+   "value": 6.154,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.reference.x86_64_fast": {
-   "value": 4.292,
+   "value": 4.338,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.avx2": {
-   "value": 4.685,
+   "value": 5.511,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.avx2_fast": {
-   "value": 1.328,
+   "value": 1.439,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.avx512": {
-   "value": 4.453,
+   "value": 4.79,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.avx512_fast": {
-   "value": 1.425,
+   "value": 1.474,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.large": {
-   "value": 4.883,
+   "value": 5.792,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.parallel": {
-   "value": 1.198,
+   "value": 1.661,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.small": {
-   "value": 4.628,
+   "value": 4.833,
    "unit": "ns"
   },
   "distribution.NormalPolarModified.standard.x86_64_fast": {
-   "value": 2.578,
+   "value": 2.955,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.avx2": {
-   "value": 0.7856,
+   "value": 0.8998,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.avx2_fast": {
-   "value": 0.7833,
+   "value": 0.8641,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.avx512": {
-   "value": 0.7928,
+   "value": 0.8694,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.avx512_fast": {
-   "value": 0.2875,
+   "value": 0.3123,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.large": {
-   "value": 0.8161,
+   "value": 1.101,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.parallel": {
-   "value": 0.2333,
+   "value": 0.3229,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.small": {
-   "value": 0.7695,
+   "value": 0.8494,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.accurate.x86_64_fast": {
-   "value": 0.7852,
+   "value": 0.8168,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.avx2": {
-   "value": 1.565,
+   "value": 1.738,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.avx2_fast": {
-   "value": 0.7828,
+   "value": 0.8762,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.avx512": {
-   "value": 1.568,
+   "value": 1.702,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.avx512_fast": {
-   "value": 1.65,
+   "value": 1.686,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.large": {
-   "value": 1.695,
+   "value": 1.823,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.parallel": {
-   "value": 0.4286,
+   "value": 0.5263,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.small": {
-   "value": 1.542,
+   "value": 1.713,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.improved.x86_64_fast": {
-   "value": 0.8131,
+   "value": 0.878,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.avx2": {
-   "value": 1.565,
+   "value": 1.741,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.avx2_fast": {
-   "value": 0.7823,
+   "value": 0.9113,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.avx512": {
-   "value": 1.566,
+   "value": 1.7,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.avx512_fast": {
-   "value": 0.8507,
+   "value": 0.8872,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.large": {
-   "value": 1.595,
+   "value": 1.788,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.parallel": {
-   "value": 0.4282,
+   "value": 0.5108,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.small": {
-   "value": 1.565,
+   "value": 1.706,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.reference.x86_64_fast": {
-   "value": 0.7827,
+   "value": 0.8292,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.avx2": {
-   "value": 0.7841,
+   "value": 0.8565,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.avx2_fast": {
-   "value": 0.2017,
+   "value": 0.24,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.avx512": {
-   "value": 0.7992,
+   "value": 0.8517,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.avx512_fast": {
-   "value": 0.1025,
+   "value": 0.1087,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.large": {
-   "value": 0.8796,
+   "value": 1.231,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.parallel": {
-   "value": 0.2407,
+   "value": 0.3357,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.small": {
-   "value": 0.812,
+   "value": 0.973,
    "unit": "ns"
   },
   "distribution.UniformHemisphere.standard.x86_64_fast": {
-   "value": 0.4464,
+   "value": 0.4771,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.avx2": {
-   "value": 0.783,
+   "value": 0.8641,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.avx2_fast": {
-   "value": 0.4606,
+   "value": 0.1689,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.avx512": {
-   "value": 0.7835,
+   "value": 0.8817,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.avx512_fast": {
-   "value": 0.1184,
+   "value": 0.138,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.large": {
-   "value": 0.8591,
+   "value": 0.9524,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.parallel": {
-   "value": 0.2303,
+   "value": 0.2727,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.small": {
-   "value": 0.7834,
+   "value": 0.8348,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.accurate.x86_64_fast": {
-   "value": 0.2731,
+   "value": 0.3136,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.avx2": {
-   "value": 1.29,
+   "value": 1.422,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.avx2_fast": {
-   "value": 1.037,
+   "value": 0.7922,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.avx512": {
-   "value": 1.29,
+   "value": 1.45,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.avx512_fast": {
-   "value": 0.7708,
+   "value": 0.8959,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.large": {
-   "value": 1.329,
+   "value": 1.562,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.parallel": {
-   "value": 0.3592,
+   "value": 0.4361,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.small": {
-   "value": 1.286,
+   "value": 1.437,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.reference.x86_64_fast": {
-   "value": 0.6831,
+   "value": 0.7298,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.avx2": {
-   "value": 1.047,
+   "value": 1.138,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.avx2_fast": {
-   "value": 0.675,
+   "value": 0.4597,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.avx512": {
-   "value": 1.049,
+   "value": 1.193,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.avx512_fast": {
-   "value": 0.402,
+   "value": 0.4502,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.large": {
-   "value": 5.219,
+   "value": 5.575,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.parallel": {
-   "value": 1.333,
+   "value": 1.596,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.small": {
-   "value": 5.247,
+   "value": 5.536,
    "unit": "ns"
   },
   "distribution.UniformHemisphereFloat.standard.x86_64_fast": {
-   "value": 4.204,
+   "value": 3.888,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.avx2": {
-   "value": 1.191,
+   "value": 1.34,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.avx2_fast": {
-   "value": 0.7059,
+   "value": 0.4779,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.avx512": {
-   "value": 1.189,
+   "value": 1.294,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.avx512_fast": {
-   "value": 0.7046,
+   "value": 0.8499,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.large": {
-   "value": 1.25,
+   "value": 1.502,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.parallel": {
-   "value": 0.3364,
+   "value": 0.4134,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.small": {
-   "value": 1.191,
+   "value": 1.43,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.accurate.x86_64_fast": {
-   "value": 0.5346,
+   "value": 0.5733,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.avx2": {
-   "value": 1.565,
+   "value": 1.709,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.avx2_fast": {
-   "value": 1.14,
+   "value": 0.9273,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.avx512": {
-   "value": 1.565,
+   "value": 1.707,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.avx512_fast": {
-   "value": 0.8503,
+   "value": 0.912,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.large": {
-   "value": 1.619,
+   "value": 1.603,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.parallel": {
-   "value": 0.4291,
+   "value": 0.5174,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.small": {
-   "value": 1.566,
+   "value": 1.637,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.reference.x86_64_fast": {
-   "value": 0.7865,
+   "value": 0.8358,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.avx2": {
-   "value": 0.7826,
+   "value": 0.8743,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.avx2_fast": {
-   "value": 0.4424,
+   "value": 0.1399,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.avx512": {
-   "value": 0.7842,
+   "value": 0.8537,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.avx512_fast": {
-   "value": 0.1044,
+   "value": 0.1199,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.large": {
-   "value": 0.8163,
+   "value": 0.9549,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.parallel": {
-   "value": 0.232,
+   "value": 0.2883,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.small": {
-   "value": 0.7822,
+   "value": 0.8542,
    "unit": "ns"
   },
   "distribution.UniformHemisphereReverseFloat.standard.x86_64_fast": {
-   "value": 0.2854,
+   "value": 0.3424,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.avx2": {
-   "value": 0.7987,
+   "value": 1.884,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.avx2_fast": {
-   "value": 0.7858,
+   "value": 0.879,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.avx512": {
-   "value": 0.8032,
+   "value": 0.8512,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.avx512_fast": {
-   "value": 0.2717,
+   "value": 0.3296,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.large": {
-   "value": 0.8589,
+   "value": 1.029,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.parallel": {
-   "value": 0.2395,
+   "value": 0.3395,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.small": {
-   "value": 0.7741,
+   "value": 0.8788,
    "unit": "ns"
   },
   "distribution.UniformSphere.accurate.x86_64_fast": {
-   "value": 0.7858,
+   "value": 0.8239,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.avx2": {
-   "value": 1.123,
+   "value": 1.345,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.avx2_fast": {
-   "value": 0.2297,
+   "value": 0.2802,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.avx512": {
-   "value": 1.433,
+   "value": 1.769,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.avx512_fast": {
-   "value": 0.186,
+   "value": 0.2264,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.large": {
-   "value": 1.163,
+   "value": 1.499,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.parallel": {
-   "value": 0.3198,
+   "value": 0.447,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.small": {
-   "value": 1.143,
+   "value": 1.317,
    "unit": "ns"
   },
   "distribution.UniformSphere.improved.x86_64_fast": {
-   "value": 0.4952,
+   "value": 0.5487,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.avx2": {
-   "value": 1.565,
+   "value": 1.72,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.avx2_fast": {
-   "value": 0.7836,
+   "value": 0.8763,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.avx512": {
-   "value": 1.565,
+   "value": 1.661,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.avx512_fast": {
-   "value": 0.8501,
+   "value": 1.028,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.large": {
-   "value": 1.586,
+   "value": 1.893,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.parallel": {
-   "value": 0.4274,
+   "value": 0.517,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.small": {
-   "value": 1.521,
+   "value": 1.578,
    "unit": "ns"
   },
   "distribution.UniformSphere.reference.x86_64_fast": {
-   "value": 0.7867,
+   "value": 0.851,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.avx2": {
-   "value": 0.9147,
+   "value": 1.088,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.avx2_fast": {
-   "value": 0.2293,
+   "value": 0.2743,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.avx512": {
-   "value": 1.254,
+   "value": 1.467,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.avx512_fast": {
-   "value": 0.1315,
+   "value": 0.1457,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.large": {
-   "value": 1.158,
+   "value": 1.346,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.parallel": {
-   "value": 0.3163,
+   "value": 0.4272,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.small": {
-   "value": 1.118,
+   "value": 1.176,
    "unit": "ns"
   },
   "distribution.UniformSphere.standard.x86_64_fast": {
-   "value": 0.5398,
+   "value": 0.5872,
    "unit": "ns"
   },
   "fixed_point.multiply.nearest.u32_to_f32.large": {

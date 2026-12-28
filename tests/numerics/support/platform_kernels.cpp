@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <iterator>
 #include <limits>
+#include <random>
 #include <type_traits>
 
 #define MMJ_JOIN2(a, b) a##b
@@ -26,6 +27,7 @@
 #include <mmj/numerics/distribution/normal_polar.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include "std_exponential.hpp"
 
 namespace {
 
@@ -38,6 +40,12 @@ void evaluate_block(std::uint32_t first, std::size_t n, float* out)
         out[i] = evaluate<D, A>(std::bit_cast<InputType<D>>(first + static_cast<std::uint32_t>(i)));
 }
 
+void std_exponential_block(std::uint32_t first, std::size_t n, float* out)
+{
+    for (std::size_t i = 0; i < n; ++i)
+        out[i] = std_exponential(first + static_cast<std::uint32_t>(i));
+}
+
 #define MMJ_KERNEL(D, A) PlatformKernel{#D, to_string(Accuracy::A), evaluate_block<D, Accuracy::A>}
 
 constexpr PlatformKernel kernels[] = {
@@ -46,6 +54,7 @@ constexpr PlatformKernel kernels[] = {
     MMJ_KERNEL(CosineHemisphere, Accurate),
     MMJ_KERNEL(Exponential, Standard),
     MMJ_KERNEL(Exponential, Accurate),
+    PlatformKernel{"Exponential", "language", std_exponential_block},
     MMJ_KERNEL(NormalPolarClassical, Standard),
     MMJ_KERNEL(NormalPolarClassical, Accurate),
     MMJ_KERNEL(NormalPolarModified, Standard),

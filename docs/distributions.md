@@ -803,6 +803,26 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 
 The [results page](index.html#distributions) has every version, with the timings.
 
+## Compared with the C++ standard library
+
+`std::exponential_distribution<float>` is measured beside `Exponential` as the version `language`. The C++
+standard does not fix the algorithm, so this is about libstdc++ 13. It computes −ln(1 − u) in `float`, the same
+formula as `Exponential::standard`, with u rounded to nearest instead of down. Over all 2³² inputs, with GCC 13.3:
+
+| | `language` | `standard` | `accurate` |
+|---|---:|---:|---:|
+| Equal to `reference` | 34.70% | 22.85% | 78.38% |
+| Mean error, ulp | 4.08 | 4.70 | 0.22 |
+| Largest error, ulp | 16,646,144 | 16,646,144 | 1 |
+| Largest output | 16.64 | 16.64 | 22.18 |
+| Nonzero inputs that give 0 | 128 | 128 | 0 |
+
+- **Speed.** With GCC the three take about the same time. With Clang 18 and the same libstdc++, `language` takes about 64 ns
+  against 4 ns, because every draw calls the `long double` logarithm twice to work out how many random bits
+  the generator gives. GCC evaluates those calls when it compiles.
+- **Structured samples.** The C++ classes take a generator, not a number, so a stratified or low-discrepancy sample
+  has to be wrapped in one. `std::normal_distribution` in libstdc++ also rejects samples and keeps a spare result between calls.
+
 ## Known limitations
 
 - `NormalPolarClassical::accurate(0)` and `NormalPolarClassical::standard(0)` return infinity, because u = 0 has

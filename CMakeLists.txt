@@ -178,6 +178,7 @@ mmj_numerics_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cas
 mmj_numerics_gtest(round_cast.boundaries_test SOURCES ${TS}/conversion/round_cast_boundaries_test.cpp LABELS unit)
 mmj_numerics_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_point_test.cpp LABELS unit)
 mmj_numerics_gtest(distribution.endpoints_test SOURCES ${TS}/distribution/endpoints_test.cpp LABELS unit)
+mmj_numerics_gtest(distribution.std_exponential_test SOURCES ${TS}/distribution/std_exponential_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.normal_distribution_test SOURCES ${TS}/sampling/normal_distribution_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.directions_test SOURCES ${TS}/sampling/directions_test.cpp LABELS unit)
 
