@@ -44,36 +44,38 @@ CLASSES = [
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
      'longest tail. The accurate version forms 1 − u exactly in integers and corrects '
      'the logarithm for the rounding of 1 − u to float, so both ends keep full precision.'),
-    ('Normal', 'normal.hpp', 'x = Φ⁻¹(u)',
-     'A standard normal variate from one uniform sample, by a rational approximation of the inverse '
+    ('Normal', 'normal.hpp', 'z = Φ⁻¹(u)',
+     'A standard normal variate, or z-score, from one uniform sample, by a rational approximation of the inverse '
      'distribution function. The standard version is Wichura\'s PPND7 (Algorithm AS 241) as published, in float. '
      'It rounds u to float first, which loses precision near the median and in the upper tail. '
      'The improved version forms u exactly in integers and works in float, so it is always finite and has no large errors. '
      'The accurate version reads u from the integer in double and uses the symmetry of the two halves, '
      'so both tails have the same precision.'),
-    ('NormalF', 'normal.hpp', 'x = Φ⁻¹(u), float u',
+    ('NormalF', 'normal.hpp', 'z = Φ⁻¹(u), float u',
      'The same function for a float input u in [0, 1], for code that already has one. With the random bits, use Normal: '
      'rounding them to float loses detail near the median and in the upper tail, which no version here can recover. '
      'The standard version is Wichura\'s PPND7 as published, in float. The accurate version works in double. '
      'Both return −∞ for u = 0 and +∞ for u = 1.'),
-    ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r = √(−2 ln s / s)',
-     'The radius scale for the Marsaglia polar method: a point uniform in the unit disc, with '
-     'squared radius s, times r gives two independent standard normal variates.'),
-    ('NormalPolarScaleModified', 'normal_polar_scale.hpp', 'r = √(−2 ln(1 − s) / s)',
-     'A modified polar method that reverses the radial mapping, so the centre of the disc maps '
+    ('NormalPolarScaleClassical', 'normal_polar_scale.hpp', 'r′/r = √(−2 ln s / s)',
+     'The radius scale factor for the Marsaglia polar method. It moves a point uniform in the unit disc from '
+     'radius r to radius r′, where s = r² is the squared radius. The two coordinates of the scaled point are '
+     'independent standard normal variates.'),
+    ('NormalPolarScaleModified', 'normal_polar_scale.hpp', 'r′/r = √(−2 ln(1 − s) / s)',
+     'The radius scale factor for a modified polar method. It moves a point from radius r to radius r′, where '
+     's = r² is the squared radius. The radial mapping is reversed, so the centre of the disc maps '
      'to the centre of the normal distribution and the rim maps to infinity. This keeps the '
      'low-discrepancy or blue-noise structure of the input points over most of the '
      'distribution, particularly near the origin.'),
-    ('UniformHemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²)',
+    ('UniformHemisphere', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), where cos θ = u',
      'The sine of the polar angle for directions uniform on a hemisphere, where cos θ = u is '
      'uniform. The accurate version forms 1 − u² exactly in 64-bit integers.'),
-    ('UniformHemisphereF', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), float u',
+    ('UniformHemisphereF', 'uniform_hemisphere.hpp', 'sin θ = √(1 − u²), where cos θ = u, float u',
      'The same function for a float input u in [0, 1]. The accurate version factors 1 − u² as '
      '(1 + u)(1 − u), which is exact near u = 1.'),
-    ('UniformHemisphereComplementF', 'uniform_hemisphere.hpp', '√(u (2 − u)), float u',
-     'The hemisphere function for a float input u in [0, 1] that is the complement of the height, u = 1 − z. '
-     'The accurate version uses the factored form u (2 − u) directly, so it never forms z.'),
-    ('UniformSphere', 'uniform_sphere.hpp', 'sin θ, cos θ = 1 − 2u',
+    ('UniformHemisphereComplementF', 'uniform_hemisphere.hpp', 'sin θ = √(u (2 − u)), where cos θ = 1 − u, float u',
+     'The hemisphere function for a float input u in [0, 1] that is the complement of the cosine, u = 1 − cos θ. '
+     'The accurate version uses the factored form u (2 − u) directly, so it never forms cos θ.'),
+    ('UniformSphere', 'uniform_sphere.hpp', 'sin θ = 2√(u (1 − u)), where cos θ = 1 − 2u',
      'The sine of the polar angle for directions uniform on the whole sphere, where '
      'cos θ = 1 − 2u. The accurate version forms 1 − cos² θ exactly in 64-bit integers.'),
 ]
@@ -1276,6 +1278,10 @@ measured against a double-precision <strong>reference</strong> over every input 
 <table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
 {''.join(f'<tr><td><a href="#{c[0]}"><code>{c[0]}</code></a></td><td>{esc(c[2])}</td></tr>' for c in CLASSES)}
 </tbody></table>
+<p>In the hemisphere and sphere classes, θ is the angle between the direction and the axis, which for a hemisphere is the
+surface normal. So cos θ is the height along the axis, and sin θ is the lateral distance from it. A direction needs both.
+Each class returns the one that is hard to compute accurately, because the other is simple: sin θ = √u for
+<code>CosineHemisphere</code>, and the cos θ shown in the table for the rest.</p>
 <h2>Results</h2>
 <p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
