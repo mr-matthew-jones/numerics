@@ -24,6 +24,7 @@
 #include <mmj/numerics/distribution/accuracy.hpp>
 #include <mmj/numerics/distribution/cosine_hemisphere.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/distribution/normal.hpp>
 #include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
@@ -55,6 +56,8 @@ constexpr PlatformKernel kernels[] = {
     MMJ_KERNEL(Exponential, Standard),
     MMJ_KERNEL(Exponential, Accurate),
     PlatformKernel{"Exponential", "language", std_exponential_block},
+    MMJ_KERNEL(Normal, Standard),
+    MMJ_KERNEL(Normal, Accurate),
     MMJ_KERNEL(NormalPolarScaleClassical, Standard),
     MMJ_KERNEL(NormalPolarScaleClassical, Accurate),
     MMJ_KERNEL(NormalPolarScaleModified, Standard),
