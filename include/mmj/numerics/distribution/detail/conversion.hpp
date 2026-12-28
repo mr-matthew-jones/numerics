@@ -16,6 +16,7 @@
 /// The choice depends on compiler flags, but the results do not.
 #pragma once
 
+#include <concepts>
 #include <cstdint>
 
 namespace mmj::numerics::distribution::detail {
@@ -58,22 +59,74 @@ inline constexpr bool fast_log_double = fast_log;
 /// Whether loops over a logarithm should use the vector form.
 inline constexpr bool vector_log = fast_log && no_vector_int64;
 
+/// v, rounded once to `Real`, for code that will not be vectorised. The result is that of a plain cast.
+///
+/// The x86-64 conversion instruction writes only the lower part of its register, so it waits for whatever wrote
+/// that register last. Compilers are meant to clear the register first. Clang (18 and 23) does not always do so,
+/// and then a function called repeatedly waits for its own previous result, which can more than double its time.
+/// So with Clang the two instructions are written out here. A loop over them cannot be vectorised.
+template <class Real>
+    requires std::same_as<Real, float> || std::same_as<Real, double>
+inline Real scalar_cast(std::int64_t v) noexcept
+{
+#if defined(__clang__) && defined(__x86_64__)
+    Real y;
+    if constexpr (std::same_as<Real, float>)
+#if defined(__AVX__)
+        __asm__("vxorps {%0, %0, %0|%0, %0, %0}\n\tvcvtsi2ss{q %1, %0, %0| %0, %0, %1}" : "=&x"(y) : "r"(v));
+    else
+        __asm__("vxorps {%0, %0, %0|%0, %0, %0}\n\tvcvtsi2sd{q %1, %0, %0| %0, %0, %1}" : "=&x"(y) : "r"(v));
+#else
+        __asm__("xorps {%0, %0|%0, %0}\n\tcvtsi2ss{q %1, %0| %0, %1}" : "=&x"(y) : "r"(v));
+    else
+        __asm__("xorps {%0, %0|%0, %0}\n\tcvtsi2sd{q %1, %0| %0, %1}" : "=&x"(y) : "r"(v));
+#endif
+    return y;
+#else
+    return static_cast<Real>(v);
+#endif
+}
+
+/// The ways to convert an integer. All give the same result.
+enum class Conversion
+{
+    Plain,   ///< A cast, which the compiler vectorises if the target can.
+    Vector,  ///< In 16-bit halves, for a loop on a target with no vector conversion of 64-bit integers.
+    Scalar   ///< scalar_cast(), for code that is never vectorised.
+};
+
+/// The way that suits a function of a square root.
+inline constexpr Conversion for_sqrt = vector_sqrt ? Conversion::Vector : Conversion::Plain;
+
+/// The way that suits a function of a logarithm.
+inline constexpr Conversion for_log = vector_log ? Conversion::Vector : fast_log ? Conversion::Plain : Conversion::Scalar;
+
+/// v, rounded once to `float`, by a cast or by scalar_cast().
+template <Conversion How>
+inline float cast_to_float(std::int64_t v) noexcept
+{
+    if constexpr (How == Conversion::Scalar)
+        return scalar_cast<float>(v);
+    else
+        return static_cast<float>(v);
+}
+
 /// x, rounded once to `float`.
-template <bool Vector>
+template <Conversion How>
 inline float to_float(std::uint32_t x) noexcept
 {
-    if constexpr (Vector)
+    if constexpr (How == Conversion::Vector)
         return static_cast<float>(static_cast<std::int32_t>(x >> 16)) * 0x1p16f +
                static_cast<float>(static_cast<std::int32_t>(x & 0xffffu));
     else
-        return static_cast<float>(static_cast<std::int64_t>(x));
+        return cast_to_float<How>(static_cast<std::int64_t>(x));
 }
 
 /// 2³² − x, rounded once to `float`.
-template <bool Vector>
+template <Conversion How>
 inline float complement_to_float(std::uint32_t x) noexcept
 {
-    if constexpr (Vector)
+    if constexpr (How == Conversion::Vector)
     {
         // 2³² − x = ~x + 1. The 1 goes into the lower half, which can then be 2¹⁶, so nothing overflows.
         const std::uint32_t c = ~x;
@@ -81,16 +134,16 @@ inline float complement_to_float(std::uint32_t x) noexcept
                static_cast<float>(static_cast<std::int32_t>(c & 0xffffu) + 1);
     }
     else
-        return static_cast<float>((std::int64_t{1} << 32) - x);
+        return cast_to_float<How>((std::int64_t{1} << 32) - x);
 }
 
 /// t − (2³² − x), exactly, for t = complement_to_float(x): what the rounding added. At most 128 in size.
 ///
 /// The subtraction is in integers, so `-ffast-math` cannot simplify it away.
-template <bool Vector>
+template <Conversion How>
 inline float complement_rounding(std::uint32_t x, float t) noexcept
 {
-    if constexpr (Vector)
+    if constexpr (How == Conversion::Vector)
     {
         // t is a whole number up to 2³², which does not fit in 32 bits, so split it in the same way.
         const std::uint32_t c = ~x;
@@ -101,7 +154,7 @@ inline float complement_rounding(std::uint32_t x, float t) noexcept
         return static_cast<float>(hi * 0x10000 + lo);
     }
     else
-        return static_cast<float>(static_cast<std::int64_t>(t) - ((std::int64_t{1} << 32) - x));
+        return cast_to_float<How>(static_cast<std::int64_t>(t) - ((std::int64_t{1} << 32) - x));
 }
 
 } // namespace mmj::numerics::distribution::detail

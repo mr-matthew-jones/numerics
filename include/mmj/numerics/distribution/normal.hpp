@@ -16,6 +16,7 @@
 #include <type_traits>
 
 #include "../conversion/fixed_point.hpp"
+#include "detail/conversion.hpp"
 
 namespace mmj::numerics::distribution {
 
@@ -79,8 +80,15 @@ public:
         // end is then (m + ½) · 2⁻³². Both integers fit in 31 bits.
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
         const std::int32_t h = s < 0 ? ~s : s, m = 0x7fff'ffff - h;
-        const Real q = (static_cast<Real>(h) + Real(0.5)) * Real(0x1p-32);
-        const Real p = (static_cast<Real>(m) + Real(0.5)) * Real(0x1p-32);
+        // Only the form without a branch can be vectorised, so the other one uses the scalar conversion.
+        const auto real = [](std::int32_t i) {
+            if constexpr (BranchFree)
+                return static_cast<Real>(i);
+            else
+                return detail::scalar_cast<Real>(i);
+        };
+        const Real q = (real(h) + Real(0.5)) * Real(0x1p-32);
+        const Real p = (real(m) + Real(0.5)) * Real(0x1p-32);
         Real v;
         if constexpr (std::is_same_v<Real, double>)
             v = choose<BranchFree>(p >= breakpoint, [&] { return acklam_centre(q); }, [&] { return -acklam_tail(p); });
