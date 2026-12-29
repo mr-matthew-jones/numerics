@@ -52,14 +52,9 @@ public:
     /// Rounding u loses precision near the median, where the result is close to 0, and in the upper tail.
     MMJ_NUMERICS_HD static float standard(std::uint32_t x)
     {
-        const float p = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
-        if (p == 0.0f || p == 1.0f)
-            return std::bit_cast<float>(p == 0.0f ? 0xff80'0000u : 0x7f80'0000u); // −∞ or +∞, also with -ffast-math
-        const float q = p - 0.5f;
-        if (std::abs(q) <= 0.425f)
-            return wichura7_centre(q);
-        detail::keep_branch<detail::branch_float>();
-        return q < 0.0f ? -wichura7_tail(p) : wichura7_tail(1.0f - p);
+        // Wichura's PPND7 (Algorithm AS 241, 1988) as published.
+        const float u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
+        return wichura7(u);
     }
 
     /// @brief Φ⁻¹(u) in the arithmetic of `Real`, from u formed exactly in integers.
@@ -184,6 +179,25 @@ private:
         return 2.5066283f * q + q * s * num / den;
     }
 
+    /// −∞ for u = 0 and +∞ for u = 1, also with -ffast-math.
+    MMJ_NUMERICS_HD static float infinite(float u) { return std::bit_cast<float>(u == 0.0f ? 0xff80'0000u : 0x7f80'0000u); }
+
+    /// Φ⁻¹(u) for 0 ≤ u ≤ 1, by PPND7 as published, but with an infinity at each end where PPND7 reports an error.
+    ///
+    /// AS 241 has a separate formula for the far tail, within e⁻²⁵ of an end. Only a small `float` gets there: a 32-bit
+    /// sample gives 0 or at least 2⁻³². So the formula is included only if `FarTail` is set.
+    template <bool FarTail = false>
+    MMJ_NUMERICS_HD static float wichura7(float u)
+    {
+        if (u == 0.0f || u == 1.0f)
+            return infinite(u);
+        const float q = u - 0.5f;
+        if (std::abs(q) <= 0.425f)
+            return wichura7_centre(q);
+        detail::keep_branch<detail::branch_float>();
+        return q < 0.0f ? -wichura7_tail<FarTail>(u) : wichura7_tail<FarTail>(1.0f - u);
+    }
+
     /// Φ⁻¹(½ + q) for |q| ≤ 0.425, by PPND7.
     MMJ_NUMERICS_HD static float wichura7_centre(float q)
     {
@@ -193,13 +207,21 @@ private:
         return q * num / den;
     }
 
-    /// −Φ⁻¹(p) for the tail, by PPND7. AS 241 has another formula beyond √(−ln p) = 5, but p ≥ 2⁻³³ here, and
-    /// that ends at 4.79. NormalF has smaller inputs, and the other formula.
+    /// −Φ⁻¹(p) for the tail, by PPND7. `FarTail` adds the formula for p < e⁻²⁵, where √(−ln p) > 5. Normal
+    /// does not need it: it has p ≥ 2⁻³³, where that ends at 4.79.
+    template <bool FarTail = false>
     MMJ_NUMERICS_HD static float wichura7_tail(float p)
     {
-        const float r = std::sqrt(-std::log(p)) - 1.6f;
-        const float num = ((0.17023821103f * r + 1.3067284816f) * r + 2.7568153900f) * r + 1.4234372777f;
-        const float den = (0.12021132975f * r + 0.73700164250f) * r + 1.0f;
+        if (!FarTail || p >= 0x1.e8a37ap-37f) // e⁻²⁵
+        {
+            const float r = std::sqrt(-std::log(p)) - 1.6f;
+            const float num = ((0.17023821103f * r + 1.3067284816f) * r + 2.7568153900f) * r + 1.4234372777f;
+            const float den = (0.12021132975f * r + 0.73700164250f) * r + 1.0f;
+            return num / den;
+        }
+        const float r = std::sqrt(-std::log(p)) - 5.0f;
+        const float num = ((0.017337203997f * r + 0.42868294337f) * r + 3.0812263860f) * r + 6.6579051150f;
+        const float den = (0.012258202635f * r + 0.24197894225f) * r + 1.0f;
         return num / den;
     }
 
@@ -295,13 +317,8 @@ public:
     /// Over every float in (0, 1) the maximum is 7 ulp.
     MMJ_NUMERICS_HD static float standard(float u)
     {
-        if (u == 0.0f || u == 1.0f)
-            return infinite(u);
-        const float q = u - 0.5f;
-        if (std::abs(q) <= 0.425f)
-            return Normal::wichura7_centre(q);
-        detail::keep_branch<detail::branch_float>();
-        return q < 0.0f ? -tail7(u) : tail7(1.0f - u);
+        // Wichura's PPND7 (Algorithm AS 241, 1988) as published, with its formula for the far tail, u < e⁻²⁵.
+        return Normal::wichura7</*FarTail=*/true>(u);
     }
 
     /// @brief Φ⁻¹(u) by P. J. Acklam's approximation in `double`, rounded once to `float`.
@@ -317,7 +334,7 @@ public:
     MMJ_NUMERICS_HD static float accurate(float u)
     {
         if (u == 0.0f || u == 1.0f)
-            return infinite(u);
+            return Normal::infinite(u);
         // The middle comes first, so that the branch on the sign, which is unpredictable, is only in the tails. They
         // share one call, or with -ffast-math the compiler may evaluate a logarithm for each.
         const double q = static_cast<double>(u) - 0.5;
@@ -347,27 +364,13 @@ public:
     MMJ_NUMERICS_HD static float reference(float u)
     {
         if (u == 0.0f || u == 1.0f)
-            return infinite(u);
+            return Normal::infinite(u);
         const double p = u, q = p - 0.5, tail = p < 0.5 ? p : 1.0 - p;
         // e⁻²⁵ is where AS 241 changes to the formula for the far tail. Only small u get there.
         return static_cast<float>(tail < 0x1.e8a37a45fc32ep-37 ? -wichura16_far(tail) : Normal::wichura16(q, tail));
     }
 
 private:
-    /// −∞ for u = 0 and +∞ for u = 1, also with -ffast-math.
-    MMJ_NUMERICS_HD static float infinite(float u) { return std::bit_cast<float>(u == 0.0f ? 0xff80'0000u : 0x7f80'0000u); }
-
-    /// −Φ⁻¹(p) for either tail, by PPND7, with its formula for the far tail too.
-    MMJ_NUMERICS_HD static float tail7(float p)
-    {
-        if (p >= 0x1.e8a37ap-37f) // e⁻²⁵, where √(−ln p) = 5
-            return Normal::wichura7_tail(p);
-        const float r = std::sqrt(-std::log(p)) - 5.0f;
-        const float num = ((0.017337203997f * r + 0.42868294337f) * r + 3.0812263860f) * r + 6.6579051150f;
-        const float den = (0.012258202635f * r + 0.24197894225f) * r + 1.0f;
-        return num / den;
-    }
-
     /// −Φ⁻¹(p) for p < e⁻²⁵, by PPND16.
     MMJ_NUMERICS_HD static double wichura16_far(double p)
     {
