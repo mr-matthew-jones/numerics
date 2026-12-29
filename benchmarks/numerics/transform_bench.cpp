@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2025-2026 Matthew Jones
-// The distribution functions (standard, improved, accurate and their double-precision reference),
+// The transforms (standard, improved, accurate and their double-precision reference),
 // on Google Benchmark. This replaces the timing the accuracy tests used to print.
 //
 // Each benchmark maps an array of random inputs to floats and reports the time per element:
@@ -13,15 +13,15 @@
 // Inputs are stratified over the whole input range and shuffled; see inputs() below. The NormalPolar*
 // classes leave out zero, and NormalF 0 and 1, where the formula is singular. The *F classes take a float in [0, 1]:
 // the same 32-bit inputs times 2^-32, rounded to float before the timing starts. The accuracy tests in
-// tests/numerics/distribution/ sweep the same inputs.
+// tests/numerics/transform/ sweep the same inputs.
 //
-// The same source also builds distribution_bench_<platform> for each platform in cmake/platforms.cmake, such
+// The same source also builds transform_bench_<platform> for each platform in cmake/platforms.cmake, such
 // as avx2_fast, with MMJ_BENCH_PLATFORM naming it. They time the small size only, and report it under the
-// platform's name. distribution_bench itself is the platform x86_64.
+// platform's name. transform_bench itself is the platform x86_64.
 //
 // Exponential has one more version, language: std::exponential_distribution<float>, given the same inputs.
 //
-// Metric names: distribution.<class>.<standard|improved|accurate|reference|language>.<size>, where <size> is
+// Metric names: transform.<class>.<standard|improved|accurate|reference|language>.<size>, where <size> is
 // small, large, parallel or a platform
 #include <algorithm>
 #include <bit>
@@ -37,16 +37,16 @@
 #include <vector>
 
 #include "gbench.hpp"
-#include <mmj/numerics/distribution/accuracy.hpp>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 #include "numerics/support/std_exponential.hpp"  // in tests/
 
-namespace dist = mmj::numerics::distribution;
+namespace transform = mmj::numerics::transform;
 using mmj_bench::state;
 
 namespace {
@@ -131,9 +131,9 @@ void add(const std::string& name, Range r, F f) {
 
 // The version A of the class D as a float(uint32_t) function. For a class that takes a float, the
 // uint32_t is the float's bit pattern.
-template <class D, dist::Accuracy A>
+template <class D, transform::Accuracy A>
 float from_bits(std::uint32_t x) {
-    return dist::evaluate<D, A>(std::bit_cast<dist::InputType<D>>(x));
+    return transform::evaluate<D, A>(std::bit_cast<transform::InputType<D>>(x));
 }
 
 const Range unit_float{0, std::numeric_limits<std::uint32_t>::max(), true};
@@ -142,8 +142,8 @@ const Range open_unit_float{0x0000'0001u, 0xffff'ff7fu, true};  // without the i
 // Adds every version the class D has.
 template <class D>
 void add_class(const std::string& name, Range r) {
-    dist::for_each_accuracy<D>([&]<dist::Accuracy A>(dist::AccuracyConstant<A>) {
-        add("distribution." + name + "." + dist::to_string(A), r,
+    transform::for_each_accuracy<D>([&]<transform::Accuracy A>(transform::AccuracyConstant<A>) {
+        add("transform." + name + "." + transform::to_string(A), r,
             // A lambda, not a function pointer, so that the function is inlined into the loop as in real code.
             [](std::uint32_t x) { return from_bits<D, A>(x); });
     });
@@ -160,17 +160,17 @@ int main(int argc, char** argv) {
 #endif
     const Range not_zero{0x0000'0001u, 0xffff'ffffu};
 
-    add_class<dist::CosineHemisphere>("CosineHemisphere", full);
-    add_class<dist::Exponential>("Exponential", full);
-    add("distribution.Exponential.language", full, [](std::uint32_t x) { return std_exponential(x); });
-    add_class<dist::Normal>("Normal", full);
-    add_class<dist::NormalF>("NormalF", open_unit_float);
-    add_class<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", not_zero);
-    add_class<dist::NormalPolarScaleModified>("NormalPolarScaleModified", not_zero);
-    add_class<dist::UniformHemisphere>("UniformHemisphere", full);
-    add_class<dist::UniformHemisphereF>("UniformHemisphereF", unit_float);
-    add_class<dist::UniformHemisphereComplementF>("UniformHemisphereComplementF", unit_float);
-    add_class<dist::UniformSphere>("UniformSphere", full);
+    add_class<transform::CosineHemisphere>("CosineHemisphere", full);
+    add_class<transform::Exponential>("Exponential", full);
+    add("transform.Exponential.language", full, [](std::uint32_t x) { return std_exponential(x); });
+    add_class<transform::Normal>("Normal", full);
+    add_class<transform::NormalF>("NormalF", open_unit_float);
+    add_class<transform::NormalPolarScaleClassical>("NormalPolarScaleClassical", not_zero);
+    add_class<transform::NormalPolarScaleModified>("NormalPolarScaleModified", not_zero);
+    add_class<transform::UniformHemisphere>("UniformHemisphere", full);
+    add_class<transform::UniformHemisphereF>("UniformHemisphereF", unit_float);
+    add_class<transform::UniformHemisphereComplementF>("UniformHemisphereComplementF", unit_float);
+    add_class<transform::UniformSphere>("UniformSphere", full);
 
     benchmark::Initialize(&argc, argv);
     if (benchmark::ReportUnrecognizedArguments(argc, argv)) {

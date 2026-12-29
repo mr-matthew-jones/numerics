@@ -18,7 +18,7 @@
 #include <type_traits>
 
 #include "../detail/host_device.hpp"
-#include "../distribution/detail/conversion.hpp"
+#include "../transform/detail/conversion.hpp"
 
 /// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
 namespace mmj::numerics::sampling {
@@ -63,10 +63,10 @@ MMJ_NUMERICS_HD inline Real to_real(std::uint64_t v) noexcept
         const auto lo = static_cast<std::int32_t>(static_cast<std::uint32_t>(v));
         return static_cast<Real>(static_cast<double>(hi) * 0x1p32 + static_cast<double>(lo)) * Real{scale};
     }
-    else if constexpr (distribution::detail::fast_log)
+    else if constexpr (transform::detail::fast_log)
         return static_cast<Real>(static_cast<std::int64_t>(v)) * Real{scale};
     else  // the callers take a logarithm of it, so no loop is vectorised
-        return distribution::detail::scalar_cast<Real>(static_cast<std::int64_t>(v)) * Real{scale};
+        return transform::detail::scalar_cast<Real>(static_cast<std::int64_t>(v)) * Real{scale};
 }
 
 /// √(v · 2⁻⁶²) for an exact integer v: one rounding to `float`, then a correctly rounded square root.
@@ -125,7 +125,7 @@ public:
         ///
         /// @pre valid(). A point built by hand with r2 = 2⁶² would give a value of 2³², which does not
         ///      fit in 32 bits and wraps to 0. Debug builds assert this.
-        /// @return ⌊r² · 2³²⌋, the input that the scalar classes in `mmj/numerics/distribution/` take.
+        /// @return ⌊r² · 2³²⌋, the input that the scalar classes in `mmj/numerics/transform/` take.
         ///         The samplers here use the full r2 instead.
         MMJ_NUMERICS_HD constexpr std::uint32_t u() const noexcept
         {

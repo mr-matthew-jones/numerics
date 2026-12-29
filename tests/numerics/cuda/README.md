@@ -10,7 +10,7 @@ cmake --build build/cuda && ctest --test-dir build/cuda -L cuda --output-on-fail
 | Test | What it checks |
 |---|---|
 | `mmj_numerics_cuda_kernels` (build only) | Every function that kernels can call compiles for a GPU, without warnings. |
-| `cuda.accuracy_test` | The instructions generated for the GPU, run on the CPU. Conversions must be exact, and distributions and samplers within their stated limits. |
+| `cuda.accuracy_test` | The instructions generated for the GPU, run on the CPU. Conversions must be exact, and transforms and samplers within their stated limits. |
 | `cuda.round_cast_test` and others | The unit tests, compiled by nvcc and run on the CPU: the CPU side of a CUDA program. |
 | `cuda.builtins_test` | CUDA's `normcdfinv` and `erfinv` on the CPU, against `Normal::reference`. |
 

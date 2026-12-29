@@ -8,9 +8,9 @@
 #include <random>
 
 #include "../support/std_exponential.hpp"
-#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
 
-using mmj::numerics::distribution::Exponential;
+using mmj::numerics::transform::Exponential;
 
 TEST(StdExponential, UsesOneValue)
 {

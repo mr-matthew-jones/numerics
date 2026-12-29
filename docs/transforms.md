@@ -1,8 +1,8 @@
-# Distributions
+# Transforms
 
 [Numerics home](https://mr-matthew-jones.github.io/numerics/)
 
-The headers in `include/mmj/numerics/distribution/` turn one uniformly distributed sample into the
+The headers in `include/mmj/numerics/transform/` turn one uniformly distributed sample into the
 value that a sampling routine needs: the cosine of the polar angle for a cosine-weighted
 hemisphere, the radius of a point on the unit sphere, an exponential variate, and so on. Each
 transform comes in several versions. They differ only in how much precision they keep. The
@@ -55,7 +55,7 @@ value and 1 − u means a subtraction in floating point, which rounds.
 
 ## Quick reference
 
-All classes are in namespace `mmj::numerics::distribution`. Each one has static member functions
+All classes are in namespace `mmj::numerics::transform`. Each one has static member functions
 with the same signature:
 
 | Function | What it is |
@@ -233,7 +233,7 @@ instructions, so it is used only where the compiler can vectorise the rest of th
 - for the functions with a logarithm, with `-ffast-math`, or `/fp:fast` with MSVC
 
 `-ffast-math` also changes the logarithm to a less accurate vector version, so its accuracy is measured
-separately: see [Platforms and `-ffast-math`](#platforms-and--ffast-math). The code is in `distribution/detail/conversion.hpp`.
+separately: see [Platforms and `-ffast-math`](#platforms-and--ffast-math). The code is in `transform/detail/conversion.hpp`.
 
 The bitwise complement `~x` = 2³² − 1 − x is cheaper, since it needs no 64-bit value. Read as
 fixed point it is ū − 2⁻³², which has the same values as u in the opposite order. So it keeps the
@@ -404,10 +404,10 @@ The snippets below assume:
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>   // and the other headers as needed
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>   // and the other headers as needed
 
 using namespace mmj::numerics;
-using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::transform;
 
 constexpr float two_pi = 6.28318530718f;
 ```
@@ -639,9 +639,9 @@ For normal pairs straight from a generator of 32-bit pairs, see
 
 ## Sampling from a generator of pairs
 
-The headers in `include/mmj/numerics/sampling/` are a layer above the distribution classes. They
+The headers in `include/mmj/numerics/sampling/` are a layer above the transform classes. They
 take a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise
-sequence, and return a finished sample: normal variates or a direction. The distribution classes
+sequence, and return a finished sample: normal variates or a direction. The transform classes
 stay as they are, and production code can keep calling them directly.
 
 Every sampler has a static `sample(next)`, which draws from the generator `next`.
@@ -763,7 +763,7 @@ fill<NormalSampler<NormalMethod::PolarClassical>>(next, normals);
 
 ### Precision of the disc methods
 
-- **Normal pairs use the full squared radius.** The formulas are in the distribution layer, as
+- **Normal pairs use the full squared radius.** The formulas are in the transform layer, as
   `NormalPolarScaleClassical::scale` and `NormalPolarScaleModified::scale_from_complement`. By default they work in `double` on the point's own u or ū,
   rather than on the 32-bit input of `accurate`, so the results are correctly rounded or very close
   to it. The sampling layer does the rejection and handles the centre.
@@ -809,10 +809,10 @@ The exponential needs only one input, so it has no disc form.
 ## Selecting a version by template argument
 
 To use one version, call it by name, such as `NormalPolarScaleClassical::accurate(x)`. Code that runs over several
-versions, such as a test or a benchmark, can select them with `distribution/accuracy.hpp` instead:
+versions, such as a test or a benchmark, can select them with `transform/accuracy.hpp` instead:
 
 ```cpp
-#include <mmj/numerics/distribution/accuracy.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
 
 float y = evaluate<NormalPolarScaleClassical, Accuracy::Accurate>(x);  // NormalPolarScaleClassical::accurate(x)
 
@@ -829,7 +829,7 @@ not have is a compile error.
 
 ## How accuracy is measured
 
-The accuracy tests in `tests/numerics/distribution/` evaluate each version for every one of the
+The accuracy tests in `tests/numerics/transform/` evaluate each version for every one of the
 2<sup>32</sup> inputs and compare it with `reference`. They run in Release builds with
 `ctest --preset accuracy` and take several minutes. For each version they report:
 
@@ -901,7 +901,7 @@ The table above is for x86-64 without `-ffast-math`. That flag lets compilers ve
 logarithms, with less accurate versions of them, so it changes the results as much as an instruction set does.
 Each instruction set is therefore measured with and without it, as two platforms, for speed and for accuracy:
 `x86_64`, `x86_64_fast`, `avx2`, `avx2_fast`, `avx512` and `avx512_fast`. The flags for each are in
-`cmake/platforms.cmake`, and the test is `distribution.platform_accuracy`.
+`cmake/platforms.cmake`, and the test is `transform.platform_accuracy`.
 
 These are the mean and maximum ulp errors of the `accurate` versions, over every input (GCC 13.3, glibc 2.39):
 
@@ -931,7 +931,7 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 - When GCC links a program with `-ffast-math`, the program may also treat subnormal numbers as zero. The figures do
   not include that, because the flag was given only to the compiler.
 
-The [results page](index.html#distributions) has every version, with the timings, for GCC and for Clang.
+The [results page](index.html#transforms) has every version, with the timings, for GCC and for Clang.
 
 ## Compared with the C++ standard library
 
@@ -1040,7 +1040,7 @@ bit. So no extra random bit is needed and stratification is kept.
   floats are finer near 0 than near 1. Their generators sample exactly from that representation, rather
   than mapping one given sample.
 - *Passing the complement separately.* M. J. Wichura,
-  [*Algorithm AS 241*](https://csg.sph.umich.edu/abecasis/gas_power_calculator/algorithm-as-241-the-percentage-points-of-the-normal-distribution.pdf),
+  [*Algorithm AS 241*](https://csg.sph.umich.edu/abecasis/gas_power_calculator/algorithm-as-241-the-percentage-points-of-the-normal-transform.pdf),
   Applied Statistics 37(3), 1988, warns against forming 1 − p for p close to 1 and advises computing the
   complement directly. M. B. Giles,
   [*Approximation of the inverse Poisson cumulative distribution function*](https://people.maths.ox.ac.uk/gilesm/codes/poissinv/paper.pdf),

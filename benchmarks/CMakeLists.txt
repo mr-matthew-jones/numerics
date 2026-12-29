@@ -11,9 +11,9 @@
 #
 # Target                             Program             Source
 #   mmj_numerics_round_cast_bench    round_cast_bench    benchmarks/numerics/round_cast_bench.cpp
-#   mmj_numerics_distribution_bench  distribution_bench  benchmarks/numerics/distribution_bench.cpp
+#   mmj_numerics_transform_bench  transform_bench  benchmarks/numerics/transform_bench.cpp
 #   mmj_numerics_sampler_bench       sampler_bench       benchmarks/numerics/sampler_bench.cpp
-#   mmj_numerics_distribution_bench_<platform> and mmj_numerics_sampler_bench_<platform>
+#   mmj_numerics_transform_bench_<platform> and mmj_numerics_sampler_bench_<platform>
 #                                    the same sources, for each platform in cmake/platforms.cmake
 
 set(MMJ_GOOGLE_BENCHMARK_TAG v1.9.5)
@@ -66,24 +66,24 @@ target_include_directories(mmj_numerics_round_cast_bench PRIVATE ${BM})
 # The fesetround baseline must honour the changed rounding mode; only its own file gets the flag.
 set_source_files_properties(${BM}/support/fenv_baseline.cpp PROPERTIES COMPILE_OPTIONS "${MMJ_FENV_FLAGS}")
 
-mmj_numerics_bench(distribution_bench
-    SOURCES ${BM}/distribution_bench.cpp
+mmj_numerics_bench(transform_bench
+    SOURCES ${BM}/transform_bench.cpp
     LIBS mmj::numerics)
 find_package(Threads REQUIRED)
-target_link_libraries(mmj_numerics_distribution_bench PRIVATE Threads::Threads)
-target_include_directories(mmj_numerics_distribution_bench PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+target_link_libraries(mmj_numerics_transform_bench PRIVATE Threads::Threads)
+target_include_directories(mmj_numerics_transform_bench PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 
 mmj_numerics_bench(sampler_bench
     SOURCES ${BM}/sampler_bench.cpp
     LIBS mmj::numerics)
 
-# The distributions and samplers again, on each of the other platforms. x86_64 is what the programs above are
+# The transforms and samplers again, on each of the other platforms. x86_64 is what the programs above are
 # built for.
 include(${PROJECT_SOURCE_DIR}/cmake/platforms.cmake)
 set(MMJ_PLATFORM_BENCHES "")
 foreach(platform IN LISTS MMJ_PLATFORMS)
     if(NOT platform STREQUAL "x86_64")
-        foreach(kind distribution sampler)
+        foreach(kind transform sampler)
             set(bench ${kind}_bench_${platform})
             mmj_numerics_bench(${bench}
                 SOURCES ${BM}/${kind}_bench.cpp
@@ -102,7 +102,7 @@ if(Python3_FOUND)
     add_custom_target(mmj_numerics_benchmarks
         COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/bench/run_benchmarks.py
                 --binaries $<TARGET_FILE_DIR:mmj_numerics_round_cast_bench>
-        DEPENDS mmj_numerics_round_cast_bench mmj_numerics_distribution_bench mmj_numerics_sampler_bench
+        DEPENDS mmj_numerics_round_cast_bench mmj_numerics_transform_bench mmj_numerics_sampler_bench
                 ${MMJ_PLATFORM_BENCHES}
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         USES_TERMINAL

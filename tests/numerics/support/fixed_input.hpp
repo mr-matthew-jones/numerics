@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// The input of a distribution function for each 32-bit x, which stands for u = x * 2^-32.
+// The input of a transform for each 32-bit x, which stands for u = x * 2^-32.
 //
 // Most classes take x itself. The classes with a float input get u rounded to nearest, as a sampler would pass it.
 // Many x then give the same float, and trying every x makes the inputs uniform in value. Trying every float bit

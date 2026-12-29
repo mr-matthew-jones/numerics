@@ -60,8 +60,8 @@ build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 | Benchmark | Target | Source | Measures |
 | --- | --- | --- | --- |
 | `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
-| `distribution` | `mmj_numerics_distribution_bench` | `numerics/distribution_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, and `std::exponential_distribution` next to `Exponential`, on one thread and on all threads. |
-| `distribution_<platform>`, `sampler_<platform>` | `mmj_numerics_distribution_bench_<platform>`, `mmj_numerics_sampler_bench_<platform>` | The same sources | The same functions on another platform: `x86_64_fast`, `avx2`, `avx2_fast`, `avx512` or `avx512_fast`, or on 64-bit Arm `arm64` or `arm64_fast`. With GCC or Clang. |
+| `distribution` | `mmj_numerics_transform_bench` | `numerics/transform_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, and `std::exponential_distribution` next to `Exponential`, on one thread and on all threads. |
+| `transform_<platform>`, `sampler_<platform>` | `mmj_numerics_transform_bench_<platform>`, `mmj_numerics_sampler_bench_<platform>` | The same sources | The same functions on another platform: `x86_64_fast`, `avx2`, `avx2_fast`, `avx512` or `avx512_fast`, or on 64-bit Arm `arm64` or `arm64_fast`. With GCC or Clang. |
 | `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: the whole sample with a live generator, and the mapping alone, each in `standard`, `accurate` and `reference` versions. `std::normal_distribution` is the baseline for the normal samplers. |
 
 ### What is compared
@@ -91,9 +91,9 @@ inputs. A mismatch is reported as an error instead of a time.
 `round_down_limited` is timed next to `round_down` and `static_cast` on inputs below its limit, and
 its output is checked against `round_down` in the same way.
 
-### Distributions
+### Transforms
 
-The distribution functions are written for stratified inputs, such as a jittered grid or a
+The transforms are written for stratified inputs, such as a jittered grid or a
 low-discrepancy sequence. Each output depends only on its one input, with no extra random bits, so
 the strata carry through. The benchmark feeds them the same way: one input from each of n equal
 strata over the whole input range, then shuffled so no variant gains from
@@ -105,8 +105,8 @@ time per sample.
 The functions and the samplers are also timed on other **platforms**. A platform is an instruction set (x86-64,
 AVX2, AVX-512 or Arm with NEON), with or without `-ffast-math`, and `cmake/platforms.cmake` has the flags for each. `-ffast-math`
 lets the compiler vectorise the logarithm, with a less accurate vector version, so it changes both speed and
-accuracy. The test `distribution.platform_accuracy` measures the accuracy on the same platforms.
-`distribution_bench` and `sampler_bench` are plain x86-64. Each other platform has its own program, which times the small size
+accuracy. The test `transform.platform_accuracy` measures the accuracy on the same platforms.
+`transform_bench` and `sampler_bench` are plain x86-64. Each other platform has its own program, which times the small size
 only. A program for a platform that the processor lacks does not run, and its earlier results are kept.
 
 **Arm** has not been measured yet. On a 64-bit Arm machine, `run_benchmarks.py` runs only the `arm64`
@@ -123,7 +123,7 @@ These benchmarks replace the serial and parallel timings that the accuracy tests
 ### Samplers
 
 A sampler draws pairs from a generator until one lands inside the unit disc, then maps that point to
-its result. The mapping is timed in three versions, named as in the distribution classes:
+its result. The mapping is timed in three versions, named as in the transform classes:
 
 - **`accurate`** is the library's sampler. For the normal pairs it is the one that works in `float`.
 - **`standard`** is the textbook formula in `float`, from the squared radius rounded to `float`.

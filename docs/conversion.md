@@ -3,7 +3,7 @@
 [Numerics home](https://mr-matthew-jones.github.io/numerics/)
 
 The headers in `include/mmj/numerics/conversion/` turn integers into floating point with control
-over the rounding. The [distributions](distributions.md) are built on them, and they are useful on
+over the rounding. The [transforms](transforms.md) are built on them, and they are useful on
 their own.
 
 | Header | Contents |
@@ -101,7 +101,7 @@ float s = fixed_point_cast<float, FixedRange::Split>(bits);    // [-0.5, 0.5)
 Any shift is done in integer arithmetic, so the only rounding is the one conversion to float.
 `Split` cuts the interval at its midpoint, so that both ends of the original interval sit next to
 zero, where floats are finest. That is one way to
-[keep precision at both ends](distributions.md#4-the-split-representation-with-log1p).
+[keep precision at both ends](transforms.md#4-the-split-representation-with-log1p).
 
 The third template argument is the rounding direction. The default, `Down`, keeps the upper end of
 each range open. With `Nearest` or `Up`, the largest inputs can round to the upper end itself: 1.0

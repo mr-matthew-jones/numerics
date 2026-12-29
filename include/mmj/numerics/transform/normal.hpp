@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// distribution/normal.hpp
+// transform/normal.hpp
 /// @file
 /// @brief One uniform sample to one standard normal variate, by the inverse of the distribution function.
 ///
@@ -21,7 +21,7 @@
 #include "../conversion/fixed_point.hpp"
 #include "detail/conversion.hpp"
 
-namespace mmj::numerics::distribution {
+namespace mmj::numerics::transform {
 
 /// @brief A standard normal variate Φ⁻¹(u), where Φ is the normal distribution function.
 ///
@@ -387,4 +387,4 @@ private:
     }
 };
 
-} // namespace mmj::numerics::distribution
+} // namespace mmj::numerics::transform

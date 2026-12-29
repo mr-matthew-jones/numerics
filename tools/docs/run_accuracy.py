@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Matthew Jones
 """Run the accuracy sweeps and record their statistics in docs/data/accuracy.json.
 
-Each sweep (ctest label "accuracy") tries every input of a distribution function against its
+Each sweep (ctest label "accuracy") tries every input of a transform against its
 double-precision reference. With MMJ_ACCURACY_JSON set, tests/numerics/support/accuracy_analysis.hpp
 appends one JSON line per sweep; this script collects them, names each by class and variant, and
 writes docs/data/accuracy.json for tools/docs/build_docs.py. The sweeps in platform_accuracy.cpp go

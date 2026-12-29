@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Copyright (c) 2026 Matthew Jones
-"""Measure the entropy of each distribution function's output, and record it in docs/data/entropy.json.
+"""Measure the entropy of each transform's output, and record it in docs/data/entropy.json.
 
     python3 tools/docs/run_entropy.py                  # builds in build/entropy
     python3 tools/docs/run_entropy.py --cxx clang++    # with another compiler, in build/entropy-clang++

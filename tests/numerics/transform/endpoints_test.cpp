@@ -6,13 +6,13 @@
 #include <cmath>
 #include <cstdint>
 
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 
-using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::transform;
 
 namespace {
 constexpr std::uint32_t last = 0xffff'ffffu;

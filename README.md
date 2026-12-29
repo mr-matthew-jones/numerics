@@ -11,13 +11,13 @@ the error measured. It has three layers, each built on the one before and usable
 
 - **Conversion:** integers and fixed-point samples to `float` or `double`, with a chosen rounding
   direction.
-- **Distributions:** one uniform sample to the value a sampler needs, such as an exponential
+- **Transforms:** one uniform sample to the value a sampler needs, such as an exponential
   variate or the cosine for a cosine-weighted hemisphere. Each has a textbook version and a more
   accurate one, compared with a `double` reference over every input.
 - **Sampling:** a generator of 32-bit pairs to a finished sample, such as a pair of normal variates
   or a direction on the hemisphere or sphere.
 
-The distributions and sampling functions suit stratified and low-discrepancy input: each output is
+The transforms and sampling functions suit stratified and low-discrepancy input: each output is
 a fixed function of the input it uses, with no extra random bits, so the structure of the input
 carries through.
 
@@ -42,9 +42,9 @@ The documentation is online at
 the [reference](https://mr-matthew-jones.github.io/numerics/), the
 [API reference](https://mr-matthew-jones.github.io/numerics/api/) for every class and function, the
 [benchmark results](https://mr-matthew-jones.github.io/numerics/#benchmarks), the
-[accuracy of each distribution](https://mr-matthew-jones.github.io/numerics/#distributions), and the guides to
+[accuracy of each transform](https://mr-matthew-jones.github.io/numerics/#transforms), and the guides to
 [rounding and conversion](https://mr-matthew-jones.github.io/numerics/conversion.html),
-[distributions](https://mr-matthew-jones.github.io/numerics/distributions.html) and
+[transforms](https://mr-matthew-jones.github.io/numerics/transforms.html) and
 [how fast normal sampling converges](https://mr-matthew-jones.github.io/numerics/convergence.html).
 The same pages are in this repository, under [docs](docs).
 
@@ -57,7 +57,7 @@ The same pages are in this repository, under [docs](docs).
 #include <cstdint>
 #include <random>
 #include <mmj/numerics/conversion/fixed_point.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
 using namespace mmj::numerics;
@@ -67,7 +67,7 @@ auto bits = [&] { return static_cast<std::uint32_t>(rng()); };
 auto pair = [&] { return std::array{bits(), bits()}; };
 
 float u = fixed_point_cast<float>(bits());                    // [0, 1): rounds down, so never 1.0f
-float x = distribution::Exponential::transform(bits());       // exponential variate, rate 1
+float x = transform::Exponential::transform(bits());       // exponential variate, rate 1
 auto  d = sampling::CosineHemisphereSampler::sample(pair);    // unit vector d.x, d.y, d.z
 ```
 
@@ -76,8 +76,8 @@ auto  d = sampling::CosineHemisphereSampler::sample(pair);    // unit vector d.x
 | Headers | Contents | Guide |
 |---|---|---|
 | `mmj/numerics/conversion/` | `round_cast`: integer to float, rounding down, up, toward zero or to nearest. `fixed_point_cast`: a fixed-point sample to a float in [0, 1) or a range centred on zero. | [Rounding and conversion](docs/conversion.md) |
-| `mmj/numerics/distribution/` | Transforms of one uniform sample: cosine and uniform hemisphere, uniform sphere, exponential, and normal by the inverse CDF and the polar method. | [Distributions](docs/distributions.md) |
-| `mmj/numerics/sampling/` | Normal variates by a choice of methods, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/distributions.md#sampling-from-a-generator-of-pairs), [How fast normal sampling converges](docs/convergence.md) |
+| `mmj/numerics/transform/` | One uniform sample to one value: cosine and uniform hemisphere, uniform sphere, exponential, and normal by the inverse CDF and the polar method. | [Transforms](docs/transforms.md) |
+| `mmj/numerics/sampling/` | Normal variates by a choice of methods, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/transforms.md#sampling-from-a-generator-of-pairs), [How fast normal sampling converges](docs/convergence.md) |
 
 ## Building and testing
 
@@ -93,11 +93,11 @@ ctest --preset accuracy    # after the release build: exhaustive sweeps, several
 
 The tests use GoogleTest, which CMake downloads at configure time. Unit tests (label `unit`) take
 under a second. The accuracy sweeps (label `accuracy`) try every 32-bit input for each
-distribution, so they run in Release builds only.
+transform, so they run in Release builds only.
 
 ## CUDA
 
-The conversions, the distributions and the single-sample form of the samplers can also be called from CUDA kernels,
+The conversions, the transforms and the single-sample form of the samplers can also be called from CUDA kernels,
 compiled with nvcc. CI compiles them with nvcc 13.5 and tests them on the CPU, on x86-64 and Arm, including the
 instructions generated for the GPU. They have not been run or timed on a GPU yet:
 [benchmarks/README.md](benchmarks/README.md#on-a-gpu) has the steps. See

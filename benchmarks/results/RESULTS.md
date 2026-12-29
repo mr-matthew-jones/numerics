@@ -68,7 +68,7 @@ Inputs are uniformly random below the limit in each column.
 | `fixed_point_cast`, Unit, Nearest | 0.28 ns | 3.93 ns |
 | `fixed_point_cast`, Split, Nearest | 0.28 ns | 0.56 ns |
 
-## Distributions
+## Transforms
 
 Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no such variant. Inputs are stratified over the range shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables are for other platforms: an instruction set, with or without `-ffast-math`. language is `std::exponential_distribution<float>`, from the GCC 13 library.
 

@@ -9,7 +9,7 @@
 /// exactly in 64-bit integers and rounds once, so near the poles and the rim the small components
 /// keep their resolution.
 ///
-/// The scalar classes in `mmj/numerics/distribution/` take a 32-bit input, which would round s to a
+/// The scalar classes in `mmj/numerics/transform/` take a 32-bit input, which would round s to a
 /// multiple of 2⁻³² first. These mappings use the same technique, the complement in integer
 /// arithmetic, on the full 62-bit squared radius instead.
 #pragma once
@@ -41,7 +41,7 @@ public:
     /// @return The disc point lifted onto the hemisphere (Malley's method). Its density is
     ///         proportional to cos θ = z.
     ///
-    /// z is the same value as `distribution::CosineHemisphere`, √(1 − u) with u = s, computed from the
+    /// z is the same value as `transform::CosineHemisphere`, √(1 − u) with u = s, computed from the
     /// exact 62-bit complement.
     MMJ_NUMERICS_HD static UnitVector transform(DiscSampler::Point p)
     {
@@ -73,7 +73,7 @@ public:
     /// @return A unit vector with z = 1 − s, which is uniform in (0, 1].
     ///
     /// The distance from the axis, √(s(2 − s)), is the value of
-    /// `distribution::UniformHemisphereComplementF` for u = s.
+    /// `transform::UniformHemisphereComplementF` for u = s.
     MMJ_NUMERICS_HD static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
@@ -104,7 +104,7 @@ public:
     /// @param p A point inside the unit disc. Debug builds assert p.valid().
     /// @return A unit vector with z = 1 − 2s, which is uniform in (−1, 1] (Marsaglia, 1972).
     ///
-    /// The distance from the axis, 2√(s(1 − s)), is the value of `distribution::UniformSphere` for
+    /// The distance from the axis, 2√(s(1 − s)), is the value of `transform::UniformSphere` for
     /// u = s. Both 1 − s and 1 − 2s are exact integers before rounding, so every component is
     /// correctly rounded or close to it, and near both poles x and y keep their resolution.
     MMJ_NUMERICS_HD static UnitVector transform(DiscSampler::Point p)

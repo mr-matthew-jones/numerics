@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Matthew Jones
 // The standard and reference versions of the sampler mappings, to time next to the library's own.
 //
-// The words mean what they do in mmj/numerics/distribution/:
+// The words mean what they do in mmj/numerics/transform/:
 //
 //   standard   the textbook formula in float, from the squared radius u rounded to float. It loses
 //              precision where 1 - u, 1 - 2u or 2 - u cancels. The normal pairs take the logarithm as

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// Times the distributions and the samplers on an NVIDIA GPU, and measures the accuracy of the distributions there.
+// Times the transforms and the samplers on an NVIDIA GPU, and measures the accuracy of the transforms there.
 // tools/bench/run_gpu_benchmarks.py builds and runs this, and records the results.
 //
 //   gpu_bench results.json             everything, on the first GPU
 //   gpu_bench results.json --dry-run   the same functions on the CPU, with few inputs. It checks this program, and its
 //                                      numbers mean nothing.
 //
-// The metrics are distribution.<Class>.<version>.<way> and sampling.<Sampler>.<version>.sample.<way>, in ns per result
+// The metrics are transform.<Class>.<version>.<way> and sampling.<Sampler>.<version>.sample.<way>, in ns per result
 // of the whole GPU: the time of a run divided by the number of results. There are two ways:
 //
 //   arithmetic   2^20 threads each add up their results. Only the arithmetic counts, as in a kernel that uses the
@@ -16,9 +16,9 @@
 //
 // The inputs are every 32-bit number, in an order that puts unrelated numbers next to each other. A GPU runs threads in
 // groups of 32, and a group takes both sides of a branch if its threads disagree, so sorted inputs would look faster
-// than they are in use. "input" is the time to make the inputs, which every distribution time includes.
+// than they are in use. "input" is the time to make the inputs, which every transform time includes.
 //
-// The accuracy is measured as in tests/numerics/distribution/platform_accuracy.cpp: for every input, against the
+// The accuracy is measured as in tests/numerics/transform/platform_accuracy.cpp: for every input, against the
 // reference computed on the CPU, in whole ulps.
 #include <algorithm>
 #include <bit>
@@ -35,20 +35,20 @@
 #include <utility>
 #include <vector>
 
-#include <mmj/numerics/distribution/accuracy.hpp>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
 #include "../../../tests/numerics/cuda/generator.hpp"
 #include "integer_normal.hpp"
 
-namespace dist = mmj::numerics::distribution;
+namespace transform = mmj::numerics::transform;
 namespace smp = mmj::numerics::sampling;
 
 // ---- what is measured: functions of one 32-bit input -------------------------------------------------------------
@@ -66,9 +66,9 @@ struct InputAlone {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const { return std::bit_cast<float>(x); }
 };
 
-template <class D, dist::Accuracy A>
+template <class D, transform::Accuracy A>
 struct Version {
-    MMJ_NUMERICS_HD float operator()(std::uint32_t x) const { return dist::evaluate<D, A>(input<dist::InputType<D>>(x)); }
+    MMJ_NUMERICS_HD float operator()(std::uint32_t x) const { return transform::evaluate<D, A>(input<transform::InputType<D>>(x)); }
 };
 
 // CUDA's own inverse normal functions, used in the obvious way.
@@ -300,7 +300,7 @@ void sweep(const std::vector<std::string>& names, std::uint32_t first, std::uint
     const auto chunk = [&](std::uint32_t begin, std::uint32_t n) {
         parallel(n, [&, begin](unsigned, std::uint32_t b, std::uint32_t e) {
             for (std::uint32_t i = b; i < e; ++i)
-                want[i] = D::reference(input<dist::InputType<D>>(begin + i));
+                want[i] = D::reference(input<transform::InputType<D>>(begin + i));
         });
         std::size_t j = 0;
         const auto one = [&]<class F>(F) {
@@ -338,12 +338,12 @@ void sweep(const std::vector<std::string>& names, std::uint32_t first, std::uint
 
 // Times and sweeps every version of D.
 template <class D>
-void distribution(const std::string& name, std::uint32_t first = 0, std::uint32_t last = 0xffff'ffffu)
+void time_versions(const std::string& name, std::uint32_t first = 0, std::uint32_t last = 0xffff'ffffu)
 {
-    dist::for_each_accuracy<D>([&]<dist::Accuracy A>(dist::AccuracyConstant<A>) {
+    transform::for_each_accuracy<D>([&]<transform::Accuracy A>(transform::AccuracyConstant<A>) {
         const std::string full = name + "." + to_string(A);
-        time_it<Version<D, A>>("distribution." + full);
-        if constexpr (A != dist::Accuracy::Reference)
+        time_it<Version<D, A>>("transform." + full);
+        if constexpr (A != transform::Accuracy::Reference)
             sweep<D, Version<D, A>>({full}, first, last);
     });
 }
@@ -391,24 +391,24 @@ int main(int argc, char** argv)
     }
     std::printf("%s\n", gpu.name);
 
-    time_it<InputAlone>("distribution.input");
-    distribution<dist::CosineHemisphere>("CosineHemisphere");
-    distribution<dist::Exponential>("Exponential");
-    distribution<dist::Normal>("Normal");
-    time_it<IntegerNormal>("distribution.Normal.integer");
-    time_it<Normcdfinvf>("distribution.Normal.normcdfinvf");
-    time_it<Erfinvf>("distribution.Normal.erfinvf");
-    time_it<Normcdfinv>("distribution.Normal.normcdfinv");
-    sweep<dist::Normal, IntegerNormal, Normcdfinvf, Erfinvf, Normcdfinv>(
+    time_it<InputAlone>("transform.input");
+    time_versions<transform::CosineHemisphere>("CosineHemisphere");
+    time_versions<transform::Exponential>("Exponential");
+    time_versions<transform::Normal>("Normal");
+    time_it<IntegerNormal>("transform.Normal.integer");
+    time_it<Normcdfinvf>("transform.Normal.normcdfinvf");
+    time_it<Erfinvf>("transform.Normal.erfinvf");
+    time_it<Normcdfinv>("transform.Normal.normcdfinv");
+    sweep<transform::Normal, IntegerNormal, Normcdfinvf, Erfinvf, Normcdfinv>(
         {"Normal.integer", "Normal.normcdfinvf", "Normal.erfinvf", "Normal.normcdfinv"}, 0, 0xffff'ffffu);
     // The ranges leave out the inputs whose exact result is infinite.
-    distribution<dist::NormalF>("NormalF", 1, 0xffff'ff7fu);
-    distribution<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", 1);
-    distribution<dist::NormalPolarScaleModified>("NormalPolarScaleModified", 1);
-    distribution<dist::UniformHemisphere>("UniformHemisphere");
-    distribution<dist::UniformHemisphereF>("UniformHemisphereF");
-    distribution<dist::UniformHemisphereComplementF>("UniformHemisphereComplementF");
-    distribution<dist::UniformSphere>("UniformSphere");
+    time_versions<transform::NormalF>("NormalF", 1, 0xffff'ff7fu);
+    time_versions<transform::NormalPolarScaleClassical>("NormalPolarScaleClassical", 1);
+    time_versions<transform::NormalPolarScaleModified>("NormalPolarScaleModified", 1);
+    time_versions<transform::UniformHemisphere>("UniformHemisphere");
+    time_versions<transform::UniformHemisphereF>("UniformHemisphereF");
+    time_versions<transform::UniformHemisphereComplementF>("UniformHemisphereComplementF");
+    time_versions<transform::UniformSphere>("UniformSphere");
 
     time_it<GeneratorAlone>("sampling.generator.sample");
     time_it<Sample<smp::CosineHemisphereSampler>>("sampling.CosineHemisphereSampler.accurate.sample");

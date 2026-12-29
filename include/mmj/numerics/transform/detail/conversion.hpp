@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// distribution/detail/conversion.hpp
+// transform/detail/conversion.hpp
 /// @file
 /// @brief The integer-to-float conversions of the `accurate` functions, in a form that suits the target, and
 /// keep_branch().
@@ -22,7 +22,7 @@
 
 #include "../../detail/host_device.hpp"
 
-namespace mmj::numerics::distribution::detail {
+namespace mmj::numerics::transform::detail {
 
 /// Whether the target is x86-64 without AVX512DQ: it has vectors, but no vector conversion of 64-bit integers.
 #if (defined(__SSE2__) || defined(_M_X64)) && !defined(__AVX512DQ__)
@@ -191,4 +191,4 @@ MMJ_NUMERICS_HD inline float complement_rounding(std::uint32_t x, float t) noexc
         return cast_to_float<How>(static_cast<std::int64_t>(t) - ((std::int64_t{1} << 32) - x));
 }
 
-} // namespace mmj::numerics::distribution::detail
+} // namespace mmj::numerics::transform::detail

@@ -6,37 +6,37 @@
    "machine": "4 logical CPUs, Intel Xeon Processor",
    "library": "GCC 13 library"
   },
-  "distribution": {
+  "transform": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor",
    "library": "GCC 13 library"
   },
-  "distribution_x86_64_fast": {
+  "transform_x86_64_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor",
    "library": "GCC 13 library"
   },
-  "distribution_avx2": {
+  "transform_avx2": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor",
    "library": "GCC 13 library"
   },
-  "distribution_avx2_fast": {
+  "transform_avx2_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor",
    "library": "GCC 13 library"
   },
-  "distribution_avx512": {
+  "transform_avx512": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor",
    "library": "GCC 13 library"
   },
-  "distribution_avx512_fast": {
+  "transform_avx512_fast": {
    "date": "28 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor",
@@ -80,1126 +80,6 @@
   }
  },
  "metrics": {
-  "distribution.CosineHemisphere.accurate.avx2": {
-   "value": 0.7823,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.accurate.avx2_fast": {
-   "value": 0.1814,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.accurate.avx512": {
-   "value": 0.7832,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.accurate.avx512_fast": {
-   "value": 0.1825,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.accurate.large": {
-   "value": 0.8134,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.accurate.parallel": {
-   "value": 0.23,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.accurate.small": {
-   "value": 0.7832,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.accurate.x86_64_fast": {
-   "value": 0.4062,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.avx2": {
-   "value": 0.7836,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.avx2_fast": {
-   "value": 0.2033,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.avx512": {
-   "value": 0.784,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.avx512_fast": {
-   "value": 0.5764,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.large": {
-   "value": 0.8529,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.parallel": {
-   "value": 0.2344,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.small": {
-   "value": 0.785,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.improved.x86_64_fast": {
-   "value": 0.4899,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.avx2": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.avx2_fast": {
-   "value": 0.7825,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.avx512": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.avx512_fast": {
-   "value": 0.8048,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.large": {
-   "value": 1.617,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.parallel": {
-   "value": 0.4277,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.small": {
-   "value": 1.566,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.reference.x86_64_fast": {
-   "value": 0.7837,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.avx2": {
-   "value": 0.7839,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.avx2_fast": {
-   "value": 0.2011,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.avx512": {
-   "value": 1.163,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.avx512_fast": {
-   "value": 0.1163,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.large": {
-   "value": 0.8627,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.parallel": {
-   "value": 0.2549,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.small": {
-   "value": 0.7957,
-   "unit": "ns"
-  },
-  "distribution.CosineHemisphere.standard.x86_64_fast": {
-   "value": 0.4662,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.avx2": {
-   "value": 3.674,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.avx2_fast": {
-   "value": 0.6908,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.avx512": {
-   "value": 3.675,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.avx512_fast": {
-   "value": 0.5279,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.large": {
-   "value": 3.831,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.parallel": {
-   "value": 0.9812,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.small": {
-   "value": 3.677,
-   "unit": "ns"
-  },
-  "distribution.Exponential.accurate.x86_64_fast": {
-   "value": 1.656,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.avx2": {
-   "value": 3.417,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.avx2_fast": {
-   "value": 0.5123,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.avx512": {
-   "value": 3.148,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.avx512_fast": {
-   "value": 0.3326,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.large": {
-   "value": 3.619,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.parallel": {
-   "value": 0.9007,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.small": {
-   "value": 3.442,
-   "unit": "ns"
-  },
-  "distribution.Exponential.language.x86_64_fast": {
-   "value": 1.345,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.avx2": {
-   "value": 4.387,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.avx2_fast": {
-   "value": 1.46,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.avx512": {
-   "value": 4.253,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.avx512_fast": {
-   "value": 0.9784,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.large": {
-   "value": 4.856,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.parallel": {
-   "value": 1.248,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.small": {
-   "value": 4.661,
-   "unit": "ns"
-  },
-  "distribution.Exponential.reference.x86_64_fast": {
-   "value": 3.958,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.avx2": {
-   "value": 3.198,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.avx2_fast": {
-   "value": 0.4573,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.avx512": {
-   "value": 3.574,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.avx512_fast": {
-   "value": 0.3202,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.large": {
-   "value": 3.595,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.parallel": {
-   "value": 0.9199,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.small": {
-   "value": 3.498,
-   "unit": "ns"
-  },
-  "distribution.Exponential.standard.x86_64_fast": {
-   "value": 1.233,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.avx2": {
-   "value": 3.472,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.avx2_fast": {
-   "value": 3.083,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.avx512": {
-   "value": 3.46,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.avx512_fast": {
-   "value": 2.533,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.large": {
-   "value": 5.183,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.parallel": {
-   "value": 1.32,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.small": {
-   "value": 4.763,
-   "unit": "ns"
-  },
-  "distribution.Normal.accurate.x86_64_fast": {
-   "value": 4.337,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.avx2": {
-   "value": 2.88,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.avx2_fast": {
-   "value": 1.391,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.avx512": {
-   "value": 2.869,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.avx512_fast": {
-   "value": 1.044,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.large": {
-   "value": 4.26,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.parallel": {
-   "value": 1.11,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.small": {
-   "value": 3.83,
-   "unit": "ns"
-  },
-  "distribution.Normal.improved.x86_64_fast": {
-   "value": 3.718,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.avx2": {
-   "value": 4.443,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.avx2_fast": {
-   "value": 3.716,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.avx512": {
-   "value": 4.463,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.avx512_fast": {
-   "value": 2.623,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.large": {
-   "value": 7.553,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.parallel": {
-   "value": 1.914,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.small": {
-   "value": 6.513,
-   "unit": "ns"
-  },
-  "distribution.Normal.reference.x86_64_fast": {
-   "value": 9.506,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.avx2": {
-   "value": 2.776,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.avx2_fast": {
-   "value": 2.325,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.avx512": {
-   "value": 2.512,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.avx512_fast": {
-   "value": 1.35,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.large": {
-   "value": 5.409,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.parallel": {
-   "value": 1.383,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.small": {
-   "value": 3.649,
-   "unit": "ns"
-  },
-  "distribution.Normal.standard.x86_64_fast": {
-   "value": 3.457,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.avx2": {
-   "value": 2.945,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.avx2_fast": {
-   "value": 3.037,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.avx512": {
-   "value": 2.939,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.avx512_fast": {
-   "value": 2.559,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.large": {
-   "value": 4.734,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.parallel": {
-   "value": 1.223,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.small": {
-   "value": 4.117,
-   "unit": "ns"
-  },
-  "distribution.NormalF.accurate.x86_64_fast": {
-   "value": 4.244,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.avx2": {
-   "value": 5.065,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.avx2_fast": {
-   "value": 5.312,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.avx512": {
-   "value": 5.069,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.avx512_fast": {
-   "value": 3.279,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.large": {
-   "value": 10.04,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.parallel": {
-   "value": 2.543,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.small": {
-   "value": 6.487,
-   "unit": "ns"
-  },
-  "distribution.NormalF.reference.x86_64_fast": {
-   "value": 10.99,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.avx2": {
-   "value": 2.276,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.avx2_fast": {
-   "value": 2.138,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.avx512": {
-   "value": 2.283,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.avx512_fast": {
-   "value": 2.13,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.large": {
-   "value": 4.506,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.parallel": {
-   "value": 1.167,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.small": {
-   "value": 2.839,
-   "unit": "ns"
-  },
-  "distribution.NormalF.standard.x86_64_fast": {
-   "value": 2.789,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.avx2": {
-   "value": 4.172,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.avx2_fast": {
-   "value": 1.046,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.avx512": {
-   "value": 4.176,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.avx512_fast": {
-   "value": 0.7606,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.large": {
-   "value": 4.237,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.parallel": {
-   "value": 1.106,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.small": {
-   "value": 4.133,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.accurate.x86_64_fast": {
-   "value": 2.423,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.avx2": {
-   "value": 5.269,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.avx2_fast": {
-   "value": 1.887,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.avx512": {
-   "value": 5.172,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.avx512_fast": {
-   "value": 1.635,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.large": {
-   "value": 5.331,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.parallel": {
-   "value": 1.394,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.small": {
-   "value": 5.095,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.reference.x86_64_fast": {
-   "value": 3.898,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.avx2": {
-   "value": 4.437,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.avx2_fast": {
-   "value": 1.322,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.avx512": {
-   "value": 4.093,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.avx512_fast": {
-   "value": 1.375,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.large": {
-   "value": 4.624,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.parallel": {
-   "value": 1.176,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.small": {
-   "value": 4.428,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleClassical.standard.x86_64_fast": {
-   "value": 2.255,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.avx2": {
-   "value": 3.875,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.avx2_fast": {
-   "value": 0.8484,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.avx512": {
-   "value": 3.882,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.avx512_fast": {
-   "value": 0.6552,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.large": {
-   "value": 3.986,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.parallel": {
-   "value": 1.037,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.small": {
-   "value": 3.88,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.accurate.x86_64_fast": {
-   "value": 2.043,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.avx2": {
-   "value": 5.315,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.avx2_fast": {
-   "value": 1.971,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.avx512": {
-   "value": 5.254,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.avx512_fast": {
-   "value": 1.675,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.large": {
-   "value": 5.555,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.parallel": {
-   "value": 1.466,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.small": {
-   "value": 5.315,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.reference.x86_64_fast": {
-   "value": 4.126,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.avx2": {
-   "value": 4.67,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.avx2_fast": {
-   "value": 1.324,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.avx512": {
-   "value": 4.431,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.avx512_fast": {
-   "value": 1.378,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.large": {
-   "value": 4.881,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.parallel": {
-   "value": 1.238,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.small": {
-   "value": 4.672,
-   "unit": "ns"
-  },
-  "distribution.NormalPolarScaleModified.standard.x86_64_fast": {
-   "value": 2.443,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.avx2": {
-   "value": 0.7853,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.avx2_fast": {
-   "value": 0.7837,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.avx512": {
-   "value": 0.7849,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.avx512_fast": {
-   "value": 0.2593,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.large": {
-   "value": 0.8349,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.parallel": {
-   "value": 0.2323,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.small": {
-   "value": 0.7855,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.accurate.x86_64_fast": {
-   "value": 0.7827,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.avx2": {
-   "value": 1.564,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.avx2_fast": {
-   "value": 0.783,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.avx512": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.avx512_fast": {
-   "value": 1.56,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.large": {
-   "value": 1.61,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.parallel": {
-   "value": 0.4259,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.small": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.improved.x86_64_fast": {
-   "value": 0.8099,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.avx2": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.avx2_fast": {
-   "value": 0.7832,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.avx512": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.avx512_fast": {
-   "value": 0.8045,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.large": {
-   "value": 1.613,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.parallel": {
-   "value": 0.4265,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.small": {
-   "value": 1.564,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.reference.x86_64_fast": {
-   "value": 0.7823,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.avx2": {
-   "value": 0.7831,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.avx2_fast": {
-   "value": 0.2019,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.avx512": {
-   "value": 0.7832,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.avx512_fast": {
-   "value": 0.1054,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.large": {
-   "value": 0.8433,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.parallel": {
-   "value": 0.2363,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.small": {
-   "value": 0.8127,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphere.standard.x86_64_fast": {
-   "value": 0.4313,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.avx2": {
-   "value": 0.7821,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.avx2_fast": {
-   "value": 0.1323,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.avx512": {
-   "value": 0.7827,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.avx512_fast": {
-   "value": 0.1197,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.large": {
-   "value": 0.8144,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.parallel": {
-   "value": 0.228,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.small": {
-   "value": 0.782,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.accurate.x86_64_fast": {
-   "value": 0.2497,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.avx2": {
-   "value": 1.564,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.avx2_fast": {
-   "value": 0.783,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.avx512": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.avx512_fast": {
-   "value": 0.8047,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.large": {
-   "value": 1.612,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.parallel": {
-   "value": 0.4278,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.small": {
-   "value": 1.566,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.reference.x86_64_fast": {
-   "value": 0.7827,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.avx2": {
-   "value": 0.7819,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.avx2_fast": {
-   "value": 0.1264,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.avx512": {
-   "value": 0.7823,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.avx512_fast": {
-   "value": 0.1097,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.large": {
-   "value": 0.8187,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.parallel": {
-   "value": 0.2272,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.small": {
-   "value": 0.7825,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereComplementF.standard.x86_64_fast": {
-   "value": 0.2845,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.avx2": {
-   "value": 0.7826,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.avx2_fast": {
-   "value": 0.1426,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.avx512": {
-   "value": 0.7826,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.avx512_fast": {
-   "value": 0.1241,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.large": {
-   "value": 0.8149,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.parallel": {
-   "value": 0.2274,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.small": {
-   "value": 0.783,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.accurate.x86_64_fast": {
-   "value": 0.2698,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.avx2": {
-   "value": 1.564,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.avx2_fast": {
-   "value": 0.7833,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.avx512": {
-   "value": 1.564,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.avx512_fast": {
-   "value": 0.8046,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.large": {
-   "value": 1.611,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.parallel": {
-   "value": 0.4261,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.small": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.reference.x86_64_fast": {
-   "value": 0.7829,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.avx2": {
-   "value": 0.7821,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.avx2_fast": {
-   "value": 0.1165,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.avx512": {
-   "value": 0.7823,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.avx512_fast": {
-   "value": 0.09769,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.large": {
-   "value": 0.8146,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.parallel": {
-   "value": 0.2267,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.small": {
-   "value": 0.7829,
-   "unit": "ns"
-  },
-  "distribution.UniformHemisphereF.standard.x86_64_fast": {
-   "value": 0.2587,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.avx2": {
-   "value": 0.7989,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.avx2_fast": {
-   "value": 0.7856,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.avx512": {
-   "value": 0.7994,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.avx512_fast": {
-   "value": 0.2551,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.large": {
-   "value": 0.8362,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.parallel": {
-   "value": 0.2354,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.small": {
-   "value": 0.7997,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.accurate.x86_64_fast": {
-   "value": 0.7857,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.avx2": {
-   "value": 1.12,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.avx2_fast": {
-   "value": 0.2298,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.avx512": {
-   "value": 1.426,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.avx512_fast": {
-   "value": 0.1759,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.large": {
-   "value": 1.187,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.parallel": {
-   "value": 0.3194,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.small": {
-   "value": 1.147,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.improved.x86_64_fast": {
-   "value": 0.4866,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.avx2": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.avx2_fast": {
-   "value": 0.7836,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.avx512": {
-   "value": 1.565,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.avx512_fast": {
-   "value": 0.8048,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.large": {
-   "value": 1.615,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.parallel": {
-   "value": 0.4274,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.small": {
-   "value": 1.566,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.reference.x86_64_fast": {
-   "value": 0.7831,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.avx2": {
-   "value": 0.9198,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.avx2_fast": {
-   "value": 0.2308,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.avx512": {
-   "value": 1.275,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.avx512_fast": {
-   "value": 0.1288,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.large": {
-   "value": 1.155,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.parallel": {
-   "value": 0.3134,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.small": {
-   "value": 1.12,
-   "unit": "ns"
-  },
-  "distribution.UniformSphere.standard.x86_64_fast": {
-   "value": 0.537,
-   "unit": "ns"
-  },
   "fixed_point.multiply.nearest.u32_to_f32.large": {
    "value": 0.2793,
    "unit": "ns"
@@ -2966,6 +1846,1126 @@
   },
   "sampling.std_normal_distribution.sample.x86_64_fast": {
    "value": 13.52,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.avx2": {
+   "value": 0.7823,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.avx2_fast": {
+   "value": 0.1814,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.avx512": {
+   "value": 0.7832,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.avx512_fast": {
+   "value": 0.1825,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.large": {
+   "value": 0.8134,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.parallel": {
+   "value": 0.23,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.small": {
+   "value": 0.7832,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.accurate.x86_64_fast": {
+   "value": 0.4062,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.avx2": {
+   "value": 0.7836,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.avx2_fast": {
+   "value": 0.2033,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.avx512": {
+   "value": 0.784,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.avx512_fast": {
+   "value": 0.5764,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.large": {
+   "value": 0.8529,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.parallel": {
+   "value": 0.2344,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.small": {
+   "value": 0.785,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.improved.x86_64_fast": {
+   "value": 0.4899,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.avx2": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.avx2_fast": {
+   "value": 0.7825,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.avx512": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.avx512_fast": {
+   "value": 0.8048,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.large": {
+   "value": 1.617,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.parallel": {
+   "value": 0.4277,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.small": {
+   "value": 1.566,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.reference.x86_64_fast": {
+   "value": 0.7837,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.avx2": {
+   "value": 0.7839,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.avx2_fast": {
+   "value": 0.2011,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.avx512": {
+   "value": 1.163,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.avx512_fast": {
+   "value": 0.1163,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.large": {
+   "value": 0.8627,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.parallel": {
+   "value": 0.2549,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.small": {
+   "value": 0.7957,
+   "unit": "ns"
+  },
+  "transform.CosineHemisphere.standard.x86_64_fast": {
+   "value": 0.4662,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.avx2": {
+   "value": 3.674,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.avx2_fast": {
+   "value": 0.6908,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.avx512": {
+   "value": 3.675,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.avx512_fast": {
+   "value": 0.5279,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.large": {
+   "value": 3.831,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.parallel": {
+   "value": 0.9812,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.small": {
+   "value": 3.677,
+   "unit": "ns"
+  },
+  "transform.Exponential.accurate.x86_64_fast": {
+   "value": 1.656,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.avx2": {
+   "value": 3.417,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.avx2_fast": {
+   "value": 0.5123,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.avx512": {
+   "value": 3.148,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.avx512_fast": {
+   "value": 0.3326,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.large": {
+   "value": 3.619,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.parallel": {
+   "value": 0.9007,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.small": {
+   "value": 3.442,
+   "unit": "ns"
+  },
+  "transform.Exponential.language.x86_64_fast": {
+   "value": 1.345,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.avx2": {
+   "value": 4.387,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.avx2_fast": {
+   "value": 1.46,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.avx512": {
+   "value": 4.253,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.avx512_fast": {
+   "value": 0.9784,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.large": {
+   "value": 4.856,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.parallel": {
+   "value": 1.248,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.small": {
+   "value": 4.661,
+   "unit": "ns"
+  },
+  "transform.Exponential.reference.x86_64_fast": {
+   "value": 3.958,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.avx2": {
+   "value": 3.198,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.avx2_fast": {
+   "value": 0.4573,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.avx512": {
+   "value": 3.574,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.avx512_fast": {
+   "value": 0.3202,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.large": {
+   "value": 3.595,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.parallel": {
+   "value": 0.9199,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.small": {
+   "value": 3.498,
+   "unit": "ns"
+  },
+  "transform.Exponential.standard.x86_64_fast": {
+   "value": 1.233,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.avx2": {
+   "value": 3.472,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.avx2_fast": {
+   "value": 3.083,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.avx512": {
+   "value": 3.46,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.avx512_fast": {
+   "value": 2.533,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.large": {
+   "value": 5.183,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.parallel": {
+   "value": 1.32,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.small": {
+   "value": 4.763,
+   "unit": "ns"
+  },
+  "transform.Normal.accurate.x86_64_fast": {
+   "value": 4.337,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.avx2": {
+   "value": 2.88,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.avx2_fast": {
+   "value": 1.391,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.avx512": {
+   "value": 2.869,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.avx512_fast": {
+   "value": 1.044,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.large": {
+   "value": 4.26,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.parallel": {
+   "value": 1.11,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.small": {
+   "value": 3.83,
+   "unit": "ns"
+  },
+  "transform.Normal.improved.x86_64_fast": {
+   "value": 3.718,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.avx2": {
+   "value": 4.443,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.avx2_fast": {
+   "value": 3.716,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.avx512": {
+   "value": 4.463,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.avx512_fast": {
+   "value": 2.623,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.large": {
+   "value": 7.553,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.parallel": {
+   "value": 1.914,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.small": {
+   "value": 6.513,
+   "unit": "ns"
+  },
+  "transform.Normal.reference.x86_64_fast": {
+   "value": 9.506,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.avx2": {
+   "value": 2.776,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.avx2_fast": {
+   "value": 2.325,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.avx512": {
+   "value": 2.512,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.avx512_fast": {
+   "value": 1.35,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.large": {
+   "value": 5.409,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.parallel": {
+   "value": 1.383,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.small": {
+   "value": 3.649,
+   "unit": "ns"
+  },
+  "transform.Normal.standard.x86_64_fast": {
+   "value": 3.457,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.avx2": {
+   "value": 2.945,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.avx2_fast": {
+   "value": 3.037,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.avx512": {
+   "value": 2.939,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.avx512_fast": {
+   "value": 2.559,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.large": {
+   "value": 4.734,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.parallel": {
+   "value": 1.223,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.small": {
+   "value": 4.117,
+   "unit": "ns"
+  },
+  "transform.NormalF.accurate.x86_64_fast": {
+   "value": 4.244,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.avx2": {
+   "value": 5.065,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.avx2_fast": {
+   "value": 5.312,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.avx512": {
+   "value": 5.069,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.avx512_fast": {
+   "value": 3.279,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.large": {
+   "value": 10.04,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.parallel": {
+   "value": 2.543,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.small": {
+   "value": 6.487,
+   "unit": "ns"
+  },
+  "transform.NormalF.reference.x86_64_fast": {
+   "value": 10.99,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.avx2": {
+   "value": 2.276,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.avx2_fast": {
+   "value": 2.138,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.avx512": {
+   "value": 2.283,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.avx512_fast": {
+   "value": 2.13,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.large": {
+   "value": 4.506,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.parallel": {
+   "value": 1.167,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.small": {
+   "value": 2.839,
+   "unit": "ns"
+  },
+  "transform.NormalF.standard.x86_64_fast": {
+   "value": 2.789,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.avx2": {
+   "value": 4.172,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.avx2_fast": {
+   "value": 1.046,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.avx512": {
+   "value": 4.176,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.avx512_fast": {
+   "value": 0.7606,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.large": {
+   "value": 4.237,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.parallel": {
+   "value": 1.106,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.small": {
+   "value": 4.133,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.accurate.x86_64_fast": {
+   "value": 2.423,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.avx2": {
+   "value": 5.269,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.avx2_fast": {
+   "value": 1.887,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.avx512": {
+   "value": 5.172,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.avx512_fast": {
+   "value": 1.635,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.large": {
+   "value": 5.331,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.parallel": {
+   "value": 1.394,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.small": {
+   "value": 5.095,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.reference.x86_64_fast": {
+   "value": 3.898,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.avx2": {
+   "value": 4.437,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.avx2_fast": {
+   "value": 1.322,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.avx512": {
+   "value": 4.093,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.avx512_fast": {
+   "value": 1.375,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.large": {
+   "value": 4.624,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.parallel": {
+   "value": 1.176,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.small": {
+   "value": 4.428,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleClassical.standard.x86_64_fast": {
+   "value": 2.255,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.avx2": {
+   "value": 3.875,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.avx2_fast": {
+   "value": 0.8484,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.avx512": {
+   "value": 3.882,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.avx512_fast": {
+   "value": 0.6552,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.large": {
+   "value": 3.986,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.parallel": {
+   "value": 1.037,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.small": {
+   "value": 3.88,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.accurate.x86_64_fast": {
+   "value": 2.043,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.avx2": {
+   "value": 5.315,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.avx2_fast": {
+   "value": 1.971,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.avx512": {
+   "value": 5.254,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.avx512_fast": {
+   "value": 1.675,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.large": {
+   "value": 5.555,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.parallel": {
+   "value": 1.466,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.small": {
+   "value": 5.315,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.reference.x86_64_fast": {
+   "value": 4.126,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.avx2": {
+   "value": 4.67,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.avx2_fast": {
+   "value": 1.324,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.avx512": {
+   "value": 4.431,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.avx512_fast": {
+   "value": 1.378,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.large": {
+   "value": 4.881,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.parallel": {
+   "value": 1.238,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.small": {
+   "value": 4.672,
+   "unit": "ns"
+  },
+  "transform.NormalPolarScaleModified.standard.x86_64_fast": {
+   "value": 2.443,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.avx2": {
+   "value": 0.7853,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.avx2_fast": {
+   "value": 0.7837,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.avx512": {
+   "value": 0.7849,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.avx512_fast": {
+   "value": 0.2593,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.large": {
+   "value": 0.8349,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.parallel": {
+   "value": 0.2323,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.small": {
+   "value": 0.7855,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.accurate.x86_64_fast": {
+   "value": 0.7827,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.avx2": {
+   "value": 1.564,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.avx2_fast": {
+   "value": 0.783,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.avx512": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.avx512_fast": {
+   "value": 1.56,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.large": {
+   "value": 1.61,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.parallel": {
+   "value": 0.4259,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.small": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.improved.x86_64_fast": {
+   "value": 0.8099,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.avx2": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.avx2_fast": {
+   "value": 0.7832,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.avx512": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.avx512_fast": {
+   "value": 0.8045,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.large": {
+   "value": 1.613,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.parallel": {
+   "value": 0.4265,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.small": {
+   "value": 1.564,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.reference.x86_64_fast": {
+   "value": 0.7823,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.avx2": {
+   "value": 0.7831,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.avx2_fast": {
+   "value": 0.2019,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.avx512": {
+   "value": 0.7832,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.avx512_fast": {
+   "value": 0.1054,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.large": {
+   "value": 0.8433,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.parallel": {
+   "value": 0.2363,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.small": {
+   "value": 0.8127,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphere.standard.x86_64_fast": {
+   "value": 0.4313,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.avx2": {
+   "value": 0.7821,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.avx2_fast": {
+   "value": 0.1323,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.avx512": {
+   "value": 0.7827,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.avx512_fast": {
+   "value": 0.1197,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.large": {
+   "value": 0.8144,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.parallel": {
+   "value": 0.228,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.small": {
+   "value": 0.782,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.accurate.x86_64_fast": {
+   "value": 0.2497,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.avx2": {
+   "value": 1.564,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.avx2_fast": {
+   "value": 0.783,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.avx512": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.avx512_fast": {
+   "value": 0.8047,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.large": {
+   "value": 1.612,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.parallel": {
+   "value": 0.4278,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.small": {
+   "value": 1.566,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.reference.x86_64_fast": {
+   "value": 0.7827,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.avx2": {
+   "value": 0.7819,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.avx2_fast": {
+   "value": 0.1264,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.avx512": {
+   "value": 0.7823,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.avx512_fast": {
+   "value": 0.1097,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.large": {
+   "value": 0.8187,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.parallel": {
+   "value": 0.2272,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.small": {
+   "value": 0.7825,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereComplementF.standard.x86_64_fast": {
+   "value": 0.2845,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.avx2": {
+   "value": 0.7826,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.avx2_fast": {
+   "value": 0.1426,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.avx512": {
+   "value": 0.7826,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.avx512_fast": {
+   "value": 0.1241,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.large": {
+   "value": 0.8149,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.parallel": {
+   "value": 0.2274,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.small": {
+   "value": 0.783,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.accurate.x86_64_fast": {
+   "value": 0.2698,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.avx2": {
+   "value": 1.564,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.avx2_fast": {
+   "value": 0.7833,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.avx512": {
+   "value": 1.564,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.avx512_fast": {
+   "value": 0.8046,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.large": {
+   "value": 1.611,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.parallel": {
+   "value": 0.4261,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.small": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.reference.x86_64_fast": {
+   "value": 0.7829,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.avx2": {
+   "value": 0.7821,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.avx2_fast": {
+   "value": 0.1165,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.avx512": {
+   "value": 0.7823,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.avx512_fast": {
+   "value": 0.09769,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.large": {
+   "value": 0.8146,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.parallel": {
+   "value": 0.2267,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.small": {
+   "value": 0.7829,
+   "unit": "ns"
+  },
+  "transform.UniformHemisphereF.standard.x86_64_fast": {
+   "value": 0.2587,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.avx2": {
+   "value": 0.7989,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.avx2_fast": {
+   "value": 0.7856,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.avx512": {
+   "value": 0.7994,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.avx512_fast": {
+   "value": 0.2551,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.large": {
+   "value": 0.8362,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.parallel": {
+   "value": 0.2354,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.small": {
+   "value": 0.7997,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.accurate.x86_64_fast": {
+   "value": 0.7857,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.avx2": {
+   "value": 1.12,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.avx2_fast": {
+   "value": 0.2298,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.avx512": {
+   "value": 1.426,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.avx512_fast": {
+   "value": 0.1759,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.large": {
+   "value": 1.187,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.parallel": {
+   "value": 0.3194,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.small": {
+   "value": 1.147,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.improved.x86_64_fast": {
+   "value": 0.4866,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.avx2": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.avx2_fast": {
+   "value": 0.7836,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.avx512": {
+   "value": 1.565,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.avx512_fast": {
+   "value": 0.8048,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.large": {
+   "value": 1.615,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.parallel": {
+   "value": 0.4274,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.small": {
+   "value": 1.566,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.reference.x86_64_fast": {
+   "value": 0.7831,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.avx2": {
+   "value": 0.9198,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.avx2_fast": {
+   "value": 0.2308,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.avx512": {
+   "value": 1.275,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.avx512_fast": {
+   "value": 0.1288,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.large": {
+   "value": 1.155,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.parallel": {
+   "value": 0.3134,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.small": {
+   "value": 1.12,
+   "unit": "ns"
+  },
+  "transform.UniformSphere.standard.x86_64_fast": {
+   "value": 0.537,
    "unit": "ns"
   }
  }

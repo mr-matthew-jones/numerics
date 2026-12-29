@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <cstdlib>
 
-#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/transform/normal.hpp>
 
 namespace {
 
@@ -28,7 +28,7 @@ std::int64_t max_ulp(F f)
     for (std::uint64_t x = 0; x < std::uint64_t{1} << 32; x += 4093)
     {
         const auto i = static_cast<std::uint32_t>(x);
-        const float want = mmj::numerics::distribution::Normal::reference(i);
+        const float want = mmj::numerics::transform::Normal::reference(i);
         worst = std::max<std::int64_t>(worst, std::abs(position(f(i)) - position(want)));
     }
     return worst;

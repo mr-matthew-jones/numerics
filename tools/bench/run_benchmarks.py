@@ -46,7 +46,7 @@ TABLES = os.path.join(RESULTS, 'RESULTS.md')
 COMPILERS = {'gcc': 'GCC', 'clang': 'Clang', 'msvc': 'MSVC'}
 
 # The platforms in cmake/platforms.cmake that are timed separately, and what the tables call them. The
-# 'distribution' benchmark itself is the platform x86_64.
+# 'transform' benchmark itself is the platform x86_64.
 PLATFORMS = {
     'x86_64_fast': 'x86-64 with `-ffast-math`',
     'avx2': 'AVX2',
@@ -66,9 +66,9 @@ def _platform_metrics(kind, name):
 # Each benchmark, the executable it runs, and the metric names it owns (replaced on a rerun).
 BENCHES = {
     'round_cast': ('round_cast_bench', lambda i: i.startswith(('round_cast.', 'limited.', 'fixed_point.'))),
-    'distribution': ('distribution_bench',
-                     lambda i: i.startswith('distribution.') and i.rsplit('.', 1)[1] not in PLATFORMS),
-    **{f'distribution_{p}': (f'distribution_bench_{p}', _platform_metrics('distribution', p)) for p in PLATFORMS},
+    'transform': ('transform_bench',
+                     lambda i: i.startswith('transform.') and i.rsplit('.', 1)[1] not in PLATFORMS),
+    **{f'transform_{p}': (f'transform_bench_{p}', _platform_metrics('transform', p)) for p in PLATFORMS},
     'sampler': ('sampler_bench', lambda i: i.startswith('sampling.') and i.rsplit('.', 1)[1] not in PLATFORMS),
     **{f'sampler_{p}': (f'sampler_bench_{p}', _platform_metrics('sampling', p)) for p in PLATFORMS},
 }
@@ -216,7 +216,7 @@ FIXED_VARIANTS = [
 ]
 FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64']
 SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memory')]
-# Each class and the inputs it is measured on, as add_class() in distribution_bench.cpp sets them.
+# Each class and the inputs it is measured on, as add_class() in transform_bench.cpp sets them.
 DIST_CLASSES = [
     ('CosineHemisphere', 'all'),
     ('Exponential', 'all'),
@@ -303,21 +303,21 @@ def write_tables(key, data):
     for size, desc in SIZES:
         out += [f'## fixed_point_cast, {size} ({desc})', '',
                 _table(m, 'fixed_point', FIXED_VARIANTS, FIXED_PAIRS, size), '']
-    dmeta = data['meta'].get('distribution', {})
-    if any(k.startswith('distribution.') for k in m):
-        out += ['## Distributions', '',
+    dmeta = data['meta'].get('transform', {})
+    if any(k.startswith('transform.') for k in m):
+        out += ['## Transforms', '',
                 f"Measured {dmeta.get('date', '?')} with {dmeta.get('compiler', '?')}. Time per "
                 'sample; – means the class has no such variant. Inputs are stratified over the range '
                 'shown, in shuffled order. small, large and parallel are for plain x86-64. The other tables '
                 'are for other platforms: an instruction set, with or without `-ffast-math`. language is '
                 f'`std::exponential_distribution<float>`, from the {dmeta.get("library", "standard library of that compiler")}.', '']
         for size, desc in DIST_SIZES:
-            if not any(k.startswith('distribution.') and k.endswith('.' + size) for k in m):
+            if not any(k.startswith('transform.') and k.endswith('.' + size) for k in m):
                 continue
             head = '| Class | Inputs | ' + ' | '.join(DIST_VARIANTS) + ' |'
             rows = [f'### {size} ({desc})', '', head, '|---|---|' + '---:|' * len(DIST_VARIANTS)]
             for c, inputs in DIST_CLASSES:
-                cells = [_cell(m, f'distribution.{c}.{v}.{size}') for v in DIST_VARIANTS]
+                cells = [_cell(m, f'transform.{c}.{v}.{size}') for v in DIST_VARIANTS]
                 rows.append(f'| `{c}` | {inputs} | ' + ' | '.join(cells) + ' |')
             out += rows + ['']
     smeta = data['meta'].get('sampler', {})
