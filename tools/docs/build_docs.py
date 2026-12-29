@@ -5,14 +5,16 @@
 
 The page is one self-contained HTML file in the style of the Scalable Containers docs: a sticky
 header with one tab per page, light and dark themes, and tables that stack on a phone. Its
-numbers come from three files, embedded in the page as JSON and drawn by its script:
+numbers come from these files, embedded in the page as JSON and drawn by its script:
 
     benchmarks/results/metrics.json   timings, from tools/bench/run_benchmarks.py
     docs/data/accuracy.json           accuracy sweeps, from tools/docs/run_accuracy.py
     docs/data/entropy.json            entropy of the outputs, from tools/docs/run_entropy.py
 
-Those are for GCC. The results of another compiler are in files beside them, such as metrics-clang.json, and a switch
-at the top of the page chooses between the compilers.
+    benchmarks/results/gpu-*.json     timings and accuracy on a GPU, from tools/bench/run_gpu_benchmarks.py
+
+The first three are for GCC. The results of another compiler are in files beside them, such as metrics-clang.json, and a switch
+at the top of the page chooses between the compilers. Once there are results from a GPU, nvcc is one of them, with tables of its own.
 
 The source of each distribution function is copied from include/mmj/numerics/distribution/, so the
 page always shows the code that was measured.
@@ -21,6 +23,7 @@ page always shows the code that was measured.
     python3 tools/docs/build_docs.py --check    # exit 1 if docs/index.html is out of date
 """
 import argparse
+import glob
 import html
 import json
 import math
@@ -158,6 +161,10 @@ def results_by_compiler():
     return out
 
 
+def gpu_files():
+    return sorted(glob.glob(os.path.join(run_benchmarks.RESULTS, 'gpu-*.json')))
+
+
 # ---- page text --------------------------------------------------------------------------------
 
 CSS = r"""
@@ -224,6 +231,8 @@ dl.def{display:grid;grid-template-columns:minmax(8em,max-content) minmax(0,1fr);
 dl.def dt{font-weight:600}dl.def dd{margin:0}
 /* The compiler switch, and the text that depends on it: only that of the chosen compiler shows. */
 .by{display:none}
+/* What is only for the CPU compilers, and only for nvcc. */
+[data-compiler=nvcc] .cpu,:root:not([data-compiler=nvcc]) .gpu{display:none}
 #compiler{flex:none;margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px}
 #compiler .seg{border-color:var(--mute)}
 #compiler .seg button{background:none;color:inherit;border-color:var(--mute)}
@@ -842,8 +851,71 @@ seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, shown.round, (k) => 
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, shown.fixed, (k) => { shown.fixed = k; drawFixed(); });
 seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
 
+// ---- results on a GPU ----
+// These have tables of their own, because a GPU's time is that of the whole chip, over many threads.
+const GPU_ROWS = {standard: 'standard', improved: 'improved', accurate: 'accurate', reference: 'reference', integer: 'integer input (candidate)',
+  normcdfinvf: 'CUDA normcdfinvf', erfinvf: 'CUDA erfinvf', normcdfinv: 'CUDA normcdfinv (double)'};
+let gpu = Object.keys(ALL.gpus)[0];
+// Times are far below 1 ns, so they keep three digits instead of two decimals.
+const fmtGpu = (v) => v == null ? '–' : Number(v.toPrecision(3)) + ' ns';
+
+function gpuTable(first, heads, groups) {
+  const tb = el('tbody');
+  for (const [name, rows] of groups) {
+    if (name) tb.append(el('tr', {class: 'grp'}, el('td', {colspan: String(heads.length + 1)}, el('a', {href: '#' + name}, name))));
+    const columns = heads.map(() => []);
+    for (const [label, ranked, values] of rows) {
+      const cells = values.map((x, i) => el('td', {}, x === null ? '' : heads[i][1](x)));
+      if (ranked) cells.forEach((td, i) => columns[i].push([td, values[i]]));
+      tb.append(el('tr', {}, el('td', {class: 'fn'}, label), ...cells));
+    }
+    columns.forEach((c, i) => rank(c, heads[i][2]));
+  }
+  const head = el('tr', {}, el('th', {}, first), ...heads.map(([label, , lower]) => el('th', {}, label, el('span', {class: 'dir'}, direction(lower)))));
+  return el('div', {class: 'scroll'}, el('table', {class: 'num'}, el('thead', {}, head), tb));
+}
+const GPU_TIMES = [['Time, arithmetic', fmtGpu, true], ['Time, written to memory', fmtGpu, true]];
+const gpuTimes = (name) => ['arithmetic', 'memory'].map((way) => ns(ALL.gpus[gpu].metrics[`${name}.${way}`]));
+
+function gpuDistributions(classes) {
+  const heads = [...GPU_TIMES, ['Mean ulp', (v) => fmt(v, 4), true], ['Max ulp', (v) => fmt(v, 0), true], ['Exact', pct, false],
+    ['Inf + NaN', (v) => v.toLocaleString('en'), true]];
+  return gpuTable('Function', heads, classes.map((cls) => [classes.length > 1 ? cls : '', Object.entries(GPU_ROWS)
+    .filter(([v]) => ALL.gpus[gpu].metrics[`distribution.${cls}.${v}.arithmetic`])
+    .map(([v, label]) => {
+      const a = ALL.gpus[gpu].accuracy[`${cls}.${v}`];
+      return [label, v !== 'reference', [...gpuTimes(`distribution.${cls}.${v}`), ...(a ? [a.ulp.mean, a.ulp.max, a.exactness, a.infinity + a.nan] : [null, null, null, null])]];
+    })]));
+}
+
+function gpuSamplers() {
+  const rows = SAMPLERS.flatMap(([key, label]) => (key.startsWith('Normal') ? [['accurate', ', float'], ['reference', ', double']] : [['accurate', '']])
+    .map(([v, real]) => [label.replace(/>$/, real + '>'), false, gpuTimes(`sampling.${key}.${v}.sample`)]));
+  return gpuTable('Sampler', GPU_TIMES, [['', [['Generator alone', false, gpuTimes('sampling.generator.sample')], ...rows]]]);
+}
+
+function drawGpu() {
+  const {meta} = ALL.gpus[gpu];
+  for (const root of document.querySelectorAll('[data-gpu]')) {
+    const what = root.dataset.gpu, control = el('div', {class: 'ctl'});
+    seg(control, 'GPU:', Object.fromEntries(Object.entries(ALL.gpus).map(([k, g]) => [k, g.meta.gpu])), gpu, (k) => { gpu = k; drawGpu(); });
+    const tables = [];
+    if (what !== 'samplers') tables.push(gpuDistributions(what === 'all' ? DATA.classes.map(([c]) => c) : [what]),
+      el('p', {class: 'meta'}, `Each time includes making the input, which alone takes ${fmtGpu(gpuTimes('distribution.input')[0])}.`));
+    if (what === 'samplers') tables.push(gpuSamplers());
+    root.replaceChildren(control, el('p', {}, `Time per result of the whole GPU, ${meta.gpu}. The CPU times on this page are for one core, so the two do not compare directly.`),
+      ...tables, el('p', {class: 'meta'}, `Measured ${meta.date} with ${meta.compiler} on ${meta.gpu}, ${meta.driver}.`));
+  }
+}
+
 // ---- the compiler, for the whole page ----
 function useCompiler(key) {
+  if (key === 'nvcc') {
+    useCompiler(Object.keys(ALL.compilers)[0]);   // the parts of the page that are hidden now
+    document.documentElement.dataset.compiler = key;
+    drawGpu();
+    return;
+  }
   // What is the same for every compiler is only in the first.
   Object.assign(DATA, Object.values(ALL.compilers)[0], ALL.compilers[key]);
   document.documentElement.dataset.compiler = key;
@@ -861,8 +933,9 @@ function useCompiler(key) {
   const preset = document.documentElement.dataset.compiler;
   let key = preset;
   try { key = localStorage.getItem('numerics-compiler') ?? key; } catch { /* no storage */ }
-  if (!(key in ALL.compilers)) key = preset;
   const labels = Object.fromEntries(Object.entries(ALL.compilers).map(([k, c]) => [k, c.label]));
+  if (gpu) labels.nvcc = ALL.gpus[gpu].meta.compiler;
+  if (!(key in labels)) key = preset;
   if (Object.keys(labels).length > 1) seg(document.getElementById('compiler'), 'Compiler:', labels, key, (k) => {
     try { localStorage.setItem('numerics-compiler', k); } catch { /* no storage */ }
     useCompiler(k);
@@ -929,7 +1002,7 @@ def by_compiler(results, text, tag='div'):
     """text(results) for each compiler, of which the page shows the chosen one. Written once if all are the same."""
     texts = {key: text(r) for key, r in results.items()}
     if len(set(texts.values())) == 1:
-        return next(iter(texts.values()))
+        return f'<{tag} class="cpu">{next(iter(texts.values()))}</{tag}>'
     return ''.join(f'<{tag} class="by" data-for="{key}">{t}</{tag}>' for key, t in texts.items())
 
 
@@ -1160,7 +1233,13 @@ def brief_fixed_point(metrics):
                  '<code>static_cast</code> and multiply, which can.')
 
 
-def build():
+def build(gpu_results=()):
+    """The page, with the results of the GPUs in these files."""
+    gpus = {os.path.splitext(os.path.basename(p))[0]: read_json(p) for p in gpu_results}
+
+    def on_gpu(text):
+        return f'<div class="gpu">{text}</div>' if gpus else ''
+
     sources = function_sources()
     results = results_by_compiler()
     first = next(iter(results.values()))
@@ -1168,6 +1247,7 @@ def build():
     # The page's script fills them in.
     data = {
         'compilers': {key: {k: v for k, v in r.items() if r is first or v != first[k]} for key, r in results.items()},
+        'gpus': gpus,
         'sources': {k: True for k in sources},
         'language': LANGUAGE,
         'classes': [[c[0], c[2]] for c in CLASSES],
@@ -1281,6 +1361,8 @@ float u = fixed_point_cast<float>(bits);  // in [0, 1): rounds down, so never 1.
 changes the floating-point environment, and it is safe to call among other floating-point code.
 <code>round_down</code>, <code>round_up</code> and <code>round_truncate</code> are shorthands.</p>
 <h2>Performance</h2>
+{on_gpu('<p>The conversions are not timed on a GPU. Choose another compiler at the top for their times on a CPU.</p>')}
+<div class="cpu">
 <p>Time per element; lower is better. <span class="good">Green</span> is the fastest and <span class="bad">red</span> the slowest
 of the four modes in each column. Round nearest is the hardware's default mode, so it is the floor for the others.</p>
 <div class="ctl" id="rc-ctl"></div>
@@ -1296,6 +1378,7 @@ around each conversion, which is the slow case below. Setting it once for a whol
 else runs in between. <code>round_cast</code> needs neither.</p></div>
 <div class="scroll"><table class="num" id="fenv-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{p.replace("_to_", " → ")}</code></th>' for p in ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'])}</tr></thead><tbody></tbody></table></div>
 {by_compiler(results, lambda r: meta_line(r['meta'].get('round_cast'), 'timings'))}
+</div>
 </section>""")
 
     # ---- fixed_point ----
@@ -1309,10 +1392,13 @@ fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [�
 <code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
 after a <code>static_cast</code> can round up to exactly 1.0; rounding down cannot.</p>
 <h2>Performance</h2>
+{on_gpu('<p>The conversions are not timed on a GPU. Choose another compiler at the top for their times on a CPU.</p>')}
+<div class="cpu">
 <p>Time per element; lower is better.</p>
 <div class="ctl" id="fp-ctl"></div>
 <div class="scroll"><table class="num" id="fp-table"><thead><tr><th>Variant</th><th><code>u32 → f32</code></th><th><code>u64 → f64</code></th></tr></thead><tbody></tbody></table></div>
 {by_compiler(results, lambda r: meta_line(r['meta'].get('round_cast'), 'timings'))}
+</div>
 </section>""")
 
     # ---- benchmarks, one build at a time ----
@@ -1320,6 +1406,8 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 <section class="page" id="benchmarks">
 <div class="crumb">Numerics &rsaquo; Benchmarks</div>
 <h1>Benchmarks</h1>
+{on_gpu('<h2>Distribution functions</h2><div data-gpu="all"></div><h2>Samplers</h2><div data-gpu="samplers"></div>')}
+<div class="cpu">
 <p>Pick how the code is compiled. The tables show times for that build only, on one thread with the data in cache; lower is
 better. <strong>accurate</strong> is the library's version, <strong>standard</strong> is the textbook formula in <code>float</code>, and
 <strong>reference</strong> is the formula in <code>double</code>. <strong>language</strong> is what C++ itself provides, where it has
@@ -1349,6 +1437,7 @@ component, over 2<sup>26</sup> random points, measured against {SAMPLER_TRUTH}. 
 time, and the number of inputs that give infinity, if any.
 See <a href="#distributions">Distributions</a>.</p>
 <div id="build-dist"></div>
+</div>
 </section>""")
 
     # ---- distribution comparison ----
@@ -1372,6 +1461,8 @@ surface normal. So cos θ is the height along the axis, and sin θ is the latera
 Each class returns the one that is hard to compute accurately, because the other is simple: sin θ = √u for
 <code>CosineHemisphere</code>, and the cos θ shown in the table for the rest.</p>
 <h2>Results</h2>
+{on_gpu('<div data-gpu="all"></div>')}
+<div class="cpu">
 <p>Pick a platform, a timing and an accuracy measure. A platform is an instruction set, with or without
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
 both change. Only x86-64 without <code>-ffast-math</code> is timed on more than one size. Within each class, <span class="good">green</span> is the best variant and
@@ -1383,6 +1474,7 @@ click it, or tap it again, for its page.</p>
 <div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time<span class="dir">lower is better</span></th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp<span class="dir">lower is better</span></th><th class="hide-sm">Exact<span class="dir">higher is better</span></th><th class="hide-sm">Inf + NaN<span class="dir">lower is better</span></th></tr></thead><tbody></tbody></table></div>
 {by_compiler(results, lambda r: meta_line(r['meta'].get('distribution'), 'timings'))}
 {by_compiler(results, lambda r: meta_line(r['accuracy_meta'], 'accuracy'))}
+</div>
 </section>""")
 
     # ---- one page per class ----
@@ -1408,6 +1500,8 @@ click it, or tap it again, for its page.</p>
 <p>{esc(text)}</p>
 {example(f"#include <mmj/numerics/distribution/{header}>", "Header")}
 <h2>Results</h2>
+{on_gpu(f'<div data-gpu="{name}"></div>')}
+<div class="cpu">
 <p>Lower is better for time and error, higher for exactness and quality. <span class="good">Green</span> is the best of the
 variants and <span class="bad">red</span> the worst; any infinity or NaN is red. The reference is in grey for comparison.</p>
 {note}{float_note}<div id="detail-{name}"></div>
@@ -1424,6 +1518,7 @@ shows the loss that float precision cannot avoid. A variant on or near that line
 The table gives the entropy, in bits, of the outputs for the first and last 2<sup>k</sup> inputs, where at most k bits
 are possible. Hover a cell or a point for the exact share and the maximum error.</p>
 <div id="ends-{name}"></div>
+</div>
 </div>
 <h2>Source</h2>
 {code}
@@ -1445,6 +1540,8 @@ same results in blocks that the compiler can vectorise.</p>
 <p>Guides: <a href="{SITE}distributions.html#sampling-from-a-generator-of-pairs">Sampling from a generator of pairs</a> and
 <a href="{SITE}convergence.html">How fast normal sampling converges</a>, which compares the methods for normal variates.</p>
 <h2>Performance</h2>
+{on_gpu('<div data-gpu="samplers"></div>')}
+<div class="cpu">
 <p>Time per direction or pair of normal variates, on one thread; lower is better. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
 <div class="ctl" id="smp-ctl"></div>
@@ -1468,9 +1565,18 @@ a component very close to 0 has few correct digits, and that is the large error 
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
 <div class="scroll"><table class="num" id="smp-context"><thead><tr><th>Function</th><th>Time</th></tr></thead><tbody></tbody></table></div>
 {by_compiler(results, lambda r: meta_line(r['meta'].get('sampler'), 'timings'))}
+</div>
 </section>""")
 
     # ---- method ----
+    gpu_method = '<h2>GPU</h2>\n' + ("""<p>Choosing nvcc at the top shows the results on a GPU, measured by <code>benchmarks/numerics/cuda/gpu_bench.cu</code>. A time is that of
+a whole run divided by the number of results, so it is for the whole GPU. <strong>Arithmetic</strong> adds the results up on the GPU, and
+<strong>written to memory</strong> stores each one there. The inputs are every 32-bit number, in an order that mixes them, because
+threads run in groups of 32 that slow down when they take different branches. The accuracy is measured like that of the CPU,
+for every input and against the reference computed on the CPU. The samplers are timed there but their accuracy is not measured.</p>
+""" if gpus else '<p>No GPU has been measured yet.</p>\n') + """<p>To add a GPU, run <code>python3 tools/bench/run_gpu_benchmarks.py</code> on a machine that has it, and commit the files that it writes.</p>
+"""
+
     out.append(f"""
 <section class="page" id="method">
 <div class="crumb">Numerics &rsaquo; How measured</div>
@@ -1542,7 +1648,7 @@ the compiler and the maths library, so another compiler can give different ones.
 without <code>-ffast-math</code>.</p>
 <p>The flag was given to the compiler but not to the linker. When GCC links a program with <code>-ffast-math</code>, the
 program may also treat subnormal numbers as zero, which these results do not include.</p>
-<h2 id="language-version">The language version</h2>
+{gpu_method}<h2 id="language-version">The language version</h2>
 <p><code>std::exponential_distribution&lt;float&gt;</code> takes a generator instead of a number, so it is given one that returns the
 chosen 32-bit input. That lets it be timed and swept over every input like the other versions.
 <code>std::normal_distribution&lt;float&gt;</code> draws a varying number of inputs, so its error is measured on random points, like the
@@ -1583,7 +1689,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--check', action='store_true', help='exit 1 if docs/index.html is out of date')
     args = ap.parse_args()
-    page = build()
+    page = build(gpu_files())
     if args.check:
         current = open(OUT).read() if os.path.exists(OUT) else ''
         if current != page:

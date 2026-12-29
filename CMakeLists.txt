@@ -26,6 +26,8 @@
 #   MMJ_NUMERICS_TEST_CUDA                     also test the headers as CUDA code, with nvcc. It needs the
 #                                              CUDA compiler but no GPU: see tests/numerics/cuda/
 #                                              (default OFF)
+#   MMJ_NUMERICS_BUILD_GPU_BENCHMARKS          build the GPU benchmark, with nvcc: see
+#                                              tools/bench/run_gpu_benchmarks.py (default OFF)
 #   MMJ_NUMERICS_WARNINGS_AS_ERRORS            treat compiler warnings as errors (default ON)
 #
 # Every target is named mmj_numerics or mmj_numerics_*, because CMake target names are global
@@ -62,6 +64,7 @@ option(MMJ_NUMERICS_TEST_CUDA "Test the headers as CUDA code, on the CPU (needs 
 # Benchmarks, on Google Benchmark: off by default, so that using the library never pulls it in.
 option(MMJ_NUMERICS_BUILD_BENCHMARKS
        "Build the benchmarks (downloads Google Benchmark if not installed)" OFF)
+option(MMJ_NUMERICS_BUILD_GPU_BENCHMARKS "Build the GPU benchmark (needs nvcc)" OFF)
 # API reference, on Doxygen: off by default.
 option(MMJ_NUMERICS_BUILD_DOCS
        "Add the mmj_numerics_docs target (Doxygen API reference; downloads doxygen-awesome-css)" OFF)
@@ -80,6 +83,9 @@ target_compile_options(mmj_numerics INTERFACE
 
 if(MMJ_NUMERICS_BUILD_BENCHMARKS)
     add_subdirectory(benchmarks)
+endif()
+if(MMJ_NUMERICS_BUILD_GPU_BENCHMARKS)
+    include(benchmarks/numerics/cuda/bench.cmake)
 endif()
 
 # ---- API reference (opt-in) --------------------------------------------------

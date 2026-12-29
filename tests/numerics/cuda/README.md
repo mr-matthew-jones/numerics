@@ -18,7 +18,7 @@ cmake --build build/cuda && ctest --test-dir build/cuda -L cuda --output-on-fail
 code before NVIDIA's last compiler step, to C++. That file lists what can still differ on a real GPU. The
 concentric samplers are compiled but not run this way, because the translator doesn't handle the general sine and cosine.
 
-None of this measures speed. That needs a GPU.
+None of this measures speed. That needs a GPU: see [the benchmarks](../../../benchmarks/README.md#on-a-gpu).
 
 ## Using the headers in kernels
 
