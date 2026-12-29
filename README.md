@@ -84,6 +84,13 @@ The tests use GoogleTest, which CMake downloads at configure time. Unit tests (l
 under a second. The accuracy sweeps (label `accuracy`) try every 32-bit input for each
 distribution, so they run in Release builds only.
 
+## CUDA
+
+The conversions, the distributions and the single-sample form of the samplers can also be called from CUDA kernels,
+compiled with nvcc. CI compiles them with nvcc 13.5 and tests them on the CPU, on x86-64 and Arm, including the
+instructions generated for the GPU. They have not been run or timed on a GPU yet. See
+[tests/numerics/cuda](tests/numerics/cuda/README.md) for how to use and test them.
+
 ## Documentation and results
 
 The [reference page](https://mr-matthew-jones.github.io/numerics/) has the timings and the accuracy of every

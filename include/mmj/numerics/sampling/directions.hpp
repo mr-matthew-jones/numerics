@@ -18,6 +18,7 @@
 #include <concepts>
 #include <cstdint>
 
+#include "../detail/host_device.hpp"
 #include "disc.hpp"
 
 namespace mmj::numerics::sampling {
@@ -42,7 +43,7 @@ public:
     ///
     /// z is the same value as `distribution::CosineHemisphere`, √(1 − u) with u = s, computed from the
     /// exact 62-bit complement.
-    static UnitVector transform(DiscSampler::Point p)
+    MMJ_NUMERICS_HD static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());
@@ -56,7 +57,7 @@ public:
     /// @return A cosine-weighted direction on the hemisphere.
     template <class Generator>
         requires std::invocable<Generator&>
-    static UnitVector sample(Generator&& next)
+    MMJ_NUMERICS_HD static UnitVector sample(Generator&& next)
     {
         return transform(DiscSampler::sample(next));
     }
@@ -73,7 +74,7 @@ public:
     ///
     /// The distance from the axis, √(s(2 − s)), is the value of
     /// `distribution::UniformHemisphereComplementF` for u = s.
-    static UnitVector transform(DiscSampler::Point p)
+    MMJ_NUMERICS_HD static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());
@@ -88,7 +89,7 @@ public:
     /// @return A uniformly distributed direction on the hemisphere.
     template <class Generator>
         requires std::invocable<Generator&>
-    static UnitVector sample(Generator&& next)
+    MMJ_NUMERICS_HD static UnitVector sample(Generator&& next)
     {
         return transform(DiscSampler::sample(next));
     }
@@ -106,7 +107,7 @@ public:
     /// The distance from the axis, 2√(s(1 − s)), is the value of `distribution::UniformSphere` for
     /// u = s. Both 1 − s and 1 − 2s are exact integers before rounding, so every component is
     /// correctly rounded or close to it, and near both poles x and y keep their resolution.
-    static UnitVector transform(DiscSampler::Point p)
+    MMJ_NUMERICS_HD static UnitVector transform(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());
@@ -122,7 +123,7 @@ public:
     /// @return A uniformly distributed direction on the sphere.
     template <class Generator>
         requires std::invocable<Generator&>
-    static UnitVector sample(Generator&& next)
+    MMJ_NUMERICS_HD static UnitVector sample(Generator&& next)
     {
         return transform(DiscSampler::sample(next));
     }

@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 
+#include "../detail/host_device.hpp"
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
 #include "detail/conversion.hpp"
@@ -33,7 +34,7 @@ public:
     /// @return A value in [0, about 16.64].
     ///
     /// Small outputs lose resolution (u → 0) and the tail stops early (u → 1). Measured maximum error about 1.7 × 10⁷ ulp.
-    static float standard(uint32_t x)
+    MMJ_NUMERICS_HD static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Down>(x);
         return -std::log(1.0f - u);
@@ -89,7 +90,7 @@ public:
     /// order it is mispredicted half the time, which made it slower than `reference`.
     ///
     /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
-    static float accurate(uint32_t x)
+    MMJ_NUMERICS_HD static float accurate(uint32_t x)
     {
         // Alternative: split at the median. Simpler, but slower than `reference` (see above).
         //
@@ -108,7 +109,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(uint32_t x)
+    MMJ_NUMERICS_HD static float transform(uint32_t x)
     {
         return accurate(x);
     }
@@ -119,7 +120,7 @@ public:
     ///
     /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(uint32_t x)
+    MMJ_NUMERICS_HD static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(-std::log(1.0 - u));

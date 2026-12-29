@@ -5,6 +5,7 @@
 /// @brief Cosine-weighted hemisphere sampling: cos θ = √(1 − u).
 #pragma once
 
+#include "../detail/host_device.hpp"
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
 #include "detail/conversion.hpp"
@@ -35,7 +36,7 @@ public:
     /// @return cos θ in (0, 1]: rounding u down keeps 1 − u above 0.
     ///
     /// Directions near the rim (u → 1) collapse onto a few values. Measured maximum error about 1.3 × 10⁸ ulp.
-    static float standard(uint32_t x)
+    MMJ_NUMERICS_HD static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float>(x);
         return std::sqrt(1.0f - u);
@@ -47,7 +48,7 @@ public:
     /// @return cos θ in [0, 1), one input grid step (2⁻³²) from √(1 − u).
     ///
     /// Keeps resolution at the rim. Measured maximum error about 8.4 × 10⁶ ulp, from the grid offset at the last input, u → 1.
-    static float improved(uint32_t x)
+    MMJ_NUMERICS_HD static float improved(uint32_t x)
     {
         uint32_t xc = ~x;
         auto uc = fixed_point_cast<float>(xc);
@@ -60,7 +61,7 @@ public:
     /// @return cos θ in (0, 1].
     ///
     /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
-    static float accurate(uint32_t x)
+    MMJ_NUMERICS_HD static float accurate(uint32_t x)
     {
         auto uc = detail::complement_to_float<detail::for_sqrt>(x) * 0x1.0p-32f;
         return std::sqrt(uc);
@@ -73,7 +74,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(uint32_t x)
+    MMJ_NUMERICS_HD static float transform(uint32_t x)
     {
         return accurate(x);
     }
@@ -84,7 +85,7 @@ public:
     ///
     /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(uint32_t x)
+    MMJ_NUMERICS_HD static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double>(x);
         return static_cast<float>(std::sqrt(1.0 - u));

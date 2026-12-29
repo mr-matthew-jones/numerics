@@ -18,6 +18,7 @@
 #include <span>
 #include <type_traits>
 
+#include "../detail/host_device.hpp"
 #include "../distribution/detail/conversion.hpp"
 #include "../distribution/normal.hpp"
 #include "../distribution/normal_polar_scale.hpp"
@@ -141,7 +142,7 @@ public:
     /// centre are the same as in `double`. Measured over 240 million random points, the error of each
     /// variate is about 0.5 ulp on average, and at most 3.8 ulp (classical) or 3.1 ulp (modified). It
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
-    static NormalVariates transform(DiscSampler::Point p)
+    MMJ_NUMERICS_HD static NormalVariates transform(DiscSampler::Point p)
         requires(Method != NormalMethod::InverseCdf)
     {
         return map<false>(p);
@@ -163,7 +164,7 @@ public:
     ///          See DiscSampler::sample().
     template <class Generator>
         requires std::invocable<Generator&>
-    static NormalVariates sample(Generator&& next)
+    MMJ_NUMERICS_HD static NormalVariates sample(Generator&& next)
     {
         if constexpr (Method == NormalMethod::InverseCdf)
         {
@@ -205,7 +206,7 @@ public:
     /// @warning For the polar methods, `next` must give a new pair on each call, or this may never return.
     template <std::size_t Size, class Generator>
         requires (Size > 0) && std::invocable<Generator&>
-    static std::array<float, Size> sample(Generator&& next)
+    MMJ_NUMERICS_HD static std::array<float, Size> sample(Generator&& next)
     {
         std::array<float, Size> variates;
         for (std::size_t i = 0; i < Size; i += 2)
@@ -315,7 +316,7 @@ private:
     /// transform(), with the integer conversions in the form that `Vector` selects: see fixed62::to_real().
     /// Only the batch uses the vector form, because it is slower for a single point.
     template <bool Vector>
-    static NormalVariates map(DiscSampler::Point p)
+    MMJ_NUMERICS_HD static NormalVariates map(DiscSampler::Point p)
     {
         using namespace detail;
         assert(p.valid());

@@ -13,6 +13,8 @@
 
 #include <type_traits>
 
+#include "../detail/host_device.hpp"
+
 namespace mmj::numerics::distribution {
 
 /// @brief The versions a distribution class can have.
@@ -87,7 +89,7 @@ using InputType = typename detail::InputOf<decltype(&D::reference)>::type;
 /// @return The result of the static function that `A` names.
 template <class D, Accuracy A>
     requires HasAccuracy<D, A>
-float evaluate(InputType<D> x)
+MMJ_NUMERICS_HD float evaluate(InputType<D> x)
 {
     if constexpr (A == Accuracy::Standard)
         return D::standard(x);

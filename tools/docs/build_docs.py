@@ -112,7 +112,7 @@ def function_sources():
     out = {}
     for name, header, _, _ in CLASSES:
         with open(os.path.join(DIST_DIR, header), newline='') as f:
-            text = f.read().replace('\r\n', '\n')
+            text = f.read().replace('\r\n', '\n').replace('MMJ_NUMERICS_HD ', '')   # only matters for CUDA
         m = re.search(r'\nclass ' + re.escape(name) + r'\n\{(.*?)\n\};', text, re.S)
         if not m:
             continue

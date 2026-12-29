@@ -5,6 +5,7 @@
 /// @brief Uniform hemisphere sampling: sin θ = √(1 − u²) for z = u.
 #pragma once
 
+#include "../detail/host_device.hpp"
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
 
@@ -38,7 +39,7 @@ public:
     ///
     /// Measured over all 2³² inputs: maximum absolute error 2⁻¹² ≈ 2.4 × 10⁻⁴, maximum error about
     /// 1.7 × 10⁷ ulp.
-    static float standard(uint32_t x)
+    MMJ_NUMERICS_HD static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         return std::sqrt(1.0f - u * u);
@@ -50,7 +51,7 @@ public:
     /// @return sin θ in [0, 1), one input grid step from √(1 − u²).
     ///
     /// Keeps resolution near u → 1. Measured maximum error about 1.2 × 10⁷ ulp, from the grid offset at the last input.
-    static float improved(uint32_t x)
+    MMJ_NUMERICS_HD static float improved(uint32_t x)
     {
         uint32_t xc = ~x;
         auto uc = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(xc);
@@ -63,7 +64,7 @@ public:
     /// @return sin θ in (0, 1].
     ///
     /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
-    static float accurate(uint32_t x)
+    MMJ_NUMERICS_HD static float accurate(uint32_t x)
     {
         auto u = uint64_t(x);
         auto p = UINT64_MAX - u * u;
@@ -81,7 +82,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(uint32_t x)
+    MMJ_NUMERICS_HD static float transform(uint32_t x)
     {
         return accurate(x);
     }
@@ -92,7 +93,7 @@ public:
     ///
     /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(uint32_t x)
+    MMJ_NUMERICS_HD static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double>(x);
         return static_cast<float>(std::sqrt(1.0 - u * u));
@@ -118,7 +119,7 @@ public:
     /// @return √(1 − u²) in [0, 1].
     ///
     /// Measured over x / 2³², rounded to `float`, for every 32-bit x: maximum error 512 ulp, near u → 1.
-    static float standard(float u)
+    MMJ_NUMERICS_HD static float standard(float u)
     {
         return std::sqrt(1.0f - u * u);
     }
@@ -134,7 +135,7 @@ public:
     ///
     /// Measured over every float in (0, 1], and over x / 2³², rounded to `float`, for every 32-bit x: maximum error under
     /// 2 ulp against `reference`. The recommended version.
-    static float accurate(float u)
+    MMJ_NUMERICS_HD static float accurate(float u)
     {
         return std::sqrt((1.0f + u) * (1.0f - u));
     }
@@ -146,7 +147,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(float u)
+    MMJ_NUMERICS_HD static float transform(float u)
     {
         return accurate(u);
     }
@@ -157,7 +158,7 @@ public:
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(float u)
+    MMJ_NUMERICS_HD static float reference(float u)
     {
         double ud = u;
         return static_cast<float>(std::sqrt(1.0 - ud * ud));
@@ -182,7 +183,7 @@ public:
     ///
     /// Forming ū in `float` loses small u entirely. Measured over x / 2³², rounded to `float`, for every 32-bit x: maximum
     /// error about 1.7 × 10⁷ ulp, exact for 70% of inputs.
-    static float standard(float u)
+    MMJ_NUMERICS_HD static float standard(float u)
     {
         float uc = 1.0f - u;
         return std::sqrt(1.0f - uc * uc);
@@ -195,7 +196,7 @@ public:
     ///
     /// Measured over every float in (0, 1], and over x / 2³², rounded to `float`, for every 32-bit x: maximum error under
     /// 2 ulp against `reference`. The recommended version.
-    static float accurate(float u)
+    MMJ_NUMERICS_HD static float accurate(float u)
     {
         return std::sqrt(u * (2.0f - u));
     }
@@ -207,7 +208,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(float u)
+    MMJ_NUMERICS_HD static float transform(float u)
     {
         return accurate(u);
     }
@@ -218,7 +219,7 @@ public:
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(float u)
+    MMJ_NUMERICS_HD static float reference(float u)
     {
         double ud = u;
         return static_cast<float>(std::sqrt(ud * (2.0 - ud)));

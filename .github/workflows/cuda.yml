@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Compiles the headers as CUDA code with nvcc and tests them on the CPU, on x86-64 and Arm. No GPU is needed: see
+# tests/numerics/cuda/README.md. nvcc comes from conda-forge, without the rest of the CUDA Toolkit.
+name: CUDA
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu:
+    name: nvcc 13.5, tests on the CPU (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: x86-64, runner: ubuntu-24.04 }
+          - { name: Arm, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Install nvcc
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: cuda
+          create-args: >-
+            cuda-nvcc-impl=13.5
+            cuda-cudart-dev=13.5
+            cuda-cudart-static=13.5
+          condarc: |
+            channels: [conda-forge]
+          cache-environment: true
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++-13
+          -DCMAKE_CUDA_COMPILER="$MAMBA_ROOT_PREFIX/envs/cuda/bin/nvcc" -DMMJ_NUMERICS_TEST_CUDA=ON
+      - name: Build the CUDA tests
+        run: >
+          cmake --build build --target mmj_numerics_cuda_tests
+      - name: Run them
+        run: ctest --test-dir build -L cuda --output-on-failure -j 4 --no-tests=error
