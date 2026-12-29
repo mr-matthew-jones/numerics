@@ -182,8 +182,9 @@ public:
             for (;;)
             {
                 const DiscSampler::Point p = DiscSampler::sample(next);
-                if (classical && p.r2 == 0)
-                    continue;
+                if constexpr (classical)
+                    if (p.r2 == 0)
+                        continue;
                 return transform(p);
             }
         }

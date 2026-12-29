@@ -116,7 +116,8 @@ set(MMJ_SAN_FLAGS "")
 if(MSVC)
     # /permissive- and /Zc:__cplusplus: standard conformance and a truthful __cplusplus.
     # /utf-8: the sources contain UTF-8 (box drawing in comments, subscripts in reports).
-    set(MMJ_WARNINGS /W4 /permissive- /Zc:__cplusplus /utf-8)
+    # _CRT_SECURE_NO_WARNINGS: standard functions such as fopen are not deprecated.
+    set(MMJ_WARNINGS /W4 /permissive- /Zc:__cplusplus /utf-8 /D_CRT_SECURE_NO_WARNINGS)
     if(MMJ_NUMERICS_WARNINGS_AS_ERRORS)
         list(APPEND MMJ_WARNINGS /WX)
     endif()

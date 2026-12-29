@@ -102,7 +102,7 @@ TEST(Conversion, FormsAgreeOnEveryInput)
 {
 #ifndef NDEBUG
     GTEST_SKIP() << "seconds in a Release build, minutes in Debug";
-#endif
+#else
     if (!supported())
         GTEST_SKIP() << "not supported by this processor";
     const std::uint32_t threads = std::max(1u, std::thread::hardware_concurrency());
@@ -113,4 +113,5 @@ TEST(Conversion, FormsAgreeOnEveryInput)
     for (auto& th : pool)
         th.join();
     EXPECT_TRUE(std::all_of(ok.begin(), ok.end(), [](char v) { return v != 0; }));
+#endif
 }
