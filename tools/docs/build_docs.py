@@ -1538,7 +1538,7 @@ lands inside the unit disc, then map that point. The <code>InverseCdf</code> and
 <code>NormalSampler</code> use every pair, so they suit structured inputs best. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
-<p>Guides: <a href="{SITE}transforms.html#sampling-from-a-generator-of-pairs">Sampling from a generator of pairs</a> and
+<p>Guides: <a href="{SITE}sampling.html">Sampling from a generator of pairs</a> and
 <a href="{SITE}convergence.html">How fast normal sampling converges</a>, which compares the methods for normal variates.</p>
 <h2>Performance</h2>
 {on_gpu('<div data-gpu="samplers"></div>')}

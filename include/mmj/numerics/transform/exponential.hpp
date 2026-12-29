@@ -82,7 +82,7 @@ public:
     /// w = 1 + y rounded and c = (1 + y) − w, it uses log(1 + y) ≈ log(w) + c / w. See the comment in
     /// [its source](https://www.netlib.org/fdlibm/s_log1p.c). Here y = −u, w = t and d = −c / w, and c comes
     /// from an integer subtraction. NormalPolarScaleClassical::scale(float, float) uses a different correction,
-    /// which multiplies the logarithm. The guide, `docs/transforms.md`, derives the bounds above and
+    /// which multiplies the logarithm. The guide, `docs/precision.md`, derives the bounds above and
     /// compares the two.
     ///
     /// The function body keeps the alternative as a comment: a split at the median, with `log1p` on

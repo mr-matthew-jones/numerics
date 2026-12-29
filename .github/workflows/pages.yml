@@ -43,7 +43,8 @@ jobs:
           cp -r build-pages/. site/
           mkdir -p site/api
           cp -r build-docs/docs/html/. site/api/
-          for page in index conversion transforms convergence api/index api/results; do
+          for page in index conversion transforms quantiles precision transform-classes sampling accuracy \
+                      prior-art convergence api/index api/results; do
             test -s "site/$page.html" || { echo "::error::$page.html is missing"; exit 1; }
           done
       - name: Upload the site
