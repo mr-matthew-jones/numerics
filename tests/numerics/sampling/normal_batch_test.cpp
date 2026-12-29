@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// NormalDistributionSampler::sample(out, next), the batch form, against one sample(next) at a time. Built with
+// NormalSampler::sample(out, next), the batch form, against one sample(next) at a time. Built with
 // the default flags, and for the vector platforms, where the compiler vectorises the batch.
 #include <gtest/gtest.h>
 
@@ -80,7 +80,7 @@ std::int64_t ulps(float a, float b)
 template <NormalMethod Mapping, class Real, class Generator>
 void check_batch(Generator generator)
 {
-    using Sampler = NormalDistributionSampler<Mapping, Real>;
+    using Sampler = NormalSampler<Mapping, Real>;
     // Against the exact value, single samples are within 4 ulp and batches with -ffast-math were within 8.
     constexpr std::int64_t tolerance = exact ? 0 : 12;
     // The concentric map rounds each coordinate to a multiple of 2⁻³¹, after a sine or cosine that can differ. In
@@ -150,7 +150,7 @@ TYPED_TEST(NormalBatch, HandlesTheCentreAlike)
 TEST(NormalBatch, TakesAnyContiguousRangeAndGenerator)
 {
     SKIP_UNLESS_SUPPORTED();
-    using Sampler = NormalDistributionSampler<NormalMethod::PolarModified, float>;
+    using Sampler = NormalSampler<NormalMethod::PolarModified, float>;
     std::array<NormalVariates, 20> array{};
     std::vector<NormalVariates> vector(20);
     SplitMix a{13};

@@ -194,7 +194,7 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 ## Samplers
 
-Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time per direction or pair of normal variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and `double` are `NormalDistributionSampler<Method, Real>` with that type as `Real`. The default is `double`.
+Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time per direction or pair of normal variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and `double` are `NormalSampler<Method, Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -206,21 +206,21 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 9.68 ns | 10.28 ns | 11.52 ns |
-| `NormalDistributionSampler<PolarModified>` | 9.79 ns | 9.96 ns | 12.27 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 9.65 ns | 11.17 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 16.82 ns | 24.79 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 17.17 ns | 24.34 ns |
+| `NormalSampler<PolarClassical>` | 9.68 ns | 10.28 ns | 11.52 ns |
+| `NormalSampler<PolarModified>` | 9.79 ns | 9.96 ns | 12.27 ns |
+| `NormalSampler<InverseCdf>` | – | 9.65 ns | 11.17 ns |
+| `NormalSampler<ConcentricModified>` | – | 16.82 ns | 24.79 ns |
+| `NormalSampler<ConcentricClassical>` | – | 17.17 ns | 24.34 ns |
 
 ### batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 7.47 ns | 8.27 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 7.25 ns | 8.95 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 9.63 ns | 11.38 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 15.33 ns | 23.19 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 15.51 ns | 22.43 ns |
+| `NormalSampler<PolarClassical>` | – | 7.47 ns | 8.27 ns |
+| `NormalSampler<PolarModified>` | – | 7.25 ns | 8.95 ns |
+| `NormalSampler<InverseCdf>` | – | 9.63 ns | 11.38 ns |
+| `NormalSampler<ConcentricModified>` | – | 15.33 ns | 23.19 ns |
+| `NormalSampler<ConcentricClassical>` | – | 15.51 ns | 22.43 ns |
 
 ### transform (the mapping alone)
 
@@ -232,8 +232,8 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 4.76 ns | 4.79 ns | 5.44 ns |
-| `NormalDistributionSampler<PolarModified>` | 5.03 ns | 4.67 ns | 6.27 ns |
+| `NormalSampler<PolarClassical>` | 4.76 ns | 4.79 ns | 5.44 ns |
+| `NormalSampler<PolarModified>` | 5.03 ns | 4.67 ns | 6.27 ns |
 
 ### x86-64 with `-ffast-math`, sample (generator, rejection and mapping)
 
@@ -245,21 +245,21 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 9.57 ns | 9.88 ns | 11.15 ns |
-| `NormalDistributionSampler<PolarModified>` | 9.73 ns | 9.57 ns | 11.85 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 9.23 ns | 9.94 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 15.81 ns | 23.60 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 16.35 ns | 24.01 ns |
+| `NormalSampler<PolarClassical>` | 9.57 ns | 9.88 ns | 11.15 ns |
+| `NormalSampler<PolarModified>` | 9.73 ns | 9.57 ns | 11.85 ns |
+| `NormalSampler<InverseCdf>` | – | 9.23 ns | 9.94 ns |
+| `NormalSampler<ConcentricModified>` | – | 15.81 ns | 23.60 ns |
+| `NormalSampler<ConcentricClassical>` | – | 16.35 ns | 24.01 ns |
 
 ### x86-64 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 7.01 ns | 8.20 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 6.18 ns | 8.44 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 8.83 ns | 10.20 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 10.23 ns | 16.40 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 11.01 ns | 16.08 ns |
+| `NormalSampler<PolarClassical>` | – | 7.01 ns | 8.20 ns |
+| `NormalSampler<PolarModified>` | – | 6.18 ns | 8.44 ns |
+| `NormalSampler<InverseCdf>` | – | 8.83 ns | 10.20 ns |
+| `NormalSampler<ConcentricModified>` | – | 10.23 ns | 16.40 ns |
+| `NormalSampler<ConcentricClassical>` | – | 11.01 ns | 16.08 ns |
 
 ### x86-64 with `-ffast-math`, transform (the mapping alone)
 
@@ -271,8 +271,8 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 4.73 ns | 4.90 ns | 5.25 ns |
-| `NormalDistributionSampler<PolarModified>` | 4.86 ns | 4.23 ns | 5.82 ns |
+| `NormalSampler<PolarClassical>` | 4.73 ns | 4.90 ns | 5.25 ns |
+| `NormalSampler<PolarModified>` | 4.86 ns | 4.23 ns | 5.82 ns |
 
 ### AVX2, sample (generator, rejection and mapping)
 
@@ -284,21 +284,21 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 9.62 ns | 10.18 ns | 11.61 ns |
-| `NormalDistributionSampler<PolarModified>` | 9.86 ns | 10.01 ns | 12.29 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 7.78 ns | 8.94 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 16.86 ns | 25.09 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 17.10 ns | 24.63 ns |
+| `NormalSampler<PolarClassical>` | 9.62 ns | 10.18 ns | 11.61 ns |
+| `NormalSampler<PolarModified>` | 9.86 ns | 10.01 ns | 12.29 ns |
+| `NormalSampler<InverseCdf>` | – | 7.78 ns | 8.94 ns |
+| `NormalSampler<ConcentricModified>` | – | 16.86 ns | 25.09 ns |
+| `NormalSampler<ConcentricClassical>` | – | 17.10 ns | 24.63 ns |
 
 ### AVX2, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 6.87 ns | 7.96 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 6.74 ns | 8.55 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 7.29 ns | 8.47 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 15.00 ns | 23.16 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 15.30 ns | 22.47 ns |
+| `NormalSampler<PolarClassical>` | – | 6.87 ns | 7.96 ns |
+| `NormalSampler<PolarModified>` | – | 6.74 ns | 8.55 ns |
+| `NormalSampler<InverseCdf>` | – | 7.29 ns | 8.47 ns |
+| `NormalSampler<ConcentricModified>` | – | 15.00 ns | 23.16 ns |
+| `NormalSampler<ConcentricClassical>` | – | 15.30 ns | 22.47 ns |
 
 ### AVX2, transform (the mapping alone)
 
@@ -310,8 +310,8 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 4.77 ns | 4.73 ns | 5.62 ns |
-| `NormalDistributionSampler<PolarModified>` | 4.93 ns | 4.66 ns | 6.34 ns |
+| `NormalSampler<PolarClassical>` | 4.77 ns | 4.73 ns | 5.62 ns |
+| `NormalSampler<PolarModified>` | 4.93 ns | 4.66 ns | 6.34 ns |
 
 ### AVX2 with `-ffast-math`, sample (generator, rejection and mapping)
 
@@ -323,21 +323,21 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 9.56 ns | 9.82 ns | 11.32 ns |
-| `NormalDistributionSampler<PolarModified>` | 9.78 ns | 9.54 ns | 11.97 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 4.05 ns | 7.86 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 15.74 ns | 23.70 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 16.23 ns | 23.58 ns |
+| `NormalSampler<PolarClassical>` | 9.56 ns | 9.82 ns | 11.32 ns |
+| `NormalSampler<PolarModified>` | 9.78 ns | 9.54 ns | 11.97 ns |
+| `NormalSampler<InverseCdf>` | – | 4.05 ns | 7.86 ns |
+| `NormalSampler<ConcentricModified>` | – | 15.74 ns | 23.70 ns |
+| `NormalSampler<ConcentricClassical>` | – | 16.23 ns | 23.58 ns |
 
 ### AVX2 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 4.71 ns | 5.37 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 4.28 ns | 5.62 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 3.79 ns | 7.64 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 5.72 ns | 8.54 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 6.22 ns | 8.31 ns |
+| `NormalSampler<PolarClassical>` | – | 4.71 ns | 5.37 ns |
+| `NormalSampler<PolarModified>` | – | 4.28 ns | 5.62 ns |
+| `NormalSampler<InverseCdf>` | – | 3.79 ns | 7.64 ns |
+| `NormalSampler<ConcentricModified>` | – | 5.72 ns | 8.54 ns |
+| `NormalSampler<ConcentricClassical>` | – | 6.22 ns | 8.31 ns |
 
 ### AVX2 with `-ffast-math`, transform (the mapping alone)
 
@@ -349,8 +349,8 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 4.73 ns | 4.76 ns | 5.41 ns |
-| `NormalDistributionSampler<PolarModified>` | 4.85 ns | 4.24 ns | 5.98 ns |
+| `NormalSampler<PolarClassical>` | 4.73 ns | 4.76 ns | 5.41 ns |
+| `NormalSampler<PolarModified>` | 4.85 ns | 4.24 ns | 5.98 ns |
 
 ### AVX-512, sample (generator, rejection and mapping)
 
@@ -362,21 +362,21 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 9.71 ns | 10.23 ns | 11.53 ns |
-| `NormalDistributionSampler<PolarModified>` | 9.88 ns | 9.95 ns | 12.33 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 7.79 ns | 8.95 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 16.85 ns | 24.86 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 17.29 ns | 24.68 ns |
+| `NormalSampler<PolarClassical>` | 9.71 ns | 10.23 ns | 11.53 ns |
+| `NormalSampler<PolarModified>` | 9.88 ns | 9.95 ns | 12.33 ns |
+| `NormalSampler<InverseCdf>` | – | 7.79 ns | 8.95 ns |
+| `NormalSampler<ConcentricModified>` | – | 16.85 ns | 24.86 ns |
+| `NormalSampler<ConcentricClassical>` | – | 17.29 ns | 24.68 ns |
 
 ### AVX-512, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 6.47 ns | 7.52 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 6.37 ns | 8.27 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 7.70 ns | 8.83 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 14.88 ns | 23.06 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 14.71 ns | 22.25 ns |
+| `NormalSampler<PolarClassical>` | – | 6.47 ns | 7.52 ns |
+| `NormalSampler<PolarModified>` | – | 6.37 ns | 8.27 ns |
+| `NormalSampler<InverseCdf>` | – | 7.70 ns | 8.83 ns |
+| `NormalSampler<ConcentricModified>` | – | 14.88 ns | 23.06 ns |
+| `NormalSampler<ConcentricClassical>` | – | 14.71 ns | 22.25 ns |
 
 ### AVX-512, transform (the mapping alone)
 
@@ -388,8 +388,8 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 4.75 ns | 4.68 ns | 5.59 ns |
-| `NormalDistributionSampler<PolarModified>` | 4.90 ns | 4.71 ns | 6.35 ns |
+| `NormalSampler<PolarClassical>` | 4.75 ns | 4.68 ns | 5.59 ns |
+| `NormalSampler<PolarModified>` | 4.90 ns | 4.71 ns | 6.35 ns |
 
 ### AVX-512 with `-ffast-math`, sample (generator, rejection and mapping)
 
@@ -401,21 +401,21 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 9.49 ns | 9.84 ns | 11.33 ns |
-| `NormalDistributionSampler<PolarModified>` | 9.71 ns | 9.57 ns | 11.88 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 2.72 ns | 5.78 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 2.52 ns | 5.13 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 2.99 ns | 4.83 ns |
+| `NormalSampler<PolarClassical>` | 9.49 ns | 9.84 ns | 11.33 ns |
+| `NormalSampler<PolarModified>` | 9.71 ns | 9.57 ns | 11.88 ns |
+| `NormalSampler<InverseCdf>` | – | 2.72 ns | 5.78 ns |
+| `NormalSampler<ConcentricModified>` | – | 2.52 ns | 5.13 ns |
+| `NormalSampler<ConcentricClassical>` | – | 2.99 ns | 4.83 ns |
 
 ### AVX-512 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | – | 2.78 ns | 3.87 ns |
-| `NormalDistributionSampler<PolarModified>` | – | 2.71 ns | 3.94 ns |
-| `NormalDistributionSampler<InverseCdf>` | – | 2.40 ns | 5.36 ns |
-| `NormalDistributionSampler<ConcentricModified>` | – | 3.04 ns | 5.55 ns |
-| `NormalDistributionSampler<ConcentricClassical>` | – | 3.09 ns | 5.55 ns |
+| `NormalSampler<PolarClassical>` | – | 2.78 ns | 3.87 ns |
+| `NormalSampler<PolarModified>` | – | 2.71 ns | 3.94 ns |
+| `NormalSampler<InverseCdf>` | – | 2.40 ns | 5.36 ns |
+| `NormalSampler<ConcentricModified>` | – | 3.04 ns | 5.55 ns |
+| `NormalSampler<ConcentricClassical>` | – | 3.09 ns | 5.55 ns |
 
 ### AVX-512 with `-ffast-math`, transform (the mapping alone)
 
@@ -427,8 +427,8 @@ Measured 28 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor. Time
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalDistributionSampler<PolarClassical>` | 1.48 ns | 1.10 ns | 2.14 ns |
-| `NormalDistributionSampler<PolarModified>` | 1.52 ns | 0.99 ns | 2.21 ns |
+| `NormalSampler<PolarClassical>` | 1.48 ns | 1.10 ns | 2.14 ns |
+| `NormalSampler<PolarModified>` | 1.52 ns | 0.99 ns | 2.21 ns |
 
 ### For comparison, x86-64
 

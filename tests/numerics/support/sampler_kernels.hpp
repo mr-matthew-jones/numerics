@@ -25,7 +25,7 @@ enum class SamplerResult {
 };
 
 struct SamplerKernel {
-    const char* name;   // as in the benchmarks, such as "NormalDistributionSampler.Modified.accurate.batch"
+    const char* name;   // as in the benchmarks, such as "NormalSampler.Modified.accurate.batch"
     SamplerResult result;
     // Fills out with n results, one for each pair. Each pair must be inside the disc, and not its centre.
     void (*evaluate)(const SamplePair* pairs, std::size_t n, float* out);

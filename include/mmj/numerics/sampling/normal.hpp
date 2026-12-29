@@ -38,7 +38,7 @@ struct NormalVariates
     float y; ///< The second variate.
 };
 
-/// @brief How NormalDistributionSampler turns uniform samples into normal variates.
+/// @brief How NormalSampler turns uniform samples into normal variates.
 ///
 /// Every method gives the same distribution, takes the same generator and returns the same type, so
 /// changing it is a one-word change. They differ in speed, in how far the tail reaches, and in how well they
@@ -77,7 +77,7 @@ enum class NormalMethod
 /// @brief Standard normal variates from a generator of pairs of 32-bit samples.
 ///
 /// ```cpp
-/// using Sampler = NormalDistributionSampler<>;         // the default method, for any generator
+/// using Sampler = NormalSampler<>;                     // the default method, for any generator
 /// NormalVariates n = Sampler::sample(next);            // a pair, n.x and n.y
 /// auto [a, b, c]   = Sampler::sample<3>(next);         // any number, as a std::array<float, 3>
 ///
@@ -85,7 +85,7 @@ enum class NormalMethod
 /// Sampler::sample(many, next);                         // many pairs at once, which can be much faster
 ///
 /// // Another method, and without double:
-/// using Polar = NormalDistributionSampler<NormalMethod::PolarModified, float>;
+/// using Polar = NormalSampler<NormalMethod::PolarModified, float>;
 /// NormalVariates p = Polar::sample(next);
 /// ```
 ///
@@ -98,7 +98,7 @@ enum class NormalMethod
 /// each coordinate instead.
 template <NormalMethod Method = NormalMethod::InverseCdf, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
-class NormalDistributionSampler
+class NormalSampler
 {
     static constexpr bool classical = Method == NormalMethod::PolarClassical || Method == NormalMethod::ConcentricClassical;
     static constexpr bool concentric = Method == NormalMethod::ConcentricModified || Method == NormalMethod::ConcentricClassical;

@@ -493,7 +493,7 @@ float distance = Exponential::transform(x) / sigma_t;
 
 The inverse Φ⁻¹ of the normal distribution function turns one uniform sample into one normal variate. It has no
 closed form, so `Normal` approximates it. It is the default of
-[`NormalDistributionSampler`](#sampling-from-a-generator-of-pairs).
+[`NormalSampler`](#sampling-from-a-generator-of-pairs).
 
 | Version | Method | Error over all 2³² inputs |
 |---|---|---|
@@ -645,17 +645,17 @@ sequence, and return a finished sample: normal variates or a direction. The dist
 stay as they are, and production code can keep calling them directly.
 
 Every sampler has a static `sample(next)`, which draws from the generator `next`.
-`NormalDistributionSampler` also has `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code
+`NormalSampler` also has `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code
 that does not want its normal variates in pairs. It draws as many points as it needs and drops the spare variate if
 `Size` is odd.
 
 ### Normal variates
 
-`NormalDistributionSampler<Method, Real>` gives standard normal variates. The default suits any generator, so most code
+`NormalSampler<Method, Real>` gives standard normal variates. The default suits any generator, so most code
 needs no arguments:
 
 ```cpp
-NormalVariates g = NormalDistributionSampler<>::sample(next);   // g.x, g.y
+NormalVariates g = NormalSampler<>::sample(next);   // g.x, g.y
 ```
 
 `Method` chooses how they are made. Every method has the same distribution, takes the same generator and returns the same
@@ -678,7 +678,7 @@ type, so changing it is a one-word change:
 
 `Real` is the type of the arithmetic, `double` by default. With `float`, only integers and `float` are used.
 
-**For many pairs, use a batch.** `NormalDistributionSampler<...>::sample(out, next)` fills a span of
+**For many pairs, use a batch.** `NormalSampler<...>::sample(out, next)` fills a span of
 `NormalVariates`. It gives the same pairs as calling `sample(next)` once for each, from the same calls to
 `next`, but it works on up to 256 points at a time in separate loops. That avoids mispredicted
 branches, and lets the compiler vectorise each step where it can. The logarithm needs
@@ -720,8 +720,8 @@ method that calls `next` only once.
 
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
-| `NormalDistributionSampler`, the `Modified` methods | `normal.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarScaleModified::scale_from_complement(ū)`, with ū formed exactly in integers |
-| `NormalDistributionSampler`, the `Classical` methods | `normal.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarScaleClassical::scale(u)`, the formula as published |
+| `NormalSampler`, the `Modified` methods | `normal.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarScaleModified::scale_from_complement(ū)`, with ū formed exactly in integers |
+| `NormalSampler`, the `Classical` methods | `normal.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarScaleClassical::scale(u)`, the formula as published |
 | `CosineHemisphereSampler` | `sphere.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √ū), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereSampler` | `sphere.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − u), y√(2 − u), ū) | Exact integers for 2 − u and ū |
 | `UniformSphereSampler` | `sphere.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√ū, 2y√ū, 1 − 2u), Marsaglia (1972) | Exact integers for ū and 1 − 2u |
@@ -737,7 +737,7 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-using Sampler = NormalDistributionSampler<>; // or, for example, <NormalMethod::PolarModified, float>
+using Sampler = NormalSampler<>; // or, for example, <NormalMethod::PolarModified, float>
 
 NormalVariates g = Sampler::sample(next);                   // g.x, g.y
 auto [n0, n1, n2] = Sampler::sample<3>(next);               // std::array<float, 3>
@@ -749,7 +749,7 @@ UnitVector     d = UniformSphereSampler::sample(next);
 
 DiscSampler::Point p = DiscSampler::sample(next);            // or one disc point, mapped two ways
 UnitVector         a = CosineHemisphereSampler::transform(p);
-NormalVariates     b = NormalDistributionSampler<NormalMethod::PolarModified>::transform(p);
+NormalVariates     b = NormalSampler<NormalMethod::PolarModified>::transform(p);
 ```
 
 Generic code can take the sampler as a template parameter:
@@ -758,7 +758,7 @@ Generic code can take the sampler as a template parameter:
 template <class Sampler>
 void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next); }
 
-fill<NormalDistributionSampler<NormalMethod::PolarClassical>>(next, normals);
+fill<NormalSampler<NormalMethod::PolarClassical>>(next, normals);
 ```
 
 ### Precision of the disc methods
@@ -777,7 +777,7 @@ fill<NormalDistributionSampler<NormalMethod::PolarClassical>>(next, normals);
     and then rounded to `double`. Using the same rounded ū twice keeps the ratio accurate near the
     centre, without `log1p` or a branch. The radius can reach √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15σ, and the
     centre maps to the origin.
-- **Normal pairs without `double`.** `NormalDistributionSampler<Method, float>` uses only integers and `float`, for
+- **Normal pairs without `double`.** `NormalSampler<Method, float>` uses only integers and `float`, for
   code that runs in `float` throughout. The result type, the range and the treatment of the centre
   are the same.
   - u and ū are each formed exactly in integers and rounded once to `float`, so both tails
@@ -923,7 +923,7 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
   from the formula, so they stay.
 - `Normal::accurate` and `NormalF::accurate` give the same errors on every platform, because they work in `double` and
   round once at the end. A plain loop over them is about as fast with `-ffast-math` as without: 4.3 ns against 4.8 ns for `Normal` on x86-64. For many values at once,
-  `NormalDistributionSampler` has a batch form that is written to vectorise.
+  `NormalSampler` has a batch form that is written to vectorise.
 - `UniformHemisphereComplementF::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
   smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which
   overflows. Integers scaled to [0, 1] never give inputs that small, so the results do not include them.
@@ -1001,10 +1001,10 @@ techniques so that neither end of the input range loses precision. Which one dep
 
 | Technique | Used by |
 |---|---|
-| [Logarithm corrected for rounding](#5-correct-the-logarithm-for-the-rounding-of-its-argument) | `accurate` in `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, and `NormalDistributionSampler`, except the classical mapping in `double` |
+| [Logarithm corrected for rounding](#5-correct-the-logarithm-for-the-rounding-of-its-argument) | `accurate` in `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, and `NormalSampler`, except the classical mapping in `double` |
 | [Split at ½](#4-the-split-representation-with-log1p), with `log` on one side and `log1p` on the other | None now. Kept as a commented alternative in `Exponential::accurate` and `NormalPolarScaleClassical::scale` |
 | Split at ½, without a logarithm | `UniformSphere::improved` |
-| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, the direction samplers, and `NormalDistributionSampler`, except the classical mapping in `double`, which needs only u |
+| [Exact integer complement](#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, the direction samplers, and `NormalSampler`, except the classical mapping in `double`, which needs only u |
 | [Exact 64-bit integer polynomial](#2-compute-polynomials-exactly-in-64-bit-integers) | `UniformHemisphere::accurate` and `UniformSphere::accurate` |
 | [Factored difference of squares](#3-factor-out-the-cancellation) | `accurate` in `UniformHemisphereF` and `UniformHemisphereComplementF` |
 

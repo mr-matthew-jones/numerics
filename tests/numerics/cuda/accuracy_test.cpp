@@ -98,7 +98,7 @@ struct Expected
 };
 
 template <NormalMethod Method, class Real>
-using Sampler = NormalDistributionSampler<Method, Real>;
+using Sampler = NormalSampler<Method, Real>;
 
 const std::map<std::string, Expected> expected = {
     // Conversions are exact, so the GPU must give the same float as the CPU.

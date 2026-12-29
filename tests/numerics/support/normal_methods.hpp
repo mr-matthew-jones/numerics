@@ -22,7 +22,7 @@
 
 namespace normal_methods {
 
-using mmj::numerics::sampling::NormalDistributionSampler;
+using mmj::numerics::sampling::NormalSampler;
 using mmj::numerics::sampling::NormalMethod;
 using mmj::numerics::sampling::NormalVariates;
 using Pair = std::array<std::uint32_t, 2>;
@@ -31,7 +31,7 @@ template <NormalMethod Method, class Real = float>
 struct Library
 {
     template <class Next>
-    static NormalVariates sample(Next&& next) { return NormalDistributionSampler<Method, Real>::sample(next); }
+    static NormalVariates sample(Next&& next) { return NormalSampler<Method, Real>::sample(next); }
 };
 
 // The Box–Muller method, for reference. It is not in the library: it costs a sine and a cosine as the concentric

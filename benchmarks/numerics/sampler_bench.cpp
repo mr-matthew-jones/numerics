@@ -25,7 +25,7 @@
 // variates, to match a NormalVariates, and takes the same 32-bit values from the same generator.
 //
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
-// <sampler> is a class name or NormalDistributionSampler.<mapping>; and sampling.<name>.sample.small for
+// <sampler> is a class name or NormalSampler.<mapping>; and sampling.<name>.sample.small for
 // generator, DiscSampler and std_normal_distribution.
 //
 // The same source also builds sampler_bench_<platform> for each platform in cmake/platforms.cmake, such as
@@ -148,20 +148,20 @@ void add_batch(const std::string& name) {
 template <sampling::NormalMethod Mapping>
 void add_normal(const std::string& mapping) {
     add_sampler<sampler_versions::NormalStandard<Mapping>,
-                sampling::NormalDistributionSampler<Mapping, float>,
-                sampling::NormalDistributionSampler<Mapping, double>>("NormalDistributionSampler." +
+                sampling::NormalSampler<Mapping, float>,
+                sampling::NormalSampler<Mapping, double>>("NormalSampler." +
                                                                       mapping);
-    add_batch<sampling::NormalDistributionSampler<Mapping, float>>(
-        "sampling.NormalDistributionSampler." + mapping + ".accurate");
-    add_batch<sampling::NormalDistributionSampler<Mapping, double>>(
-        "sampling.NormalDistributionSampler." + mapping + ".reference");
+    add_batch<sampling::NormalSampler<Mapping, float>>(
+        "sampling.NormalSampler." + mapping + ".accurate");
+    add_batch<sampling::NormalSampler<Mapping, double>>(
+        "sampling.NormalSampler." + mapping + ".reference");
 }
 
 // The other normal methods. They have no rejection, and the textbook version of each is not of interest here,
 // so only the library's own sample and batch are timed.
 template <sampling::NormalMethod Method, class Real>
 void add_method_version(const std::string& name) {
-    using Sampler = sampling::NormalDistributionSampler<Method, Real>;
+    using Sampler = sampling::NormalSampler<Method, Real>;
     mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::sample(next); });
     });
@@ -170,8 +170,8 @@ void add_method_version(const std::string& name) {
 
 template <sampling::NormalMethod Method>
 void add_method(const std::string& method) {
-    add_method_version<Method, float>("sampling.NormalDistributionSampler." + method + ".accurate");
-    add_method_version<Method, double>("sampling.NormalDistributionSampler." + method + ".reference");
+    add_method_version<Method, float>("sampling.NormalSampler." + method + ".accurate");
+    add_method_version<Method, double>("sampling.NormalSampler." + method + ".reference");
 }
 
 }  // namespace
