@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # The long accuracy sweeps (ctest label "accuracy"), which test every 32-bit input of each
-# distribution. Run on demand from the Actions tab ("Run workflow"), on any branch, rather than on
+# transform. Run on demand from the Actions tab ("Run workflow"), on any branch, rather than on
 # every pull request, because each run takes tens of minutes.
 name: Accuracy
 on:

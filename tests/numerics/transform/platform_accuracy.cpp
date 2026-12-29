@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// Accuracy of the distributions on each platform: x86-64, AVX2 and AVX-512, with and without -ffast-math
+// Accuracy of the transforms on each platform: x86-64, AVX2 and AVX-512, with and without -ffast-math
 // (see cmake/platforms.cmake). Each version is evaluated for every input, in loops the compiler can
 // vectorise, and compared with the reference. This file and the reference are built without -ffast-math, so
 // infinities and NaNs are counted correctly.
@@ -25,15 +25,15 @@
 #include "../support/fixed_input.hpp"
 #include "../support/output_counts.hpp"
 #include "../support/platform_kernels.hpp"
-#include <mmj/numerics/distribution/accuracy.hpp>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 
-namespace dist = mmj::numerics::distribution;
+namespace transform = mmj::numerics::transform;
 
 // MMJ_PLATFORM_LIST(X) is X(name, whether the processor can run it) for each platform; CMake writes it.
 #include "platform_list.hpp"
@@ -149,7 +149,7 @@ void write_json(const std::string& platform, const PlatformKernel& k, const Stat
         ",\"unique\":%" PRIu64 ",\"infinity\":%" PRIu64 ",\"nan\":%" PRIu64
         ",\"entropy_bits\":%.17g,\"quality\":%.17g,\"exactness\":%.17g"
         ",\"ulp\":{\"mean\":%.17g,\"rms\":%.17g,\"max\":%.17g}}\n",
-        platform.c_str(), k.distribution, k.version, s.count, s.exact, s.unique, s.infinity, s.nan, s.entropy,
+        platform.c_str(), k.transform, k.version, s.count, s.exact, s.unique, s.infinity, s.nan, s.entropy,
         100.0 * s.entropy / bits, 100.0 * double(s.exact) / n, s.sum_ulp / finite, std::sqrt(s.sum_ulp2 / finite),
         s.max_ulp);
     ASSERT_TRUE(length > 0 && length < int(sizeof line));
@@ -191,7 +191,7 @@ void count_outputs(const PlatformKernel& kernel, std::uint32_t first, std::uint6
 // at most max_default whole ulps of error, or max_fast with -ffast-math. The fast bound leaves room for
 // other compilers and maths libraries; the errors measured with GCC 13.3 and glibc 2.39 are up to 7.
 template <class D>
-void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t last, double max_default, double max_fast)
+void sweep(std::string_view name, std::uint32_t first, std::uint32_t last, double max_default, double max_fast)
 {
     struct Job {
         const Platform* platform;
@@ -207,7 +207,7 @@ void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t las
             continue;
         }
         for (const PlatformKernel* k = p.kernels.begin; k != p.kernels.end; ++k)
-            if (distribution == k->distribution)
+            if (name == k->transform)
                 jobs.push_back({&p, k, {}});
     }
 
@@ -224,7 +224,7 @@ void sweep(std::string_view distribution, std::uint32_t first, std::uint32_t las
             {
                 const std::size_t n = std::size_t(std::min<std::uint64_t>(block, end - x));
                 for (std::size_t i = 0; i < n; ++i)
-                    ref[i] = D::reference(fixed_input<dist::InputType<D>>(static_cast<std::uint32_t>(x + i)));
+                    ref[i] = D::reference(fixed_input<transform::InputType<D>>(static_cast<std::uint32_t>(x + i)));
                 for (std::size_t j = 0; j < jobs.size(); ++j)
                 {
                     jobs[j].kernel->evaluate(static_cast<std::uint32_t>(x), n, cand.data());
@@ -262,14 +262,14 @@ constexpr std::uint32_t max32 = 0xffff'ffffu;
 
 } // namespace
 
-TEST(PlatformAccuracy, CosineHemisphere) { sweep<dist::CosineHemisphere>("CosineHemisphere", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, Exponential) { sweep<dist::Exponential>("Exponential", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, Normal) { sweep<dist::Normal>("Normal", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, CosineHemisphere) { sweep<transform::CosineHemisphere>("CosineHemisphere", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, Exponential) { sweep<transform::Exponential>("Exponential", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, Normal) { sweep<transform::Normal>("Normal", 0, max32, 1, 9); }
 // Without the inputs that round to 0 and 1, where the result is infinite.
-TEST(PlatformAccuracy, NormalF) { sweep<dist::NormalF>("NormalF", 1, 0xffff'ff7fu, 1, 9); }
-TEST(PlatformAccuracy, NormalPolarScaleClassical) { sweep<dist::NormalPolarScaleClassical>("NormalPolarScaleClassical", 1, max32, 2, 9); }
-TEST(PlatformAccuracy, NormalPolarScaleModified) { sweep<dist::NormalPolarScaleModified>("NormalPolarScaleModified", 1, max32, 2, 9); }
-TEST(PlatformAccuracy, UniformHemisphere) { sweep<dist::UniformHemisphere>("UniformHemisphere", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, UniformHemisphereF) { sweep<dist::UniformHemisphereF>("UniformHemisphereF", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, UniformHemisphereComplementF) { sweep<dist::UniformHemisphereComplementF>("UniformHemisphereComplementF", 0, max32, 1, 9); }
-TEST(PlatformAccuracy, UniformSphere) { sweep<dist::UniformSphere>("UniformSphere", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, NormalF) { sweep<transform::NormalF>("NormalF", 1, 0xffff'ff7fu, 1, 9); }
+TEST(PlatformAccuracy, NormalPolarScaleClassical) { sweep<transform::NormalPolarScaleClassical>("NormalPolarScaleClassical", 1, max32, 2, 9); }
+TEST(PlatformAccuracy, NormalPolarScaleModified) { sweep<transform::NormalPolarScaleModified>("NormalPolarScaleModified", 1, max32, 2, 9); }
+TEST(PlatformAccuracy, UniformHemisphere) { sweep<transform::UniformHemisphere>("UniformHemisphere", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, UniformHemisphereF) { sweep<transform::UniformHemisphereF>("UniformHemisphereF", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, UniformHemisphereComplementF) { sweep<transform::UniformHemisphereComplementF>("UniformHemisphereComplementF", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, UniformSphere) { sweep<transform::UniformSphere>("UniformSphere", 0, max32, 1, 9); }

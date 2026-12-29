@@ -17,7 +17,7 @@
 
 #include "fixed_input.hpp"
 #include "output_counts.hpp"
-#include <mmj/numerics/distribution/accuracy.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
 
 using Function = float (*)(uint32_t);
 
@@ -648,12 +648,12 @@ inline AnalyseResult analyse_parallel_float(
     return analyse_parallel(name, candidateWrapped, referenceWrapped, floatDenomMinBits, floatOneBits, false);
 }
 
-// Sweeps the version A of the distribution class D against its reference, for every x from begin to end. The classes
+// Sweeps the version A of the transform class D against its reference, for every x from begin to end. The classes
 // that take a float get x * 2^-32, rounded: see fixed_input.hpp.
-template <class D, mmj::numerics::distribution::Accuracy A>
+template <class D, mmj::numerics::transform::Accuracy A>
 AnalyseResult sweep(std::string name, uint32_t begin = 0, uint32_t end = 0xffff'ffff)
 {
-    using namespace mmj::numerics::distribution;
+    using namespace mmj::numerics::transform;
     if constexpr (std::is_same_v<InputType<D>, float>)
         return analyse_parallel(name, [](uint32_t x) { return evaluate<D, A>(fixed_input<float>(x)); },
                                 [](uint32_t x) { return evaluate<D, Accuracy::Reference>(fixed_input<float>(x)); }, begin, end);

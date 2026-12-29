@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
 //
-// Measures the entropy of every distribution function's output, with each 32-bit input equally likely, and writes
+// Measures the entropy of every transform's output, with each 32-bit input equally likely, and writes
 // it to stdout as JSON. tools/docs/run_entropy.py builds and runs this.
 //
 // The accuracy sweeps measure the entropy in the same way, but not the reference's, which this is for.
@@ -19,15 +19,15 @@
 #include "../../tests/numerics/support/fixed_input.hpp"
 #include "../../tests/numerics/support/output_counts.hpp"
 #include "../../tests/numerics/support/std_exponential.hpp"
-#include <mmj/numerics/distribution/accuracy.hpp>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 
-using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::transform;
 
 namespace {
 

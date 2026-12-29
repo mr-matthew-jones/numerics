@@ -3,25 +3,25 @@
 #include <gtest/gtest.h>
 
 #include "../support/accuracy_analysis.hpp"
-#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/transform/normal.hpp>
 
 using namespace mmj::numerics;
 
 TEST(Normal, Standard)
 {
-    sweep<distribution::Normal, distribution::Accuracy::Standard>("Normal Standard");
+    sweep<transform::Normal, transform::Accuracy::Standard>("Normal Standard");
 }
 
 TEST(Normal, Improved)
 {
-    auto result = sweep<distribution::Normal, distribution::Accuracy::Improved>("Normal Improved");
+    auto result = sweep<transform::Normal, transform::Accuracy::Improved>("Normal Improved");
     EXPECT_LE(result.ulp_err.max, 6.0);
     EXPECT_TRUE(result.finite);
 }
 
 TEST(Normal, Accurate)
 {
-    auto result = sweep<distribution::Normal, distribution::Accuracy::Accurate>("Normal Accurate");
+    auto result = sweep<transform::Normal, transform::Accuracy::Accurate>("Normal Accurate");
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }
@@ -30,14 +30,14 @@ TEST(Normal, Accurate)
 // these two leave them out.
 TEST(NormalF, Standard)
 {
-    auto result = sweep<distribution::NormalF, distribution::Accuracy::Standard>("Normal Standard (Float Input)", 1, 0xffff'ff7fu);
+    auto result = sweep<transform::NormalF, transform::Accuracy::Standard>("Normal Standard (Float Input)", 1, 0xffff'ff7fu);
     EXPECT_LE(result.ulp_err.max, 6.0);
     EXPECT_TRUE(result.finite);
 }
 
 TEST(NormalF, Accurate)
 {
-    auto result = sweep<distribution::NormalF, distribution::Accuracy::Accurate>("Normal Accurate (Float Input)", 1, 0xffff'ff7fu);
+    auto result = sweep<transform::NormalF, transform::Accuracy::Accurate>("Normal Accurate (Float Input)", 1, 0xffff'ff7fu);
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_TRUE(result.finite);
 }
@@ -46,7 +46,7 @@ TEST(NormalF, Accurate)
 // tail of AS 241 that they need. The last input is 1, so there is one infinity.
 TEST(NormalF, StandardEveryFloat)
 {
-    using D = distribution::NormalF;
+    using D = transform::NormalF;
     auto result = analyse_parallel_float("Normal Standard (Every Float)", D::standard, D::reference);
     EXPECT_LE(result.ulp_err.max, 7.0);
     EXPECT_EQ(result.infinity, 1u);
@@ -55,7 +55,7 @@ TEST(NormalF, StandardEveryFloat)
 
 TEST(NormalF, AccurateEveryFloat)
 {
-    using D = distribution::NormalF;
+    using D = transform::NormalF;
     auto result = analyse_parallel_float("Normal Accurate (Every Float)", D::accurate, D::reference);
     EXPECT_LE(result.ulp_err.max, 1.0);
     EXPECT_EQ(result.infinity, 1u);

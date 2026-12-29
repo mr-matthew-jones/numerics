@@ -15,12 +15,12 @@
 
 #include <mmj/numerics/conversion/fixed_point.hpp>
 #include <mmj/numerics/conversion/round_cast.hpp>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
@@ -81,7 +81,7 @@ struct PtxKernel
 // ---- The checks -------------------------------------------------------------------------------------
 
 using namespace mmj::numerics;
-using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::transform;
 using namespace mmj::numerics::sampling;
 
 /// Position in the sequence of all floats, so that a difference is an error in ulp.
@@ -113,7 +113,7 @@ const std::map<std::string, Expected> expected = {
     {"fixed_point_full", {[](std::uint32_t x) { return fixed_point_cast<float, FixedRange::Full>(x); }, 0}},
     {"fixed_point_half", {[](std::uint32_t x) { return fixed_point_cast<float, FixedRange::Half>(x); }, 0}},
     {"fixed_point_split", {[](std::uint32_t x) { return fixed_point_cast<float, FixedRange::Split>(x); }, 0}},
-    // Distributions, against the double-precision reference on the CPU.
+    // Transforms, against the double-precision reference on the CPU.
     {"CosineHemisphere", {CosineHemisphere::reference, 1}},
     {"Exponential", {Exponential::reference, 1}},
     {"Normal_improved", {Normal::reference, 6}},

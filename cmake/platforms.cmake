@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Copyright (c) 2026 Matthew Jones
-# The platforms that the distributions and samplers are measured on: each instruction set, with and without
+# The platforms that the transforms and samplers are measured on: each instruction set, with and without
 # -ffast-math. They are x86-64, AVX2 and AVX-512, or on 64-bit Arm the baseline, which includes NEON. With it, compilers vectorise the square roots and logarithms, with less accurate vector
 # versions, so speed and accuracy both change. That makes it a platform of its own.
 #

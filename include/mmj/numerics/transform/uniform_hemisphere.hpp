@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// distribution/uniform_hemisphere.hpp
+// transform/uniform_hemisphere.hpp
 /// @file
 /// @brief Uniform hemisphere sampling: sin θ = √(1 − u²) for z = u.
 #pragma once
@@ -9,7 +9,7 @@
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
 
-namespace mmj::numerics::distribution {
+namespace mmj::numerics::transform {
 
 /// @brief The distance from the axis, sin θ = √(1 − u²), for a uniform direction on the hemisphere.
 ///
@@ -226,4 +226,4 @@ public:
     }
 };
 
-} // namespace mmj::numerics::distribution
+} // namespace mmj::numerics::transform

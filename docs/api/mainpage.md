@@ -11,7 +11,7 @@ lists the compilers and what is tested.
   nor changes the floating-point environment, and it costs about the same as a `static_cast`.
 - **fixed_point_cast** (`mmj/numerics/conversion/fixed_point.hpp`): an unsigned fixed-point sample to
   a float in [0, 1), [−1, 1) or [−½, ½), with one rounding, so the unit range never returns 1.0.
-- **Distributions** (`mmj/numerics/distribution/*.hpp`, namespace `mmj::numerics::distribution`):
+- **Transforms** (`mmj/numerics/transform/*.hpp`, namespace `mmj::numerics::transform`):
   one uniform sample to the value a sampler needs, such as cos θ for a cosine-weighted hemisphere
   or an exponential variate. Call `transform`, which forwards to the recommended version. Each class
   also has a `standard`, sometimes an `improved`, and an `accurate` version by name, measured against
@@ -19,14 +19,14 @@ lists the compilers and what is tested.
 - **Sampling** (`mmj/numerics/sampling/*.hpp`, namespace `mmj::numerics::sampling`): a generator of
   32-bit pairs to a pair of normal variates, or to a direction on the hemisphere or sphere.
 
-The distribution functions are designed for stratified and low-discrepancy input. Each output is
+The transforms are designed for stratified and low-discrepancy input. Each output is
 a fixed function of its one input, with no extra random bits.
 
 ## Guides
 
 The [Numerics website](https://mr-matthew-jones.github.io/numerics/) has guides to
 [rounding and conversion](https://mr-matthew-jones.github.io/numerics/conversion.html),
-[distributions](https://mr-matthew-jones.github.io/numerics/distributions.html) and
+[transforms](https://mr-matthew-jones.github.io/numerics/transforms.html) and
 [how fast normal sampling converges](https://mr-matthew-jones.github.io/numerics/convergence.html).
 
 ## Results
@@ -39,7 +39,7 @@ exactness, entropy, infinities and NaNs. Each class's documentation links to its
 
 ```cpp
 #include <mmj/numerics/conversion/round_cast.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
 using namespace mmj::numerics;
 
 std::uint64_t n = 0x1234'5678'9abc'def1;
@@ -47,7 +47,7 @@ float lo = round_down<float>(n);   // largest float <= n
 float hi = round_up<float>(n);     // smallest float >= n
 
 std::uint32_t bits = 0x8000'0000;  // one stratified sample
-float x = distribution::Exponential::transform(bits);
+float x = transform::Exponential::transform(bits);
 ```
 
 ---

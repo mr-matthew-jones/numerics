@@ -59,7 +59,7 @@ function(mmj_numerics_cuda_cpu_test name source)
     set_tests_properties(cuda.${name} PROPERTIES LABELS "unit;cuda" TIMEOUT 600)
 endfunction()
 
-foreach(test conversion/round_cast_test conversion/fixed_point_test distribution/endpoints_test
+foreach(test conversion/round_cast_test conversion/fixed_point_test transform/endpoints_test
         sampling/sphere_test sampling/normal_test)
     get_filename_component(name ${test} NAME)
     set(source ${CMAKE_CURRENT_BINARY_DIR}/cuda/${name}.cu)

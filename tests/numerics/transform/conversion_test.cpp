@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// The three forms of the conversions in distribution/detail/conversion.hpp must agree for every input. Built
+// The three forms of the conversions in transform/detail/conversion.hpp must agree for every input. Built
 // with the default flags, and with -ffast-math for x86-64 and AVX2, where the compiler vectorises them.
 #include <gtest/gtest.h>
 
@@ -12,9 +12,9 @@
 #include <thread>
 #include <vector>
 
-#include <mmj/numerics/distribution/detail/conversion.hpp>
+#include <mmj/numerics/transform/detail/conversion.hpp>
 
-using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::transform;
 
 namespace {
 

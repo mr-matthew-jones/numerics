@@ -63,7 +63,7 @@ enum class clock { wall, manual };
 //
 // On x86-64, code that leaves them in use makes all later SSE code slower, several times in some cases, until they are
 // cleared. Clang 18 does that with -ffast-math and -fveclib=libmvec: it calls glibc's AVX2 logarithm from SSE code (see
-// distribution/detail/conversion.hpp).
+// transform/detail/conversion.hpp).
 inline void clear_upper_registers() {
 #if defined(__GNUC__) && defined(__x86_64__)
     if (__builtin_cpu_supports("avx")) {

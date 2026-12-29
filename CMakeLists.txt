@@ -8,7 +8,7 @@
 #   cmake --preset bench    && cmake --build --preset bench      (the benchmarks; see benchmarks/README.md)
 #
 # Header-only library:
-#   mmj::numerics         the conversion, distribution and sampling headers
+#   mmj::numerics         the conversion, transform and sampling headers
 #                         (include/mmj/numerics/; #include <mmj/numerics/conversion/round_cast.hpp>)
 #
 # Options (all prefixed, so they never set or read another library's):
@@ -35,7 +35,7 @@
 #
 # Test labels:
 #   unit       fast tests of the public API, edge cases and exact rounding (seconds)
-#   accuracy   exhaustive sweeps of all 2^32 inputs for each distribution, reporting ulp error
+#   accuracy   exhaustive sweeps of all 2^32 inputs for each transform, reporting ulp error
 #              and checking stated limits (minutes; run in Release only)
 cmake_minimum_required(VERSION 3.21)
 project(mmj_numerics
@@ -201,8 +201,8 @@ set(TS ${CMAKE_CURRENT_SOURCE_DIR}/tests/numerics)
 mmj_numerics_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cast_test.cpp LABELS unit)
 mmj_numerics_gtest(round_cast.boundaries_test SOURCES ${TS}/conversion/round_cast_boundaries_test.cpp LABELS unit)
 mmj_numerics_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_point_test.cpp LABELS unit)
-mmj_numerics_gtest(distribution.endpoints_test SOURCES ${TS}/distribution/endpoints_test.cpp LABELS unit)
-mmj_numerics_gtest(distribution.std_exponential_test SOURCES ${TS}/distribution/std_exponential_test.cpp LABELS unit)
+mmj_numerics_gtest(transform.endpoints_test SOURCES ${TS}/transform/endpoints_test.cpp LABELS unit)
+mmj_numerics_gtest(transform.std_exponential_test SOURCES ${TS}/transform/std_exponential_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.normal_test SOURCES ${TS}/sampling/normal_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.sphere_test SOURCES ${TS}/sampling/sphere_test.cpp LABELS unit)
 
@@ -226,8 +226,8 @@ if(MMJ_NUMERICS_TEST_OPENQMC)
     target_include_directories(mmj_numerics_convergence SYSTEM PRIVATE ${openqmc_SOURCE_DIR}/include)
 endif()
 
-# The two forms of the conversions in distribution/detail/conversion.hpp agree, also when vectorised.
-mmj_numerics_gtest(distribution.conversion_test SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit)
+# The two forms of the conversions in transform/detail/conversion.hpp agree, also when vectorised.
+mmj_numerics_gtest(transform.conversion_test SOURCES ${TS}/transform/conversion_test.cpp LABELS unit)
 include(cmake/platforms.cmake)
 
 # A test program compiled for a platform crashes on a processor without it, even before main(), so it can't skip its own
@@ -247,8 +247,8 @@ endforeach()
 
 foreach(platform x86_64_fast avx2_fast)
     if(platform IN_LIST MMJ_PLATFORMS)
-        set(test distribution.conversion_${platform}_test)
-        mmj_numerics_gtest(${test} SOURCES ${TS}/distribution/conversion_test.cpp LABELS unit
+        set(test transform.conversion_${platform}_test)
+        mmj_numerics_gtest(${test} SOURCES ${TS}/transform/conversion_test.cpp LABELS unit
             ${MMJ_PLATFORM_${platform}_TEST_OPTIONS})
         target_compile_options(mmj_numerics_${test} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
         target_compile_definitions(mmj_numerics_${test} PRIVATE
@@ -276,16 +276,16 @@ if(MMJ_NUMERICS_TEST_CUDA)
     include(tests/numerics/cuda/tests.cmake)
 endif()
 
-# Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
+# Accuracy sweeps: every 32-bit input for each transform, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.
-mmj_numerics_gtest(distribution.accuracy
+mmj_numerics_gtest(transform.accuracy
     SOURCES
-        ${TS}/distribution/cosine_hemisphere.cpp
-        ${TS}/distribution/exponential.cpp
-        ${TS}/distribution/normal.cpp
-        ${TS}/distribution/normal_polar_scale.cpp
-        ${TS}/distribution/uniform_hemisphere.cpp
-        ${TS}/distribution/uniform_sphere.cpp
+        ${TS}/transform/cosine_hemisphere.cpp
+        ${TS}/transform/exponential.cpp
+        ${TS}/transform/normal.cpp
+        ${TS}/transform/normal_polar_scale.cpp
+        ${TS}/transform/uniform_hemisphere.cpp
+        ${TS}/transform/uniform_sphere.cpp
     LABELS accuracy)
 
 # The entropy of each output, for the results page. Built on request, by tools/docs/run_entropy.py.
@@ -309,11 +309,11 @@ if(MMJ_PLATFORMS)
     endforeach()
     file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/platforms/platform_list.hpp @ONLY
         CONTENT "// Written by CMakeLists.txt.\n#define MMJ_PLATFORM_LIST(X)@list@\n")
-    mmj_numerics_gtest(distribution.platform_accuracy
-        SOURCES ${TS}/distribution/platform_accuracy.cpp ${kernels}
+    mmj_numerics_gtest(transform.platform_accuracy
+        SOURCES ${TS}/transform/platform_accuracy.cpp ${kernels}
         LIBS ${MMJ_PLATFORM_LIBS}
         LABELS accuracy)
-    target_include_directories(mmj_numerics_distribution.platform_accuracy PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/platforms)
+    target_include_directories(mmj_numerics_transform.platform_accuracy PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/platforms)
 
     # The samplers in the same way, on random points.
     set(kernels "")

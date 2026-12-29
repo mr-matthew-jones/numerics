@@ -23,7 +23,7 @@
 #include <vector>
 
 #include "../support/sampler_kernels.hpp"
-#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/transform/normal.hpp>
 
 // MMJ_PLATFORM_LIST(X) is X(name, whether the processor can run it) for each platform; CMake writes it.
 #include "platform_list.hpp"
@@ -96,7 +96,7 @@ std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
 
     if (result == SamplerResult::InverseCdf)   // its relative error is about 1e-16
     {
-        using mmj::numerics::distribution::Normal;
+        using mmj::numerics::transform::Normal;
         out[0] = Normal::reference(pair.a), out[1] = Normal::reference(pair.b);
         return 2;
     }

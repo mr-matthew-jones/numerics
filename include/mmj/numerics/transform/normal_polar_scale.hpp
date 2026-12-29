@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// distribution/normal_polar_scale.hpp
+// transform/normal_polar_scale.hpp
 /// @file
 /// @brief Scale factors for the Marsaglia polar method, a building block of the normal distribution.
 ///
 /// These classes are radius scaling functions: an operation applied to the radius of each point of the
 /// unit disc. They return the factor k(r²) that the point is multiplied by, which moves it from radius
 /// r to k · r and leaves its angle alone. They don't return a normal variate. For those, use
-/// `distribution::Normal` in `mmj/numerics/distribution/normal.hpp`, or
+/// `transform::Normal` in `mmj/numerics/transform/normal.hpp`, or
 /// `sampling::NormalSampler` in `mmj/numerics/sampling/normal.hpp`.
 ///
 /// Notation, the same in both classes:
@@ -37,7 +37,7 @@
 #include "../conversion/fixed_point.hpp"
 #include "detail/conversion.hpp"
 
-namespace mmj::numerics::distribution {
+namespace mmj::numerics::transform {
 
 /// @brief The Marsaglia–Bray polar method scale factor √(−2 ln u / u), where u = r².
 ///
@@ -327,4 +327,4 @@ public:
     }
 };
 
-} // namespace mmj::numerics::distribution
+} // namespace mmj::numerics::transform

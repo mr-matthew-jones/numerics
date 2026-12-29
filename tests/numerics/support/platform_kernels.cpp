@@ -21,19 +21,19 @@
 // from two platforms and keep either one. The standard headers are included above, before this.
 #define mmj MMJ_JOIN(mmj_, MMJ_PLATFORM)
 
-#include <mmj/numerics/distribution/accuracy.hpp>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 #include "fixed_input.hpp"
 #include "std_exponential.hpp"
 
 namespace {
 
-using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::transform;
 
 template <class D, Accuracy A>
 void evaluate_block(std::uint32_t first, std::size_t n, float* out)

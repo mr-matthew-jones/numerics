@@ -193,9 +193,9 @@ TEST(Fixed62ToReal, VectorFormMatches)
 TEST(Normal, BranchFreeFormMatches)
 {
     SKIP_UNLESS_SUPPORTED();
-    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::transform::Normal;
     // In double it is not used where this is false, and Clang 18 gets it wrong there.
-    constexpr bool in_double = exact || mmj::numerics::distribution::detail::fast_log_double;
+    constexpr bool in_double = exact || mmj::numerics::transform::detail::fast_log_double;
     for (std::uint64_t i = 0; i < (std::uint64_t{1} << 32); i += 4'099)
     {
         const auto x = static_cast<std::uint32_t>(i);

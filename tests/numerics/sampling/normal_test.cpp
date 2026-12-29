@@ -19,13 +19,13 @@
 #include <utility>
 #include <vector>
 
-#include <mmj/numerics/distribution/accuracy.hpp>
-#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
-#include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/distribution/normal.hpp>
-#include <mmj/numerics/distribution/normal_polar_scale.hpp>
-#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
-#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/transform/accuracy.hpp>
+#include <mmj/numerics/transform/cosine_hemisphere.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/normal.hpp>
+#include <mmj/numerics/transform/normal_polar_scale.hpp>
+#include <mmj/numerics/transform/uniform_hemisphere.hpp>
+#include <mmj/numerics/transform/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 
 using namespace mmj::numerics::sampling;
@@ -521,7 +521,7 @@ TEST(NormalSamplerInverseCdf, IsTheDefault)
 
 TEST(NormalSamplerInverseCdf, EachVariateFromItsOwnSample)
 {
-    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::transform::Normal;
     // One pair per call. The replay fails if another is drawn.
     Replay gen{{{0u, 0xffff'ffffu}, {0x1234'5678u, 0x9abc'def0u}}};
     const NormalVariates ends = NormalSampler<>::sample(gen);
@@ -553,7 +553,7 @@ double lambert_w(double v)
 // them, which bounds the distance between the two distributions everywhere, not only on average.
 TEST(NormalPolarScale, FollowsItsDistribution)
 {
-    using namespace mmj::numerics::distribution;
+    using namespace mmj::numerics::transform;
     for (std::uint32_t i = 0; i < 4096; ++i)
     {
         const std::uint32_t x = (i << 20) + (1u << 19);
@@ -569,7 +569,7 @@ TEST(NormalPolarScale, FollowsItsDistribution)
 
 TEST(Normal, KnownValues)
 {
-    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::transform::Normal;
     const auto at = [](double p) { return std::uint32_t(p * 0x1p32); };
     EXPECT_NEAR(Normal::transform(at(0.975)), 1.959963985, 1e-6);
     EXPECT_NEAR(Normal::transform(at(0.75)), 0.674489750, 1e-6);
@@ -582,7 +582,7 @@ TEST(Normal, KnownValues)
 // The baseline has the ends that the other versions avoid.
 TEST(Normal, StandardIsInfiniteAtTheEnds)
 {
-    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::transform::Normal;
     EXPECT_EQ(Normal::standard(0), -std::numeric_limits<float>::infinity());
     EXPECT_EQ(Normal::standard(0xffff'ffffu), std::numeric_limits<float>::infinity());
     // u rounds to 1 for exactly the last 128 inputs.
@@ -595,7 +595,7 @@ TEST(Normal, StandardIsInfiniteAtTheEnds)
 // and here the rounding of the arithmetic in float.
 TEST(Normal, StandardIsPpnd7)
 {
-    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::transform::Normal;
     for (std::uint32_t i = 1; i < 0x1'0000u; ++i)
     {
         const double u = double(i) * 0x1p-16;
@@ -611,7 +611,7 @@ TEST(Normal, StandardIsPpnd7)
 // Φ(Φ⁻¹(u)) = u, with Φ from the standard library's erfc. This does not depend on either approximation.
 TEST(Normal, InvertsTheDistributionFunction)
 {
-    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::transform::Normal;
     for (std::uint64_t i = 0; i < (std::uint64_t{1} << 31); i += 21'001)
     {
         const auto x = std::uint32_t(i);
@@ -629,7 +629,7 @@ TEST(Normal, InvertsTheDistributionFunction)
 
 TEST(NormalF, InfiniteOnlyAtTheEnds)
 {
-    using mmj::numerics::distribution::NormalF;
+    using mmj::numerics::transform::NormalF;
     constexpr float inf = std::numeric_limits<float>::infinity();
     for (const auto f : {NormalF::standard, NormalF::accurate, NormalF::transform, NormalF::reference})
     {
@@ -647,7 +647,7 @@ TEST(NormalF, InfiniteOnlyAtTheEnds)
 // variate into one in Φ. In the lower tail Φ is compared directly, and in the upper one 1 − Φ.
 TEST(NormalF, InvertsTheDistributionFunction)
 {
-    using mmj::numerics::distribution::NormalF;
+    using mmj::numerics::transform::NormalF;
     for (std::uint32_t bits = 1; bits < 0x3f80'0000u; bits += 10'007)
     {
         const float u = std::bit_cast<float>(bits);
@@ -664,7 +664,7 @@ TEST(NormalF, InvertsTheDistributionFunction)
 // 1 − u is exact for these u, so both sides see the same distance from the end.
 TEST(NormalF, Symmetric)
 {
-    using mmj::numerics::distribution::NormalF;
+    using mmj::numerics::transform::NormalF;
     for (std::uint32_t i = 1; i <= 0x80'0000u; i += 7)
     {
         const float u = float(i) * 0x1p-24f;
@@ -677,8 +677,8 @@ TEST(NormalF, Symmetric)
 // x + ½ has at most 24 bits.
 TEST(NormalF, AgreesWithNormal)
 {
-    using mmj::numerics::distribution::Normal;
-    using mmj::numerics::distribution::NormalF;
+    using mmj::numerics::transform::Normal;
+    using mmj::numerics::transform::NormalF;
     for (std::uint32_t x = 0; x < 0x80'0000u; x += 5)
     {
         const float u = (float(x) + 0.5f) * 0x1p-32f;
@@ -689,7 +689,7 @@ TEST(NormalF, AgreesWithNormal)
 
 TEST(Normal, SymmetricAndIncreasing)
 {
-    using mmj::numerics::distribution::Normal;
+    using mmj::numerics::transform::Normal;
     float last = -7;
     for (std::uint64_t i = 0; i < (std::uint64_t{1} << 32); i += 65'537)
     {
@@ -757,12 +757,12 @@ TEST(NormalSampler, GoodnessOfFit)
                NormalMethod::ConcentricModified, NormalMethod::ConcentricClassical>();
 }
 
-// ---- the polar formulas (distribution/normal_polar_scale.hpp) ----
+// ---- the polar formulas (transform/normal_polar_scale.hpp) ----
 
 TEST(NormalPolarScale, FloatOverloads)
 {
-    using mmj::numerics::distribution::NormalPolarScaleClassical;
-    using mmj::numerics::distribution::NormalPolarScaleModified;
+    using mmj::numerics::transform::NormalPolarScaleClassical;
+    using mmj::numerics::transform::NormalPolarScaleModified;
     static_assert(std::is_same_v<decltype(NormalPolarScaleClassical::scale(0.5f, 0.5f)), float>);
     static_assert(std::is_same_v<decltype(NormalPolarScaleModified::scale_from_complement(0.5f)), float>);
     static_assert(std::is_same_v<decltype(NormalPolarScaleModified::scale_from_complement(0.5)), double>);
@@ -772,12 +772,12 @@ TEST(NormalPolarScale, FloatOverloads)
     EXPECT_FLOAT_EQ(NormalPolarScaleClassical::scale(1.0f, 0x1p-40f), std::sqrt(2.0f) * 0x1p-20f);
 }
 
-// ---- the polar formulas in double (distribution/normal_polar_scale.hpp) ----
+// ---- the polar formulas in double (transform/normal_polar_scale.hpp) ----
 
 TEST(NormalPolarScale, MatchesScalarReference)
 {
-    using mmj::numerics::distribution::NormalPolarScaleClassical;
-    using mmj::numerics::distribution::NormalPolarScaleModified;
+    using mmj::numerics::transform::NormalPolarScaleClassical;
+    using mmj::numerics::transform::NormalPolarScaleModified;
     // Every 32-bit input is exact in double, and so is its complement.
     for (std::uint64_t x = 1; x < (std::uint64_t{1} << 32); x += 65'521)
     {
@@ -789,18 +789,18 @@ TEST(NormalPolarScale, MatchesScalarReference)
 
 TEST(NormalPolarScale, Ends)
 {
-    using mmj::numerics::distribution::NormalPolarScaleClassical;
-    using mmj::numerics::distribution::NormalPolarScaleModified;
+    using mmj::numerics::transform::NormalPolarScaleClassical;
+    using mmj::numerics::transform::NormalPolarScaleModified;
     EXPECT_TRUE(std::isinf(NormalPolarScaleClassical::scale(0.0)));
     EXPECT_DOUBLE_EQ(NormalPolarScaleModified::scale_from_complement(1.0), std::sqrt(2.0)); // the limit, not 0/0
     EXPECT_DOUBLE_EQ(NormalPolarScaleModified::scale_from_complement(1.0 - 0x1p-53), std::sqrt(2.0));
 }
 
-// ---- selecting a version of a distribution class (distribution/accuracy.hpp) ----
+// ---- selecting a version of a transform class (transform/accuracy.hpp) ----
 
 namespace {
 
-using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::transform;
 
 static_assert(HasAccuracy<CosineHemisphere, Accuracy::Improved>);
 static_assert(HasAccuracy<UniformHemisphere, Accuracy::Improved>);
@@ -819,12 +819,12 @@ static_assert(std::is_same_v<InputType<NormalF>, float>);
 template <class D>
 struct AccuracySelection : testing::Test {};
 
-using Distributions = testing::Types<CosineHemisphere, Exponential, Normal, NormalF, NormalPolarScaleClassical, NormalPolarScaleModified, UniformHemisphere,
+using Transforms = testing::Types<CosineHemisphere, Exponential, Normal, NormalF, NormalPolarScaleClassical, NormalPolarScaleModified, UniformHemisphere,
                                      UniformHemisphereF, UniformHemisphereComplementF, UniformSphere>;
 
 } // namespace
 
-TYPED_TEST_SUITE(AccuracySelection, Distributions);
+TYPED_TEST_SUITE(AccuracySelection, Transforms);
 
 // A quick look at every version of every class, away from the ends of the range where the baselines
 // break down. The accuracy sweeps cover every input.

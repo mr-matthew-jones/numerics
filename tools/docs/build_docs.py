@@ -16,7 +16,7 @@ numbers come from these files, embedded in the page as JSON and drawn by its scr
 The first three are for GCC. The results of another compiler are in files beside them, such as metrics-clang.json, and a switch
 at the top of the page chooses between the compilers. Once there are results from a GPU, nvcc is one of them, with tables of its own.
 
-The source of each distribution function is copied from include/mmj/numerics/distribution/, so the
+The source of each transform is copied from include/mmj/numerics/transform/, so the
 page always shows the code that was measured.
 
     python3 tools/docs/build_docs.py            # write docs/index.html
@@ -40,12 +40,12 @@ METRICS = os.path.join(ROOT, 'benchmarks', 'results', 'metrics.json')
 ACCURACY = os.path.join(ROOT, 'docs', 'data', 'accuracy.json')
 ENTROPY = os.path.join(ROOT, 'docs', 'data', 'entropy.json')
 OUT = os.path.join(ROOT, 'docs', 'index.html')
-DIST_DIR = os.path.join(ROOT, 'include', 'mmj', 'numerics', 'distribution')
+DIST_DIR = os.path.join(ROOT, 'include', 'mmj', 'numerics', 'transform')
 
 # The compiler that the page shows at first, until the reader picks another.
 DEFAULT_COMPILER = 'clang'
 
-# Each distribution class: header, what it computes, and how to use it.
+# Each transform class: header, what it computes, and how to use it.
 CLASSES = [
     ('CosineHemisphere', 'cosine_hemisphere.hpp', 'cos θ = √(1 − u)',
      'The cosine of the polar angle for cosine-weighted directions on a hemisphere, as used for '
@@ -111,7 +111,7 @@ def read_json(path):
 
 
 def function_sources():
-    """{'class.variant': source} for each static function in the distribution headers."""
+    """{'class.variant': source} for each static function in the transform headers."""
     out = {}
     for name, header, _, _ in CLASSES:
         with open(os.path.join(DIST_DIR, header), newline='') as f:
@@ -148,7 +148,7 @@ def results_by_compiler():
             continue
         meta = metrics['meta']
         out[key] = {
-            'label': meta['distribution']['compiler'],
+            'label': meta['transform']['compiler'],
             'metrics': metrics['metrics'],
             'meta': meta,
             'accuracy': accuracy.get('functions', {}),
@@ -301,7 +301,7 @@ const ARCHS = {
   arm64: {label: 'Arm', extensions: {arm64: 'Baseline (NEON)'}},
 };
 const platformName = (isa, math) => (ISAS[isa] ?? 'Arm') + (math ? ' with -ffast-math' : '');
-const platformTime = (cls, v, p, size) => metric(`distribution.${cls}.${v}.${p === 'x86_64' ? size : p}`);
+const platformTime = (cls, v, p, size) => metric(`transform.${cls}.${v}.${p === 'x86_64' ? size : p}`);
 const platformAcc = (cls, v, p) => p === 'x86_64' ? acc(cls, v) : DATA.platforms[p]?.[cls + '.' + v];
 
 // Accuracy measures the comparison table can show. lower: true when smaller is better.
@@ -351,7 +351,7 @@ function seg(root, name, options, value, onChange) {
   return box;
 }
 
-// ---- distribution comparison ----
+// ---- transform comparison ----
 const state = {isa: 'x86_64', math: '', size: 'small', measure: 'ulp_rms'};
 const timeOf = (cls, v) => platformTime(cls, v, state.isa + state.math, state.size);
 const accOf = (cls, v) => platformAcc(cls, v, state.isa + state.math);
@@ -504,9 +504,9 @@ function drawClass(cls) {
   const root = document.getElementById('detail-' + cls);
   if (!root) return;
   const rows = [
-    ['Time, one thread, in cache', (v) => metric(`distribution.${cls}.${v}.small`), fmtNs, true],
-    ['Time, one thread, 4M samples', (v) => metric(`distribution.${cls}.${v}.large`), fmtNs, true],
-    ['Time, all threads', (v) => metric(`distribution.${cls}.${v}.parallel`), fmtNs, true],
+    ['Time, one thread, in cache', (v) => metric(`transform.${cls}.${v}.small`), fmtNs, true],
+    ['Time, one thread, 4M samples', (v) => metric(`transform.${cls}.${v}.large`), fmtNs, true],
+    ['Time, all threads', (v) => metric(`transform.${cls}.${v}.parallel`), fmtNs, true],
     ['Mean error, ulp', (v) => acc(cls, v)?.ulp.mean, (x) => fmt(x, 4), true],
     ['RMS error, ulp', (v) => acc(cls, v)?.ulp.rms, (x) => fmt(x, 4), true],
     ['Max error, ulp', (v) => acc(cls, v)?.ulp.max, (x) => fmt(x, 0), true],
@@ -526,7 +526,7 @@ function drawClass(cls) {
   ];
   const vs = variantsOf(cls);
   const t = el('table', {class: 'num'});
-  t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Measure'), ...vs.map((v) => heading(v, 'distribution')))));
+  t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Measure'), ...vs.map((v) => heading(v, 'transform')))));
   const tb = el('tbody');
   for (const [label, get, show, lower] of rows) {
     const cells = [];
@@ -562,7 +562,7 @@ function drawPlatforms(cls) {
     ['Infinities and NaNs', (v, p) => { const a = platformAcc(cls, v, p); return a && a.infinity + a.nan; }, (x) => x == null ? '–' : x.toLocaleString('en'), null],
   ];
   const t = el('table', {class: 'num'});
-  t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ...vs.map((v) => heading(v, 'distribution')))));
+  t.append(el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ...vs.map((v) => heading(v, 'transform')))));
   const tb = el('tbody');
   for (const [label, get, show, lower] of groups) {
     tb.append(el('tr', {class: 'grp'}, el('td', {colspan: String(vs.length + 1)}, label, el('span', {class: 'dir'}, direction(lower ?? true)))));
@@ -800,7 +800,7 @@ function drawBuild() {
   };
   document.getElementById('build-flags').textContent = DATA.flags[p];
   document.getElementById('build-smp').replaceChildren(...samplerTables(build.step, p), when('sampler'));
-  document.getElementById('build-dist').replaceChildren(table('Function', dist, 'distribution'), when('distribution'));
+  document.getElementById('build-dist').replaceChildren(table('Function', dist, 'transform'), when('transform'));
   document.getElementById('build-howto').hidden = SAMPLERS.some(([key]) => versions.some((v) => samplerTime(key, v, build.step, p) != null)) && measured(dist);
 }
 
@@ -878,14 +878,14 @@ function gpuTable(first, heads, groups) {
 const GPU_TIMES = [['Time, arithmetic', fmtGpu, true], ['Time, written to memory', fmtGpu, true]];
 const gpuTimes = (name) => ['arithmetic', 'memory'].map((way) => ns(ALL.gpus[gpu].metrics[`${name}.${way}`]));
 
-function gpuDistributions(classes) {
+function gpuTransforms(classes) {
   const heads = [...GPU_TIMES, ['Mean ulp', (v) => fmt(v, 4), true], ['Max ulp', (v) => fmt(v, 0), true], ['Exact', pct, false],
     ['Inf + NaN', (v) => v.toLocaleString('en'), true]];
   return gpuTable('Function', heads, classes.map((cls) => [classes.length > 1 ? cls : '', Object.entries(GPU_ROWS)
-    .filter(([v]) => ALL.gpus[gpu].metrics[`distribution.${cls}.${v}.arithmetic`])
+    .filter(([v]) => ALL.gpus[gpu].metrics[`transform.${cls}.${v}.arithmetic`])
     .map(([v, label]) => {
       const a = ALL.gpus[gpu].accuracy[`${cls}.${v}`];
-      return [label, v !== 'reference', [...gpuTimes(`distribution.${cls}.${v}`), ...(a ? [a.ulp.mean, a.ulp.max, a.exactness, a.infinity + a.nan] : [null, null, null, null])]];
+      return [label, v !== 'reference', [...gpuTimes(`transform.${cls}.${v}`), ...(a ? [a.ulp.mean, a.ulp.max, a.exactness, a.infinity + a.nan] : [null, null, null, null])]];
     })]));
 }
 
@@ -901,8 +901,8 @@ function drawGpu() {
     const what = root.dataset.gpu, control = el('div', {class: 'ctl'});
     seg(control, 'GPU:', Object.fromEntries(Object.entries(ALL.gpus).map(([k, g]) => [k, g.meta.gpu])), gpu, (k) => { gpu = k; drawGpu(); });
     const tables = [];
-    if (what !== 'samplers') tables.push(gpuDistributions(what === 'all' ? DATA.classes.map(([c]) => c) : [what]),
-      el('p', {class: 'meta'}, `Each time includes making the input, which alone takes ${fmtGpu(gpuTimes('distribution.input')[0])}.`));
+    if (what !== 'samplers') tables.push(gpuTransforms(what === 'all' ? DATA.classes.map(([c]) => c) : [what]),
+      el('p', {class: 'meta'}, `Each time includes making the input, which alone takes ${fmtGpu(gpuTimes('transform.input')[0])}.`));
     if (what === 'samplers') tables.push(gpuSamplers());
     root.replaceChildren(control, el('p', {}, `Time per result of the whole GPU, ${meta.gpu}. The CPU times on this page are for one core, so the two do not compare directly.`),
       ...tables, el('p', {class: 'meta'}, `Measured ${meta.date} with ${meta.compiler} on ${meta.gpu}, ${meta.driver}.`));
@@ -1119,7 +1119,7 @@ def brief_entropy(name, entropy):
 
 
 def brief_class(name, r):
-    """The accurate version of a distribution class, against the textbook formula and C++'s own."""
+    """The accurate version of a transform class, against the textbook formula and C++'s own."""
     metrics, platforms = r['metrics'], r['platforms']
 
     def results(version, builds):
@@ -1133,7 +1133,7 @@ def brief_class(name, r):
         return max(r['infinity'] + r['nan'] for r in rows)
 
     def time(version, builds):
-        return times(metrics, f'distribution.{name}.{version}', builds)
+        return times(metrics, f'transform.{name}.{version}', builds)
 
     ours, textbook = results('accurate', BUILDS), results('standard', BUILDS)
     fast = results('accurate', FAST_BUILDS)
@@ -1254,7 +1254,7 @@ def build(gpu_results=()):
         'classes': [[c[0], c[2]] for c in CLASSES],
     }
 
-    nav = [('overview', 'Overview'), ('conversions', 'Conversions'), ('distributions', 'Distributions'),
+    nav = [('overview', 'Overview'), ('conversions', 'Conversions'), ('transforms', 'Transforms'),
            ('samplers', 'Samplers'), ('benchmarks', 'Benchmarks'), ('method', 'How measured')]
     chosen = ''.join(f'[data-compiler={k}] .by[data-for={k}]{{display:contents}}' for k in results)
     out = ['<!DOCTYPE html>', f'<html lang="en" data-compiler="{DEFAULT_COMPILER if DEFAULT_COMPILER in results else next(iter(results))}">', '<head>', '<meta charset="utf-8">',
@@ -1283,7 +1283,7 @@ lists the compilers and what is tested.</p>
 <div class="cards">
 <div><h3><a href="#conversions">Conversions</a></h3><p>Integers and fixed-point samples to floating point, with a chosen
 rounding direction.</p></div>
-<div><h3><a href="#distributions">Distributions</a></h3><p>Exponential, normal (polar method), and hemisphere and sphere directions, each
+<div><h3><a href="#transforms">Transforms</a></h3><p>Exponential, normal (polar method), and hemisphere and sphere directions, each
 as a standard, improved and accurate function, measured against a double-precision reference over every input.</p></div>
 <div><h3><a href="#samplers">Samplers</a></h3><p>Efficient sampling of normal variates, and of points in the disc and on the
 sphere and hemisphere, from a random or quasi-random sequence.</p></div>
@@ -1293,7 +1293,7 @@ help structured inputs, such as blue noise or low-discrepancy sequences, keep th
 <h2>Guides</h2>
 <ul>
 <li><a href="{SITE}conversion.html">Rounding and conversion</a>: how the casts work, and which to use.</li>
-<li><a href="{SITE}distributions.html">Distributions</a>: where the textbook formulas lose precision, and how each function keeps it.</li>
+<li><a href="{SITE}transforms.html">Transforms</a>: where the textbook formulas lose precision, and how each function keeps it.</li>
 <li><a href="{SITE}convergence.html">How fast normal sampling converges</a>: which sampling method leaves the least error, by number of
 samples and by time.</li>
 </ul>
@@ -1302,18 +1302,18 @@ samples and by time.</li>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
 <tr><td><code>mmj/numerics/conversion/*.hpp</code></td><td>The <a href="#conversions">conversions</a>, in <code>mmj::numerics</code></td></tr>
-<tr><td><code>mmj/numerics/distribution/*.hpp</code></td><td>The <a href="#distributions">distribution classes</a>, in <code>mmj::numerics::distribution</code></td></tr>
+<tr><td><code>mmj/numerics/transform/*.hpp</code></td><td>The <a href="#transforms">transform classes</a>, in <code>mmj::numerics::transform</code></td></tr>
 <tr><td><code>mmj/numerics/sampling/*.hpp</code></td><td>The <a href="#samplers">samplers</a>, in <code>mmj::numerics::sampling</code></td></tr>
 </tbody></table>
 {example('''#include <array>
 #include <cstdint>
 #include <random>
-#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/transform/exponential.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 using namespace mmj::numerics;
 
 std::uint32_t bits = 0x8000'0000;  // one stratified sample
-float x = distribution::Exponential::transform(bits);
+float x = transform::Exponential::transform(bits);
 
 std::mt19937 rng;
 auto pair = [&] { return std::array{std::uint32_t(rng()), std::uint32_t(rng())}; };
@@ -1326,7 +1326,7 @@ auto d = sampling::CosineHemisphereSampler::sample(pair);  // unit vector d.x, d
 <div class="crumb">Numerics &rsaquo; Conversions</div>
 <h1>Conversions</h1>
 <p>Convert integers to floating point with a chosen rounding direction, and turn fixed-point random bits into
-floats without bias. The distributions and samplers are built on these functions, and they are useful on their own.</p>
+floats without bias. The transforms and samplers are built on these functions, and they are useful on their own.</p>
 <p>Guide: <a href="{SITE}conversion.html">Rounding and conversion</a>.</p>
 <div class="cards">
 <div><h3><a href="#round-cast">round_cast</a></h3><p>Integer to float with directed rounding (down, up, nearest, towards zero), by integer
@@ -1407,7 +1407,7 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 <section class="page" id="benchmarks">
 <div class="crumb">Numerics &rsaquo; Benchmarks</div>
 <h1>Benchmarks</h1>
-{on_gpu('<h2>Distribution functions</h2><div data-gpu="all"></div><h2>Samplers</h2><div data-gpu="samplers"></div>')}
+{on_gpu('<h2>Transforms</h2><div data-gpu="all"></div><h2>Samplers</h2><div data-gpu="samplers"></div>')}
 <div class="cpu">
 <p>Pick how the code is compiled. The tables show times for that build only, on one thread with the data in cache; lower is
 better. <strong>accurate</strong> is the library's version, <strong>standard</strong> is the textbook formula in <code>float</code>, and
@@ -1433,26 +1433,26 @@ component, over 2<sup>26</sup> random points, measured against {SAMPLER_TRUTH}. 
 <strong>double</strong> are the library's sampler with that type as <code>Real</code>. See <a href="#samplers">Samplers</a>.</p>
 <div class="ctl" id="build-smp-ctl"></div>
 <div id="build-smp"></div>
-<h2>Distribution functions</h2>
+<h2>Transforms</h2>
 <p>Time per value, for the functions of one input, with the largest error of that build over every input below each
 time, and the number of inputs that give infinity, if any.
-See <a href="#distributions">Distributions</a>.</p>
+See <a href="#transforms">Transforms</a>.</p>
 <div id="build-dist"></div>
 </div>
 </section>""")
 
-    # ---- distribution comparison ----
+    # ---- transform comparison ----
     out.append(f"""
-<section class="page" id="distributions">
-<div class="crumb">Numerics &rsaquo; mmj::numerics::distribution</div>
-<h1>Distributions</h1>
+<section class="page" id="transforms">
+<div class="crumb">Numerics &rsaquo; mmj::numerics::transform</div>
+<h1>Transforms</h1>
 <p>Each class maps one 32-bit input (or one float, for the classes whose names end in <code>F</code>) to one float. Most offer a
 <strong>standard</strong> version, the textbook formula in float; an <strong>accurate</strong> version that keeps
 precision where the standard one loses it; and sometimes an <strong>improved</strong> version in between. Where C++ itself has an
 equivalent, it is shown as <strong>language</strong>. Each is
 measured against a double-precision <strong>reference</strong> over every input in its range. In ordinary code, call
 <code>transform</code>, which forwards to the recommended version, currently <code>accurate</code>.</p>
-<p>Guide: <a href="{SITE}distributions.html">Distributions</a>.</p>
+<p>Guide: <a href="{SITE}transforms.html">Transforms</a>.</p>
 <h2>Classes</h2>
 <table><thead><tr><th>Class</th><th>Computes</th></tr></thead><tbody>
 {''.join(f'<tr><td><a href="#{c[0]}"><code>{c[0]}</code></a></td><td>{esc(c[2])}</td></tr>' for c in CLASSES)}
@@ -1473,7 +1473,7 @@ click it, or tap it again, for its page.</p>
 <div class="ctl" id="cmp-ctl"></div>
 <figure class="chart"><svg id="scatter" viewBox="0 0 760 420" role="img" aria-label="Time against accuracy, one point per function, with an arrow from the standard to the accurate version of each class"></svg></figure>
 <div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time<span class="dir">lower is better</span></th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp<span class="dir">lower is better</span></th><th class="hide-sm">Exact<span class="dir">higher is better</span></th><th class="hide-sm">Inf + NaN<span class="dir">lower is better</span></th></tr></thead><tbody></tbody></table></div>
-{by_compiler(results, lambda r: meta_line(r['meta'].get('distribution'), 'timings'))}
+{by_compiler(results, lambda r: meta_line(r['meta'].get('transform'), 'timings'))}
 {by_compiler(results, lambda r: meta_line(r['accuracy_meta'], 'accuracy'))}
 </div>
 </section>""")
@@ -1485,7 +1485,7 @@ click it, or tap it again, for its page.</p>
         ranges = ''.join(f'<li><code>{v}</code>: {fmt_range(funcs.get(f"{name}.{v}"))}</li>'
                          for v in variants if funcs.get(f'{name}.{v}'))
         language = LANGUAGE.get(name)
-        library = by_compiler(results, lambda r: esc(r['meta']['distribution'].get('library', 'the standard library')), 'span')
+        library = by_compiler(results, lambda r: esc(r['meta']['transform'].get('library', 'the standard library')), 'span')
         note = (f'<p><strong>language</strong> is <code>{esc(language)}</code>, from {library}, given the same inputs. '
                 'It is measured for comparison and is not part of this library.</p>') if language else ''
         float_note = ('<p>The input is x / 2<sup>32</sup>, rounded to <code>float</code>, for every 32-bit x. Floats that this never gives, '
@@ -1493,13 +1493,13 @@ click it, or tap it again, for its page.</p>
                       ) if name in FLOAT_INPUT else ''
         code = ''.join(example(sources[f'{name}.{v}'], f'{name}::{v}') for v in variants)
         out.append(f"""
-<section class="page" id="{name}" data-nav="distributions">
-<div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; {name}</div>
+<section class="page" id="{name}" data-nav="transforms">
+<div class="crumb">Numerics &rsaquo; <a href="#transforms">mmj::numerics::transform</a> &rsaquo; {name}</div>
 <h1>{name}</h1>
 {by_compiler(results, lambda r: brief_class(name, r))}
 <p class="formula">{esc(formula)}</p>
 <p>{esc(text)}</p>
-{example(f"#include <mmj/numerics/distribution/{header}>", "Header")}
+{example(f"#include <mmj/numerics/transform/{header}>", "Header")}
 <h2>Results</h2>
 {on_gpu(f'<div data-gpu="{name}"></div>')}
 <div class="cpu">
@@ -1538,7 +1538,7 @@ lands inside the unit disc, then map that point. The <code>InverseCdf</code> and
 <code>NormalSampler</code> use every pair, so they suit structured inputs best. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
-<p>Guides: <a href="{SITE}distributions.html#sampling-from-a-generator-of-pairs">Sampling from a generator of pairs</a> and
+<p>Guides: <a href="{SITE}transforms.html#sampling-from-a-generator-of-pairs">Sampling from a generator of pairs</a> and
 <a href="{SITE}convergence.html">How fast normal sampling converges</a>, which compares the methods for normal variates.</p>
 <h2>Performance</h2>
 {on_gpu('<div data-gpu="samplers"></div>')}
@@ -1621,8 +1621,8 @@ Every component is compared with the exact result, computed in <code>long double
 in libstdc++ is the classical polar method, so it can be compared with the exact result for the same two inputs.</p>
 <h2>Performance</h2>
 <p>Timings come from Google Benchmark (<code>benchmarks/</code>; see <code>benchmarks/README.md</code>), best of 5
-repetitions, as time per element. The machine is shared, which only ever adds time, so the distribution timings are the best of
-at least two such runs. 4M samples also wait for memory, so they vary the most. Distribution inputs are stratified over the whole input range, without zero for the
+repetitions, as time per element. The machine is shared, which only ever adds time, so the transform timings are the best of
+at least two such runs. 4M samples also wait for memory, so they vary the most. Transform inputs are stratified over the whole input range, without zero for the
 normal polar classes, one per stratum, then shuffled so no variant gains from a predictable branch. <strong>In cache</strong> is 4096 samples on one thread,
 <strong>4M samples</strong> is too large for any cache, and <strong>all threads</strong> splits the 4M samples across every
 hardware thread and reports wall-clock time per sample. The other platforms are timed in cache only.
