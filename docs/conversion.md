@@ -101,7 +101,7 @@ float s = fixed_point_cast<float, FixedRange::Split>(bits);    // [-0.5, 0.5)
 Any shift is done in integer arithmetic, so the only rounding is the one conversion to float.
 `Split` cuts the interval at its midpoint, so that both ends of the original interval sit next to
 zero, where floats are finest. That is one way to
-[keep precision at both ends](transforms.md#4-the-split-representation-with-log1p).
+[keep precision at both ends](precision.md#4-the-split-representation-with-log1p).
 
 The third template argument is the rounding direction. The default, `Down`, keeps the upper end of
 each range open. With `Nearest` or `Up`, the largest inputs can round to the upper end itself: 1.0
@@ -110,7 +110,7 @@ for `Unit` and `Full`, and 0.5 for `Half` and `Split`.
 ## Timings
 
 The timings of every conversion, next to `static_cast` and `fesetround`, are in
-[the benchmark results](../benchmarks/results/RESULTS.md) ([Clang](../benchmarks/results/RESULTS-clang.md)) and on the [reference page](index.html).
+[the benchmark results](https://github.com/mr-matthew-jones/numerics/blob/main/benchmarks/results/RESULTS.md) ([Clang](https://github.com/mr-matthew-jones/numerics/blob/main/benchmarks/results/RESULTS-clang.md)) and on the [reference page](index.html).
 
 ---
 
