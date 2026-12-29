@@ -49,3 +49,7 @@ float hi = round_up<float>(n);     // smallest float >= n
 std::uint32_t bits = 0x8000'0000;  // one stratified sample
 float x = distribution::Exponential::transform(bits);
 ```
+
+---
+
+Copyright © 2025-2026 Matthew Jones

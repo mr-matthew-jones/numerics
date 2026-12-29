@@ -245,3 +245,7 @@ python3 tools/convergence/run_convergence.py --sequences Lattice    # one, keepi
 Measured on 28 Dec 2026 with Clang 18.1, on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz.
 
 <!-- end -->
+
+---
+
+Copyright © 2025-2026 Matthew Jones

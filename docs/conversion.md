@@ -111,3 +111,7 @@ for `Unit` and `Full`, and 0.5 for `Half` and `Split`.
 
 The timings of every conversion, next to `static_cast` and `fesetround`, are in
 [the benchmark results](../benchmarks/results/RESULTS.md) ([Clang](../benchmarks/results/RESULTS-clang.md)) and on the [reference page](index.html).
+
+---
+
+Copyright © 2025-2026 Matthew Jones

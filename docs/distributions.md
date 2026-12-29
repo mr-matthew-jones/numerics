@@ -1086,3 +1086,7 @@ bit. So no extra random bit is needed and stratification is kept.
   [musl](https://git.musl-libc.org/cgit/musl/plain/src/math/log1p.c?id=54941ed).
 - N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd edition, SIAM, 2002, on
   condition numbers.
+
+---
+
+Copyright © 2025-2026 Matthew Jones
