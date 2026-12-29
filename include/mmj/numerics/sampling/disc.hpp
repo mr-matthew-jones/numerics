@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <type_traits>
 
+#include "../detail/host_device.hpp"
 #include "../distribution/detail/conversion.hpp"
 
 /// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
@@ -53,7 +54,7 @@ inline constexpr float scale = 0x1p-62f;
 /// `double` lands exactly halfway between two `float` values, at odds of about 1 in 2²⁹. The
 /// callers turn it on only with `-ffast-math`, where the vector logarithm adds a far larger error.
 template <class Real, bool Vector>
-inline Real to_real(std::uint64_t v) noexcept
+MMJ_NUMERICS_HD inline Real to_real(std::uint64_t v) noexcept
 {
     assert(v <= one);
     if constexpr (Vector)
@@ -69,7 +70,7 @@ inline Real to_real(std::uint64_t v) noexcept
 }
 
 /// √(v · 2⁻⁶²) for an exact integer v: one rounding to `float`, then a correctly rounded square root.
-inline float sqrt(std::uint64_t v) noexcept
+MMJ_NUMERICS_HD inline float sqrt(std::uint64_t v) noexcept
 {
     return std::sqrt(static_cast<float>(v) * scale);
 }
@@ -126,7 +127,7 @@ public:
         ///      fit in 32 bits and wraps to 0. Debug builds assert this.
         /// @return ⌊r² · 2³²⌋, the input that the scalar classes in `mmj/numerics/distribution/` take.
         ///         The samplers here use the full r2 instead.
-        constexpr std::uint32_t u() const noexcept
+        MMJ_NUMERICS_HD constexpr std::uint32_t u() const noexcept
         {
             assert(valid());
             return static_cast<std::uint32_t>(r2 >> 30);
@@ -139,7 +140,7 @@ public:
         ///
         /// It checks only r2. It does not check that r2 equals x² + y², so a point built by hand with a
         /// wrong r2 can still pass.
-        constexpr bool valid() const noexcept { return r2 < detail::fixed62::one; }
+        MMJ_NUMERICS_HD constexpr bool valid() const noexcept { return r2 < detail::fixed62::one; }
     };
 
     /// @brief The concentric map: the point of the disc for one pair of samples.
@@ -174,7 +175,7 @@ public:
     /// Graphics Tools 2(3), 1997.
     template <class Real = double>
         requires std::same_as<Real, double> || std::same_as<Real, float>
-    static Point concentric(std::uint32_t a, std::uint32_t b) noexcept
+    MMJ_NUMERICS_HD static Point concentric(std::uint32_t a, std::uint32_t b) noexcept
     {
         // The coordinates are (s + ½) · 2⁻³¹ and (t + ½) · 2⁻³¹.
         const auto s = static_cast<std::int32_t>(a ^ 0x8000'0000u);
@@ -230,7 +231,7 @@ public:
     ///          move to a new domain on each call. The concentric method has no such requirement.
     template <DiscMethod Method = DiscMethod::Rejection, class Real = double, class Generator>
         requires std::invocable<Generator&>
-    static Point sample(Generator&& next)
+    MMJ_NUMERICS_HD static Point sample(Generator&& next)
     {
         if constexpr (Method == DiscMethod::Concentric)
         {
@@ -256,7 +257,7 @@ public:
 private:
     /// Rounds towards zero. In `float`, a coordinate just below 2³¹ can round up to it, which does not fit.
     template <class Real>
-    static std::int32_t to_coordinate(Real v) noexcept
+    MMJ_NUMERICS_HD static std::int32_t to_coordinate(Real v) noexcept
     {
         constexpr Real largest = std::is_same_v<Real, float> ? static_cast<Real>(0x1p31 - 128) : static_cast<Real>(0x1p31 - 1);
         return static_cast<std::int32_t>(std::clamp(v, -largest, largest));

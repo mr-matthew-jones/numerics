@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <type_traits>
 
+#include "../detail/host_device.hpp"
 #include "../conversion/fixed_point.hpp"
 #include "detail/conversion.hpp"
 
@@ -49,7 +50,7 @@ public:
     /// where this returns an infinity.
     ///
     /// Rounding u loses precision near the median, where the result is close to 0, and in the upper tail.
-    static float standard(std::uint32_t x)
+    MMJ_NUMERICS_HD static float standard(std::uint32_t x)
     {
         const float p = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         if (p == 0.0f || p == 1.0f)
@@ -86,7 +87,7 @@ public:
     /// about 5% of the inputs. PPND7's own middle formula is narrower and would leave 15% to the tails.
     template <class Real, bool BranchFree = false>
         requires std::same_as<Real, double> || std::same_as<Real, float>
-    static float quantile(std::uint32_t x)
+    MMJ_NUMERICS_HD static float quantile(std::uint32_t x)
     {
         // |u − ½| = (h + ½) · 2⁻³², from the magnitude so that both sides round alike. The distance from the nearer
         // end is then (m + ½) · 2⁻³². Both integers fit in 31 bits.
@@ -122,7 +123,7 @@ public:
     /// @return The normal variate, in [−6.34, 6.34].
     ///
     /// Measured over all 2³² inputs, the error is at most 6 ulp, and 0.46 ulp on average.
-    static float improved(std::uint32_t x) { return quantile<float>(x); }
+    MMJ_NUMERICS_HD static float improved(std::uint32_t x) { return quantile<float>(x); }
 
     /// @brief Φ⁻¹(u), by quantile() in `double`.
     ///
@@ -131,7 +132,7 @@ public:
     ///
     /// Measured over all 2³² inputs, it equals `reference` for 99.15% of them, and is never more than 1 ulp
     /// away. The recommended version.
-    static float accurate(std::uint32_t x) { return quantile<double>(x); }
+    MMJ_NUMERICS_HD static float accurate(std::uint32_t x) { return quantile<double>(x); }
 
     /// @brief The standard normal variate Φ⁻¹(u), by the recommended version. Call this one by default.
     ///
@@ -140,7 +141,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(std::uint32_t x) { return accurate(x); }
+    MMJ_NUMERICS_HD static float transform(std::uint32_t x) { return accurate(x); }
 
     /// @brief Φ⁻¹(u) to nearly full `double` precision, rounded once to `float`.
     ///
@@ -148,7 +149,7 @@ public:
     ///
     /// @param x A uniform sample, read as u = (x + ½) / 2³².
     /// @return Wichura's PPND16 approximation (AS 241), whose relative error is about 10⁻¹⁶.
-    static float reference(std::uint32_t x) { return static_cast<float>(wichura16(x)); }
+    MMJ_NUMERICS_HD static float reference(std::uint32_t x) { return static_cast<float>(wichura16(x)); }
 
 private:
     friend class NormalF; // the same formulas
@@ -158,7 +159,7 @@ private:
 
     /// centre() or tail(), either evaluating only the one that is needed or both.
     template <bool Both, class Centre, class Tail>
-    static auto choose(bool in_centre, Centre centre, Tail tail)
+    MMJ_NUMERICS_HD static auto choose(bool in_centre, Centre centre, Tail tail)
     {
         if constexpr (Both)
         {
@@ -175,7 +176,7 @@ private:
     /// less, and near the median for almost nothing. The ratio is a minimax fit of degree (4, 4) in r = 0.4757² − q²,
     /// found by linear programming. Before rounding, the relative error of the result is about 10⁻⁸. As in AS 241,
     /// r ≥ 0 and every coefficient is positive, so nothing cancels.
-    static float centre7(float q)
+    MMJ_NUMERICS_HD static float centre7(float q)
     {
         const float s = q * q, r = 0.22629049f - s;
         const float num = (((1681.879358f * r + 13538.64295f) * r + 4689.374738f) * r + 366.0425082f) * r + 7.242984161f;
@@ -184,7 +185,7 @@ private:
     }
 
     /// Φ⁻¹(½ + q) for |q| ≤ 0.425, by PPND7.
-    static float wichura7_centre(float q)
+    MMJ_NUMERICS_HD static float wichura7_centre(float q)
     {
         const float r = 0.180625f - q * q;
         const float num = ((59.109374720f * r + 159.29113202f) * r + 50.434271938f) * r + 3.3871327179f;
@@ -194,7 +195,7 @@ private:
 
     /// −Φ⁻¹(p) for the tail, by PPND7. AS 241 has another formula beyond √(−ln p) = 5, but p ≥ 2⁻³³ here, and
     /// that ends at 4.79. NormalF has smaller inputs, and the other formula.
-    static float wichura7_tail(float p)
+    MMJ_NUMERICS_HD static float wichura7_tail(float p)
     {
         const float r = std::sqrt(-std::log(p)) - 1.6f;
         const float num = ((0.17023821103f * r + 1.3067284816f) * r + 2.7568153900f) * r + 1.4234372777f;
@@ -203,7 +204,7 @@ private:
     }
 
     /// Φ⁻¹(½ + q) for |q| ≤ ½ − breakpoint.
-    static double acklam_centre(double q)
+    MMJ_NUMERICS_HD static double acklam_centre(double q)
     {
         const double r = q * q;
         const double num = ((((-3.969683028665376e+01 * r + 2.209460984245205e+02) * r - 2.759285104469687e+02) * r +
@@ -214,7 +215,7 @@ private:
     }
 
     /// Φ⁻¹(p) for the lower tail, p < breakpoint. The result is negative.
-    static double acklam_tail(double p)
+    MMJ_NUMERICS_HD static double acklam_tail(double p)
     {
         const double q = std::sqrt(-2.0 * std::log(p));
         const double num = ((((-7.784894002430293e-03 * q - 3.223964580411365e-01) * q - 2.400758277161838e+00) * q -
@@ -225,7 +226,7 @@ private:
     }
 
     /// Φ⁻¹(u) by PPND16. Like wichura7_tail(), it leaves out the formula for p < e⁻²⁵.
-    static double wichura16(std::uint32_t x)
+    MMJ_NUMERICS_HD static double wichura16(std::uint32_t x)
     {
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
         const double q = static_cast<double>(s) * 0x1p-32 + 0x1p-33; // (s + ½) · 2⁻³², as in quantile()
@@ -233,7 +234,7 @@ private:
     }
 
     /// Φ⁻¹(½ + q) by PPND16, where p = ½ − |q| is the distance from the nearer end, at least e⁻²⁵.
-    static double wichura16(double q, double p)
+    MMJ_NUMERICS_HD static double wichura16(double q, double p)
     {
         if (std::abs(q) <= 0.425)
         {
@@ -292,7 +293,7 @@ public:
     ///
     /// Measured over x / 2³², rounded to `float`, for every 32-bit x: maximum error 6 ulp, and 0.81 ulp on average.
     /// Over every float in (0, 1) the maximum is 7 ulp.
-    static float standard(float u)
+    MMJ_NUMERICS_HD static float standard(float u)
     {
         if (u == 0.0f || u == 1.0f)
             return infinite(u);
@@ -313,7 +314,7 @@ public:
     ///
     /// Measured over every float in (0, 1), and over x / 2³², rounded to `float`, for every 32-bit x: maximum error under
     /// 2 ulp against `reference`, and equal to it for 99.1% of inputs. The recommended version.
-    static float accurate(float u)
+    MMJ_NUMERICS_HD static float accurate(float u)
     {
         if (u == 0.0f || u == 1.0f)
             return infinite(u);
@@ -335,7 +336,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(float u) { return accurate(u); }
+    MMJ_NUMERICS_HD static float transform(float u) { return accurate(u); }
 
     /// @brief Φ⁻¹(u) to nearly full `double` precision, rounded once to `float`.
     ///
@@ -343,7 +344,7 @@ public:
     ///
     /// @param u A uniform sample in [0, 1].
     /// @return Wichura's PPND16 approximation (AS 241), whose relative error is about 10⁻¹⁶.
-    static float reference(float u)
+    MMJ_NUMERICS_HD static float reference(float u)
     {
         if (u == 0.0f || u == 1.0f)
             return infinite(u);
@@ -354,10 +355,10 @@ public:
 
 private:
     /// −∞ for u = 0 and +∞ for u = 1, also with -ffast-math.
-    static float infinite(float u) { return std::bit_cast<float>(u == 0.0f ? 0xff80'0000u : 0x7f80'0000u); }
+    MMJ_NUMERICS_HD static float infinite(float u) { return std::bit_cast<float>(u == 0.0f ? 0xff80'0000u : 0x7f80'0000u); }
 
     /// −Φ⁻¹(p) for either tail, by PPND7, with its formula for the far tail too.
-    static float tail7(float p)
+    MMJ_NUMERICS_HD static float tail7(float p)
     {
         if (p >= 0x1.e8a37ap-37f) // e⁻²⁵, where √(−ln p) = 5
             return Normal::wichura7_tail(p);
@@ -368,7 +369,7 @@ private:
     }
 
     /// −Φ⁻¹(p) for p < e⁻²⁵, by PPND16.
-    static double wichura16_far(double p)
+    MMJ_NUMERICS_HD static double wichura16_far(double p)
     {
         const double r = std::sqrt(-std::log(p)) - 5.0;
         const double num = ((((((2.01033439929228813265e-7 * r + 2.71155556874348757815e-5) * r + 1.24266094738807843860e-3)

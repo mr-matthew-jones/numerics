@@ -88,6 +88,8 @@
 #include <limits>
 #include <type_traits>
 
+#include "../detail/host_device.hpp"
+
 /// @brief Directed-rounding casts, fixed-point casts and accurate distribution sampling.
 namespace mmj::numerics {
 
@@ -269,7 +271,7 @@ concept HasWiderType =
 /// @return `input` rounded towards negative infinity, as `Float`.
 template<detail::SupportedFloat Float, detail::SupportedInt Int>
    requires detail::ExactConversion<Int, Float>
-Float round_down(Int input) {
+MMJ_NUMERICS_HD Float round_down(Int input) {
    return Float(input);
 }
 
@@ -277,7 +279,7 @@ Float round_down(Int input) {
 /// Converts `input` to `Float`, rounding toward negative infinity.
 template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
    requires detail::NarrowingConversion<Int, Float>
-Float round_down(Int input) {
+MMJ_NUMERICS_HD Float round_down(Int input) {
    Int mask  = input >> detail::digits<Float>;
    Int lower = input & ~mask;
    return Float(lower);
@@ -292,7 +294,7 @@ Float round_down(Int input) {
 /// @return `input` rounded towards negative infinity, as `Float`.
 template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
    requires detail::NarrowingConversion<Int, Float>
-Float round_down(Int input) {
+MMJ_NUMERICS_HD Float round_down(Int input) {
    // magnitude is |input| for positive, |input|-1 for negative.
    // ~input avoids overflow at INT_MIN; the approximation is sufficient
    // since any difference only affects bits below the guard bit.
@@ -330,7 +332,7 @@ Float round_down(Int input) {
 /// @endcode
 template<detail::SupportedFloat Float, int Bits, detail::SupportedUnsignedInt Int>
    requires (Bits >= 1 && Bits <= detail::digits<Int>)
-Float round_down_limited(Int input) {
+MMJ_NUMERICS_HD Float round_down_limited(Int input) {
    [[maybe_unused]] constexpr Int max = std::numeric_limits<Int>::max() >> (detail::digits<Int> - Bits);
    assert(input <= max && "round_down_limited: input is outside [0, 2^Bits)");
 
@@ -362,7 +364,7 @@ Float round_down_limited(Int input) {
 /// @return `input` rounded towards positive infinity, as `Float`.
 template<detail::SupportedFloat Float, detail::SupportedInt Int>
    requires detail::ExactConversion<Int, Float>
-Float round_up(Int input) {
+MMJ_NUMERICS_HD Float round_up(Int input) {
    return Float(input);
 }
 
@@ -370,7 +372,7 @@ Float round_up(Int input) {
 /// Converts `input` to `Float`, rounding toward positive infinity.
 template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
    requires detail::NarrowingConversion<Int, Float> && detail::HasWiderType<Int>
-Float round_up(Int input) {
+MMJ_NUMERICS_HD Float round_up(Int input) {
    using Wide = detail::WidenSigned<Int>;
 
    Wide negative = -Wide(input);
@@ -384,7 +386,7 @@ Float round_up(Int input) {
 /// Converts `input` to `Float`, rounding toward positive infinity.
 template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
    requires detail::NarrowingConversion<Int, Float> && (!detail::HasWiderType<Int>)
-Float round_up(Int input) {
+MMJ_NUMERICS_HD Float round_up(Int input) {
    // There is no wider signed type to negate in, but in two's complement
    //    -(-input & ~mask) == ((input - 1) | mask) + 1,
    // which needs only unsigned arithmetic. Setting the guard bit of input - 1 makes the cast round
@@ -413,7 +415,7 @@ Float round_up(Int input) {
 /// @return `input` rounded towards positive infinity, as `Float`.
 template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
    requires detail::NarrowingConversion<Int, Float> && detail::HasWiderType<Int>
-Float round_up(Int input) {
+MMJ_NUMERICS_HD Float round_up(Int input) {
    using Wide = detail::WidenSigned<Int>;
 
    Wide negative  = -Wide(input);
@@ -436,7 +438,7 @@ Float round_up(Int input) {
 /// @return `input` rounded towards positive infinity, as `Float`.
 template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
    requires detail::NarrowingConversion<Int, Float> && (!detail::HasWiderType<Int>)
-Float round_up(Int input) {
+MMJ_NUMERICS_HD Float round_up(Int input) {
    constexpr auto min = std::numeric_limits<Int>::min();
    if (input == min)
        return Float(min);
@@ -462,7 +464,7 @@ Float round_up(Int input) {
 /// @param input The value to convert.
 /// @return `input` rounded towards zero, as `Float`.
 template<detail::SupportedFloat Float, detail::SupportedUnsignedInt Int>
-Float round_truncate(Int input) {
+MMJ_NUMERICS_HD Float round_truncate(Int input) {
    return round_down<Float>(input);
 }
 
@@ -471,7 +473,7 @@ Float round_truncate(Int input) {
 /// infinity for non-negative `input`, toward positive infinity for
 /// negative `input`.
 template<detail::SupportedFloat Float, detail::SupportedSignedInt Int>
-Float round_truncate(Int input) {
+MMJ_NUMERICS_HD Float round_truncate(Int input) {
    return input >= 0 ? round_down<Float>(input) : round_up<Float>(input);
 }
 
@@ -494,7 +496,7 @@ Float round_truncate(Int input) {
 /// @param input The value to convert.
 /// @return `input` rounded to nearest, as `Float`.
 template<detail::SupportedFloat Float, detail::SupportedInt Int>
-Float round_nearest(Int input) {
+MMJ_NUMERICS_HD Float round_nearest(Int input) {
    static_assert(std::numeric_limits<Float>::round_style == std::round_to_nearest,
                   "round_nearest assumes a round-to-nearest floating point type");
    return static_cast<Float>(input);
@@ -536,7 +538,7 @@ enum class RoundDirection {
 ///
 /// @see [Timings](results.html#round-cast)
 template<detail::SupportedFloat Float, RoundDirection Direction, detail::SupportedInt Int>
-Float round_cast(Int input) {
+MMJ_NUMERICS_HD Float round_cast(Int input) {
    if constexpr (Direction == RoundDirection::Down) {
        return round_down<Float>(input);
    }

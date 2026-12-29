@@ -23,6 +23,14 @@ float fixed_to_float_up(uint32_t x)   { return fixed_point_cast<float, FixedRang
 
 } // namespace
 
+// The value as it is in memory. MSVC 19.44 at /O2 turns uint64_t(double(n)) into n, although the double cannot hold every
+// n, so without this the test would see the integer from before the conversion instead of the rounded result.
+template<typename Float>
+Float stored(Float value) {
+	const volatile Float memory = value;
+	return memory;
+}
+
 template<typename Float, typename Int>
 void TestRoundDownUp() {
 	const Float large = std::numeric_limits<Float>::infinity();
@@ -47,12 +55,12 @@ void TestRoundDownUp() {
 					input >>= shift;
 
 		// Verify that round down output is less or equal to input
-		Float lower = round_down<Float>(input);
+		Float lower = stored(round_down<Float>(input));
 		uint64_t lowerI = static_cast<uint64_t>(lower);
 		EXPECT_LE(lowerI, input) << std::hex << lowerI << " " << input;
 
 		// Verify that round up output is greater or equal to input
-		Float upper = round_up<Float>(input);
+		Float upper = stored(round_up<Float>(input));
 		uint64_t upperI = static_cast<uint64_t>(upper);
 		EXPECT_GE(upperI, input) << std::hex << upperI << " " << input;
 

@@ -5,14 +5,15 @@
 /// @brief Uniform sphere sampling: sin θ for z = 1 − 2u.
 #pragma once
 
+#include "../detail/host_device.hpp"
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
 
 namespace mmj::numerics::distribution {
 
 namespace detail {
-inline float sqr(float x) { return x * x; }
-inline double sqr(double x) { return x * x; }
+MMJ_NUMERICS_HD inline float sqr(float x) { return x * x; }
+MMJ_NUMERICS_HD inline double sqr(double x) { return x * x; }
 } // namespace detail
 
 /// @brief The distance from the axis, sin θ = √(1 − z²), for a uniform point on the sphere with z = 1 − 2u.
@@ -34,7 +35,7 @@ public:
     /// @return sin θ in [0, 1].
     ///
     /// Loses precision at both poles. Measured maximum error about 1.3 × 10⁸ ulp.
-    static float standard(uint32_t x)
+    MMJ_NUMERICS_HD static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float>(x);
         auto cos = 1.0f - 2.0f * u;
@@ -48,7 +49,7 @@ public:
     /// @return sin θ in [0, 1].
     ///
     /// Measured over all 2³² inputs: maximum error under 3 ulp against `reference`. Symmetric about the equator.
-    static float improved(uint32_t x)
+    MMJ_NUMERICS_HD static float improved(uint32_t x)
     {
         auto s = fixed_point_cast<float, FixedRange::Split>(x);
         auto a = std::abs(s);
@@ -62,7 +63,7 @@ public:
     /// @return sin θ in [0, 1].
     ///
     /// Measured over all 2³² inputs: maximum error under 2 ulp against `reference`. The recommended version.
-    static float accurate(uint32_t x)
+    MMJ_NUMERICS_HD static float accurate(uint32_t x)
     {
         auto i = int32_t(x - 0x80000000);
         auto s = int64_t(i);
@@ -79,7 +80,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(uint32_t x)
+    MMJ_NUMERICS_HD static float transform(uint32_t x)
     {
         return accurate(x);
     }
@@ -90,7 +91,7 @@ public:
     ///
     /// @param x A uniform sample, read as u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(uint32_t x)
+    MMJ_NUMERICS_HD static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double>(x);
         auto cos = 1.0 - 2.0 * u;

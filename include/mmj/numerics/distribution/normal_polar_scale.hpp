@@ -32,6 +32,7 @@
 #include <cmath>
 #include <cstdint>
 
+#include "../detail/host_device.hpp"
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
 #include "detail/conversion.hpp"
@@ -62,7 +63,7 @@ public:
     ///
     /// Accurate to a few `double` ulp for the u it is given. Near the rim, ln u is close to 0, so
     /// any rounding already in u is magnified by about 1 / (1 − u).
-    static double scale(double u) { return std::sqrt(-2.0 * std::log(u) / u); }
+    MMJ_NUMERICS_HD static double scale(double u) { return std::sqrt(-2.0 * std::log(u) / u); }
 
     /// @brief √(−2 ln u / u) entirely in `float`, from both u and its complement ū = 1 − u.
     ///
@@ -134,7 +135,7 @@ public:
     /// Errors are over 16 million points, spread evenly in the logarithm of the smaller of u and ū.
     /// Times are per call on uniform random u, with GCC 13 and glibc 2.39 on a 2.3 GHz Xeon: scalar at
     /// `-O2`, vectorised at `-O3 -mavx2 -mfma -ffast-math`. Errors were measured in the scalar build.
-    static float scale(float u, float u_bar)
+    MMJ_NUMERICS_HD static float scale(float u, float u_bar)
     {
         // Alternative: split at the median. Slightly more accurate, but about half the speed (see above).
         //
@@ -153,7 +154,7 @@ public:
     /// @return The scale factor; it grows without limit as u → 0.
     ///
     /// Loses precision near the mode (u → 1). Its maximum error, over every input except x = 0, is about 1.7 × 10⁷ ulp.
-    static float standard(uint32_t x)
+    MMJ_NUMERICS_HD static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(u) / u));
@@ -168,7 +169,7 @@ public:
     /// @return The scale factor; it grows without limit as u → 0.
     ///
     /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
-    static float accurate(uint32_t x)
+    MMJ_NUMERICS_HD static float accurate(uint32_t x)
     {
         const float u = detail::to_float<detail::for_log>(x) * 0x1p-32f;
         const float u_bar = detail::complement_to_float<detail::for_log>(x) * 0x1p-32f;
@@ -185,7 +186,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(uint32_t x)
+    MMJ_NUMERICS_HD static float transform(uint32_t x)
     {
         return accurate(x);
     }
@@ -196,7 +197,7 @@ public:
     ///
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(uint32_t x)
+    MMJ_NUMERICS_HD static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(scale(u));
@@ -243,7 +244,7 @@ public:
     ///
     /// At ū = 1 the ratio would be 0/0. So ū is limited to the largest `double` below 1, which gives
     /// the limit, √2.
-    static double scale_from_complement(double u_bar)
+    MMJ_NUMERICS_HD static double scale_from_complement(double u_bar)
     {
         u_bar = std::min(u_bar, 1.0 - 0x1p-53);
         return std::sqrt(-2.0 * std::log(u_bar) / (1.0 - u_bar));
@@ -263,7 +264,7 @@ public:
     /// A split, with ln ū from `log1p(-u)` for u < ½ and `log(u_bar)` above, would need u as well. It
     /// has the same largest error, 1.6 ulp, and takes about twice the time (scalar 5.5 ns against
     /// 2.7 ns), so there is no reason to prefer it here. The conditions are those given there.
-    static float scale_from_complement(float u_bar)
+    MMJ_NUMERICS_HD static float scale_from_complement(float u_bar)
     {
         u_bar = std::min(u_bar, 1.0f - 0x1p-24f);
         return std::sqrt(-2.0f * std::log(u_bar) / (1.0f - u_bar));
@@ -276,7 +277,7 @@ public:
     ///
     /// Loses precision near the mode (u → 0) and cuts off the tail (u → 1). Its maximum error, over every input except x = 0, is about 1.2 × 10⁷ ulp,
     /// apart from the last 128 inputs, where u rounds to 1 and the result is infinite.
-    static float standard(uint32_t x)
+    MMJ_NUMERICS_HD static float standard(uint32_t x)
     {
         auto u = fixed_point_cast<float, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0f - u) / u));
@@ -292,7 +293,7 @@ public:
     /// @return The scale factor, at least √2. x = 0 gives the limit, √2.
     ///
     /// Measured over every input except x = 0: maximum error under 3 ulp against `reference`. The recommended version.
-    static float accurate(uint32_t x)
+    MMJ_NUMERICS_HD static float accurate(uint32_t x)
     {
         const float u_bar = detail::complement_to_float<detail::for_log>(x) * 0x1p-32f;
         return scale_from_complement(u_bar);
@@ -308,7 +309,7 @@ public:
     ///
     /// This is always the recommended function in the current release of the library. At present it
     /// forwards to `accurate`.
-    static float transform(uint32_t x)
+    MMJ_NUMERICS_HD static float transform(uint32_t x)
     {
         return accurate(x);
     }
@@ -319,7 +320,7 @@ public:
     ///
     /// @param x The squared radius u = r² as a 0.32 fixed-point value, u = x / 2³² in [0, 1).
     /// @return The formula evaluated in `double`, rounded to `float`.
-    static float reference(uint32_t x)
+    MMJ_NUMERICS_HD static float reference(uint32_t x)
     {
         auto u = fixed_point_cast<double, FixedRange::Unit, RoundDirection::Nearest>(x);
         return static_cast<float>(std::sqrt(-2.0 * std::log(1.0 - u) / u));

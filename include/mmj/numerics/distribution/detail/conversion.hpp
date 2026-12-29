@@ -20,6 +20,8 @@
 #include <concepts>
 #include <cstdint>
 
+#include "../../detail/host_device.hpp"
+
 namespace mmj::numerics::distribution::detail {
 
 /// Whether the target is x86-64 without AVX512DQ: it has vectors, but no vector conversion of 64-bit integers.
@@ -83,7 +85,7 @@ inline constexpr bool branch_float = true;
 /// speculatively, and it adds no instructions. It is used only on x86-64, where it was measured, and
 /// does nothing with MSVC.
 template <bool When>
-inline void keep_branch() noexcept
+MMJ_NUMERICS_HD inline void keep_branch() noexcept
 {
 #if defined(__GNUC__) && defined(__x86_64__) && defined(__FAST_MATH__)
     if constexpr (When)
@@ -99,9 +101,9 @@ inline void keep_branch() noexcept
 /// So with Clang the two instructions are written out here. A loop over them cannot be vectorised.
 template <class Real>
     requires std::same_as<Real, float> || std::same_as<Real, double>
-inline Real scalar_cast(std::int64_t v) noexcept
+MMJ_NUMERICS_HD inline Real scalar_cast(std::int64_t v) noexcept
 {
-#if defined(__clang__) && defined(__x86_64__)
+#if defined(__clang__) && defined(__x86_64__) && !defined(__CUDA_ARCH__)
     Real y;
     if constexpr (std::same_as<Real, float>)
 #if defined(__AVX__)
@@ -135,7 +137,7 @@ inline constexpr Conversion for_log = vector_log ? Conversion::Vector : fast_log
 
 /// v, rounded once to `float`, by a cast or by scalar_cast().
 template <Conversion How>
-inline float cast_to_float(std::int64_t v) noexcept
+MMJ_NUMERICS_HD inline float cast_to_float(std::int64_t v) noexcept
 {
     if constexpr (How == Conversion::Scalar)
         return scalar_cast<float>(v);
@@ -145,7 +147,7 @@ inline float cast_to_float(std::int64_t v) noexcept
 
 /// x, rounded once to `float`.
 template <Conversion How>
-inline float to_float(std::uint32_t x) noexcept
+MMJ_NUMERICS_HD inline float to_float(std::uint32_t x) noexcept
 {
     if constexpr (How == Conversion::Vector)
         return static_cast<float>(static_cast<std::int32_t>(x >> 16)) * 0x1p16f +
@@ -156,7 +158,7 @@ inline float to_float(std::uint32_t x) noexcept
 
 /// 2³² − x, rounded once to `float`.
 template <Conversion How>
-inline float complement_to_float(std::uint32_t x) noexcept
+MMJ_NUMERICS_HD inline float complement_to_float(std::uint32_t x) noexcept
 {
     if constexpr (How == Conversion::Vector)
     {
@@ -173,7 +175,7 @@ inline float complement_to_float(std::uint32_t x) noexcept
 ///
 /// The subtraction is in integers, so `-ffast-math` cannot simplify it away.
 template <Conversion How>
-inline float complement_rounding(std::uint32_t x, float t) noexcept
+MMJ_NUMERICS_HD inline float complement_rounding(std::uint32_t x, float t) noexcept
 {
     if constexpr (How == Conversion::Vector)
     {

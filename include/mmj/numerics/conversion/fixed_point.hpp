@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <type_traits>
+#include "../detail/host_device.hpp"
 #include "round_cast.hpp"
 
 namespace mmj::numerics {
@@ -184,7 +185,7 @@ static constexpr Float Value =
 /// float s = fixed_point_cast<float, FixedRange::Split>(x);    // [-0.5, 0.5)
 /// @endcode
 template<typename Float, FixedRange Range = FixedRange::Unit, RoundDirection Rounding = RoundDirection::Down, typename Input>
-Float fixed_point_cast(Input value)
+MMJ_NUMERICS_HD Float fixed_point_cast(Input value)
 {
     static_assert(std::is_unsigned<Input>::value,
         "fixed_point_cast: Input must be an unsigned fixed-point integer type "

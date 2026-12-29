@@ -17,7 +17,7 @@ TEST(StdExponential, UsesOneValue)
     for (std::uint32_t x : {0u, 1u, 0x8000'0000u, 0xffff'ff7fu})
     {
         OneValue bits{x};
-        std::exponential_distribution<float>{}(bits);
+        static_cast<void>(std::exponential_distribution<float>{}(bits));
         EXPECT_EQ(bits.draws, 1u) << x;
     }
 }

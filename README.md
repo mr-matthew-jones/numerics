@@ -1,7 +1,7 @@
 # Numerics
 
-Efficient and accurate sampling of statistical distributions for C++20, built on integer to
-floating-point conversions with controlled rounding.
+A header-only C++20 library for CPU and GPU (CUDA): efficient and accurate sampling of statistical
+distributions, built on integer to floating-point conversions with controlled rounding.
 
 Sampling code usually starts with random or quasi-random bits and ends with a float: a number in
 [0, 1), a normal variate, a direction on a hemisphere. The textbook formulas for that lose
@@ -22,9 +22,20 @@ a fixed function of the input it uses, with no extra random bits, so the structu
 carries through.
 
 Everything is header-only C++20 in namespace `mmj::numerics` and depends only on the standard
-library. CI tests it with Clang 18. It has also passed its tests with GCC 11 and later, Clang 16
-and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library to
-[Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
+library. It is a sister library to [Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
+
+## Supported platforms
+
+| Platform | Compilers | Tested |
+|---|---|---|
+| CPU, x86-64, Linux | Clang 16 and later, GCC 11 and later | Clang 18 in CI. GCC 11, 13 and 14 and Clang 16 passed the unit tests on 29 December 2026, outside CI. |
+| CPU, x86-64, Windows | MSVC and clang-cl from Visual Studio 2022 | MSVC 19.44 and clang-cl passed the unit tests on 29 December 2026. They are not in the regular CI. |
+| CPU, 64-bit Arm | GCC 13, through nvcc | The main unit tests, on Linux in CI |
+| GPU, NVIDIA (CUDA) | nvcc 13.5 | Compiled in CI, with most of the generated GPU instructions run on a CPU. **Not yet run on a real GPU.** |
+
+[CUDA](#cuda) says which functions can be called from kernels.
+
+## Documentation
 
 The documentation is online at
 [mr-matthew-jones.github.io/numerics](https://mr-matthew-jones.github.io/numerics/):
@@ -83,6 +94,13 @@ ctest --preset accuracy    # after the release build: exhaustive sweeps, several
 The tests use GoogleTest, which CMake downloads at configure time. Unit tests (label `unit`) take
 under a second. The accuracy sweeps (label `accuracy`) try every 32-bit input for each
 distribution, so they run in Release builds only.
+
+## CUDA
+
+The conversions, the distributions and the single-sample form of the samplers can also be called from CUDA kernels,
+compiled with nvcc. CI compiles them with nvcc 13.5 and tests them on the CPU, on x86-64 and Arm, including the
+instructions generated for the GPU. They have not been run or timed on a GPU yet. See
+[tests/numerics/cuda](tests/numerics/cuda/README.md) for how to use and test them.
 
 ## Documentation and results
 

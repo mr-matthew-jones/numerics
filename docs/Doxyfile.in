@@ -3,7 +3,7 @@
 # option MMJ_NUMERICS_BUILD_DOCS). Comments in the headers use only Javadoc-style commands
 # (@brief, @param, @tparam, @return, @code, @see) and Markdown, which MrDocs also reads.
 PROJECT_NAME           = "Numerics"
-PROJECT_BRIEF          = "Directed-rounding casts, fixed-point casts and accurate distribution sampling"
+PROJECT_BRIEF          = "Accurate distribution sampling and directed-rounding casts for CPU and GPU (CUDA)"
 PROJECT_NUMBER         = "@PROJECT_VERSION@"
 OUTPUT_DIRECTORY       = "@MMJ_DOCS_OUT@"
 INPUT                  = "@PROJECT_SOURCE_DIR@/docs/api/mainpage.md" \
@@ -15,6 +15,10 @@ STRIP_FROM_PATH        = "@PROJECT_SOURCE_DIR@/include"
 STRIP_FROM_INC_PATH    = "@PROJECT_SOURCE_DIR@/include"
 USE_MDFILE_AS_MAINPAGE = "@PROJECT_SOURCE_DIR@/docs/api/mainpage.md"
 EXCLUDE_SYMBOLS        = detail detail::* *::detail *::detail::*
+# MMJ_NUMERICS_HD is empty in C++; leave it out of the signatures.
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = MMJ_NUMERICS_HD=
 EXTRACT_ALL            = NO
 HIDE_UNDOC_MEMBERS     = YES
 HIDE_UNDOC_CLASSES     = YES

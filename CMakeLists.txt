@@ -23,6 +23,9 @@
 #   MMJ_NUMERICS_SANITIZE=address,undefined | thread    sanitizers for tests (the presets set this)
 #   MMJ_NUMERICS_TEST_OPENQMC                  also build the convergence test, on OpenQMC's Sobol
 #                                              sequence, which it downloads (default OFF)
+#   MMJ_NUMERICS_TEST_CUDA                     also test the headers as CUDA code, with nvcc. It needs the
+#                                              CUDA compiler but no GPU: see tests/numerics/cuda/
+#                                              (default OFF)
 #   MMJ_NUMERICS_WARNINGS_AS_ERRORS            treat compiler warnings as errors (default ON)
 #
 # Every target is named mmj_numerics or mmj_numerics_*, because CMake target names are global
@@ -34,7 +37,7 @@
 #              and checking stated limits (minutes; run in Release only)
 cmake_minimum_required(VERSION 3.21)
 project(mmj_numerics
-        DESCRIPTION "Numerics: accurate sampling of statistical distributions, built on integer to floating-point conversion (Apache-2.0 WITH LLVM-exception)"
+        DESCRIPTION "Numerics: accurate sampling of statistical distributions for CPU and GPU (CUDA), built on integer to floating-point conversion (Apache-2.0 WITH LLVM-exception)"
         LANGUAGES CXX)
 
 # The headers need C++20. Tests build as C++20 unless CMAKE_CXX_STANDARD is given, e.g.
@@ -54,6 +57,8 @@ option(MMJ_NUMERICS_BUILD_TESTS "Build the tests (downloads GoogleTest)" ${PROJE
 # do not download it.
 # It also adds the target mmj_numerics_convergence, for tools/convergence/.
 option(MMJ_NUMERICS_TEST_OPENQMC "Build the convergence test (downloads OpenQMC)" OFF)
+# CUDA: off by default, so that nothing looks for the CUDA compiler.
+option(MMJ_NUMERICS_TEST_CUDA "Test the headers as CUDA code, on the CPU (needs nvcc, but no GPU)" OFF)
 # Benchmarks, on Google Benchmark: off by default, so that using the library never pulls it in.
 option(MMJ_NUMERICS_BUILD_BENCHMARKS
        "Build the benchmarks (downloads Google Benchmark if not installed)" OFF)
@@ -67,6 +72,9 @@ add_library(mmj_numerics INTERFACE)
 add_library(mmj::numerics ALIAS mmj_numerics)
 target_include_directories(mmj_numerics INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(mmj_numerics INTERFACE cxx_std_20)
+# Lets CUDA kernels call constexpr functions of the standard library, such as std::min. Nothing changes for C++ files.
+target_compile_options(mmj_numerics INTERFACE
+    $<$<COMPILE_LANG_AND_ID:CUDA,NVIDIA>:--expt-relaxed-constexpr>)
 
 # ---- Benchmarks (opt-in) -----------------------------------------------------
 
@@ -108,7 +116,8 @@ set(MMJ_SAN_FLAGS "")
 if(MSVC)
     # /permissive- and /Zc:__cplusplus: standard conformance and a truthful __cplusplus.
     # /utf-8: the sources contain UTF-8 (box drawing in comments, subscripts in reports).
-    set(MMJ_WARNINGS /W4 /permissive- /Zc:__cplusplus /utf-8)
+    # _CRT_SECURE_NO_WARNINGS: standard functions such as fopen are not deprecated.
+    set(MMJ_WARNINGS /W4 /permissive- /Zc:__cplusplus /utf-8 /D_CRT_SECURE_NO_WARNINGS)
     if(MMJ_NUMERICS_WARNINGS_AS_ERRORS)
         list(APPEND MMJ_WARNINGS /WX)
     endif()
@@ -256,6 +265,10 @@ foreach(platform IN LISTS MMJ_PLATFORMS)
             "MMJ_TEST_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
     endif()
 endforeach()
+
+if(MMJ_NUMERICS_TEST_CUDA)
+    include(tests/numerics/cuda/tests.cmake)
+endif()
 
 # Accuracy sweeps: every 32-bit input for each distribution, against a double-precision
 # reference. Minutes in Release; far too slow in Debug or under sanitizers.

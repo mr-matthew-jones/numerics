@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
 
+#ifdef _MSC_VER
+#pragma warning(disable : 4723) // potential divide by 0: the tests do that on purpose, at the ends
+#endif
+
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -62,7 +66,7 @@ double reference_scale(DiscSampler::Point p)
 {
     const double s = double(p.r2) * 0x1p-62, c = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
     double l;
-    if (Mapping == NormalMethod::PolarClassical)
+    if constexpr (Mapping == NormalMethod::PolarClassical)
         l = s > 0.5 ? std::log1p(-c) : std::log(s);
     else
         l = s > 0.5 ? std::log(c) : std::log1p(-s);

@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Copyright (c) 2026 Matthew Jones
+// Runs the instructions that nvcc generated for a GPU, translated to C++ by tools/cuda/ptx_to_cpp.py, and checks their
+// accuracy. This is not a test on a GPU: see that file for what can differ.
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+
+#include <mmj/numerics/conversion/fixed_point.hpp>
+#include <mmj/numerics/conversion/round_cast.hpp>
+#include <mmj/numerics/distribution/cosine_hemisphere.hpp>
+#include <mmj/numerics/distribution/exponential.hpp>
+#include <mmj/numerics/distribution/normal.hpp>
+#include <mmj/numerics/distribution/normal_polar_scale.hpp>
+#include <mmj/numerics/distribution/uniform_hemisphere.hpp>
+#include <mmj/numerics/distribution/uniform_sphere.hpp>
+#include <mmj/numerics/sampling/directions.hpp>
+#include <mmj/numerics/sampling/normal_distribution.hpp>
+
+#include "generator.hpp"
+
+namespace {
+
+// ---- What the translated code uses ----------------------------------------------------------------
+
+/// A register holds the bits of a value of any type, as in PTX.
+template <class T>
+T get(std::uint64_t r)
+{
+    T v;
+    std::memcpy(&v, &r, sizeof v);
+    return v;
+}
+
+template <class T>
+void put(std::uint64_t& r, T v)
+{
+    r = 0;
+    std::memcpy(&r, &v, sizeof v);
+}
+
+template <class T, class Bits>
+T from_bits(Bits bits)
+{
+    return std::bit_cast<T>(bits);
+}
+
+/// Shifts in PTX may be by the width of the type or more, which is undefined in C++.
+template <class T>
+T shift_left(T v, std::uint32_t by)
+{
+    return by >= 8 * sizeof(T) ? T(0) : static_cast<T>(v << by);
+}
+
+template <class T>
+T shift_right(T v, std::uint32_t by)
+{
+    return static_cast<T>(v >> std::min<std::uint32_t>(by, 8 * sizeof(T) - 1));   // enough here: only used in range
+}
+
+/// These give a result with the low 32 bits clear, which the code then refines.
+double clear_low(double v) { return std::bit_cast<double>(std::bit_cast<std::uint64_t>(v) & 0xffff'ffff'0000'0000u); }
+[[maybe_unused]] double rcp_approx(double v) { return clear_low(1.0 / v); }
+[[maybe_unused]] double rsqrt_approx(double v) { return clear_low(1.0 / std::sqrt(v)); }
+
+struct PtxKernel
+{
+    const char* name;
+    float (*run)(std::uint32_t);
+};
+
+#include "ptx_kernels.inc"
+
+// ---- The checks -------------------------------------------------------------------------------------
+
+using namespace mmj::numerics;
+using namespace mmj::numerics::distribution;
+using namespace mmj::numerics::sampling;
+
+/// Position in the sequence of all floats, so that a difference is an error in ulp.
+std::int64_t position(float v)
+{
+    const auto bits = std::bit_cast<std::int32_t>(v);
+    return bits < 0 ? -std::int64_t{bits & 0x7fff'ffff} : bits;
+}
+
+struct Expected
+{
+    float (*value)(std::uint32_t); ///< What the kernel should return.
+    std::int64_t max_ulp;          ///< The largest error allowed.
+};
+
+template <NormalMethod Method, class Real>
+using Sampler = NormalDistributionSampler<Method, Real>;
+
+const std::map<std::string, Expected> expected = {
+    // Conversions are exact, so the GPU must give the same float as the CPU.
+    {"round_down", {[](std::uint32_t x) { return round_down<float>(x); }, 0}},
+    {"round_up", {[](std::uint32_t x) { return round_up<float>(x); }, 0}},
+    {"round_up_signed", {[](std::uint32_t x) { return round_up<float>(static_cast<std::int32_t>(x)); }, 0}},
+    {"round_up_u64", {[](std::uint32_t x) { return round_up<float>(std::uint64_t{x} * x); }, 0}},
+    {"round_truncate_s64",
+     {[](std::uint32_t x) { return round_truncate<float>(static_cast<std::int64_t>(std::uint64_t{x} * 0x9e37'79b9'7f4a'7c15u)); }, 0}},
+    {"round_down_limited", {[](std::uint32_t x) { return round_down_limited<float, 31>(x >> 1); }, 0}},
+    {"fixed_point_unit", {[](std::uint32_t x) { return fixed_point_cast<float>(x); }, 0}},
+    {"fixed_point_full", {[](std::uint32_t x) { return fixed_point_cast<float, FixedRange::Full>(x); }, 0}},
+    {"fixed_point_half", {[](std::uint32_t x) { return fixed_point_cast<float, FixedRange::Half>(x); }, 0}},
+    {"fixed_point_split", {[](std::uint32_t x) { return fixed_point_cast<float, FixedRange::Split>(x); }, 0}},
+    // Distributions, against the double-precision reference on the CPU.
+    {"CosineHemisphere", {CosineHemisphere::reference, 1}},
+    {"Exponential", {Exponential::reference, 1}},
+    {"Normal_improved", {Normal::reference, 6}},
+    {"Normal_accurate", {Normal::reference, 1}},
+    {"NormalF_accurate", {[](std::uint32_t x) { return NormalF::reference(static_cast<float>(x) * 0x1p-32f); }, 2}},
+    {"NormalPolarScaleClassical", {NormalPolarScaleClassical::reference, 2}},
+    {"NormalPolarScaleModified", {[](std::uint32_t x) { return x == 0 ? std::sqrt(2.0f) : NormalPolarScaleModified::reference(x); }, 2}},
+    {"UniformHemisphere", {UniformHemisphere::reference, 1}},
+    {"UniformSphere", {UniformSphere::reference, 1}},
+    // Samplers, against the CPU's own result, in double where there is a choice.
+    {"CosineHemisphereSampler_x", {[](std::uint32_t x) { return CosineHemisphereSampler::sample(Generator{x}).x; }, 0}},
+    {"CosineHemisphereSampler_z", {[](std::uint32_t x) { return CosineHemisphereSampler::sample(Generator{x}).z; }, 0}},
+    {"UniformHemisphereSampler_x", {[](std::uint32_t x) { return UniformHemisphereSampler::sample(Generator{x}).x; }, 0}},
+    {"UniformSphereSampler_z", {[](std::uint32_t x) { return UniformSphereSampler::sample(Generator{x}).z; }, 0}},
+    {"InverseCdf_float_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCdf, double>::sample(Generator{x}).y; }, 6}},
+    {"PolarClassical_float_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarClassical, double>::sample(Generator{x}).x; }, 4}},
+    {"PolarModified_float_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::sample(Generator{x}).x; }, 4}},
+    {"PolarModified_double_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::sample(Generator{x}).x; }, 1}},
+};
+
+class CudaPtx : public testing::TestWithParam<PtxKernel>
+{
+};
+
+/// About a million inputs spread over the range, and the first and last 4096.
+TEST_P(CudaPtx, Accuracy)
+{
+    const auto& [name, run] = GetParam();
+    const auto it = expected.find(name);
+    ASSERT_NE(it, expected.end()) << "no expected result for " << name;
+    const auto& [value, max_ulp] = it->second;
+
+    std::int64_t worst = 0;
+    std::uint32_t worst_input = 0;
+    const auto check = [&](std::uint32_t x) {
+        const float got = run(x), want = value(x);
+        const std::int64_t error = std::isnan(got) ? INT64_MAX : std::abs(position(got) - position(want));
+        if (error > worst)
+        {
+            worst = error;
+            worst_input = x;
+        }
+    };
+    for (std::uint32_t i = 0; i < 4096; ++i)
+    {
+        check(i);
+        check(~i);
+    }
+    for (std::uint64_t x = 0; x < std::uint64_t{1} << 32; x += 4093)
+        check(static_cast<std::uint32_t>(x));
+    RecordProperty("max_ulp", std::to_string(worst));
+    EXPECT_LE(worst, max_ulp) << "at input " << worst_input << ": " << run(worst_input) << " instead of " << value(worst_input);
+}
+
+INSTANTIATE_TEST_SUITE_P(, CudaPtx, testing::ValuesIn(ptx_kernels),
+                         [](const auto& kernel) { return std::string(kernel.param.name); });
+
+/// Every expected result has a kernel, so that none is dropped unnoticed.
+TEST(CudaPtxKernels, Complete) { EXPECT_EQ(std::size(ptx_kernels), expected.size()); }
+
+} // namespace
