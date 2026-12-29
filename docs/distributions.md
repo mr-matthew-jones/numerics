@@ -1089,4 +1089,4 @@ bit. So no extra random bit is needed and stratification is kept.
 
 ---
 
-Copyright © 2025-2026 Matthew Jones
+Copyright © 2025–2027 Matthew Jones

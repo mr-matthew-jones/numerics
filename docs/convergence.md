@@ -248,4 +248,4 @@ Measured on 28 Dec 2026 with Clang 18.1, on 4 logical CPUs, Intel Xeon Processor
 
 ---
 
-Copyright © 2025-2026 Matthew Jones
+Copyright © 2025–2027 Matthew Jones
