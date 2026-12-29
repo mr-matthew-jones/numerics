@@ -1,4 +1,4 @@
-# Accuracy and timing results {#results}
+# Accuracy and timing results {#measurements}
 
 The [results page](results.html) is interactive: pick a platform (x86-64, AVX2 or AVX-512,
 with or without `-ffast-math`), a timing (in cache, 4M samples or all threads) and an accuracy

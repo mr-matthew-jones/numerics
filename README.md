@@ -29,6 +29,7 @@ and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library
 The documentation is online at
 [mr-matthew-jones.github.io/numerics](https://mr-matthew-jones.github.io/numerics/):
 the [reference](https://mr-matthew-jones.github.io/numerics/), the
+[API reference](https://mr-matthew-jones.github.io/numerics/api/) for every class and function, the
 [benchmark results](https://mr-matthew-jones.github.io/numerics/#benchmarks), the
 [accuracy of each distribution](https://mr-matthew-jones.github.io/numerics/#distributions), and the guides to
 [rounding and conversion](https://mr-matthew-jones.github.io/numerics/conversion.html),
@@ -91,10 +92,11 @@ function: mean, RMS and maximum ulp error, exactness, infinities and NaNs. It is
 `tools/docs/build_docs.py` from `benchmarks/results/metrics.json`, `docs/data/accuracy.json` and `docs/data/entropy.json`; see
 its "How measured" tab for how to rebuild them.
 
-The API reference is built with Doxygen and the doxygen-awesome-css theme, with the results page
+The [API reference](https://mr-matthew-jones.github.io/numerics/api/) is built with Doxygen and the doxygen-awesome-css theme, with the results page
 beside it: configure with `-DMMJ_NUMERICS_BUILD_DOCS=ON` and build the `mmj_numerics_docs`
 target, which writes `<build>/docs/html/index.html`. Comments in the headers use only
-Javadoc-style commands and Markdown, so MrDocs can read them too.
+Javadoc-style commands and Markdown, so MrDocs can read them too. `.github/workflows/pages.yml` publishes the
+website, with the API reference under `api/`, on every push to main.
 
 ## Licence
 
