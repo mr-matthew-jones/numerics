@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Builds the website, https://mr-matthew-jones.github.io/numerics/: the docs folder, with its Markdown
+# guides turned into pages by Jekyll as GitHub Pages does it, and the Doxygen API reference under api/.
+# Pull requests build it, with Doxygen warnings as errors, and keep it as the artifact `github-pages`.
+# A push to main also publishes it, which needs Settings > Pages > Source set to "GitHub Actions".
+name: Website
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:           # a new push to a PR cancels that PR's run; a run that publishes is left to finish
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Website and API reference (Doxygen)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen ninja-build
+      - name: Configure
+        run: >
+          cmake -S . -B build-docs -G Ninja
+          -DMMJ_NUMERICS_BUILD_DOCS=ON -DMMJ_NUMERICS_BUILD_TESTS=OFF
+      - name: Build the API reference (Doxygen warnings are errors)
+        run: cmake --build build-docs --target mmj_numerics_docs
+      - name: Build the home page and guides
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./build-pages
+      - name: Put them together
+        run: |
+          mkdir site
+          cp -r build-pages/. site/
+          mkdir -p site/api
+          cp -r build-docs/docs/html/. site/api/
+          for page in index conversion distributions convergence api/index api/results; do
+            test -s "site/$page.html" || { echo "::error::$page.html is missing"; exit 1; }
+          done
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+          retention-days: 14
+
+  publish:
+    name: Publish
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

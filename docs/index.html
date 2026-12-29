@@ -106,6 +106,8 @@ help structured inputs, such as blue noise or low-discrepancy sequences, keep th
 <li><a href="https://mr-matthew-jones.github.io/numerics/convergence.html">How fast normal sampling converges</a>: which sampling method leaves the least error, by number of
 samples and by time.</li>
 </ul>
+<h2>API reference</h2>
+<p>The <a href="https://mr-matthew-jones.github.io/numerics/api/">API reference</a> documents every class and function, from the comments in the headers.</p>
 <h2>Headers</h2>
 <table><thead><tr><th>Header</th><th>Provides</th></tr></thead><tbody>
 <tr><td><code>mmj/numerics/conversion/*.hpp</code></td><td>The <a href="#conversions">conversions</a>, in <code>mmj::numerics</code></td></tr>
@@ -1498,10 +1500,11 @@ function useCompiler(key) {
   useCompiler(key);
 }
 
-// ---- link to the API reference, when this page ships beside it as results.html ----
-if (location.pathname.endsWith('/results.html')) {
+// ---- link to the API reference: on the website, or beside this page when it ships as results.html ----
+{
   const a = document.createElement('a');
-  a.href = 'index.html'; a.textContent = 'API reference';
+  a.href = location.pathname.endsWith('/results.html') ? 'index.html' : 'https://mr-matthew-jones.github.io/numerics/api/';
+  a.textContent = 'API reference';
   document.getElementById('nav').append(a);
 }
 

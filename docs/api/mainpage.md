@@ -18,6 +18,13 @@ Header-only C++20, namespace `mmj::numerics`, depending only on the standard lib
 The distribution functions are designed for stratified and low-discrepancy input. Each output is
 a fixed function of its one input, with no extra random bits.
 
+## Guides
+
+The [Numerics website](https://mr-matthew-jones.github.io/numerics/) has guides to
+[rounding and conversion](https://mr-matthew-jones.github.io/numerics/conversion.html),
+[distributions](https://mr-matthew-jones.github.io/numerics/distributions.html) and
+[how fast normal sampling converges](https://mr-matthew-jones.github.io/numerics/convergence.html).
+
 ## Results
 
 [Accuracy and timing results](results.html) is an interactive page with the timings of every
