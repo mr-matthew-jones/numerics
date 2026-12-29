@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-compiler="gcc">
+<html lang="en" data-compiler="clang">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1489,9 +1489,10 @@ function useCompiler(key) {
 }
 {
   // The choice is remembered for the next visit, where the browser allows it.
-  let key = document.documentElement.dataset.compiler;
+  const preset = document.documentElement.dataset.compiler;
+  let key = preset;
   try { key = localStorage.getItem('numerics-compiler') ?? key; } catch { /* no storage */ }
-  if (!(key in ALL.compilers)) key = Object.keys(ALL.compilers)[0];
+  if (!(key in ALL.compilers)) key = preset;
   const labels = Object.fromEntries(Object.entries(ALL.compilers).map(([k, c]) => [k, c.label]));
   if (Object.keys(labels).length > 1) seg(document.getElementById('compiler'), 'Compiler:', labels, key, (k) => {
     try { localStorage.setItem('numerics-compiler', k); } catch { /* no storage */ }

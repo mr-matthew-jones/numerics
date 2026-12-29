@@ -39,6 +39,9 @@ ENTROPY = os.path.join(ROOT, 'docs', 'data', 'entropy.json')
 OUT = os.path.join(ROOT, 'docs', 'index.html')
 DIST_DIR = os.path.join(ROOT, 'include', 'mmj', 'numerics', 'distribution')
 
+# The compiler that the page shows at first, until the reader picks another.
+DEFAULT_COMPILER = 'clang'
+
 # Each distribution class: header, what it computes, and how to use it.
 CLASSES = [
     ('CosineHemisphere', 'cosine_hemisphere.hpp', 'cos θ = √(1 − u)',
@@ -855,9 +858,10 @@ function useCompiler(key) {
 }
 {
   // The choice is remembered for the next visit, where the browser allows it.
-  let key = document.documentElement.dataset.compiler;
+  const preset = document.documentElement.dataset.compiler;
+  let key = preset;
   try { key = localStorage.getItem('numerics-compiler') ?? key; } catch { /* no storage */ }
-  if (!(key in ALL.compilers)) key = Object.keys(ALL.compilers)[0];
+  if (!(key in ALL.compilers)) key = preset;
   const labels = Object.fromEntries(Object.entries(ALL.compilers).map(([k, c]) => [k, c.label]));
   if (Object.keys(labels).length > 1) seg(document.getElementById('compiler'), 'Compiler:', labels, key, (k) => {
     try { localStorage.setItem('numerics-compiler', k); } catch { /* no storage */ }
@@ -1172,7 +1176,7 @@ def build():
     nav = [('overview', 'Overview'), ('conversions', 'Conversions'), ('distributions', 'Distributions'),
            ('samplers', 'Samplers'), ('benchmarks', 'Benchmarks'), ('method', 'How measured')]
     chosen = ''.join(f'[data-compiler={k}] .by[data-for={k}]{{display:contents}}' for k in results)
-    out = ['<!DOCTYPE html>', f'<html lang="en" data-compiler="{next(iter(results))}">', '<head>', '<meta charset="utf-8">',
+    out = ['<!DOCTYPE html>', f'<html lang="en" data-compiler="{DEFAULT_COMPILER if DEFAULT_COMPILER in results else next(iter(results))}">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            '<title>Numerics: reference and results</title>',
            '<meta name="claude:search" content="Reference documentation for a C++ numerics library: '

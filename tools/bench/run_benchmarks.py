@@ -41,8 +41,8 @@ RESULTS = os.path.join(ROOT, 'benchmarks', 'results')
 METRICS = os.path.join(RESULTS, 'metrics.json')
 TABLES = os.path.join(RESULTS, 'RESULTS.md')
 
-# The compilers that results are kept for, and what the tables and the results page call them. The first is the
-# default, and its results are in the files with the plain names.
+# The compilers that results are kept for, and what the tables and the results page call them. The
+# results of the first are in the files with the plain names.
 COMPILERS = {'gcc': 'GCC', 'clang': 'Clang', 'msvc': 'MSVC'}
 
 # The platforms in cmake/platforms.cmake that are timed separately, and what the tables call them. The
