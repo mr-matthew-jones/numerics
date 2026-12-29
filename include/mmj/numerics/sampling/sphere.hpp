@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// sampling/directions.hpp
+// sampling/sphere.hpp
 /// @file
 /// @brief Directions on the hemisphere and sphere from a point of the unit disc.
 ///

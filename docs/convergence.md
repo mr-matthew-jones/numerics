@@ -3,7 +3,7 @@
 [Numerics home](https://mr-matthew-jones.github.io/numerics/)
 
 A renderer or a simulation often averages a function over normally distributed samples. This page compares
-the methods of `NormalDistributionSampler` for that: how much error is left after a given number of
+the methods of `NormalSampler` for that: how much error is left after a given number of
 samples, and after a given time.
 
 ## Which method to use

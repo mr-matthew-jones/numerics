@@ -21,8 +21,8 @@
 #include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
-#include <mmj/numerics/sampling/directions.hpp>
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
+#include <mmj/numerics/sampling/sphere.hpp>
 
 #include "generator.hpp"
 
@@ -98,7 +98,7 @@ struct Expected
 };
 
 template <NormalMethod Method, class Real>
-using Sampler = NormalDistributionSampler<Method, Real>;
+using Sampler = NormalSampler<Method, Real>;
 
 const std::map<std::string, Expected> expected = {
     // Conversions are exact, so the GPU must give the same float as the CPU.

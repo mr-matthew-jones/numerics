@@ -18,13 +18,13 @@
 #include <cmath>
 #include <cstdint>
 
-#include <mmj/numerics/sampling/directions.hpp>
 #include <mmj/numerics/sampling/disc.hpp>
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
+#include <mmj/numerics/sampling/sphere.hpp>
 
 namespace sampler_versions {
 
-using mmj::numerics::sampling::NormalDistributionSampler;
+using mmj::numerics::sampling::NormalSampler;
 using mmj::numerics::sampling::NormalVariates;
 using mmj::numerics::sampling::NormalMethod;
 using mmj::numerics::sampling::UnitVector;

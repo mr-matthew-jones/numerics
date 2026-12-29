@@ -42,8 +42,8 @@
 #include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
-#include <mmj/numerics/sampling/directions.hpp>
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
+#include <mmj/numerics/sampling/sphere.hpp>
 
 #include "../../../tests/numerics/cuda/generator.hpp"
 #include "integer_normal.hpp"
@@ -351,8 +351,8 @@ void distribution(const std::string& name, std::uint32_t first = 0, std::uint32_
 template <smp::NormalMethod Method>
 void normal_sampler(const std::string& name)
 {
-    time_it<Sample<smp::NormalDistributionSampler<Method, float>>>("sampling.NormalDistributionSampler." + name + ".accurate.sample");
-    time_it<Sample<smp::NormalDistributionSampler<Method, double>>>("sampling.NormalDistributionSampler." + name + ".reference.sample");
+    time_it<Sample<smp::NormalSampler<Method, float>>>("sampling.NormalSampler." + name + ".accurate.sample");
+    time_it<Sample<smp::NormalSampler<Method, double>>>("sampling.NormalSampler." + name + ".reference.sample");
 }
 
 // ---- main ----------------------------------------------------------------------------------------------------------

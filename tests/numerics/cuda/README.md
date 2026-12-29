@@ -24,8 +24,8 @@ None of this measures speed. That needs a GPU: see [the benchmarks](../../../ben
 
 - Link `mmj::numerics` in CMake. It adds `--expt-relaxed-constexpr` for nvcc. Without CMake, pass that flag yourself.
 - Define `NDEBUG` for release builds. Otherwise the `assert`s stay in the kernels.
-- `NormalDistributionSampler::sample(std::span, next)` is for the CPU only. In a kernel, each thread calls `sample(next)`.
-- The defaults, `Normal::transform` and `NormalDistributionSampler<>`, compute in `double`, which is slow on consumer GPUs.
-  `Normal::improved` and `NormalDistributionSampler<Method, float>` use only `float`.
+- `NormalSampler::sample(std::span, next)` is for the CPU only. In a kernel, each thread calls `sample(next)`.
+- The defaults, `Normal::transform` and `NormalSampler<>`, compute in `double`, which is slow on consumer GPUs.
+  `Normal::improved` and `NormalSampler<Method, float>` use only `float`.
 - In a CUDA source file, a CPU function that passes a CPU-only generator to a sampler works, but nvcc warns about it
   (20011 and 20014). Mark the generator `__host__ __device__` to avoid that.

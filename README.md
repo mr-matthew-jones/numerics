@@ -58,7 +58,7 @@ The same pages are in this repository, under [docs](docs).
 #include <random>
 #include <mmj/numerics/conversion/fixed_point.hpp>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/sampling/directions.hpp>
+#include <mmj/numerics/sampling/sphere.hpp>
 
 using namespace mmj::numerics;
 
