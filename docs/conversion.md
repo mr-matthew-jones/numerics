@@ -114,4 +114,4 @@ The timings of every conversion, next to `static_cast` and `fesetround`, are in
 
 ---
 
-Copyright © 2025-2026 Matthew Jones
+Copyright © 2025–2027 Matthew Jones

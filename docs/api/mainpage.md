@@ -52,4 +52,4 @@ float x = distribution::Exponential::transform(bits);
 
 ---
 
-Copyright © 2025-2026 Matthew Jones
+Copyright © 2025–2027 Matthew Jones

@@ -122,4 +122,4 @@ website, with the API reference under `api/`, on every push to main.
 
 Apache License v2.0 with LLVM Exceptions. See [LICENSE.txt](LICENSE.txt).
 
-Copyright © 2025-2026 Matthew Jones
+Copyright © 2025–2027 Matthew Jones

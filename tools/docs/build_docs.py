@@ -1681,7 +1681,7 @@ python3 tools/docs/build_docs.py                               # writes docs/ind
 </section>""")
 
     payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
-    out += ['<footer>Copyright © 2025-2026 Matthew Jones</footer>', '</main>', f'<script type="application/json" id="data">{payload}</script>',
+    out += ['<footer>Copyright © 2025–2027 Matthew Jones</footer>', '</main>', f'<script type="application/json" id="data">{payload}</script>',
             f'<script>{SCRIPT}</script>', '</body>', '</html>', '']
     return '\n'.join(out)
 
