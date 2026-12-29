@@ -29,7 +29,7 @@ library. It is a sister library to [Scalable Containers](https://github.com/mr-m
 | Platform | Compilers | Tested |
 |---|---|---|
 | CPU, x86-64, Linux | Clang 16 and later, GCC 11 and later | Clang 18 in CI. GCC 11, 13 and 14 and Clang 16 passed the unit tests on 29 December 2026, outside CI. |
-| CPU, x86-64, Windows | MSVC and clang-cl from Visual Studio 2022 | Not since 20 December 2026, so newer code, such as `Normal` and its samplers, is untested there |
+| CPU, x86-64, Windows | MSVC and clang-cl from Visual Studio 2022 | MSVC 19.44 and clang-cl passed the unit tests on 29 December 2026. They are not in the regular CI. |
 | CPU, 64-bit Arm | GCC 13, through nvcc | The main unit tests, on Linux in CI |
 | GPU, NVIDIA (CUDA) | nvcc 13.5 | Compiled in CI, with most of the generated GPU instructions run on a CPU. **Not yet run on a real GPU.** |
 
