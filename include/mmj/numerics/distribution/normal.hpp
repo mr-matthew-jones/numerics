@@ -99,8 +99,9 @@ public:
             else
                 return detail::scalar_cast<Real>(i);
         };
-        const Real q = (real(h) + Real(0.5)) * Real(0x1p-32);
-        const Real p = (real(m) + Real(0.5)) * Real(0x1p-32);
+        // The product comes first so that each can be one FMA. It is exact, so the result is the same as adding ½ first.
+        const Real q = real(h) * Real(0x1p-32) + Real(0x1p-33);
+        const Real p = real(m) * Real(0x1p-32) + Real(0x1p-33);
         Real v;
         if constexpr (std::is_same_v<Real, double>)
             v = choose<BranchFree>(p >= breakpoint, [&] { return acklam_centre(q); }, [&] {
@@ -227,7 +228,7 @@ private:
     static double wichura16(std::uint32_t x)
     {
         const auto s = static_cast<std::int32_t>(x ^ 0x8000'0000u);
-        const double q = (static_cast<double>(s) + 0.5) * 0x1p-32;
+        const double q = static_cast<double>(s) * 0x1p-32 + 0x1p-33; // (s + ½) · 2⁻³², as in quantile()
         return wichura16(q, 0.5 - std::abs(q));
     }
 
