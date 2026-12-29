@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
 
+#ifdef _MSC_VER
+#pragma warning(disable : 4723) // potential divide by 0: the tests do that on purpose, at the ends
+#endif
+
 #include <gtest/gtest.h>
 
 #include <algorithm>
