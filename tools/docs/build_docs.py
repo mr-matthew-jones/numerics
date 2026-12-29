@@ -201,6 +201,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 80px}
 .formula{font-size:20px;margin:.9em 0 .6em}
 .dir{display:block;font-size:.8em;font-weight:400;color:var(--mute)}
 .meta{color:var(--mute);font-size:14px}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:12px;color:var(--mute);font-size:14px}
 .ex{border:1px solid var(--line);background:var(--box);margin:.6em 0}
 .ex pre{margin:0;padding:12px 14px;line-height:1.45}
 .ex .lbl{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:0 0 0 12px;font-size:14px;color:var(--mute)}
@@ -1680,7 +1681,7 @@ python3 tools/docs/build_docs.py                               # writes docs/ind
 </section>""")
 
     payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
-    out += ['</main>', f'<script type="application/json" id="data">{payload}</script>',
+    out += ['<footer>Copyright © 2025-2026 Matthew Jones</footer>', '</main>', f'<script type="application/json" id="data">{payload}</script>',
             f'<script>{SCRIPT}</script>', '</body>', '</html>', '']
     return '\n'.join(out)
 
