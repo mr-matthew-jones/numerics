@@ -9,10 +9,11 @@ appends one JSON line per sweep; this script collects them, names each by class 
 writes docs/data/accuracy.json for tools/docs/build_docs.py. The sweeps in platform_accuracy.cpp go
 under "platforms", by platform (see cmake/platforms.cmake), and those of the samplers under "samplers". Sweeps that did not run, such as those for a
 platform this processor lacks, keep their earlier results. On 64-bit Arm only platform_accuracy.cpp runs,
-because the "functions" are the x86-64 results.
+because the "functions" are the x86-64 results. The results of a compiler other than GCC go in a file of their
+own, such as docs/data/accuracy-clang.json.
 
     python3 tools/docs/run_accuracy.py --build-dir build/release    # an existing Release build
-    python3 tools/docs/run_accuracy.py --from-jsonl sweeps.jsonl     # only convert earlier output
+    python3 tools/docs/run_accuracy.py --build-dir build/release --from-jsonl sweeps.jsonl   # only convert its output
 
 The sweeps take tens of minutes. A Debug build is far slower; use Release.
 """
@@ -63,9 +64,11 @@ NAMES = {
 
 
 def convert(jsonl, build_dir):
+    name = run_benchmarks.compiler(build_dir)
+    path = run_benchmarks.results_file(OUT, run_benchmarks.compiler_key(name))
     earlier = {}
-    if os.path.exists(OUT):
-        with open(OUT) as f:
+    if os.path.exists(path):
+        with open(path) as f:
             earlier = json.load(f)
     records, platforms, samplers = {}, {}, {}
     with open(jsonl) as f:
@@ -79,14 +82,14 @@ def convert(jsonl, build_dir):
             if 'platform' in r:
                 platforms.setdefault(r.pop('platform'), {})[r.pop('function')] = r
                 continue
-            name = r.pop('name')
-            if name not in NAMES:
-                print(f'warning: unknown sweep "{name}", skipped')
+            sweep = r.pop('name')
+            if sweep not in NAMES:
+                print(f'warning: unknown sweep "{sweep}", skipped')
                 continue
-            cls, variant = NAMES[name]
+            cls, variant = NAMES[sweep]
             records[f'{cls}.{variant}'] = r
     meta = {'date': datetime.date.today().strftime('%-d %b %Y'),
-            'compiler': run_benchmarks.compiler(build_dir) if build_dir else '?',
+            'compiler': name,
             'machine': run_benchmarks.machine()}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     data = {
@@ -99,11 +102,11 @@ def convert(jsonl, build_dir):
         'samplers': {p: dict(sorted({**earlier.get('samplers', {}).get(p, {}), **samplers.get(p, {})}.items()))
                      for p in sorted({*earlier.get('samplers', {}), *samplers})},
     }
-    with open(OUT, 'w') as f:
+    with open(path, 'w') as f:
         json.dump(data, f, indent=1)
         f.write('\n')
     print(f'{len(records)} sweeps, and {sum(map(len, platforms.values()))} on {len(platforms)} platforms, '
-          f'and {sum(map(len, samplers.values()))} of samplers, in {os.path.relpath(OUT, ROOT)}')
+          f'and {sum(map(len, samplers.values()))} of samplers, in {os.path.relpath(path, ROOT)}')
     if not records:
         return 0   # only the platforms were run
     missing = sorted(f'{c}.{v}' for c, v in NAMES.values() if f'{c}.{v}' not in records)
@@ -115,13 +118,11 @@ def convert(jsonl, build_dir):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('--build-dir', help='a configured and built Release build folder')
+    ap.add_argument('--build-dir', required=True, help='a configured and built Release build folder')
     ap.add_argument('--from-jsonl', help='convert this file of sweep records; run nothing')
     args = ap.parse_args()
     if args.from_jsonl:
         return convert(args.from_jsonl, args.build_dir)
-    if not args.build_dir:
-        ap.error('give --build-dir or --from-jsonl')
     with tempfile.NamedTemporaryFile('r', suffix='.jsonl', delete=False) as f:
         path = f.name
     try:

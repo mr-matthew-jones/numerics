@@ -1,8 +1,8 @@
 # Benchmarks
 
-The benchmark results are recorded in one file, `benchmarks/results/metrics.json`, and shown as
-tables in [results/RESULTS.md](results/RESULTS.md). Both files are generated, so neither is
-edited by hand.
+The benchmark results are recorded in `benchmarks/results/metrics.json` and shown as tables in
+[results/RESULTS.md](results/RESULTS.md). Those are for GCC. The results for Clang are in `metrics-clang.json` and
+[results/RESULTS-clang.md](results/RESULTS-clang.md). All of these files are generated, so none is edited by hand.
 
 ## Running them
 
@@ -15,13 +15,15 @@ release (see `benchmarks/CMakeLists.txt`).
 ```sh
 python3 tools/bench/run_benchmarks.py                   # build in build/bench, run all, update results/
 python3 tools/bench/run_benchmarks.py --benchmark_filter='\.small$'   # rerun some, keep the rest
-python3 tools/bench/run_benchmarks.py --tables-only     # rewrite RESULTS.md from metrics.json
+python3 tools/bench/run_benchmarks.py --cxx clang++     # with Clang, in build/bench-clang++
+python3 tools/bench/run_benchmarks.py --tables-only     # rewrite the tables from the recorded metrics
 ```
 
 You can also use `cmake --build <dir> --target mmj_numerics_benchmarks` from a CMake build configured
 with `-DMMJ_NUMERICS_BUILD_BENCHMARKS=ON`. A full run takes about 10 minutes. Every argument starting
 with `--benchmark_` is passed on to each benchmark program. With a filter, only the metrics
-measured are replaced.
+measured are replaced. A run never changes another compiler's results. To compare two compilers, time both on the
+same machine.
 
 Each program also runs on its own, with the usual Google Benchmark options:
 
