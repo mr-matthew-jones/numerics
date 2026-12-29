@@ -1,6 +1,7 @@
 # Numerics {#mainpage}
 
-Header-only C++20, namespace `mmj::numerics`, depending only on the standard library.
+A header-only C++20 library for CPU and GPU (CUDA), in namespace `mmj::numerics`, depending only on the standard library.
+The [README](https://github.com/mr-matthew-jones/numerics#cuda) says what can be called from CUDA kernels and how it is tested.
 
 - **round_cast** (`mmj/numerics/conversion/round_cast.hpp`): integer to `float` or `double`,
   rounding down, up, to nearest or towards zero, by working on the integer bits. It neither reads

@@ -1,7 +1,7 @@
 # Numerics
 
-Efficient and accurate sampling of statistical distributions for C++20, built on integer to
-floating-point conversions with controlled rounding.
+A header-only C++20 library for CPU and GPU (CUDA): efficient and accurate sampling of statistical
+distributions, built on integer to floating-point conversions with controlled rounding.
 
 Sampling code usually starts with random or quasi-random bits and ends with a float: a number in
 [0, 1), a normal variate, a direction on a hemisphere. The textbook formulas for that lose
@@ -22,7 +22,8 @@ a fixed function of the input it uses, with no extra random bits, so the structu
 carries through.
 
 Everything is header-only C++20 in namespace `mmj::numerics` and depends only on the standard
-library. CI tests it with Clang 18. It has also passed its tests with GCC 11 and later, Clang 16
+library. The same functions can be called from CPU code and from [CUDA kernels](#cuda). CI tests it with Clang 18, and
+with NVIDIA's nvcc on the CPU. It has also passed its tests with GCC 11 and later, Clang 16
 and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library to
 [Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
 

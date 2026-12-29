@@ -37,7 +37,7 @@
 #              and checking stated limits (minutes; run in Release only)
 cmake_minimum_required(VERSION 3.21)
 project(mmj_numerics
-        DESCRIPTION "Numerics: accurate sampling of statistical distributions, built on integer to floating-point conversion (Apache-2.0 WITH LLVM-exception)"
+        DESCRIPTION "Numerics: accurate sampling of statistical distributions for CPU and GPU (CUDA), built on integer to floating-point conversion (Apache-2.0 WITH LLVM-exception)"
         LANGUAGES CXX)
 
 # The headers need C++20. Tests build as C++20 unless CMAKE_CXX_STANDARD is given, e.g.
