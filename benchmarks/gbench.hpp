@@ -59,13 +59,30 @@ inline double min_of(const std::vector<double>& v) {
 
 enum class clock { wall, manual };
 
+// Clears the upper halves of the vector registers, so that no benchmark is slowed by what ran before it.
+//
+// On x86-64, code that leaves them in use makes all later SSE code slower, several times in some cases, until they are
+// cleared. Clang 18 does that with -ffast-math and -fveclib=libmvec: it calls glibc's AVX2 logarithm from SSE code (see
+// distribution/detail/conversion.hpp).
+inline void clear_upper_registers() {
+#if defined(__GNUC__) && defined(__x86_64__)
+    if (__builtin_cpu_supports("avx")) {
+        __asm__ volatile("vzeroupper" ::: "xmm0", "xmm1", "xmm2", "xmm3", "xmm4", "xmm5", "xmm6", "xmm7", "xmm8",
+                         "xmm9", "xmm10", "xmm11", "xmm12", "xmm13", "xmm14", "xmm15");
+    }
+#endif
+}
+
 // Register a benchmark under its metric name, repeated `reps` times with the "min" aggregate.
 // Times are wall-clock (some benchmarks run on many threads), or with clock::manual only the
 // regions timed with timed(); in nanoseconds unless ->Unit() says otherwise.
 template <class F>
 auto* reg(const std::string& metric, F&& f, int reps = 5,
           clock c = clock::wall) {
-    auto* b = benchmark::RegisterBenchmark(metric, std::forward<F>(f));
+    auto* b = benchmark::RegisterBenchmark(metric, [f = std::forward<F>(f)](state& s) mutable {
+        clear_upper_registers();
+        f(s);
+    });
     if (c == clock::manual) {
         b->UseManualTime();
     } else {

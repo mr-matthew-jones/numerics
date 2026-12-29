@@ -1,0 +1,149 @@
+{
+ "meta": {
+  "date": "29 Dec 2026",
+  "compiler": "Clang 18.1",
+  "machine": "4 logical CPUs, Intel Xeon Processor"
+ },
+ "functions": {
+  "CosineHemisphere.accurate": {
+   "entropy_bits": 24.011876,
+   "distinct": 46137344
+  },
+  "CosineHemisphere.improved": {
+   "entropy_bits": 24.01201,
+   "distinct": 46137344
+  },
+  "CosineHemisphere.reference": {
+   "entropy_bits": 24.05246,
+   "distinct": 46137344
+  },
+  "CosineHemisphere.standard": {
+   "entropy_bits": 23.486532,
+   "distinct": 12582912
+  },
+  "Exponential.accurate": {
+   "entropy_bits": 25.729427,
+   "distinct": 110270077
+  },
+  "Exponential.language": {
+   "entropy_bits": 23.94684,
+   "distinct": 16777216
+  },
+  "Exponential.reference": {
+   "entropy_bits": 25.77098,
+   "distinct": 110270077
+  },
+  "Exponential.standard": {
+   "entropy_bits": 23.946317,
+   "distinct": 16777216
+  },
+  "Normal.accurate": {
+   "entropy_bits": 26.453984,
+   "distinct": 175556548
+  },
+  "Normal.improved": {
+   "entropy_bits": 25.895152,
+   "distinct": 134731230
+  },
+  "Normal.reference": {
+   "entropy_bits": 26.453984,
+   "distinct": 175556548
+  },
+  "Normal.standard": {
+   "entropy_bits": 24.47393,
+   "distinct": 28635380
+  },
+  "NormalF.accurate": {
+   "entropy_bits": 24.726991,
+   "distinct": 37901302
+  },
+  "NormalF.reference": {
+   "entropy_bits": 24.726991,
+   "distinct": 37901302
+  },
+  "NormalF.standard": {
+   "entropy_bits": 24.47393,
+   "distinct": 28635378
+  },
+  "NormalPolarScaleClassical.accurate": {
+   "entropy_bits": 25.42688,
+   "distinct": 97636390
+  },
+  "NormalPolarScaleClassical.reference": {
+   "entropy_bits": 25.631056,
+   "distinct": 102491198
+  },
+  "NormalPolarScaleClassical.standard": {
+   "entropy_bits": 24.782078,
+   "distinct": 60381181
+  },
+  "NormalPolarScaleModified.accurate": {
+   "entropy_bits": 22.686176,
+   "distinct": 14291380
+  },
+  "NormalPolarScaleModified.reference": {
+   "entropy_bits": 22.778596,
+   "distinct": 14340645
+  },
+  "NormalPolarScaleModified.standard": {
+   "entropy_bits": 22.611737,
+   "distinct": 7611564
+  },
+  "UniformHemisphere.accurate": {
+   "entropy_bits": 23.141728,
+   "distinct": 41945939
+  },
+  "UniformHemisphere.improved": {
+   "entropy_bits": 23.157817,
+   "distinct": 41951217
+  },
+  "UniformHemisphere.reference": {
+   "entropy_bits": 23.174371,
+   "distinct": 41951216
+  },
+  "UniformHemisphere.standard": {
+   "entropy_bits": 22.637182,
+   "distinct": 9267494
+  },
+  "UniformHemisphereComplementF.accurate": {
+   "entropy_bits": 23.086021,
+   "distinct": 41872898
+  },
+  "UniformHemisphereComplementF.reference": {
+   "entropy_bits": 23.157817,
+   "distinct": 41951217
+  },
+  "UniformHemisphereComplementF.standard": {
+   "entropy_bits": 22.607187,
+   "distinct": 9250812
+  },
+  "UniformHemisphereF.accurate": {
+   "entropy_bits": 22.628675,
+   "distinct": 9373506
+  },
+  "UniformHemisphereF.reference": {
+   "entropy_bits": 22.713846,
+   "distinct": 9827867
+  },
+  "UniformHemisphereF.standard": {
+   "entropy_bits": 22.637182,
+   "distinct": 9267494
+  },
+  "UniformSphere.accurate": {
+   "entropy_bits": 23.139646,
+   "distinct": 37752841
+  },
+  "UniformSphere.improved": {
+   "entropy_bits": 23.084082,
+   "distinct": 37679747
+  },
+  "UniformSphere.reference": {
+   "entropy_bits": 23.172103,
+   "distinct": 37752841
+  },
+  "UniformSphere.standard": {
+   "entropy_bits": 22.519375,
+   "distinct": 9250812
+  }
+ }
+}

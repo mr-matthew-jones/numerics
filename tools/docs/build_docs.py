@@ -11,6 +11,9 @@ numbers come from three files, embedded in the page as JSON and drawn by its scr
     docs/data/accuracy.json           accuracy sweeps, from tools/docs/run_accuracy.py
     docs/data/entropy.json            entropy of the outputs, from tools/docs/run_entropy.py
 
+Those are for GCC. The results of another compiler are in files beside them, such as metrics-clang.json, and a switch
+at the top of the page chooses between the compilers.
+
 The source of each distribution function is copied from include/mmj/numerics/distribution/, so the
 page always shows the code that was measured.
 
@@ -27,6 +30,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'bench'))
+import run_benchmarks  # noqa: E402  (the compilers and their files)
+
 METRICS = os.path.join(ROOT, 'benchmarks', 'results', 'metrics.json')
 ACCURACY = os.path.join(ROOT, 'docs', 'data', 'accuracy.json')
 ENTROPY = os.path.join(ROOT, 'docs', 'data', 'entropy.json')
@@ -127,6 +133,28 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+def results_by_compiler():
+    """The results of each compiler that has been timed, as the page's script and the text below use them."""
+    out = {}
+    for key in run_benchmarks.COMPILERS:
+        metrics, accuracy, entropy = (read_json(run_benchmarks.results_file(p, key)) for p in (METRICS, ACCURACY, ENTROPY))
+        if not metrics['metrics']:
+            continue
+        meta = metrics['meta']
+        out[key] = {
+            'label': meta['distribution']['compiler'],
+            'metrics': metrics['metrics'],
+            'meta': meta,
+            'accuracy': accuracy.get('functions', {}),
+            'accuracy_meta': accuracy.get('meta', {}),
+            'platforms': accuracy.get('platforms', {}),
+            'samplers': accuracy.get('samplers', {}),
+            'entropy': entropy.get('functions', {}),
+            'flags': flags(key),
+        }
+    return out
+
+
 # ---- page text --------------------------------------------------------------------------------
 
 CSS = r"""
@@ -191,12 +219,21 @@ td.fn{font-family:var(--code);font-size:.92em}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:13px/1.4 var(--code);padding:6px 9px;border-radius:4px;z-index:9;display:none;max-width:320px}
 dl.def{display:grid;grid-template-columns:minmax(8em,max-content) minmax(0,1fr);gap:6px 18px}
 dl.def dt{font-weight:600}dl.def dd{margin:0}
+/* The compiler switch, and the text that depends on it: only that of the chosen compiler shows. */
+.by{display:none}
+#compiler{flex:none;margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px}
+#compiler .seg{border-color:var(--mute)}
+#compiler .seg button{background:none;color:inherit;border-color:var(--mute)}
+#compiler .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:900px){header .in{flex-wrap:wrap;gap:0 18px}header nav{order:1;width:100%}#compiler{min-height:48px}html{scroll-padding-top:112px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:4px 6px}.hide-sm{display:none}}
 """
 
 SCRIPT = r"""
-const DATA = JSON.parse(document.getElementById('data').textContent);
+const ALL = JSON.parse(document.getElementById('data').textContent);
+// Everything is drawn from DATA, which holds the results of the chosen compiler: see useCompiler().
+const DATA = {...ALL};
 // language is what C++ itself provides. Only some classes have an equivalent, and it has no source here.
 const VARIANTS = ['standard', 'improved', 'accurate', 'language', 'reference'];
 const colourOf = (v) => `var(--v-${v})`;
@@ -311,7 +348,9 @@ function drawComparison() {
   tb.replaceChildren();
   document.querySelector('#cmp-measure').replaceChildren(
     MEASURES[state.measure].label, el('span', {class: 'dir'}, direction(MEASURES[state.measure].lower)));
-  const maxT = Math.max(...DATA.classes.flatMap(([c]) => VARIANTS.map((v) => timeOf(c, v) ?? 0)));
+  const ownT = Math.max(...DATA.classes.flatMap(([c]) => VARIANTS.map((v) => v === 'language' ? 0 : timeOf(c, v) ?? 0)));
+  const allT = Math.max(...DATA.classes.flatMap(([c]) => VARIANTS.map((v) => timeOf(c, v) ?? 0)));
+  const maxT = allT > 2 * ownT ? ownT : allT;  // a far slower language version gets a full bar, not all the others a tiny one
   for (const [cls] of DATA.classes) {
     tb.append(el('tr', {class: 'grp'}, el('td', {colspan: '6'}, el('a', {href: '#' + cls}, cls))));
     const timeCells = [], accCells = [];
@@ -322,7 +361,7 @@ function drawComparison() {
       const m = MEASURES[state.measure];
       const av = a ? m.get(a) : (v === 'reference' ? null : null);
       const bad = a ? a.infinity + a.nan : null;
-      const tc = el('td', {class: 'bar'}, el('i', {style: `width:${t ? Math.max(2, 90 * t / maxT) : 0}px`}), fmtNs(t));
+      const tc = el('td', {class: 'bar'}, el('i', {style: `width:${t ? Math.max(2, Math.min(90, 90 * t / maxT)) : 0}px`}), fmtNs(t));
       const ac = el('td', {}, v === 'reference' ? '(reference)' : a ? m.show(av) : '–');
       const fc = el('td', {class: 'hide-sm'}, a ? String(bad) : '–');
       if (bad) fc.classList.add('bad');
@@ -356,7 +395,11 @@ function drawScatter() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const isLog = MEASURES[state.measure].lower;
   const xs = pts.map((p) => p.t), ys = pts.map((p) => p.e);
-  const x0 = 0, x1 = Math.max(...xs, 1) * 1.08;
+  // A language version that is far slower than the rest goes at the right edge, with its time, so that it does not
+  // squeeze the others together.
+  const own = Math.max(...pts.filter((p) => p.v !== 'language').map((p) => p.t), 1);
+  const x0 = 0, x1 = (Math.max(...xs) > 2 * own ? own * 1.3 : Math.max(...xs, 1)) * 1.08;
+  for (const p of pts) { p.off = p.t > x1; p.x = p.off ? x1 * 0.985 : p.t; }
   let y0 = Math.min(...ys), y1 = Math.max(...ys);
   if (isLog) { y0 = Math.pow(10, Math.floor(Math.log10(y0))); y1 = Math.pow(10, Math.ceil(Math.log10(y1))); }
   else { y0 = Math.floor(y0 / 10) * 10; y1 = 100; }
@@ -393,7 +436,8 @@ function drawScatter() {
     if (d) s += `<g class="step" data-cls="${cls}"><path d="${d}"/>${head}</g>`;
   }
   pts.forEach((p, i) => {
-    s += `<circle data-cls="${p.cls}" data-i="${i}" cx="${X(p.t)}" cy="${Y(p.e)}" r="6" fill="${colourOf(p.v)}" stroke="var(--bg)"/>`;
+    s += `<circle data-cls="${p.cls}" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.e)}" r="6" fill="${colourOf(p.v)}" stroke="var(--bg)"/>`;
+    if (p.off) s += `<text data-cls="${p.cls}" x="${X(p.x) - 12}" y="${Y(p.e) + 4}" text-anchor="end">${fmtNs(p.t)} →</text>`;
   });
   VARIANTS.filter((v) => v !== 'reference').forEach((v, k) => {
     const x = small ? 14 + k * 92 : W - R - 350 + k * 90;
@@ -405,7 +449,7 @@ function drawScatter() {
   const near = (e) => {
     const box = svg.getBoundingClientRect(), k = W / box.width;
     const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
-    const dist = (p) => Math.hypot(X(p.t) - x, Y(p.e) - y);
+    const dist = (p) => Math.hypot(X(p.x) - x, Y(p.e) - y);
     const p = pts.reduce((a, b) => (a && dist(a) <= dist(b) ? a : b), null);
     return p && dist(p) <= 20 ? p : null;
   };
@@ -632,7 +676,8 @@ function drawEnds(cls) {
   const root = document.getElementById('ends-' + cls);
   if (!root) return;
   const vs = variantsOf(cls);
-  if (!vs.some((v) => acc(cls, v)?.octaves)) { root.closest('.ends').remove(); return; }
+  if (!vs.some((v) => acc(cls, v)?.octaves)) { root.closest('.ends').hidden = true; return; }
+  root.closest('.ends').hidden = false;
   const chart = octaveChart(cls, vs);
   root.replaceChildren(...(chart ? [chart] : []), el('div', {class: 'scroll'}, endsTable(cls, vs)));
 }
@@ -769,7 +814,6 @@ function drawSamplers(step) {
   drawExtensions();
   seg(mathRow, 'Options:', {'': 'None', _fast: '-ffast-math'}, build.math, (k) => { build.math = k; drawBuild(); });
   seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, build.step, (k) => { build.step = k; drawBuild(); });
-  drawBuild();
 }
 let sizeSeg;
 // Only the default platform is timed at more than one size.
@@ -787,18 +831,40 @@ seg(document.getElementById('cmp-ctl'), 'Instruction set:', ISAS, state.isa, (k)
 seg(document.getElementById('cmp-ctl'), 'Maths:', MATHS, state.math, (k) => setPlatform({math: k}));
 sizeSeg = seg(document.getElementById('cmp-ctl'), 'Time:', SIZES, state.size, (k) => { state.size = k; drawComparison(); });
 seg(document.getElementById('cmp-ctl'), 'Accuracy:', Object.fromEntries(Object.entries(MEASURES).map(([k, m]) => [k, m.label])), state.measure, (k) => { state.measure = k; drawComparison(); });
-drawComparison();
-for (const [cls] of DATA.classes) { drawClass(cls); drawPlatforms(cls); drawEnds(cls); }
 const CAST_SIZES = {small: 'In cache (4096)', large: 'From memory (4M)'};
-const drawRound = (k) => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, k); drawCast('ltd-table', 'limited', LIMITED, LIMITED_PAIRS, k); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, k); };
-seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, 'small', drawRound);
-drawRound('small');
-seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, 'small', (k) => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, k));
-drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, 'small');
-seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, 'sample', drawSamplers);
-drawSamplers('sample');
-document.getElementById('smp-context').tBodies[0].append(...SAMPLER_CONTEXT.map(([key, label]) =>
-  el('tr', {}, el('td', {html: label}), el('td', {}, fmtNs(metric(`sampling.${key}.sample.small`))))));
+const shown = {round: 'small', fixed: 'small', step: 'sample'};
+const drawRound = () => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS, shown.round); drawCast('ltd-table', 'limited', LIMITED, LIMITED_PAIRS, shown.round); drawCast('fenv-table', 'round_cast', FENV, ROUND_PAIRS, shown.round); };
+const drawFixed = () => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, shown.fixed);
+seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, shown.round, (k) => { shown.round = k; drawRound(); });
+seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, shown.fixed, (k) => { shown.fixed = k; drawFixed(); });
+seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
+
+// ---- the compiler, for the whole page ----
+function useCompiler(key) {
+  // What is the same for every compiler is only in the first.
+  Object.assign(DATA, Object.values(ALL.compilers)[0], ALL.compilers[key]);
+  document.documentElement.dataset.compiler = key;
+  drawBuild();
+  drawComparison();
+  for (const [cls] of DATA.classes) { drawClass(cls); drawPlatforms(cls); drawEnds(cls); }
+  drawRound();
+  drawFixed();
+  drawSamplers(shown.step);
+  document.getElementById('smp-context').tBodies[0].replaceChildren(...SAMPLER_CONTEXT.map(([k, label]) =>
+    el('tr', {}, el('td', {html: label}), el('td', {}, fmtNs(metric(`sampling.${k}.sample.small`))))));
+}
+{
+  // The choice is remembered for the next visit, where the browser allows it.
+  let key = document.documentElement.dataset.compiler;
+  try { key = localStorage.getItem('numerics-compiler') ?? key; } catch { /* no storage */ }
+  if (!(key in ALL.compilers)) key = Object.keys(ALL.compilers)[0];
+  const labels = Object.fromEntries(Object.entries(ALL.compilers).map(([k, c]) => [k, c.label]));
+  if (Object.keys(labels).length > 1) seg(document.getElementById('compiler'), 'Compiler:', labels, key, (k) => {
+    try { localStorage.setItem('numerics-compiler', k); } catch { /* no storage */ }
+    useCompiler(k);
+  });
+  useCompiler(key);
+}
 
 // ---- link to the API reference: on the website, or beside this page when it ships as results.html ----
 {
@@ -841,12 +907,26 @@ def example(code, label='Example'):
             f'</div><pre><code>{esc(code)}</code></pre></div>')
 
 
-# The compile options of each platform, as in cmake/platforms.cmake with GCC.
+# The compile options of each platform, as in cmake/platforms.cmake.
 AVX2 = '-mavx2 -mfma'
 AVX512 = '-mavx512f -mavx512dq -mavx512bw -mavx512vl -mfma -mprefer-vector-width=512'
-FLAGS = {isa + fast: ' '.join(filter(None, ['-O3', flags, '-ffast-math' if fast else '']))
-         for isa, flags in (('x86_64', ''), ('avx2', AVX2), ('avx512', AVX512), ('arm64', ''))
-         for fast in ('', '_fast')}
+
+
+def flags(compiler):
+    def fast_flags(isa):
+        return '-ffast-math -fveclib=libmvec' if compiler == 'clang' and isa != 'arm64' else '-ffast-math'
+
+    return {isa + fast: ' '.join(filter(None, ['-O3', options, fast_flags(isa) if fast else '']))
+            for isa, options in (('x86_64', ''), ('avx2', AVX2), ('avx512', AVX512), ('arm64', ''))
+            for fast in ('', '_fast')}
+
+
+def by_compiler(results, text, tag='div'):
+    """text(results) for each compiler, of which the page shows the chosen one. Written once if all are the same."""
+    texts = {key: text(r) for key, r in results.items()}
+    if len(set(texts.values())) == 1:
+        return next(iter(texts.values()))
+    return ''.join(f'<{tag} class="by" data-for="{key}">{t}</{tag}>' for key, t in texts.items())
 
 
 def meta_line(meta, what):
@@ -894,10 +974,10 @@ def ceil_to(v, step):
     return math.ceil(v / step - 1e-9) * step
 
 
-def speed(ours, theirs):
+def speed(ours, theirs, by='the instruction set'):
     """Compares two lists of times in words. Within 10% either way counts as equal.
 
-    Rounds against this library: a gain is rounded down and a cost up.
+    Rounds against this library: a gain is rounded down and a cost up. by is what the times in a list differ in.
     """
     ratios = [a / b for a, b in zip(ours, theirs)]
     lo, hi = min(ratios), max(ratios)
@@ -905,7 +985,7 @@ def speed(ours, theirs):
         return 'about as fast as'
     if lo < 0.9 and hi > 1.1:
         return (f'between {floor_to(100 / lo - 100, 5)}% faster and {ceil_to(100 * hi - 100, 5)}% slower, '
-                'depending on the instruction set, than')
+                f'depending on {by}, than')
     near, far = (1 / hi, 1 / lo) if lo < 0.9 else (lo, hi)
     to = floor_to if lo < 0.9 else ceil_to
     if far < 1.95:
@@ -914,6 +994,11 @@ def speed(ours, theirs):
         return f'{start}{b} {"faster" if lo < 0.9 else "slower"} than'
     start = 'up to ' if near < 1.1 else f'{to(near, 0.1):.1f} to '
     return f'{start}{to(far, 0.1):.1f} times as {"fast" if lo < 0.9 else "slow"} as'
+
+
+def why_slow(ours, theirs):
+    """A link to the reason, where C++'s own version is many times slower."""
+    return ' (<a href="#language-version">why it is so slow</a>)' if max(b / a for a, b in zip(ours, theirs)) > 5 else ''
 
 
 def fmt_ulp(v):
@@ -955,9 +1040,9 @@ def brief_entropy(name, entropy):
     return f'<br><a href="#method">Output entropy</a>: {ours:.1f} bits, {own}. {rivals}.'
 
 
-def brief_class(name, metrics, accuracy, entropy):
+def brief_class(name, r):
     """The accurate version of a distribution class, against the textbook formula and C++'s own."""
-    platforms = accuracy.get('platforms', {})
+    metrics, platforms = r['metrics'], r['platforms']
 
     def results(version, builds):
         found = [platforms.get(b, {}).get(f'{name}.{version}') for b in builds]
@@ -975,7 +1060,7 @@ def brief_class(name, metrics, accuracy, entropy):
     ours, textbook = results('accurate', BUILDS), results('standard', BUILDS)
     fast = results('accurate', FAST_BUILDS)
     needed = [time(v, b) for v in ('accurate', 'standard') for b in (BUILDS, FAST_BUILDS)]
-    swept = accuracy.get('functions', {}).get(f'{name}.accurate')
+    swept = r['accuracy'].get(f'{name}.accurate')
     if not (ours and textbook and fast and all(needed) and swept):
         return ''
     t, t_fast, std, std_fast = needed
@@ -992,45 +1077,45 @@ def brief_class(name, metrics, accuracy, entropy):
     language, lang = (results('language', BUILDS), time('language', BUILDS)) if name in LANGUAGE else (None, None)
     if language and lang:
         text += (f', with errors of up to {textbook_ulp} ulp{infinite}, and {speed(t, lang)} '
-                 f'<code>{esc(LANGUAGE[name])}</code>, with up to {fmt_ulp(largest(language))} ulp.')
+                 f'<code>{esc(LANGUAGE[name])}</code>{why_slow(t, lang)}, with up to {fmt_ulp(largest(language))} ulp.')
     else:
         text += f', which has errors of up to {textbook_ulp} ulp{infinite}.'
     if name == 'Normal':
-        pair = brief_normal_pair(metrics, accuracy)
+        pair = brief_normal_pair(r)
         text += f' Used in pairs through <a href="#samplers"><code>NormalDistributionSampler</code></a>, it is {pair}.' if pair else ''
 
-    text += brief_entropy(name, entropy)
+    text += brief_entropy(name, r['entropy'])
     text += f'<br><span class="meta">With {FAST_MATH}, it is within {largest(fast)} ulp and {speed(t_fast, std_fast)} the textbook formula'
     if bad(fast):
         text += f', but {bad(fast):,} inputs do not give a finite result on some instruction sets'
     return brief(text + '.</span>')
 
 
-def brief_normal_pair(metrics, accuracy):
+def brief_normal_pair(r):
     """The default normal sampler against std::normal_distribution. 'reference' is its Real = double."""
-    samplers = accuracy.get('samplers', {})
+    metrics, samplers = r['metrics'], r['samplers']
     language = [samplers.get(b, {}).get('std_normal_distribution.sample') for b in BUILDS]
     ours = times(metrics, 'sampling.NormalDistributionSampler.InverseCdf.reference.sample', BUILDS)
     theirs = times(metrics, 'sampling.std_normal_distribution.sample', BUILDS)
     if not (all(language) and ours and theirs):
         return ''
-    return (f'{speed(ours, theirs)} <code>std::normal_distribution&lt;float&gt;</code>, which has errors of up to '
-            f'{fmt_ulp(max(r["ulp"]["max"] for r in language))} ulp')
+    return (f'{speed(ours, theirs)} <code>std::normal_distribution&lt;float&gt;</code>{why_slow(ours, theirs)}, which has errors of up to '
+            f'{fmt_ulp(max(row["ulp"]["max"] for row in language))} ulp')
 
 
-def brief_samplers(metrics, accuracy):
-    samplers = accuracy.get('samplers', {})
+def brief_samplers(r):
+    metrics, samplers = r['metrics'], r['samplers']
 
     def largest(keys):
         rows = [samplers.get(b, {}).get(f'{k}.sample') for k in keys for b in BUILDS]
-        return max(r['ulp']['max'] for r in rows) if all(rows) else None
+        return max(row['ulp']['max'] for row in rows) if all(rows) else None
 
     def time(version):
         found = [times(metrics, f'sampling.{k}.{version}.sample', BUILDS) for k in directions]
         return sum(found, []) if all(found) else None
 
     directions = ['CosineHemisphereSampler', 'UniformHemisphereSampler', 'UniformSphereSampler']
-    pair = brief_normal_pair(metrics, accuracy)
+    pair = brief_normal_pair(r)
     normal = largest(['NormalDistributionSampler.InverseCdf.reference'])
     ours, textbook = (largest([f'{k}.{v}' for k in directions]) for v in ('accurate', 'standard'))
     t, std = time('accurate'), time('standard')
@@ -1053,7 +1138,7 @@ def brief_round_cast(metrics):
     if not (down and up and cast and each_down and each_up):
         return ''
     return brief(f'<code>round_cast</code> gives the correctly rounded result in every direction. Rounding down is '
-                 f'{speed(down, cast)} a plain <code>static_cast</code>, which rounds to nearest. Compared with changing '
+                 f'{speed(down, cast, "the types")} a plain <code>static_cast</code>, which rounds to nearest. Compared with changing '
                  f'the rounding mode around each conversion, rounding down is at least '
                  f'{math.floor(min(b / a for a, b in zip(down, each_down)))} times as fast, and rounding up at least '
                  f'{floor_to(min(b / a for a, b in zip(up, each_up)), 0.1):.1f} times.')
@@ -1067,26 +1152,18 @@ def brief_fixed_point(metrics):
     ours, multiply = time('unit.down'), time('multiply.nearest')
     if not (ours and multiply):
         return ''
-    return brief(f'<code>fixed_point_cast</code> to [0, 1) never returns 1.0. It is {speed(ours, multiply)} the usual '
+    return brief(f'<code>fixed_point_cast</code> to [0, 1) never returns 1.0. It is {speed(ours, multiply, "the types")} the usual '
                  '<code>static_cast</code> and multiply, which can.')
 
 
 def build():
-    metrics = read_json(METRICS)
-    accuracy = read_json(ACCURACY)
-    entropy = read_json(ENTROPY).get('functions', {})
     sources = function_sources()
-    bmeta = metrics.get('meta', {})
-    ameta = accuracy.get('meta', {})
-    funcs = accuracy.get('functions', {})
+    results = results_by_compiler()
+    first = next(iter(results.values()))
+    # Results that are the same as those of the first compiler, such as the accuracy without -ffast-math, are left out.
+    # The page's script fills them in.
     data = {
-        'metrics': {k: v for k, v in metrics.get('metrics', {}).items()},
-        'accuracy': funcs,
-        'entropy': entropy,
-        'meta': bmeta,
-        'flags': FLAGS,
-        'platforms': accuracy.get('platforms', {}),
-        'samplers': accuracy.get('samplers', {}),
+        'compilers': {key: {k: v for k, v in r.items() if r is first or v != first[k]} for key, r in results.items()},
         'sources': {k: True for k in sources},
         'language': LANGUAGE,
         'classes': [[c[0], c[2]] for c in CLASSES],
@@ -1094,7 +1171,8 @@ def build():
 
     nav = [('overview', 'Overview'), ('conversions', 'Conversions'), ('distributions', 'Distributions'),
            ('samplers', 'Samplers'), ('benchmarks', 'Benchmarks'), ('method', 'How measured')]
-    out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
+    chosen = ''.join(f'[data-compiler={k}] .by[data-for={k}]{{display:contents}}' for k in results)
+    out = ['<!DOCTYPE html>', f'<html lang="en" data-compiler="{next(iter(results))}">', '<head>', '<meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            '<title>Numerics: reference and results</title>',
            '<meta name="claude:search" content="Reference documentation for a C++ numerics library: '
@@ -1102,9 +1180,9 @@ def build():
            'common distributions. Tabs per topic, tables of timings and accuracy (ulp error, '
            'exactness, infinities) with green and red highlights, and a chart of time against error.">',
            '<!-- Generated by tools/docs/build_docs.py: do not edit. -->',
-           f'<style>{CSS}</style>', '</head>', '<body>',
+           f'<style>{CSS}{chosen}</style>', '</head>', '<body>',
            '<header><div class="in"><b>Numerics</b><nav id="nav">' +
-           ''.join(f'<a href="#{i}">{esc(t)}</a>' for i, t in nav) + '</nav></div></header>',
+           ''.join(f'<a href="#{i}">{esc(t)}</a>' for i, t in nav) + '</nav><div id="compiler"></div></div></header>',
            '<div class="tip" role="tooltip"></div>', '<main>']
 
     # ---- overview ----
@@ -1190,7 +1268,7 @@ float u = fixed_point_cast<float>(bits);  // in [0, 1): rounds down, so never 1.
 <section class="page" id="round-cast" data-nav="conversions">
 <div class="crumb">Numerics &rsaquo; <a href="#conversions">Conversions</a> &rsaquo; round_cast</div>
 <h1>round_cast</h1>
-{brief_round_cast(data["metrics"])}
+{by_compiler(results, lambda r: brief_round_cast(r['metrics']))}
 <p><code>round_cast&lt;Float, RoundDirection&gt;(integer)</code> converts any integer type to <code>float</code> or
 <code>double</code>, rounding down, up, to nearest or towards zero. It works on the integer bits, so it neither reads nor
 changes the floating-point environment, and it is safe to call among other floating-point code.
@@ -1210,7 +1288,7 @@ That is rarely workable in real code: the surrounding arithmetic expects round t
 around each conversion, which is the slow case below. Setting it once for a whole batch is fast, but only works when nothing
 else runs in between. <code>round_cast</code> needs neither.</p></div>
 <div class="scroll"><table class="num" id="fenv-table"><thead><tr><th>Variant</th>{''.join(f'<th><code>{p.replace("_to_", " → ")}</code></th>' for p in ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u64_to_f64', 'i64_to_f64'])}</tr></thead><tbody></tbody></table></div>
-{meta_line(bmeta.get('round_cast'), 'timings')}
+{by_compiler(results, lambda r: meta_line(r['meta'].get('round_cast'), 'timings'))}
 </section>""")
 
     # ---- fixed_point ----
@@ -1218,7 +1296,7 @@ else runs in between. <code>round_cast</code> needs neither.</p></div>
 <section class="page" id="fixed-point" data-nav="conversions">
 <div class="crumb">Numerics &rsaquo; <a href="#conversions">Conversions</a> &rsaquo; fixed_point_cast</div>
 <h1>fixed_point_cast</h1>
-{brief_fixed_point(data["metrics"])}
+{by_compiler(results, lambda r: brief_fixed_point(r['metrics']))}
 <p><code>fixed_point_cast&lt;Float, FixedRange, RoundDirection&gt;(integer)</code> reads an unsigned integer as a fixed-point
 fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [−1, 1), <code>Half</code> to [−½, ½) by translation, and
 <code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
@@ -1227,7 +1305,7 @@ after a <code>static_cast</code> can round up to exactly 1.0; rounding down cann
 <p>Time per element; lower is better.</p>
 <div class="ctl" id="fp-ctl"></div>
 <div class="scroll"><table class="num" id="fp-table"><thead><tr><th>Variant</th><th><code>u32 → f32</code></th><th><code>u64 → f64</code></th></tr></thead><tbody></tbody></table></div>
-{meta_line(bmeta.get('round_cast'), 'timings')}
+{by_compiler(results, lambda r: meta_line(r['meta'].get('round_cast'), 'timings'))}
 </section>""")
 
     # ---- benchmarks, one build at a time ----
@@ -1247,7 +1325,8 @@ times slower: see <a href="#method">How measured</a>.</p></div>
 <div id="build-ctl"></div>
 <p class="meta">Compiled with <code id="build-flags"></code></p>
 <div class="note" id="build-howto" hidden><p>Some of this build has not been measured yet. Timings need a real processor of that kind.
-On one, with CMake, Python 3 and GCC or Clang, run these in the repository and commit the changes:</p>
+On one, with CMake, Python 3 and GCC or Clang, run these in the repository and commit the changes. To choose the compiler, add
+<code>--cxx</code> to the first, such as <code>--cxx clang++</code>:</p>
 {example('''python3 tools/bench/run_benchmarks.py
 python3 tools/docs/build_docs.py''', 'Shell')}
 </div>
@@ -1290,22 +1369,24 @@ Each class returns the one that is hard to compute accurately, because the other
 <code>-ffast-math</code>. With it, compilers vectorise the square roots and logarithms, which is faster and less accurate, so
 both change. Only x86-64 without <code>-ffast-math</code> is timed on more than one size. Within each class, <span class="good">green</span> is the best variant and
 <span class="bad">red</span> the worst; the reference is not ranked. In the chart, an arrow joins the versions of each class, from standard through improved, where there
-is one, to accurate. Each version has its own colour there; green and red are only for the best and worst in the tables. For the error measures, down is more accurate; left is always faster. Hover over or tap a point to pick out its class, and
+is one, to accurate. Each version has its own colour there; green and red are only for the best and worst in the tables. A point far slower than the rest is at the right edge, with its time. For the error measures, down is more accurate; left is always faster. Hover over or tap a point to pick out its class, and
 click it, or tap it again, for its page.</p>
 <div class="ctl" id="cmp-ctl"></div>
 <figure class="chart"><svg id="scatter" viewBox="0 0 760 420" role="img" aria-label="Time against accuracy, one point per function, with an arrow from the standard to the accurate version of each class"></svg></figure>
 <div class="scroll"><table class="num" id="cmp-table"><thead><tr><th>Function</th><th>Time<span class="dir">lower is better</span></th><th id="cmp-measure">RMS ulp</th><th class="hide-sm">Max ulp<span class="dir">lower is better</span></th><th class="hide-sm">Exact<span class="dir">higher is better</span></th><th class="hide-sm">Inf + NaN<span class="dir">lower is better</span></th></tr></thead><tbody></tbody></table></div>
-{meta_line(bmeta.get('distribution'), 'timings')}
-{meta_line(ameta, 'accuracy')}
+{by_compiler(results, lambda r: meta_line(r['meta'].get('distribution'), 'timings'))}
+{by_compiler(results, lambda r: meta_line(r['accuracy_meta'], 'accuracy'))}
 </section>""")
 
     # ---- one page per class ----
     for name, header, formula, text in CLASSES:
         variants = [v for v in VARIANTS if f'{name}.{v}' in sources]
+        funcs = first['accuracy']   # the ranges do not depend on the compiler
         ranges = ''.join(f'<li><code>{v}</code>: {fmt_range(funcs.get(f"{name}.{v}"))}</li>'
                          for v in variants if funcs.get(f'{name}.{v}'))
         language = LANGUAGE.get(name)
-        note = (f'<p><strong>language</strong> is <code>{esc(language)}</code>, from {esc(bmeta.get("distribution", {}).get("library", "the standard library"))}, given the same inputs. '
+        library = by_compiler(results, lambda r: esc(r['meta']['distribution'].get('library', 'the standard library')), 'span')
+        note = (f'<p><strong>language</strong> is <code>{esc(language)}</code>, from {library}, given the same inputs. '
                 'It is measured for comparison and is not part of this library.</p>') if language else ''
         float_note = ('<p>The input is x / 2<sup>32</sup>, rounded to <code>float</code>, for every 32-bit x. Floats that this never gives, '
                       'such as those between 0 and 2<sup>−32</sup>, are not covered. See <a href="#float-inputs">How measured</a>.</p>'
@@ -1315,7 +1396,7 @@ click it, or tap it again, for its page.</p>
 <section class="page" id="{name}" data-nav="distributions">
 <div class="crumb">Numerics &rsaquo; <a href="#distributions">mmj::numerics::distribution</a> &rsaquo; {name}</div>
 <h1>{name}</h1>
-{brief_class(name, data["metrics"], accuracy, entropy)}
+{by_compiler(results, lambda r: brief_class(name, r))}
 <p class="formula">{esc(formula)}</p>
 <p>{esc(text)}</p>
 {example(f"#include <mmj/numerics/distribution/{header}>", "Header")}
@@ -1346,7 +1427,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <section class="page" id="samplers">
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
-{brief_samplers(data["metrics"], accuracy)}
+{by_compiler(results, brief_samplers)}
 <p>Efficient sampling of normal variates, and of points in the disc and on the sphere and hemisphere, from a random or
 quasi-random sequence.</p>
 <p>Each class takes 32-bit pairs from a generator and returns a finished sample. Most draw pairs until one
@@ -1379,7 +1460,7 @@ a component very close to 0 has few correct digits, and that is the large error 
 <p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
 <div class="scroll"><table class="num" id="smp-context"><thead><tr><th>Function</th><th>Time</th></tr></thead><tbody></tbody></table></div>
-{meta_line(bmeta.get('sampler'), 'timings')}
+{by_compiler(results, lambda r: meta_line(r['meta'].get('sampler'), 'timings'))}
 </section>""")
 
     # ---- method ----
@@ -1433,6 +1514,19 @@ normal polar classes, one per stratum, then shuffled so no variant gains from a 
 hardware thread and reports wall-clock time per sample. The other platforms are timed in cache only.
 The samplers are timed on one thread, 1024 results at a time, with the
 generator running live, so that the branch predictor cannot learn which candidates are rejected.</p>
+<h2>Compilers</h2>
+<p>The switch at the top of the page chooses the compiler: {' or '.join(esc(r['label']) for r in results.values())}. It changes every
+timing and every accuracy figure, and the summaries that are worked out from them. Both are timed on the same machine, in turns, and use the
+same standard library, GCC's, and the same maths library, glibc.</p>
+<ul>
+<li><strong>Without <code>-ffast-math</code></strong>, every accuracy and entropy figure is the same with both, apart from the textbook
+<code>UniformSphere</code> and <code>std::normal_distribution</code> with AVX2 and AVX-512. There the compilers can combine a multiplication and an
+addition into one instruction, which rounds once, and they do not always choose the same ones.</li>
+<li><strong>With it</strong>, the compilers vectorise different loops, so both the times and the errors differ. Clang is also given
+<code>-fveclib=libmvec</code>, or it would not use glibc's vector logarithm.</li>
+<li><strong>On x86-64 without AVX2</strong>, some of Clang 18's <code>reference</code> functions are very slow with <code>-ffast-math</code>, because it
+calls glibc's AVX2 logarithm from code that uses only SSE.</li>
+</ul>
 <h2>Platforms</h2>
 <p>x86-64, AVX2 and AVX-512 are each measured with and without <code>-ffast-math</code>, for speed and accuracy, from loops that
 the compiler can vectorise. GCC needs <code>-ffast-math</code> to vectorise the logarithm, and the vector logarithm is less accurate than the
@@ -1441,7 +1535,7 @@ the compiler and the maths library, so another compiler can give different ones.
 without <code>-ffast-math</code>.</p>
 <p>The flag was given to the compiler but not to the linker. When GCC links a program with <code>-ffast-math</code>, the
 program may also treat subnormal numbers as zero, which these results do not include.</p>
-<h2>The language version</h2>
+<h2 id="language-version">The language version</h2>
 <p><code>std::exponential_distribution&lt;float&gt;</code> takes a generator instead of a number, so it is given one that returns the
 chosen 32-bit input. That lets it be timed and swept over every input like the other versions.
 <code>std::normal_distribution&lt;float&gt;</code> draws a varying number of inputs, so its error is measured on random points, like the
