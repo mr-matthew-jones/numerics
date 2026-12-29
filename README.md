@@ -22,10 +22,19 @@ a fixed function of the input it uses, with no extra random bits, so the structu
 carries through.
 
 Everything is header-only C++20 in namespace `mmj::numerics` and depends only on the standard
-library. The same functions can be called from CPU code and from [CUDA kernels](#cuda). CI tests it with Clang 18, and
-with NVIDIA's nvcc on the CPU. It has also passed its tests with GCC 11 and later, Clang 16
-and later, and MSVC and clang-cl from Visual Studio 2022. It is a sister library to
-[Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
+library. It is a sister library to [Scalable Containers](https://github.com/mr-matthew-jones/scalable-containers).
+
+## Supported platforms
+
+| Platform | Compilers | Tested |
+|---|---|---|
+| CPU, x86-64 | Clang 16 and later, GCC 11 and later, MSVC and clang-cl from Visual Studio 2022 | Clang 18 on Linux in CI. The others have passed the tests, but are not in CI. |
+| CPU, 64-bit Arm | GCC 13, through nvcc | The main unit tests, on Linux in CI |
+| GPU, NVIDIA (CUDA) | nvcc 13.5 | Compiled in CI, with most of the generated GPU instructions run on a CPU. **Not yet run on a real GPU.** |
+
+[CUDA](#cuda) says which functions can be called from kernels.
+
+## Documentation
 
 The documentation is online at
 [mr-matthew-jones.github.io/numerics](https://mr-matthew-jones.github.io/numerics/):

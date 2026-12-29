@@ -1195,8 +1195,10 @@ def build():
 <div class="crumb">Numerics &rsaquo; mmj::numerics</div>
 <h1>Numerics</h1>
 <p>A header-only C++20 library for CPU and GPU (CUDA). It samples common distributions, from uniform random bits to a
-finished sample, with known, tested accuracy. The <a href="https://github.com/mr-matthew-jones/numerics#cuda">README</a> says what
-can be called from CUDA kernels. The results here are for the CPU.</p>
+finished sample, with known, tested accuracy.</p>
+<p><strong>Supported platforms:</strong> x86-64 and 64-bit Arm CPUs, and NVIDIA GPUs with CUDA. The GPU code is tested on a CPU, but
+has not run on a real GPU yet, and the results here are for the CPU. The <a href="https://github.com/mr-matthew-jones/numerics#supported-platforms">README</a>
+lists the compilers and what is tested.</p>
 <div class="cards">
 <div><h3><a href="#conversions">Conversions</a></h3><p>Integers and fixed-point samples to floating point, with a chosen
 rounding direction.</p></div>
