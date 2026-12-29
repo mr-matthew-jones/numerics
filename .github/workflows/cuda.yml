@@ -48,3 +48,7 @@ jobs:
           cmake --build build --target mmj_numerics_cuda_tests
       - name: Run them
         run: ctest --test-dir build -L cuda --output-on-failure -j 4 --no-tests=error
+      - name: Dry run of the GPU benchmark, with its results page
+        run: >
+          python3 tools/bench/run_gpu_benchmarks.py --dry-run --cxx g++-13
+          --nvcc "$MAMBA_ROOT_PREFIX/envs/cuda/bin/nvcc"

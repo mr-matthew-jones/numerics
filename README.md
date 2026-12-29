@@ -99,7 +99,8 @@ distribution, so they run in Release builds only.
 
 The conversions, the distributions and the single-sample form of the samplers can also be called from CUDA kernels,
 compiled with nvcc. CI compiles them with nvcc 13.5 and tests them on the CPU, on x86-64 and Arm, including the
-instructions generated for the GPU. They have not been run or timed on a GPU yet. See
+instructions generated for the GPU. They have not been run or timed on a GPU yet:
+[benchmarks/README.md](benchmarks/README.md#on-a-gpu) has the steps. See
 [tests/numerics/cuda](tests/numerics/cuda/README.md) for how to use and test them.
 
 ## Documentation and results

@@ -25,6 +25,31 @@ with `--benchmark_` is passed on to each benchmark program. With a filter, only 
 measured are replaced. A run never changes another compiler's results. To compare two compilers, time both on the
 same machine.
 
+### On a GPU
+
+On Linux or Windows, with an NVIDIA GPU, the [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads), CMake 3.24 or later,
+Python 3.9 or later and a C++20 compiler that the toolkit supports. Macs have no CUDA.
+
+```sh
+python3 tools/bench/run_gpu_benchmarks.py      # build in build/gpu, run, and rebuild the results page
+git add benchmarks/results/gpu-*.json docs/index.html
+git commit -m "Add GPU results"
+```
+
+On Windows, use the "x64 Native Tools Command Prompt" of Visual Studio, with `python` instead of `python3`. `--nvcc` and `--cxx`
+choose the compilers. The first GPU is used; set `CUDA_VISIBLE_DEVICES` to choose another.
+
+The results go in `results/gpu-<model>.json`, so each GPU keeps its own. The results page then has nvcc in its compiler
+switch, and a choice of GPU. [`numerics/cuda/gpu_bench.cu`](numerics/cuda/gpu_bench.cu) says what is timed. In short, a time is
+that of the whole GPU divided by the number of results, with inputs in mixed order, once as arithmetic alone and once with each
+result written to memory. The accuracy is measured for every input, against the reference computed on the CPU, so that part keeps
+every CPU core busy for some minutes. Alongside the library's functions it measures CUDA's inverse normal functions, and a
+candidate for a faster one on GPUs ([`integer_normal.hpp`](numerics/cuda/integer_normal.hpp)).
+
+`--dry-run` needs nvcc but no GPU. It runs a few inputs on the CPU with made-up timings and records nothing. CI does that.
+
+### One program at a time
+
 Each program also runs on its own, with the usual Google Benchmark options:
 
 ```sh
