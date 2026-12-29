@@ -18,7 +18,7 @@
 #include <oqmc/sobol.h>
 #include <oqmc/sobolbn.h>
 
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
 
 namespace normal_methods {
 

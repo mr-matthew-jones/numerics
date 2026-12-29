@@ -40,9 +40,9 @@
 #include <vector>
 
 #include "gbench.hpp"
-#include <mmj/numerics/sampling/directions.hpp>
 #include <mmj/numerics/sampling/disc.hpp>
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
+#include <mmj/numerics/sampling/sphere.hpp>
 #include "numerics/support/sampler_versions.hpp"
 
 #ifdef MMJ_BENCH_PLATFORM

@@ -23,9 +23,9 @@
 #define mmj MMJ_JOIN(mmj_, MMJ_PLATFORM)
 #define sampler_versions MMJ_JOIN(sampler_versions_, MMJ_PLATFORM)
 
-#include <mmj/numerics/sampling/directions.hpp>
 #include <mmj/numerics/sampling/disc.hpp>
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
+#include <mmj/numerics/sampling/sphere.hpp>
 #include "numerics/support/sampler_versions.hpp"   // in benchmarks/
 
 namespace {

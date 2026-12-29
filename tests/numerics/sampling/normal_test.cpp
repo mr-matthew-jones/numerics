@@ -26,7 +26,7 @@
 #include <mmj/numerics/distribution/normal_polar_scale.hpp>
 #include <mmj/numerics/distribution/uniform_hemisphere.hpp>
 #include <mmj/numerics/distribution/uniform_sphere.hpp>
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
 
 using namespace mmj::numerics::sampling;
 
@@ -214,7 +214,7 @@ TEST(NormalDistributionSamplerModified, KeepsTheCentre)
 TEST(NormalDistributionSamplerModified, NearRim)
 {
     // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶² is formed exactly. LargestPossibleRadius in
-    // directions_test.cpp covers the outermost points.
+    // sphere_test.cpp covers the outermost points.
     const DiscSampler::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
     const NormalVariates g = NormalDistributionSampler<NormalMethod::PolarModified>::transform(p);
     EXPECT_FLOAT_EQ(g.x, float(std::sqrt(-2.0 * std::log(0x1p-30 - 0x1p-62))));

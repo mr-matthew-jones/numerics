@@ -8,7 +8,7 @@
 /// unit disc. They return the factor k(r²) that the point is multiplied by, which moves it from radius
 /// r to k · r and leaves its angle alone. They don't return a normal variate. For those, use
 /// `distribution::Normal` in `mmj/numerics/distribution/normal.hpp`, or
-/// `sampling::NormalDistributionSampler` in `mmj/numerics/sampling/normal_distribution.hpp`.
+/// `sampling::NormalDistributionSampler` in `mmj/numerics/sampling/normal.hpp`.
 ///
 /// Notation, the same in both classes:
 ///

@@ -1309,7 +1309,7 @@ samples and by time.</li>
 #include <cstdint>
 #include <random>
 #include <mmj/numerics/distribution/exponential.hpp>
-#include <mmj/numerics/sampling/directions.hpp>
+#include <mmj/numerics/sampling/sphere.hpp>
 using namespace mmj::numerics;
 
 std::uint32_t bits = 0x8000'0000;  // one stratified sample

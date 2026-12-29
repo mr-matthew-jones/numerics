@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// sampling/normal_distribution.hpp
+// sampling/normal.hpp
 /// @file
 /// @brief Standard normal variates from a generator of 32-bit pairs, by a choice of methods.
 ///

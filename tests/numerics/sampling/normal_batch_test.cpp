@@ -15,7 +15,7 @@
 #include <type_traits>
 #include <vector>
 
-#include <mmj/numerics/sampling/normal_distribution.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
 
 using namespace mmj::numerics::sampling;
 
