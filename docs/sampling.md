@@ -86,7 +86,7 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 |---|---|---|---|---|
 | `NormalSampler`, `NormalSampler2D` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
-| `LognormalSampler` | `m()`, `s()` | 0, 1 | exp(m + s · z), for the normal z | `std::lognormal_distribution<float>` |
+| `LognormalSampler` | `mean()`, `stddev()`, of the logarithm | 0, 1 | exp(mean + stddev · z), for the normal z | `std::lognormal_distribution<float>` |
 | `WeibullSampler` | `a()`, the shape, and `b()`, the scale | 1, 1 | b · z^(1/a), for the exponential z, with 1/a worked out once | `std::weibull_distribution<float>` |
 | `GumbelSampler` | `a()`, the location, and `b()`, the scale | 0, 1 | a + b · z | `std::extreme_value_distribution<float>` |
 
@@ -196,15 +196,16 @@ LognormalSampler<> lognormal{-1.0f, 0.5f};    // the logarithm has mean −1 and
 float radius = lognormal(next);
 ```
 
-**m and s describe the logarithm,** not the variate, as in `std::lognormal_distribution`. The median is exp(m) and the mean is exp(m + s²/2).
-For a given mean M and standard deviation D, use s² = ln(1 + D²/M²) and m = ln M − s²/2.
+**`mean` and `stddev` describe the logarithm,** not the variate. `std::lognormal_distribution` has the same two parameters, called m and s.
+The median of the variates is exp(mean), and their mean is exp(mean + stddev²/2). To give the variates themselves a mean M and a standard
+deviation D, use stddev² = ln(1 + D²/M²) and mean = ln M − stddev²/2.
 
-Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCDF` does. With m = 0 and s = 1 it
+Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCDF` does. With the default parameters it
 is [`Lognormal::transform(x)`](transform-classes.md#lognormal).
 
 `Real` is the type of the arithmetic, `double` by default, and it matters more here than for the normal variates. An exponential turns
 an absolute error of its argument into a relative error of the result. In `double` the result is within 1 ulp. In `float`
-it is off by 0.5 ulp on average, but by up to 23 ulp in the tails, and by more for a larger m or s.
+it is off by 0.5 ulp on average, but by up to 23 ulp in the tails, and by more for a larger `mean` or `stddev`.
 
 ## Weibull variates
 

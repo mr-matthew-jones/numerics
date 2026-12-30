@@ -4,7 +4,7 @@
 /// @file
 /// @brief One uniform sample to one standard lognormal variate, exp(Φ⁻¹(u)).
 ///
-/// This is the canonical form, with m = 0 and s = 1. `sampling::LognormalSampler` takes both parameters.
+/// This is the canonical form, with mean 0 and standard deviation 1 of the logarithm. `sampling::LognormalSampler` takes both parameters.
 #pragma once
 
 #include <cmath>
