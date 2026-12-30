@@ -4,7 +4,7 @@
 /// @file
 /// @brief Lognormal variates from a source of random 32-bit values, with any parameters.
 ///
-/// The formula is in `mmj/numerics/transform/lognormal.hpp`, for a mean of 0 and a standard deviation of 1.
+/// The formula is in `mmj/numerics/transform/lognormal.hpp`, for μ = 0 and σ = 1.
 /// This file draws the samples and applies the parameters.
 #pragma once
 
@@ -31,8 +31,8 @@ namespace mmj::numerics::sampling {
 /// `std::lognormal_distribution` has the same two, called m and s.
 struct LognormalParams
 {
-    float mean = 0.0f;   ///< The mean of the logarithm. The median of the variates is exp(mean).
-    float stddev = 1.0f; ///< The standard deviation of the logarithm. At least 0; with 0, every variate is exp(mean).
+    float mean = 0.0f;   ///< The mean of the logarithm, μ. The median of the variates is exp(μ).
+    float stddev = 1.0f; ///< The standard deviation of the logarithm, σ. At least 0; with 0, every variate is exp(μ).
 
     /// @brief Whether both parameters are the same.
     friend constexpr bool operator==(const LognormalParams&, const LognormalParams&) = default;
@@ -45,7 +45,7 @@ struct LognormalParams
 /// LognormalSampler<> lognormal{-1.0f, 0.5f};        // the logarithm has mean −1, standard deviation ½
 /// float r = lognormal(next);
 /// float q = lognormal(next, {0.0f, 0.25f});         // other parameters, for this call only
-/// float z = LognormalSampler<>::canonical(next);    // mean 0, stddev 1; needs no object
+/// float z = LognormalSampler<>::canonical(next);    // μ = 0, σ = 1; needs no object
 /// auto [a, b, c] = lognormal.sample<3>(next);       // any number, as a std::array<float, 3>
 ///
 /// std::vector<float> many(1000);
@@ -55,14 +55,14 @@ struct LognormalParams
 /// Each variate is a fixed function of one value from `next`, and none is rejected. So
 /// the structure of a low-discrepancy or blue-noise generator is kept, and nothing is wasted.
 ///
-/// **Parameters.** They work as m and s do in `std::lognormal_distribution<float>`, and default to 0 and 1. Each variate is
-/// exp(mean + stddev · z), where z is the standard normal variate that NormalSampler makes from the same value. The mean of the variates is
-/// exp(mean + stddev²/2). To give the variates themselves a mean M and a standard deviation D, use stddev² = ln(1 + D²/M²)
-/// and mean = ln M − stddev²/2.
+/// **Parameters.** They work as m and s do in `std::lognormal_distribution<float>`, and default to μ = 0 and σ = 1. Each variate is
+/// exp(μ + σ · z), where z is the standard normal variate that NormalSampler makes from the same value. The mean of the variates is
+/// exp(μ + σ²/2). To give the variates themselves a mean M and a standard deviation D, use σ² = ln(1 + D²/M²)
+/// and μ = ln M − σ²/2.
 ///
-/// The exponent mean + stddev · z is worked out in `Real`, without rounding z to `float` first, because an exponential
+/// The exponent μ + σ · z is worked out in `Real`, without rounding z to `float` first, because an exponential
 /// magnifies the error of its argument. With `double`, that error disappears when the result is rounded. With `float`, it grows with
-/// the size of mean and stddev · z: with the defaults it is 0.5 ulp on average, and at most 23 ulp, in the tails. With the defaults, the
+/// the size of μ and σ · z: with the defaults it is 0.5 ulp on average, and at most 23 ulp, in the tails. With the defaults, the
 /// result is that of transform::Lognormal. An exponent above about 88.7 gives infinity.
 ///
 /// Unlike the standard class, a sampler keeps nothing but its parameters between calls. So every member that draws is `const`,
@@ -75,13 +75,13 @@ template <class Real = double>
 class LognormalSampler
 {
 public:
-    /// @brief A sampler of the standard lognormal distribution, with a mean of 0 and a standard deviation of 1 for the logarithm.
+    /// @brief A sampler of the standard lognormal distribution, with mean μ = 0 and standard deviation σ = 1 for the logarithm.
     constexpr LognormalSampler() = default;
 
     /// @brief A sampler with the given parameters.
     ///
-    /// @param mean The mean of the logarithm.
-    /// @param stddev The standard deviation of the logarithm.
+    /// @param mean The mean of the logarithm, μ.
+    /// @param stddev The standard deviation of the logarithm, σ.
     /// @pre stddev ≥ 0. Debug builds assert this.
     MMJ_NUMERICS_HD explicit constexpr LognormalSampler(float mean, float stddev = 1.0f) noexcept
         : LognormalSampler(LognormalParams{mean, stddev})
@@ -109,7 +109,7 @@ public:
     /// @return The mean and the standard deviation of the logarithm.
     MMJ_NUMERICS_HD constexpr LognormalParams params() const noexcept { return params_; }
 
-    /// @brief Draws a variate from the standard lognormal distribution, with a mean of 0 and a standard deviation of 1 for the logarithm.
+    /// @brief Draws a variate from the standard lognormal distribution, with mean μ = 0 and standard deviation σ = 1 for the logarithm.
     ///
     /// It is static and needs no sampler object. Called on one, it still ignores the parameters. The canonical form is the
     /// one that transform::Lognormal gives.
@@ -121,10 +121,11 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD static float canonical(Generator&& next)
     {
-        return transform::Lognormal::quantile<Real>(detail::draw(next));
+        const std::uint32_t x = detail::draw(next);
+        return transform::Lognormal::quantile<Real>(x);
     }
 
-    /// @brief Draws a lognormal variate, exp(mean + stddev · z) for a standard normal variate z.
+    /// @brief Draws a lognormal variate, exp(μ + σ · z) for a standard normal variate z.
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator, called exactly once.
@@ -133,7 +134,9 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD float operator()(Generator&& next) const
     {
-        return apply(params_, transform::Normal::unrounded<Real>(detail::draw(next)));
+        const std::uint32_t x = detail::draw(next);
+        const Real z = transform::Normal::unrounded<Real>(x);
+        return apply(params_, z);
     }
 
     /// @brief Draws a variate with other parameters, for this call only.
@@ -164,6 +167,7 @@ public:
         std::array<float, Size> variates;
         for (std::size_t i = 0; i < Size; ++i)
             variates[i] = (*this)(next);
+
         return variates;
     }
 
@@ -189,9 +193,11 @@ public:
             Real zs[block_size];
             for (std::size_t i = 0; i < n; ++i)
                 xs[i] = detail::draw(next);
+
             // The exponential has a loop of its own, so that it can be vectorised where the normal variates are not.
             for (std::size_t i = 0; i < n; ++i)
                 zs[i] = transform::Normal::unrounded<Real, detail::branch_free<Real>>(xs[i]);
+
             if constexpr (std::same_as<Real, float>)
             {
                 for (std::size_t i = 0; i < n; ++i)
@@ -206,6 +212,7 @@ public:
                 for (std::size_t i = 0; i < n; ++i)
                     out[i] = apply(params, zs[i]);
             }
+
             out = out.subspan(n);
         }
     }
@@ -216,7 +223,9 @@ private:
     /// The variate with the given parameters, from the standard normal one.
     MMJ_NUMERICS_HD static float apply(LognormalParams params, Real z)
     {
-        return static_cast<float>(std::exp(static_cast<Real>(params.mean) + static_cast<Real>(params.stddev) * z));
+        const Real mean = static_cast<Real>(params.mean);
+        const Real stddev = static_cast<Real>(params.stddev);
+        return static_cast<float>(std::exp(mean + stddev * z));
     }
 };
 
