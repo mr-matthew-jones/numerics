@@ -114,7 +114,8 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD static float canonical(Generator&& next)
     {
-        return transform::Gumbel::transform(detail::draw(next));
+        const std::uint32_t x = detail::draw(next);
+        return transform::Gumbel::transform(x);
     }
 
     /// @brief Draws a Gumbel variate, a + b · z for the z of canonical(next).
@@ -126,7 +127,8 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD float operator()(Generator&& next) const
     {
-        return apply(params_, canonical(next));
+        const float z = canonical(next);
+        return apply(params_, z);
     }
 
     /// @brief Draws a variate with other parameters, for this call only.
@@ -157,6 +159,7 @@ public:
         std::array<float, Size> variates;
         for (std::size_t i = 0; i < Size; ++i)
             variates[i] = (*this)(next);
+
         return variates;
     }
 
@@ -181,8 +184,13 @@ public:
             std::uint32_t xs[block_size];
             for (std::size_t i = 0; i < n; ++i)
                 xs[i] = detail::draw(next);
+
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = apply(params, transform::Gumbel::quantile<transform::detail::fast_log>(xs[i]));
+            {
+                const float z = transform::Gumbel::quantile<transform::detail::fast_log>(xs[i]);
+                out[i] = apply(params, z);
+            }
+
             out = out.subspan(n);
         }
     }

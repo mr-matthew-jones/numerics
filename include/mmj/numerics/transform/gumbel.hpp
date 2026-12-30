@@ -54,7 +54,7 @@ public:
     ///
     ///        e · q + q² · num / den
     ///
-    ///    The first term is the slope at 1/e. The ratio is a minimax fit of degree (5, 5), made for this library. Before rounding, the relative error of
+    ///    The first term is the slope at 1/e. The ratio is a rational minimax fit of degree (5, 5), made for this library: see centre(). Before rounding, the relative error of
     ///    the result is about 2.3 × 10⁻⁸, less than half an ulp, also next to 0.
     /// 2. **The upper tail, u ≥ 0.8,** uses ū = 1 − u, formed in integers. −ln u is ū (1 + ū/2 + ū²/3 + …), so
     ///
@@ -76,17 +76,30 @@ public:
         if constexpr (BranchFree)
         {
             // The mask only matters in the middle, where this result is not used. It keeps the logarithm's argument above 0.
-            const float p = middle_of_step(real(static_cast<std::int32_t>((lower ? x : ~x) & 0x7fff'ffffu)));
-            const float l = -std::log(p), lower_tail = -std::log(l), upper_tail = l - p * log_ratio(p);
-            const float c = centre(real(static_cast<std::int32_t>(x - origin)));
-            return x - lower_end < upper_start - lower_end ? c : lower ? lower_tail : upper_tail;
+            const auto tail = static_cast<std::int32_t>((lower ? x : ~x) & 0x7fff'ffffu);
+            const float p = middle_of_step(real(tail));
+            const float l = -std::log(p);
+            const float lower_tail = -std::log(l);
+            const float upper_tail = l - p * log_ratio(p);
+
+            const auto dx = static_cast<std::int32_t>(x - origin);
+            const float middle = centre(real(dx));
+
+            const bool in_middle = x - lower_end < upper_start - lower_end;
+            return in_middle ? middle : lower ? lower_tail : upper_tail;
         }
         else
         {
             if (x - lower_end < upper_start - lower_end)
-                return centre(real(static_cast<std::int32_t>(x - origin)));
+            {
+                const auto dx = static_cast<std::int32_t>(x - origin);
+                return centre(real(dx));
+            }
             if (lower)
-                return -std::log(-std::log(middle_of_step(real(static_cast<std::int32_t>(x)))));
+            {
+                const float u = middle_of_step(real(static_cast<std::int32_t>(x)));
+                return -std::log(-std::log(u));
+            }
             const float p = middle_of_step(real(static_cast<std::int32_t>(~x))); // ū
             return -std::log(p) - p * log_ratio(p);
         }
@@ -122,7 +135,8 @@ public:
     {
         if (x - lower_end < upper_start - lower_end)
         {
-            const double q = static_cast<double>(static_cast<std::int32_t>(x - origin)) * 0x1p-32 - 4.7055236157749112e-11;
+            const auto dx = static_cast<std::int32_t>(x - origin);
+            const double q = static_cast<double>(dx) * 0x1p-32 - 4.7055236157749112e-11;
             return static_cast<float>(-std::log1p(-std::log1p(2.7182818284590452 * q)));
         }
         const double u = static_cast<double>(x) * 0x1p-32 + 0x1p-33;
@@ -137,19 +151,43 @@ private:
     /// (i + ½) · 2⁻³². The product comes first so that it can be one FMA.
     MMJ_NUMERICS_HD static float middle_of_step(float i) { return i * 0x1p-32f + 0x1p-33f; }
 
-    /// −ln(−ln u) for 0.1 ≤ u < 0.8, from the distance of x to `origin`.
-    MMJ_NUMERICS_HD static float centre(float distance)
+    /// −ln(−ln u) for 0.1 ≤ u < 0.8, from dx, the distance of x to `origin`.
+    ///
+    /// The form is a common one for quantiles: a rational function about a central point, as in Wichura's AS 241 and Acklam's
+    /// formula for the normal distribution. The coefficients are not from a publication. They were fitted for this library, to make
+    /// the largest relative error of the whole result as small as possible, by Lawson's method: least squares, repeated with more
+    /// weight where the error is largest. Both polynomials are in Horner's form, one step per line. Each is a single expression, so
+    /// that a compiler can use fused multiply-adds: by default, Clang does not fuse across statements.
+    MMJ_NUMERICS_HD static float centre(float dx)
     {
-        const float q = distance * 0x1p-32f - 4.70552362e-11f;
-        const float num = ((((1.928404559f * q - 10.02676219f) * q - 8.087243397f) * q + 6.458003144f) * q + 3.347595509f) * q - 1.422473228e-06f;
-        const float den = ((((5.305568027f * q + 3.968900502f) * q - 8.795390982f) * q - 3.598519073f) * q + 2.608642362f) * q + 1.0f;
+        const float q = dx * 0x1p-32f - 4.70552362e-11f;
+        const float num = ((((1.928404559f
+                              * q - 10.02676219f)
+                              * q - 8.087243397f)
+                              * q + 6.458003144f)
+                              * q + 3.347595509f)
+                              * q - 1.422473228e-06f;
+        const float den = ((((5.305568027f
+                              * q + 3.968900502f)
+                              * q - 8.795390982f)
+                              * q - 3.598519073f)
+                              * q + 2.608642362f)
+                              * q + 1.0f;
         return 2.71828183f * q + q * q * num / den;
     }
 
     /// ln(−ln(1 − p) / p) / p for 0 < p ≤ 0.2. Before rounding, it adds a relative error of about 10⁻⁸ to the result.
+    ///
+    /// The series is ½ + 5p/24 + p²/8 + …. This is a polynomial minimax fit instead, made for this library in the same way as the
+    /// one in centre(), and also in Horner's form.
     MMJ_NUMERICS_HD static float log_ratio(float p)
     {
-        return ((((0.1004017348f * p + 0.05054061035f) * p + 0.08948201137f) * p + 0.1248234844f) * p + 0.2083395775f) * p + 0.5f;
+        return ((((0.1004017348f
+                   * p + 0.05054061035f)
+                   * p + 0.08948201137f)
+                   * p + 0.1248234844f)
+                   * p + 0.2083395775f)
+                   * p + 0.5f;
     }
 };
 
