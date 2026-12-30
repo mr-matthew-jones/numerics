@@ -59,6 +59,14 @@ inline constexpr bool fast_log_double = false;
 inline constexpr bool fast_log_double = fast_log;
 #endif
 
+/// Whether it is worth it for a loop that evaluates two logarithms in `float` to avoid a branch around them, as
+/// Gumbel does. Not with SSE, where evaluating everything for four values takes longer than branching.
+#if defined(__x86_64__) && !defined(__AVX2__)
+inline constexpr bool fast_two_logs = false;
+#else
+inline constexpr bool fast_two_logs = fast_log;
+#endif
+
 /// Whether loops over a logarithm should use the vector form.
 inline constexpr bool vector_log = fast_log && no_vector_int64;
 

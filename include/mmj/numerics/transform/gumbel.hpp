@@ -95,6 +95,9 @@ public:
                 const auto dx = static_cast<std::int32_t>(x - origin);
                 return centre(real(dx));
             }
+            // With -ffast-math, GCC would otherwise evaluate every formula for every sample. Outside its own range, a
+            // formula takes the logarithm of a negative number, for which glibc's vector logarithm is very slow.
+            detail::keep_branch<true>();
             if (lower)
             {
                 const float u = middle_of_step(real(static_cast<std::int32_t>(x)));
@@ -111,7 +114,7 @@ public:
     /// @return The Gumbel variate, in [−3.13, 22.87].
     ///
     /// Measured over all 2³² inputs, the error is at most 3 ulp, and 0.42 ulp on average. The recommended version.
-    MMJ_NUMERICS_HD static float accurate(std::uint32_t x) { return quantile(x); }
+    MMJ_NUMERICS_HD static float accurate(std::uint32_t x) { return quantile<detail::fast_two_logs>(x); }
 
     /// @brief The standard Gumbel variate −ln(−ln u), by the recommended version. Call this one by default.
     ///
