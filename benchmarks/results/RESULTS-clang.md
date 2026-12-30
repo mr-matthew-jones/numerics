@@ -52,21 +52,51 @@ Inputs are uniformly random below the limit in each column.
 
 ## fixed_point_cast, small (4096 elements, in cache)
 
+Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz.
+
 | Variant | `u32 → f32` | `u64 → f64` |
 |---|---:|---:|
 | `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.15 ns | 0.31 ns |
-| `fixed_point_cast`, Unit, Down | 0.20 ns | 0.40 ns |
+| `fixed_point_cast`, Unit, Down | 0.20 ns | 0.41 ns |
 | `fixed_point_cast`, Unit, Nearest | 0.15 ns | 0.31 ns |
+| `fixed_point_cast`, Unit, Truncate | 0.20 ns | 0.41 ns |
+| `fixed_point_cast`, Unit, Up | 0.72 ns | 0.63 ns |
+| `fixed_point_cast`, Full, Down | 0.15 ns | 0.85 ns |
+| `fixed_point_cast`, Full, Nearest | 0.07 ns | 0.45 ns |
+| `fixed_point_cast`, Full, Truncate | 0.96 ns | 0.80 ns |
+| `fixed_point_cast`, Full, Up | 1.37 ns | 0.77 ns |
+| `fixed_point_cast`, Half, Down | 0.15 ns | 0.86 ns |
+| `fixed_point_cast`, Half, Nearest | 0.07 ns | 0.44 ns |
+| `fixed_point_cast`, Half, Truncate | 0.96 ns | 0.83 ns |
+| `fixed_point_cast`, Half, Up | 1.37 ns | 0.79 ns |
+| `fixed_point_cast`, Split, Down | 0.14 ns | 0.81 ns |
 | `fixed_point_cast`, Split, Nearest | 0.07 ns | 0.31 ns |
+| `fixed_point_cast`, Split, Truncate | 0.98 ns | 0.71 ns |
+| `fixed_point_cast`, Split, Up | 1.33 ns | 0.79 ns |
 
 ## fixed_point_cast, large (4M elements, from memory)
 
+Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz.
+
 | Variant | `u32 → f32` | `u64 → f64` |
 |---|---:|---:|
-| `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.29 ns | 0.57 ns |
-| `fixed_point_cast`, Unit, Down | 0.30 ns | 0.59 ns |
-| `fixed_point_cast`, Unit, Nearest | 0.28 ns | 0.57 ns |
-| `fixed_point_cast`, Split, Nearest | 0.28 ns | 0.57 ns |
+| `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.28 ns | 1.29 ns |
+| `fixed_point_cast`, Unit, Down | 0.29 ns | 1.22 ns |
+| `fixed_point_cast`, Unit, Nearest | 0.28 ns | 1.01 ns |
+| `fixed_point_cast`, Unit, Truncate | 0.28 ns | 1.13 ns |
+| `fixed_point_cast`, Unit, Up | 1.36 ns | 1.61 ns |
+| `fixed_point_cast`, Full, Down | 0.28 ns | 1.79 ns |
+| `fixed_point_cast`, Full, Nearest | 0.28 ns | 1.18 ns |
+| `fixed_point_cast`, Full, Truncate | 1.62 ns | 4.17 ns |
+| `fixed_point_cast`, Full, Up | 2.71 ns | 1.88 ns |
+| `fixed_point_cast`, Half, Down | 0.28 ns | 1.83 ns |
+| `fixed_point_cast`, Half, Nearest | 0.28 ns | 1.13 ns |
+| `fixed_point_cast`, Half, Truncate | 1.91 ns | 4.39 ns |
+| `fixed_point_cast`, Half, Up | 2.77 ns | 1.94 ns |
+| `fixed_point_cast`, Split, Down | 0.29 ns | 1.89 ns |
+| `fixed_point_cast`, Split, Nearest | 0.28 ns | 1.11 ns |
+| `fixed_point_cast`, Split, Truncate | 1.50 ns | 4.18 ns |
+| `fixed_point_cast`, Split, Up | 1.75 ns | 2.13 ns |
 
 ## Transforms
 
