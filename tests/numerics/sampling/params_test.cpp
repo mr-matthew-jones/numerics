@@ -449,10 +449,10 @@ TYPED_TEST(WeibullSingle, IsThePowerOfTheExponentialVariate)
         SplitMix a{41}, b{41};
         for (int i = 0; i < 20'000; ++i)
         {
-            const double z = Exponential::transform(b()), exact = double(p.b) * std::pow(z, 1 / double(p.a));
+            const double z = Exponential::transform(b()), exact = double(p.scale) * std::pow(z, 1 / double(p.shape));
             const double ulp = std::ldexp(1.0, std::ilogb(exact) - 23);
             // In float, 1/a is rounded, by up to half an ulp of it, and the power multiplies that by ln z.
-            ASSERT_NEAR(weibull(a), exact, (wide ? 0.51 : 3.0 + std::abs(std::log(z)) / double(p.a)) * ulp) << p.a << ' ' << z;
+            ASSERT_NEAR(weibull(a), exact, (wide ? 0.51 : 3.0 + std::abs(std::log(z)) / double(p.shape)) * ulp) << p.shape << ' ' << z;
         }
     }
 }
@@ -487,14 +487,14 @@ TEST(WeibullSampler, GettersAndDefaults)
     static_assert(WeibullSampler<>{}.params() == WeibullParams{1.0f, 1.0f});
     static_assert(std::is_same_v<WeibullSampler<>, WeibullSampler<double>>);
     constexpr WeibullSampler<> weibull{3.0f, 2.0f};
-    static_assert(weibull.a() == 3.0f && weibull.b() == 2.0f); // as given, not 1 / (1/a)
+    static_assert(weibull.shape() == 3.0f && weibull.scale() == 2.0f); // as given, not 1 / (1/shape)
     static_assert(WeibullSampler<>{weibull.params()}.params() == weibull.params());
-    static_assert(WeibullSampler<>{3.0f}.b() == 1.0f);
+    static_assert(WeibullSampler<>{3.0f}.scale() == 1.0f);
     static_assert(!std::is_convertible_v<float, WeibullSampler<>>);
     // The defaults are those of the C++ standard library.
     const std::weibull_distribution<float> standard;
-    EXPECT_EQ(WeibullSampler<>{}.a(), standard.a());
-    EXPECT_EQ(WeibullSampler<>{}.b(), standard.b());
+    EXPECT_EQ(WeibullSampler<>{}.shape(), standard.a());
+    EXPECT_EQ(WeibullSampler<>{}.scale(), standard.b());
 }
 
 TEST(WeibullSampler, Ends)
