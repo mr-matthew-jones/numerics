@@ -78,6 +78,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.80 ns | 0.79 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.50 ns | – | 3.68 ns | 3.44 ns | 4.66 ns |
+| `Gumbel` | all | 6.44 ns | – | 3.89 ns | – | 20.24 ns |
 | `Lognormal` | all | 7.51 ns | 9.50 ns | 10.97 ns | – | 13.76 ns |
 | `Normal` | all | 3.65 ns | 3.83 ns | 4.76 ns | – | 6.51 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.84 ns | – | 4.12 ns | – | 6.49 ns |
@@ -94,6 +95,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.86 ns | 0.85 ns | 0.81 ns | – | 1.62 ns |
 | `Exponential` | all | 3.60 ns | – | 3.83 ns | 3.62 ns | 4.86 ns |
+| `Gumbel` | all | 6.72 ns | – | 6.06 ns | – | 22.36 ns |
 | `Lognormal` | all | 9.98 ns | 8.37 ns | 14.33 ns | – | 14.19 ns |
 | `Normal` | all | 5.41 ns | 4.26 ns | 5.18 ns | – | 7.55 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 4.51 ns | – | 4.73 ns | – | 10.04 ns |
@@ -110,6 +112,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.25 ns | 0.23 ns | 0.23 ns | – | 0.43 ns |
 | `Exponential` | all | 0.92 ns | – | 0.98 ns | 0.90 ns | 1.25 ns |
+| `Gumbel` | all | 2.28 ns | – | 2.24 ns | – | 7.54 ns |
 | `Lognormal` | all | 2.94 ns | 2.63 ns | 3.94 ns | – | 4.37 ns |
 | `Normal` | all | 1.38 ns | 1.11 ns | 1.32 ns | – | 1.91 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 1.17 ns | – | 1.22 ns | – | 2.54 ns |
@@ -126,6 +129,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.47 ns | 0.49 ns | 0.41 ns | – | 0.78 ns |
 | `Exponential` | all | 1.23 ns | – | 1.66 ns | 1.34 ns | 3.96 ns |
+| `Gumbel` | all | 2.99 ns | – | 15.95 ns | – | 22.18 ns |
 | `Lognormal` | all | 7.47 ns | 5.39 ns | 13.35 ns | – | 15.77 ns |
 | `Normal` | all | 3.46 ns | 3.72 ns | 4.34 ns | – | 9.51 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.79 ns | – | 4.24 ns | – | 10.99 ns |
@@ -142,6 +146,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.78 ns | 0.78 ns | 0.78 ns | – | 1.56 ns |
 | `Exponential` | all | 3.20 ns | – | 3.67 ns | 3.42 ns | 4.39 ns |
+| `Gumbel` | all | 7.11 ns | – | 3.02 ns | – | 19.54 ns |
 | `Lognormal` | all | 6.47 ns | 8.07 ns | 10.81 ns | – | 12.39 ns |
 | `Normal` | all | 2.78 ns | 2.88 ns | 3.47 ns | – | 4.44 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.28 ns | – | 2.94 ns | – | 5.07 ns |
@@ -158,6 +163,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.20 ns | 0.20 ns | 0.18 ns | – | 0.78 ns |
 | `Exponential` | all | 0.46 ns | – | 0.69 ns | 0.51 ns | 1.46 ns |
+| `Gumbel` | all | 0.97 ns | – | 11.96 ns | – | 8.87 ns |
 | `Lognormal` | all | 3.01 ns | 2.12 ns | 8.67 ns | – | 5.43 ns |
 | `Normal` | all | 2.33 ns | 1.39 ns | 3.08 ns | – | 3.72 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.14 ns | – | 3.04 ns | – | 5.31 ns |
@@ -174,6 +180,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 1.16 ns | 0.78 ns | 0.78 ns | – | 1.56 ns |
 | `Exponential` | all | 3.57 ns | – | 3.67 ns | 3.15 ns | 4.25 ns |
+| `Gumbel` | all | 7.53 ns | – | 3.41 ns | – | 19.79 ns |
 | `Lognormal` | all | 6.43 ns | 8.05 ns | 10.92 ns | – | 11.91 ns |
 | `Normal` | all | 2.51 ns | 2.87 ns | 3.46 ns | – | 4.46 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.28 ns | – | 2.94 ns | – | 5.07 ns |
@@ -190,6 +197,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.12 ns | 0.58 ns | 0.18 ns | – | 0.80 ns |
 | `Exponential` | all | 0.32 ns | – | 0.53 ns | 0.33 ns | 0.98 ns |
+| `Gumbel` | all | 0.66 ns | – | 18.90 ns | – | 6.23 ns |
 | `Lognormal` | all | 2.19 ns | 1.70 ns | 4.05 ns | – | 3.44 ns |
 | `Normal` | all | 1.35 ns | 1.04 ns | 2.53 ns | – | 2.62 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.13 ns | – | 2.56 ns | – | 3.28 ns |
@@ -202,7 +210,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 ## Samplers
 
-Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -219,6 +227,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 4.56 ns | 4.52 ns | 5.70 ns |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 7.85 ns | 7.90 ns | 31.02 ns |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -245,6 +257,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 4.25 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 7.16 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -291,6 +307,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `ExponentialSampler` | 2.54 ns | 7.23 ns | 5.94 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 4.03 ns | 6.68 ns | 23.28 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 11.53 ns | 8.53 ns | 14.00 ns |
@@ -316,6 +336,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 2.34 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 5.32 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -362,6 +386,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `ExponentialSampler` | 4.85 ns | 5.60 ns | 5.92 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 9.33 ns | 7.55 ns | 29.12 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 8.61 ns | 9.56 ns | 13.12 ns |
@@ -387,6 +415,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 4.93 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 6.26 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -433,6 +465,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `ExponentialSampler` | 1.86 ns | 1.67 ns | 2.38 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 1.94 ns | 19.95 ns | 11.48 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 3.55 ns | 2.71 ns | 10.14 ns |
@@ -458,6 +494,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 1.30 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 2.49 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -504,6 +544,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `ExponentialSampler` | 4.06 ns | 4.53 ns | 5.32 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 8.35 ns | 6.01 ns | 28.86 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 8.65 ns | 7.99 ns | 10.59 ns |
@@ -529,6 +573,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 3.95 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 5.51 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -575,6 +623,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `ExponentialSampler` | 0.96 ns | 6.23 ns | 1.83 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 1.47 ns | 22.84 ns | 9.18 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 2.65 ns | 2.32 ns | 3.81 ns |
@@ -600,6 +652,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 0.80 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 1.38 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -641,3 +697,4 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `std::exponential_distribution<float>`, one variate | 5.06 ns |
 | `std::lognormal_distribution<float>`, one variate | 13.06 ns |
 | `std::weibull_distribution<float>`, shape 1.5, one variate | 14.46 ns |
+| `std::extreme_value_distribution<float>`, one variate | 11.20 ns |

@@ -56,6 +56,10 @@ CLASSES = [
      'version computes 1 − u in float, which loses the small values of 1 − u that give the '
      'longest tail. The accurate version forms 1 − u exactly in integers and corrects '
      'the logarithm for the rounding of 1 − u to float, so both ends keep full precision.'),
+    ('Gumbel', 'gumbel.hpp', 'x = −ln(−ln u)',
+     'A standard Gumbel variate, the type I extreme value distribution. The standard version rounds u to float first, which makes '
+     'the upper tail coarse, and its inner logarithm loses digits near u = 1/e, where the result crosses 0. The accurate version '
+     'uses a rational polynomial around that point, and 1 − u, formed in integers, in the upper tail.'),
     ('Lognormal', 'lognormal.hpp', 'x = exp(Φ⁻¹(u))',
      'A standard lognormal variate, the exponential of a standard normal one. The exponential magnifies the error of its '
      'argument, most of all in the tails. The standard version takes the normal variate of the textbook formula, which rounds u to float first. '
@@ -105,7 +109,7 @@ FLOAT_INPUT = ['NormalF', 'UniformHemisphereF', 'UniformHemisphereComplementF']
 LANGUAGE = {'Exponential': 'std::exponential_distribution<float>'}
 # What tests/numerics/sampling/platform_accuracy.cpp compares the samplers with.
 SAMPLER_TRUTH = ('a separate, more precise calculation in <code>long double</code> '
-                 '(for <code>InverseCDF</code>, <code>NormalSampler</code> and <code>LognormalSampler</code>, the <code>reference</code> of the transform)')
+                 '(for <code>InverseCDF</code>, <code>NormalSampler</code>, <code>LognormalSampler</code> and <code>GumbelSampler</code>, the <code>reference</code> of the transform)')
 
 
 def read_json(path):
@@ -733,7 +737,7 @@ const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
   ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalSampler', 'NormalSampler'], ['ExponentialSampler', 'ExponentialSampler'],
-  ['LognormalSampler', 'LognormalSampler'], ['WeibullSampler', 'WeibullSampler'],
+  ['GumbelSampler', 'GumbelSampler'], ['LognormalSampler', 'LognormalSampler'], ['WeibullSampler', 'WeibullSampler'],
   ['NormalSampler2D.Classical', 'NormalSampler2D<PolarClassical>'],
   ['NormalSampler2D.Modified', 'NormalSampler2D<PolarModified>'],
   ['NormalSampler2D.InverseCDF', 'NormalSampler2D<InverseCDF>'],
@@ -745,6 +749,7 @@ const SAMPLER_GROUPS = [
   {first: 'Direction', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
   {first: 'Normal variate', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Exponential variate', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
+  {first: 'Gumbel variate', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
   {first: 'Lognormal variate', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Weibull variate', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Normal pair', has: (key) => key.startsWith('NormalSampler2D'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
@@ -753,10 +758,12 @@ const SAMPLER_CONTEXT = [['generator', 'Generator alone, two values'], ['DiscSam
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, one variate', 'single'],
   ['std_exponential_distribution', '<code>std::exponential_distribution&lt;float&gt;</code>, one variate', 'single'],
   ['std_lognormal_distribution', '<code>std::lognormal_distribution&lt;float&gt;</code>, one variate', 'single'],
-  ['std_weibull_distribution', '<code>std::weibull_distribution&lt;float&gt;</code>, one variate', 'single']];
+  ['std_weibull_distribution', '<code>std::weibull_distribution&lt;float&gt;</code>, one variate', 'single'],
+  ['std_extreme_value_distribution', '<code>std::extreme_value_distribution&lt;float&gt;</code>, one variate', 'single']];
 // The language versions, which have no batch form or mapping. std::normal_distribution is called twice for a pair.
 const LANGUAGE_SAMPLERS = {NormalSampler: 'std_normal_distribution.single', ExponentialSampler: 'std_exponential_distribution.single',
-  LognormalSampler: 'std_lognormal_distribution.single', WeibullSampler: 'std_weibull_distribution.single'};
+  LognormalSampler: 'std_lognormal_distribution.single', WeibullSampler: 'std_weibull_distribution.single',
+  GumbelSampler: 'std_extreme_value_distribution.single'};
 const samplerLanguage = (key) => LANGUAGE_SAMPLERS[key] ?? (key.startsWith('Normal') ? 'std_normal_distribution.sample' : null);
 const samplerTime = (key, v, step, p) => {
   const size = p === 'x86_64' ? 'small' : p;
@@ -781,7 +788,7 @@ function timeCell(t, a) {
 
 // The tables of the samplers on platform p, without those that have nothing for the step: directions have no batch form, and
 // a sampler of single variates has no disc point to map.
-const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Direction'], transform: ['Normal variate', 'Exponential variate', 'Lognormal variate', 'Weibull variate']}[step]?.includes(first)).map(({first, has, cols}) => {
+const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Direction'], transform: ['Normal variate', 'Exponential variate', 'Gumbel variate', 'Lognormal variate', 'Weibull variate']}[step]?.includes(first)).map(({first, has, cols}) => {
   const tb = el('tbody');
   for (const [key, label] of SAMPLERS.filter(([key]) => has(key))) {
     const cells = cols.map(([v]) => timeCell(samplerTime(key, v, step, p), samplerAcc(key, v, step, p)));
@@ -1302,9 +1309,9 @@ lists the compilers and what is tested.</p>
 <div class="cards">
 <div><h3><a href="#conversions">Conversions</a></h3><p>Integers and fixed-point samples to floating point, with a chosen
 rounding direction.</p></div>
-<div><h3><a href="#transforms">Transforms</a></h3><p>Exponential, normal, lognormal, and hemisphere and sphere directions, each
+<div><h3><a href="#transforms">Transforms</a></h3><p>Exponential, Gumbel, normal, lognormal, and hemisphere and sphere directions, each
 as a standard, improved and accurate function, measured against a double-precision reference over every input.</p></div>
-<div><h3><a href="#samplers">Samplers</a></h3><p>Efficient sampling of normal, lognormal, exponential and Weibull variates, and of points in the disc and on the
+<div><h3><a href="#samplers">Samplers</a></h3><p>Efficient sampling of normal, lognormal, exponential, Weibull and Gumbel variates, and of points in the disc and on the
 sphere and hemisphere, from a random or quasi-random sequence.</p></div>
 </div>
 <p>The library is designed to balance accuracy, speed and structure: low measured error, fast code, and mappings that
@@ -1548,15 +1555,15 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
 {by_compiler(results, brief_samplers)}
-<p>Efficient sampling of normal, lognormal, exponential and Weibull variates, and of points in the disc and on the sphere and hemisphere, from a
+<p>Efficient sampling of normal, lognormal, exponential, Weibull and Gumbel variates, and of points in the disc and on the sphere and hemisphere, from a
 random or quasi-random sequence.</p>
 <p>Each class takes 32-bit values from a random number generator, such as <code>std::mt19937</code>, and returns a finished sample. Most
 draw points, two values each, until one lands inside the unit disc, then map that point. The <code>InverseCDF</code> and <code>Concentric</code> methods of
 <code>NormalSampler2D</code> use every point, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalSampler</code> needs no point: it makes one variate from each value, with the inverse CDF,
-and so do <code>ExponentialSampler</code>, <code>LognormalSampler</code> and <code>WeibullSampler</code>. All of these also have <code>sample(out, next)</code>, which fills a whole array with the
+and so do <code>ExponentialSampler</code>, <code>LognormalSampler</code>, <code>WeibullSampler</code> and <code>GumbelSampler</code>. All of these also have <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
-<p>The samplers of normal variates take a mean and a standard deviation, <code>ExponentialSampler</code> a rate, <code>LognormalSampler</code> the mean and the standard deviation of the logarithm, and <code>WeibullSampler</code> a shape and a scale, as the C++ standard
+<p>The samplers of normal variates take a mean and a standard deviation, <code>ExponentialSampler</code> a rate, <code>LognormalSampler</code> the mean and the standard deviation of the logarithm, <code>WeibullSampler</code> a shape and a scale, and <code>GumbelSampler</code> a location and a scale, as the C++ standard
 distributions do. The times and errors here are for the standard distributions, except that the Weibull ones have a shape of 1.5: a shape of 1 is the
 exponential distribution.</p>
 <p>Guides: <a href="{SITE}sampling.html">Sampling from a random number generator</a> and
@@ -1570,13 +1577,14 @@ exponential distribution.</p>
 <div id="smp-tables"></div>
 <ul>
 <li><strong>standard</strong> is the textbook formula in <code>float</code>.</li>
-<li>For directions and exponential variates, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
+<li>For directions, and exponential and Gumbel variates, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
 <code>double</code>, rounded once.</li>
 <li>For normal variates and pairs, and lognormal and Weibull variates, <strong>float</strong> and <strong>double</strong> are the library's samplers,
 <code>NormalSampler&lt;Real&gt;</code>, <code>NormalSampler2D&lt;Method, Real&gt;</code>, <code>LognormalSampler&lt;Real&gt;</code> and <code>WeibullSampler&lt;Real&gt;</code>, with that type as <code>Real</code>. The default is <code>double</code>.</li>
 <li><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called with the same generator, and
 twice for a pair, or <code>std::exponential_distribution&lt;float&gt;</code>,
-<code>std::lognormal_distribution&lt;float&gt;</code> or <code>std::weibull_distribution&lt;float&gt;</code>. They make one value at a time, so they have no batch form. C++ has no equivalent for directions.</li>
+<code>std::lognormal_distribution&lt;float&gt;</code>, <code>std::weibull_distribution&lt;float&gt;</code> or
+<code>std::extreme_value_distribution&lt;float&gt;</code>. They make one value at a time, so they have no batch form. C++ has no equivalent for directions.</li>
 </ul>
 <p>Below each time is the largest error of any component of the result, over 2<sup>26</sup> random points. It is measured against
 {SAMPLER_TRUTH}, so no column is 0 by definition. A sampler takes 64 random

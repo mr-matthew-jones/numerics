@@ -220,6 +220,7 @@ SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memo
 DIST_CLASSES = [
     ('CosineHemisphere', 'all'),
     ('Exponential', 'all'),
+    ('Gumbel', 'all'),
     ('Lognormal', 'all'),
     ('Normal', 'all'),
     ('NormalF', 'all, rounded to `float`, except 0 and 1'),
@@ -248,6 +249,7 @@ SAMPLERS = [
 ]
 NORMAL_SAMPLER = [('NormalSampler', '`NormalSampler`')]
 EXPONENTIAL_SAMPLER = [('ExponentialSampler', '`ExponentialSampler`')]
+GUMBEL_SAMPLER = [('GumbelSampler', '`GumbelSampler`')]
 LOGNORMAL_SAMPLER = [('LognormalSampler', '`LognormalSampler`')]
 WEIBULL_SAMPLER = [('WeibullSampler', '`WeibullSampler`, shape 1.5')]
 # The tables, each with the columns' names in the metrics and their headings. For the normal variates and pairs, and the lognormal and Weibull variates, accurate and reference
@@ -256,6 +258,7 @@ SAMPLER_TABLES = [
     ('Direction', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Normal variate', NORMAL_SAMPLER, [('accurate', '`float`'), ('reference', '`double`')]),
     ('Exponential variate', EXPONENTIAL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
+    ('Gumbel variate', GUMBEL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Lognormal variate', LOGNORMAL_SAMPLER, [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
     ('Weibull variate', WEIBULL_SAMPLER, [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
     ('Normal pair', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
@@ -270,6 +273,7 @@ SAMPLER_CONTEXT = [
     ('std_exponential_distribution', '`std::exponential_distribution<float>`, one variate', 'single'),
     ('std_lognormal_distribution', '`std::lognormal_distribution<float>`, one variate', 'single'),
     ('std_weibull_distribution', '`std::weibull_distribution<float>`, shape 1.5, one variate', 'single'),
+    ('std_extreme_value_distribution', '`std::extreme_value_distribution<float>`, one variate', 'single'),
 ]
 
 
@@ -338,7 +342,7 @@ def write_tables(key, data):
         out += ['## Samplers', '',
                 f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
                 f"{smeta.get('machine', '?')}. Time per direction, variate or pair of variates, on one "
-                'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the '
+                'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, and exponential and Gumbel variates, `accurate` is the '
                 'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and '
                 '`double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.', '']
         for size in ('small', *PLATFORMS):

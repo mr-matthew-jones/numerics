@@ -143,7 +143,7 @@ part of the library. Each version is timed in up to three ways, so that the part
 - **`DiscSampler`** has no mapping, so its `sample` is the generator and the rejection, which every
   other sampler shares. **`generator`** is two calls of the generator, one point.
 
-`ExponentialSampler` makes one variate from each value. Its `standard` and `reference` versions are those of the class `Exponential`.
+`ExponentialSampler` makes one variate from each value. Its `standard` and `reference` versions are those of the class `Exponential`. `GumbelSampler` is timed in the same way, with those of `Gumbel`.
 `LognormalSampler` does too. As for `NormalSampler`, `accurate` is the library's sampler in `float` and `reference` the one in `double`,
 and `standard` is that of the class `Lognormal`.
 The same goes for `WeibullSampler`, whose `standard` is the power of `Exponential::standard`. It is timed with a shape of 1.5, and so is
@@ -156,7 +156,7 @@ look faster than it is. With AVX-512, Clang 18 computes the two values of a poin
 one vector multiplication, which is slow on this processor. That adds about 3 ns to each `sample` that rejects points, and comes from the
 generator, not the samplers. `std::normal_distribution<float>` takes its bits from the same generator and is
 timed for two variates, to match a pair, and as `single` for one, to match `NormalSampler`. `std::exponential_distribution<float>`,
-`std::lognormal_distribution<float>` and `std::weibull_distribution<float>` are timed for one, too.
+`std::lognormal_distribution<float>`, `std::weibull_distribution<float>` and `std::extreme_value_distribution<float>` are timed for one, too.
 
 With `-ffast-math`, GCC 13 does not vectorise the benchmark's loop of single `accurate` draws from `ExponentialSampler` on
 plain x86-64 or AVX-512, so it takes 7.7 ns and 5.5 ns there, against 2.3 ns and 0.8 ns for the batch form. It does vectorise
@@ -165,8 +165,8 @@ a simple loop such as `for (float& v : out) v = exponential(next);` on plain x86
 The results page shows the largest error of each sampler below its time. For the normal
 pairs it calls the `accurate` and `reference` versions `float` and `double`, after the sampler's `Real`. The errors come from the
 test `sampling.platform_accuracy`. It compares every way of sampling timed here, `reference` included, with a separate calculation
-in `long double`, on 2²⁶ random points. For `InverseCDF`, `NormalSampler` and `LognormalSampler`, it compares with the `reference` of
-`Normal` or `Lognormal`.
+in `long double`, on 2²⁶ random points. For `InverseCDF`, `NormalSampler`, `LognormalSampler` and `GumbelSampler`, it compares with the `reference` of
+`Normal`, `Lognormal` or `Gumbel`.
 
 ## Writing a benchmark
 

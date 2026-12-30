@@ -17,12 +17,14 @@
 #include <mmj/numerics/conversion/round_cast.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
 #include <mmj/numerics/transform/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/gumbel.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -135,6 +137,7 @@ const std::map<std::string, Expected> expected = {
     // Transforms, against the double-precision reference on the CPU.
     {"CosineHemisphere", {CosineHemisphere::reference, 1}},
     {"Exponential", {Exponential::reference, 1}},
+    {"Gumbel", {Gumbel::reference, 4}},
     {"Lognormal_improved", {Lognormal::reference, 23}},
     {"Lognormal_accurate", {Lognormal::reference, 1}},
     {"Normal_improved", {Normal::reference, 6}},
@@ -156,6 +159,8 @@ const std::map<std::string, Expected> expected = {
     {"Normal_params_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCDF, double>{100.0f, 2.0f}(Generator{x}).y; }, 2}},
     {"NormalSampler", {[](std::uint32_t x) { return NormalSampler<>::canonical(Generator{x}); }, 6}},
     {"NormalSampler_params", {[](std::uint32_t x) { return NormalSampler<>{100.0f, 2.0f}(Generator{x}); }, 2}},
+    {"GumbelSampler", {[](std::uint32_t x) { return GumbelSampler{100.0f, 2.0f}(Generator{x}); }, 1}},
+    {"GumbelSampler_params", {[](std::uint32_t x) { return GumbelSampler{100.0f, 2.0f}(Generator{x}); }, 1}},
     {"LognormalSampler", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 12}},
     {"LognormalSampler_double", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 1}},
     {"LognormalSampler_params", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 1}},

@@ -14,12 +14,14 @@
 #include <mmj/numerics/transform/accuracy.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
 #include <mmj/numerics/transform/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/gumbel.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -56,6 +58,7 @@ KERNEL(fixed_point_split, fixed_point_cast<float, FixedRange::Split>(x))
 
 KERNEL(CosineHemisphere, CosineHemisphere::accurate(x))
 KERNEL(Exponential, Exponential::accurate(x))
+KERNEL(Gumbel, Gumbel::accurate(x))
 KERNEL(Lognormal_improved, Lognormal::improved(x))
 KERNEL(Lognormal_accurate, Lognormal::accurate(x))
 KERNEL(Normal_improved, Normal::improved(x))
@@ -82,6 +85,8 @@ KERNEL(PolarModified_double_x, PolarModified::canonical(Generator{x}).x)
 KERNEL(Normal_params_y, (InverseCDFF{100.0f, 2.0f}(Generator{x}).y))
 KERNEL(NormalSampler, NormalSampler<float>::canonical(Generator{x}))
 KERNEL(NormalSampler_params, (NormalSampler<float>{100.0f, 2.0f}(Generator{x})))
+KERNEL(GumbelSampler, (GumbelSampler{100.0f, 2.0f}(Generator{x})))
+KERNEL(GumbelSampler_params, GumbelSampler{}(Generator{x}, GumbelParams{100.0f, 2.0f}))
 KERNEL(LognormalSampler, (LognormalSampler<float>{-1.0f, 0.5f}(Generator{x})))
 KERNEL(LognormalSampler_double, (LognormalSampler<>{-1.0f, 0.5f}(Generator{x})))
 KERNEL(LognormalSampler_params, LognormalSampler<>{}(Generator{x}, LognormalParams{-1.0f, 0.5f}))
@@ -98,6 +103,7 @@ KERNEL(ExponentialSampler_params, ExponentialSampler{}(Generator{x}, Exponential
     KERNEL(D##_reference, D::reference(x))
 VERSIONS(CosineHemisphere)
 VERSIONS(Exponential)
+VERSIONS(Gumbel)
 VERSIONS(Lognormal)
 VERSIONS(Normal)
 VERSIONS(NormalPolarScaleClassical)

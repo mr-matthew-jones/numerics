@@ -37,6 +37,18 @@
    "entropy_bits": 23.946317,
    "distinct": 16777216
   },
+  "Gumbel.accurate": {
+   "entropy_bits": 26.112241,
+   "distinct": 153829417
+  },
+  "Gumbel.reference": {
+   "entropy_bits": 26.465022,
+   "distinct": 178285917
+  },
+  "Gumbel.standard": {
+   "entropy_bits": 24.613454,
+   "distinct": 33955732
+  },
   "Lognormal.accurate": {
    "entropy_bits": 25.544678,
    "distinct": 83236298

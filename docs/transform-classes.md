@@ -11,6 +11,7 @@ Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 - [Uniform hemisphere](#uniform-hemisphere)
 - [Uniform sphere](#uniform-sphere)
 - [Exponential](#exponential)
+- [Gumbel](#gumbel)
 - [Normal distribution by the inverse CDF](#normal-distribution-by-the-inverse-cdf)
 - [Lognormal](#lognormal)
 - [Normal distribution by the polar method](#normal-distribution-by-the-polar-method)
@@ -106,6 +107,31 @@ float distance = Exponential::transform(x) / sigma_t;
 |---|---|---|
 | `standard` | −ln(1 − u) in `float`, with u rounded down so 1 − u is never 0 | Small values lose resolution (u → 0) and the tail stops at about 16.64 (u → 1). |
 | `accurate` | d − ln t, where t is ū in `float` and d = (t − ū) / t is its rounding error ([technique 5](precision.md#5-correct-the-logarithm-for-the-rounding-of-its-argument)) | Full resolution at both ends. The tail reaches −ln 2<sup>−32</sup> ≈ 22.18. |
+
+## Gumbel
+
+`Gumbel` returns −ln(−ln u), a variate of the standard Gumbel distribution, whose distribution function is exp(−e⁻ˣ). To draw variates with
+any location and scale, or to pick among weighted choices, use [`GumbelSampler`](sampling.md#gumbel-variates).
+
+```cpp
+float x = Gumbel::transform(bits);
+```
+
+| Version | Method | Error over all 2³² inputs |
+|---|---|---|
+| `standard` | −ln(−ln u) in `float` | Loses precision in the upper tail and near 0. It is −∞ at x = 0 and +∞ for the last 128 inputs |
+| `accurate` | One formula for each of three ranges of u, using only integers and `float` | At most 3 ulp, 0.42 ulp on average |
+| `reference` | −ln(−ln u) in `double` | – |
+
+`accurate` splits the range because −ln(−ln u) is hard in two places:
+
+- **Near u = 1/e** the result crosses 0. The inner logarithm is close to −1 there, so its rounding error is large next to the result. For 0.1 ≤ u < 0.8,
+  `accurate` uses a rational polynomial in u − 1/e instead, with no logarithm. The input nearest to 1/e is subtracted in integers, so nothing
+  cancels. This part has 70% of the inputs.
+- **Near u = 1** the information is in 1 − u. For u ≥ 0.8, `accurate` forms ū = 1 − u in integers, and uses −ln ū − ū · poly(ū), with one logarithm.
+- **For u < 0.1** the plain formula is precise.
+
+The input is the middle of its step, so the result is always finite, in [−3.13, 22.87].
 
 ## Normal distribution by the inverse CDF
 

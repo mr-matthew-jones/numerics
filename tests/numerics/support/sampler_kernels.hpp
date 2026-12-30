@@ -22,6 +22,8 @@ enum class SamplerResult {
     Exponential,   // two variates, one from each value
     Lognormal,     // the same
     Weibull,       // the same, with the shape of sampler_versions.hpp
+    Gumbel,        // the same
+    StdGumbel,     // libstdc++'s std::extreme_value_distribution: the same with 1 - u for u
     StdLognormal,  // libstdc++'s std::lognormal_distribution: the exponentials of StdNormal
     ConcentricClassical,
     ConcentricModified,
