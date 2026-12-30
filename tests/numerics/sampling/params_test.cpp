@@ -40,7 +40,7 @@ struct Case
 {
     using Sampler = NormalSampler2D<M, R>;
 };
-using Cases = testing::Types<Case<NormalMethod::InverseCdf, double>, Case<NormalMethod::InverseCdf, float>,
+using Cases = testing::Types<Case<NormalMethod::InverseCDF, double>, Case<NormalMethod::InverseCDF, float>,
                              Case<NormalMethod::PolarModified, double>, Case<NormalMethod::PolarModified, float>,
                              Case<NormalMethod::PolarClassical, double>, Case<NormalMethod::PolarClassical, float>,
                              Case<NormalMethod::ConcentricModified, double>, Case<NormalMethod::ConcentricModified, float>,
@@ -167,7 +167,7 @@ TYPED_TEST(NormalSingle, OneVariateFromEachSample)
 TYPED_TEST(NormalSingle, MatchesThe2DSampler)
 {
     const NormalSampler<TypeParam> one{5.0f, 2.5f};
-    const NormalSampler2D<NormalMethod::InverseCdf, TypeParam> two{one.params()};
+    const NormalSampler2D<NormalMethod::InverseCDF, TypeParam> two{one.params()};
     SplitMix a{21}, b{21};
     for (int i = 0; i < 1'000; ++i)
     {

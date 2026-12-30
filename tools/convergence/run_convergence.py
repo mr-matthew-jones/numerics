@@ -35,7 +35,7 @@ IMAGES = os.path.join(ROOT, 'docs', 'images')
 # Each method: its label, and its CSS class in the charts. The colour is how points reach the
 # normal distribution, and a dashed line is the classical mapping.
 METHODS = {
-    'InverseCdf': ('Inverse CDF', 'inverse'),
+    'InverseCDF': ('Inverse CDF', 'inverse'),
     'ConcentricModified': ('Concentric, modified', 'concentric'),
     'ConcentricClassical': ('Concentric, classical', 'concentric dash'),
     'PolarModified': ('Rejection, modified', 'polar'),
@@ -160,7 +160,7 @@ def summary_table(data):
     for m, (label, _) in METHODS.items():
         ns = data['times'][MAIN]
         gain = geomean(error(data, None, s)[0] / error(data, m, s)[0] for s in names)
-        timed = geomean(error_at(data, None, s, BUDGET_US * 1e3 / ns['InverseCdf']) / error_at(data, m, s, BUDGET_US * 1e3 / ns[m])
+        timed = geomean(error_at(data, None, s, BUDGET_US * 1e3 / ns['InverseCDF']) / error_at(data, m, s, BUDGET_US * 1e3 / ns[m])
                         for s in names)
         rows.append([label, f'{gain:.1f}×', f'{timed:.1f}×', f'{ns[m]:.0f} ns', f'{data["random_times"][m]:.0f} ns'])
     return table(['Method', f'Less error, {1 << TABLE_LOG2:,} pairs', f'Less error, {BUDGET_US} µs', 'Time per pair, Sobol',
@@ -191,7 +191,7 @@ def comparison_table(data):
         return ' / '.join(map(str, wins))
     every = [s['name'] for s in data['signals']]
     rows = [[label, count(q, 'ConcentricModified', 'ConcentricClassical', every), count(q, 'PolarModified', 'PolarClassical', every),
-             count(q, 'InverseCdf', 'ConcentricModified', fair_signals(data))] for q, label in SEQUENCES.items()]
+             count(q, 'InverseCDF', 'ConcentricModified', fair_signals(data))] for q, label in SEQUENCES.items()]
     return table(['Sequence', 'Concentric: modified / tie / classical', 'Rejection: modified / tie / classical',
                   'Inverse CDF / tie / concentric, modified'], rows)
 
@@ -314,7 +314,7 @@ def points_chart(data):
             for a, b in zip(xy[::2], xy[1::2]):
                 if max(abs(a), abs(b)) > reach:
                     continue
-                if m == 'InverseCdf':
+                if m == 'InverseCDF':
                     edge = math.erfc(max(abs(a), abs(b)) / math.sqrt(2)) < strip
                 else:
                     inside = math.exp(-(a * a + b * b) / 2)          # 1 − r² of the disc point, or r² if classical

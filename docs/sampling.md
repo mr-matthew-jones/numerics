@@ -127,16 +127,16 @@ type, so changing it is a one-word change:
 
 | `NormalMethod` | Use it for | Input points drawn per result | Tail reaches |
 |---|---|---|---|
-| `InverseCdf`, the default | Any generator, and the best choice for a structured one | 1 | 6.34σ, each variate |
+| `InverseCDF`, the default | Any generator, and the best choice for a structured one | 1 | 6.34σ, each variate |
 | `PolarModified` | Independent random numbers, or a longer tail | 1.27 on average | 9.15σ, the radius |
 | `PolarClassical` | The same: the textbook polar method | 1.27 on average | 9.27σ, the radius |
 | `ConcentricModified` | Structured points, when you want them to pass through the disc | 1 | 6.56σ, the radius |
 | `ConcentricClassical` | Comparison with `ConcentricModified` | 1 | 9.27σ, the radius |
 
 - **With independent random numbers,** the quality is the same, so choose by speed.
-- **With structured points,** `InverseCdf` has the least error on average, and the `Polar` methods lose much of the benefit.
+- **With structured points,** `InverseCDF` has the least error on average, and the `Polar` methods lose much of the benefit.
   See [How fast normal sampling converges](convergence.md) for the measurements and charts.
-- **Which input drives which output:** with `InverseCdf`, x depends only on the first number and y only on the
+- **Which input drives which output:** with `InverseCDF`, x depends only on the first number and y only on the
   second. The other methods mix the two. The structure of a point is kept within each result,
   and not across them. For a sequence with more dimensions, use `Normal` on each.
 
@@ -156,7 +156,7 @@ Drawing and mapping one pair of variates in `float`, with SplitMix64 as the gene
 
 | `NormalMethod` | One at a time | Batch | Batch, AVX2 and `-ffast-math` | Batch, AVX-512 and `-ffast-math` |
 |---|---:|---:|---:|---:|
-| `InverseCdf` | 10.4 ns | 9.7 ns | 4.3 ns | 2.7 ns |
+| `InverseCDF` | 10.4 ns | 9.7 ns | 4.3 ns | 2.7 ns |
 | `PolarModified` | 10.1 ns | 7.7 ns | 4.8 ns | 3.1 ns |
 | `PolarClassical` | 10.4 ns | 8.0 ns | 5.3 ns | 3.2 ns |
 | `ConcentricModified` | 17.6 ns | 16.4 ns | 6.4 ns | 3.4 ns |
@@ -174,13 +174,13 @@ ExponentialSampler exponential{sigma_t};
 float distance = exponential(next);
 ```
 
-Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCdf`
+Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCDF`
 does. The tail reaches 22.18/λ. Its batch form, `sample(out, next)`, fills a span of `float`. For a `uint32_t` that you already have,
 call `Exponential::transform(x)` and divide by λ.
 
 ## The unit disc
 
-The directions, and every normal method except `InverseCdf`, start from a point of the unit disc. Most code never sees
+The directions, and every normal method except `InverseCDF`, start from a point of the unit disc. Most code never sees
 it. `disc.hpp` provides `DiscSampler`, with two ways to get there from two random numbers:
 
 - **Rejection**, the default: `DiscSampler::sample(next)` flips the

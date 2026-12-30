@@ -113,6 +113,21 @@ void sample_batch(const SamplePair* pairs, std::size_t n, float* out)
     Sampler{}.sample(std::span(results<NormalVariates>(out), n), Replay{pairs});
 }
 
+// NormalSampler, which gives one variate for each value, so two for each pair.
+template <class Real>
+void single_each(const SamplePair* pairs, std::size_t n, float* out)
+{
+    Replay next{pairs};
+    for (std::size_t i = 0; i < 2 * n; ++i)
+        out[i] = NormalSampler<Real>::canonical(next);
+}
+
+template <class Real>
+void single_batch(const SamplePair* pairs, std::size_t n, float* out)
+{
+    NormalSampler<Real>{}.sample(std::span(out, 2 * n), Replay{pairs});
+}
+
 #ifdef __GLIBCXX__
 void std_normal(const SamplePair* pairs, std::size_t n, float* out)
 {
@@ -161,9 +176,13 @@ constexpr SamplerKernel kernels[] = {
     MMJ_DIRECTION(CosineHemisphere),
     MMJ_DIRECTION(UniformHemisphere),
     MMJ_DIRECTION(UniformSphere),
+    SamplerKernel{"NormalSampler.accurate.sample", SamplerResult::InverseCDF, single_each<float>},
+    SamplerKernel{"NormalSampler.accurate.batch", SamplerResult::InverseCDF, single_batch<float>},
+    SamplerKernel{"NormalSampler.reference.sample", SamplerResult::InverseCDF, single_each<double>},
+    SamplerKernel{"NormalSampler.reference.batch", SamplerResult::InverseCDF, single_batch<double>},
     MMJ_POLAR("Classical", PolarClassical),
     MMJ_POLAR("Modified", PolarModified),
-    MMJ_NORMAL("InverseCdf", InverseCdf),
+    MMJ_NORMAL("InverseCDF", InverseCDF),
     MMJ_NORMAL("ConcentricModified", ConcentricModified),
     MMJ_NORMAL("ConcentricClassical", ConcentricClassical),
 #ifdef __GLIBCXX__

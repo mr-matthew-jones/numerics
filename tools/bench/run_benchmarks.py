@@ -241,14 +241,16 @@ SAMPLERS = [
     ('UniformSphereSampler', '`UniformSphereSampler`'),
     ('NormalSampler2D.Classical', '`NormalSampler2D<PolarClassical>`'),
     ('NormalSampler2D.Modified', '`NormalSampler2D<PolarModified>`'),
-    ('NormalSampler2D.InverseCdf', '`NormalSampler2D<InverseCdf>`'),
+    ('NormalSampler2D.InverseCDF', '`NormalSampler2D<InverseCDF>`'),
     ('NormalSampler2D.ConcentricModified', '`NormalSampler2D<ConcentricModified>`'),
     ('NormalSampler2D.ConcentricClassical', '`NormalSampler2D<ConcentricClassical>`'),
 ]
-# The tables, each with the columns' names in the metrics and their headings. For the normal pairs, accurate and reference
+NORMAL_SAMPLER = [('NormalSampler', '`NormalSampler`')]
+# The tables, each with the columns' names in the metrics and their headings. For the normal variates and pairs, accurate and reference
 # are the library's sampler with Real = float and Real = double.
 SAMPLER_TABLES = [
     ('Direction', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
+    ('Normal variate', NORMAL_SAMPLER, [('accurate', '`float`'), ('reference', '`double`')]),
     ('Normal pair', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
 ]
 SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('batch', 'the same, all in one call'),
@@ -257,6 +259,7 @@ SAMPLER_CONTEXT = [
     ('generator', 'Generator alone, one pair'),
     ('DiscSampler', '`DiscSampler`: generator and rejection, no mapping'),
     ('std_normal_distribution', '`std::normal_distribution<float>`, two variates'),
+    ('std_normal_distribution', '`std::normal_distribution<float>`, one variate', 'single'),
 ]
 
 
@@ -324,10 +327,10 @@ def write_tables(key, data):
     if any(k.startswith('sampling.') for k in m):
         out += ['## Samplers', '',
                 f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
-                f"{smeta.get('machine', '?')}. Time per direction or pair of normal variates, on one "
+                f"{smeta.get('machine', '?')}. Time per direction, normal variate or pair of them, on one "
                 'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the '
-                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and '
-                '`double` are `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.', '']
+                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, `float` and '
+                '`double` are `NormalSampler<Real>` and `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.', '']
         for size in ('small', *PLATFORMS):
             if not any(k.startswith('sampling.') and k.endswith('.' + size) for k in m):
                 continue
@@ -337,10 +340,10 @@ def write_tables(key, data):
                 for first, samplers, versions in SAMPLER_TABLES:
                     rows = [f'| {label} | ' + ' | '.join(_cell(m, f'sampling.{c}.{v}.{step}.{size}') for v, _ in versions) + ' |'
                             for c, label in samplers if any(f'sampling.{c}.{v}.{step}.{size}' in m for v, _ in versions)]
-                    if rows:  # only the normal pairs have a batch form
+                    if rows:  # only the normal samplers have a batch form
                         out += [f'| {first} | ' + ' | '.join(h for _, h in versions) + ' |', '|---|' + '---:|' * len(versions), *rows, '']
         rows = ['### For comparison, x86-64', '', '| | Time |', '|---|---:|']
-        rows += [f"| {label} | {_cell(m, f'sampling.{c}.sample.small')} |" for c, label in SAMPLER_CONTEXT]
+        rows += [f"| {label} | {_cell(m, f'sampling.{c}.{(*step, 'sample')[0]}.small')} |" for c, label, *step in SAMPLER_CONTEXT]
         out += rows + ['']
     path = results_file(TABLES, key)
     with open(path, 'w') as f:

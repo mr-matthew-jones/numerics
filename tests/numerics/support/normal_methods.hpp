@@ -52,7 +52,7 @@ struct BoxMuller
 template <class Visit>
 void for_each_method(Visit visit)
 {
-    visit("InverseCdf", Library<NormalMethod::InverseCdf>{});
+    visit("InverseCDF", Library<NormalMethod::InverseCDF>{});
     visit("ConcentricModified", Library<NormalMethod::ConcentricModified>{});
     visit("ConcentricClassical", Library<NormalMethod::ConcentricClassical>{});
     visit("PolarModified", Library<NormalMethod::PolarModified>{});

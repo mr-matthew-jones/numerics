@@ -3,12 +3,12 @@
 // The samplers in mmj/numerics/sampling/, on Google Benchmark.
 //
 // Each benchmark fills an array of 1024 results on one thread, which stays in the L1 cache with its
-// inputs, and reports the time per result (a point, a direction or a pair of normal variates):
+// inputs, and reports the time per result (a point, a direction, a normal variate or a pair of them):
 //
 //   sample     Draws a disc point from the generator below and maps it. This is the whole cost: about
 //              1.27 candidate points, the rejection test and the mapping.
 //   transform  The mapping alone, on disc points drawn beforehand.
-//   batch      The same as sample, with one call for the whole array. Only the normal pairs have it.
+//   batch      The same as sample, with one call for the whole array. Only the normal samplers have it.
 //
 // The mapping is timed in three versions, standard, accurate and reference; accurate is the library's.
 // See support/sampler_versions.hpp.
@@ -21,8 +21,8 @@
 // the accept/reject pattern of a short array that is read again and again, which would hide the
 // cost of the mispredictions.
 //
-// std::normal_distribution<float> is the baseline for the normal samplers. It is timed for two
-// variates, to match a NormalVariates, and takes its 32-bit values from the same generator.
+// std::normal_distribution<float> is the baseline for the normal samplers. Its `sample` is two
+// variates, to match a NormalVariates, and its `single` is one, to match NormalSampler. It takes its 32-bit values from the same generator.
 //
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
 // <sampler> is a class name or NormalSampler2D.<mapping>; and sampling.<name>.sample.small for
@@ -116,10 +116,10 @@ void add_sampler(const std::string& name) {
 }
 
 // The library's own batch form: Sampler{}.sample(out, next).
-template <class Sampler>
+template <class Sampler, class Result = sampling::NormalVariates>
 void add_batch(const std::string& name) {
     mmj_bench::reg(name + ".batch." MMJ_BENCH_SIZE, [](state& s) {
-        std::vector<sampling::NormalVariates> out(count);
+        std::vector<Result> out(count);
         SplitMix next{1};
         for (auto _ : s) {
             Sampler{}.sample(out, next);
@@ -159,6 +159,16 @@ void add_method(const std::string& method) {
     add_method_version<Method, double>("sampling.NormalSampler2D." + method + ".reference");
 }
 
+// NormalSampler, which gives one variate at a time.
+template <class Real>
+void add_single(const std::string& name) {
+    using Sampler = sampling::NormalSampler<Real>;
+    mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::canonical(next); });
+    });
+    add_batch<Sampler, float>(name);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -188,9 +198,11 @@ int main(int argc, char** argv) {
                 versions::UniformHemisphere<double>>("UniformHemisphereSampler");
     add_sampler<versions::UniformSphere<float>, sampling::UniformSphereSampler,
                 versions::UniformSphere<double>>("UniformSphereSampler");
+    add_single<float>("sampling.NormalSampler.accurate");
+    add_single<double>("sampling.NormalSampler.reference");
     add_normal<sampling::NormalMethod::PolarClassical>("Classical");
     add_normal<sampling::NormalMethod::PolarModified>("Modified");
-    add_method<sampling::NormalMethod::InverseCdf>("InverseCdf");
+    add_method<sampling::NormalMethod::InverseCDF>("InverseCDF");
     add_method<sampling::NormalMethod::ConcentricModified>("ConcentricModified");
     add_method<sampling::NormalMethod::ConcentricClassical>("ConcentricClassical");
     mmj_bench::reg("sampling.std_normal_distribution.sample." MMJ_BENCH_SIZE, [](state& s) {
@@ -200,6 +212,10 @@ int main(int argc, char** argv) {
             const float y = normal(bits);
             return sampling::NormalVariates{x, y};
         });
+    });
+    mmj_bench::reg("sampling.std_normal_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [bits = SplitMix{1}, normal = std::normal_distribution<float>{}](
+                    std::size_t) mutable { return normal(bits); });
     });
 
     benchmark::Initialize(&argc, argv);

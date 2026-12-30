@@ -527,14 +527,14 @@ TEST(NormalSampler2DConcentric, FloatMoments) { check_moments<NormalMethod::Conc
 TEST(NormalSampler2DConcentric, ClassicalMoments) { check_moments<NormalMethod::ConcentricClassical, double>(); }
 TEST(NormalSampler2DConcentric, ClassicalFloatMoments) { check_moments<NormalMethod::ConcentricClassical, float>(); }
 
-// ---- NormalMethod::InverseCdf ----
+// ---- NormalMethod::InverseCDF ----
 
-TEST(NormalSampler2DInverseCdf, IsTheDefault)
+TEST(NormalSampler2DInverseCDF, IsTheDefault)
 {
-    static_assert(std::is_same_v<NormalSampler2D<>, NormalSampler2D<NormalMethod::InverseCdf, double>>);
+    static_assert(std::is_same_v<NormalSampler2D<>, NormalSampler2D<NormalMethod::InverseCDF, double>>);
 }
 
-TEST(NormalSampler2DInverseCdf, EachVariateFromItsOwnSample)
+TEST(NormalSampler2DInverseCDF, EachVariateFromItsOwnSample)
 {
     using mmj::numerics::transform::Normal;
     // One pair per call. The replay fails if another is drawn.
@@ -542,15 +542,15 @@ TEST(NormalSampler2DInverseCdf, EachVariateFromItsOwnSample)
     const NormalVariates ends = NormalSampler2D<>::canonical(gen);
     EXPECT_EQ(ends.x, -ends.y);
     EXPECT_NEAR(ends.y, 6.33796, 1e-5);
-    const auto [a, b] = NormalSampler2D<NormalMethod::InverseCdf, float>::canonical(gen);
+    const auto [a, b] = NormalSampler2D<NormalMethod::InverseCDF, float>::canonical(gen);
     EXPECT_EQ(a, Normal::quantile<float>(0x1234'5678u));
     EXPECT_EQ(b, Normal::quantile<float>(0x9abc'def0u));
 }
 
-TEST(NormalSampler2DInverseCdf, Moments) { check_moments<NormalMethod::InverseCdf, double>(); }
-TEST(NormalSampler2DInverseCdf, FloatMoments) { check_moments<NormalMethod::InverseCdf, float>(); }
-TEST(NormalSampler2DInverseCdf, SizedMatchesSingleDraws) { check_sizes<NormalMethod::InverseCdf, double>(); }
-TEST(NormalSampler2DInverseCdf, SizedFloatMatchesSingleDraws) { check_sizes<NormalMethod::InverseCdf, float>(); }
+TEST(NormalSampler2DInverseCDF, Moments) { check_moments<NormalMethod::InverseCDF, double>(); }
+TEST(NormalSampler2DInverseCDF, FloatMoments) { check_moments<NormalMethod::InverseCDF, float>(); }
+TEST(NormalSampler2DInverseCDF, SizedMatchesSingleDraws) { check_sizes<NormalMethod::InverseCDF, double>(); }
+TEST(NormalSampler2DInverseCDF, SizedFloatMatchesSingleDraws) { check_sizes<NormalMethod::InverseCDF, float>(); }
 
 // Lambert W on its principal branch, by bisection of w e^w = v, which rises for w >= -1.
 double lambert_w(double v)
@@ -768,7 +768,7 @@ void check_fits() { (check_fit<Methods, double>(), ...); (check_fit<Methods, flo
 
 TEST(NormalSampler2D, GoodnessOfFit)
 {
-    check_fits<NormalMethod::InverseCdf, NormalMethod::PolarModified, NormalMethod::PolarClassical,
+    check_fits<NormalMethod::InverseCDF, NormalMethod::PolarModified, NormalMethod::PolarClassical,
                NormalMethod::ConcentricModified, NormalMethod::ConcentricClassical>();
 }
 

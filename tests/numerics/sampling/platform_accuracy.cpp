@@ -94,7 +94,7 @@ std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
         return n;
     };
 
-    if (result == SamplerResult::InverseCdf)   // its relative error is about 1e-16
+    if (result == SamplerResult::InverseCDF)   // its relative error is about 1e-16
     {
         using mmj::numerics::transform::Normal;
         out[0] = Normal::reference(pair.a), out[1] = Normal::reference(pair.b);
