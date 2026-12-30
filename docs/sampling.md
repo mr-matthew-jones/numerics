@@ -87,7 +87,7 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 | `NormalSampler`, `NormalSampler2D` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 | `LognormalSampler` | `mean()`, `stddev()`, of the logarithm | 0, 1 | exp(mean + stddev · z), for the normal z | `std::lognormal_distribution<float>` |
-| `WeibullSampler` | `a()`, the shape, and `b()`, the scale | 1, 1 | b · z^(1/a), for the exponential z, with 1/a worked out once | `std::weibull_distribution<float>` |
+| `WeibullSampler` | `shape()`, `scale()` | 1, 1 | scale · z^(1/shape), for the exponential z, with 1/shape worked out once | `std::weibull_distribution<float>` |
 | `GumbelSampler` | `a()`, the location, and `b()`, the scale | 0, 1 | a + b · z | `std::extreme_value_distribution<float>` |
 
 - **z is the canonical variate,** the one that the transform layer gives, in `float`. `canonical(next)` returns z, and so does a sampler
@@ -209,28 +209,29 @@ it is off by 0.5 ulp on average, but by up to 23 ulp in the tails, and by more f
 
 ## Weibull variates
 
-`WeibullSampler` raises the exponential variate to the power 1/a and multiplies by b:
+`WeibullSampler` raises the exponential variate to the power 1/shape and multiplies by the scale:
 
 ```cpp
 WeibullSampler<> wind{2.0f, 8.0f};    // shape 2, scale 8
 float speed = wind(next);
 ```
 
-The Weibull distribution models wind speeds and times to failure. The shape a decides what it looks like:
+The Weibull distribution models wind speeds and times to failure. `std::weibull_distribution`
+calls the shape a and the scale b. The shape decides what the distribution looks like:
 
 - **Below 1,** most variates are small and the tail is long. For times to failure, the risk falls with age.
 - **1** is the exponential distribution, and `WeibullSampler<>{}` gives the same variates as `ExponentialSampler{}`. So there is no Weibull
   class among the transforms: the canonical one is [`Exponential`](transform-classes.md#exponential).
-- **2** is the Rayleigh distribution, the length of a 2D normal vector with a standard deviation of b/√2.
+- **2** is the Rayleigh distribution, the length of a 2D normal vector with a standard deviation of scale/√2.
 - **About 3.6** looks much like a normal distribution.
 
-The scale b is the point that 1 − 1/e of the variates, or 63%, are below. The mean is b · Γ(1 + 1/a).
+The scale is the point that 1 − 1/e of the variates, or 63%, are below. The mean is scale · Γ(1 + 1/shape).
 
 Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCDF` does. The tail reaches
-b · 22.18^(1/a).
+scale · 22.18^(1/shape).
 
 `Real` is the type of the power, `double` by default. The smallest variates come from the smallest z, and there the power is sensitive to how
-1/a is rounded. With a shape of 1.5, the largest error is 2 ulp in `double` and 4 ulp in `float`.
+1/shape is rounded. With a shape of 1.5, the largest error is 2 ulp in `double` and 4 ulp in `float`.
 
 ## Gumbel variates
 
