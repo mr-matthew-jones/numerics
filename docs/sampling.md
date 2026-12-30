@@ -4,15 +4,15 @@
 
 The headers in `include/mmj/numerics/sampling/` are a layer above the transform classes. They
 take a [random source](#random-sources), such as `std::mt19937` or a low-discrepancy
-sequence, and return a finished sample: normal variates, exponential variates or a direction. The transform classes
+sequence, and return a finished sample: normal, exponential or lognormal variates, or a direction. The transform classes
 always give the standard form of a distribution, such as mean 0 and standard deviation 1. The samplers add the parameters.
 
-`NormalSampler`, `NormalSampler2D` and `ExponentialSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
+`NormalSampler`, `NormalSampler2D`, `ExponentialSampler` and `LognormalSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
 from it, as in `normal(next)`, or call the static `canonical(next)` for the standard distribution. The other samplers have no
 parameters, only a static `sample(next)`.
 
-The same three also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
-of `NormalSampler2D` is a 2D point, and one of the other two is a `float`.
+The same four also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
+of `NormalSampler2D` is a 2D point, and one of the others is a `float`.
 
 Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 
@@ -22,6 +22,7 @@ Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 - [Parameters](#parameters)
 - [Normal variates](#normal-variates)
 - [Exponential variates](#exponential-variates)
+- [Lognormal variates](#lognormal-variates)
 - [The unit disc](#the-unit-disc)
 - [Example](#example)
 - [Precision of the disc methods](#precision-of-the-disc-methods)
@@ -83,12 +84,13 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 |---|---|---|---|---|
 | `NormalSampler`, `NormalSampler2D` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
+| `LognormalSampler` | `m()`, `s()` | 0, 1 | exp(m + s · z), for the normal z | `std::lognormal_distribution<float>` |
 
 - **z is the canonical variate,** the one that the transform layer gives, in `float`. `canonical(next)` returns z, and so does a sampler
-  with the default parameters.
+  with the default parameters. For the lognormal, z is the normal variate before it is rounded, and the canonical variate is exp(z).
 - **`canonical` never uses the parameters,** even when it is called on an object, as in `normal.canonical(next)`. Every other way to
   draw needs an object and uses them.
-- **The cost** is one multiplication for each variate, and one addition for the normal ones. No sample needs a division, except where
+- **The cost** is one multiplication for each variate, and one addition for the normal and lognormal ones. No sample needs a division, except where
   the exponential rate is given for one call.
 - **Unlike the standard classes,** a sampler keeps nothing but its parameters between calls. So it has no `reset()`, and threads can share
   one object.
@@ -180,9 +182,29 @@ For many values with `-ffast-math`, prefer it. Whether GCC 13 vectorises a loop 
 is written, and the batch form does not have that problem. For a `uint32_t` that you already have,
 call `Exponential::transform(x)` and divide by λ.
 
+## Lognormal variates
+
+A lognormal variate is the exponential of a normal one, so it is always positive. It suits quantities that vary by a factor
+rather than by an amount, such as particle sizes, roughness and other material parameters:
+
+```cpp
+LognormalSampler<> lognormal{-1.0f, 0.5f};    // the logarithm has mean −1 and standard deviation ½
+float radius = lognormal(next);
+```
+
+**m and s describe the logarithm,** not the variate, as in `std::lognormal_distribution`. The median is exp(m) and the mean is exp(m + s²/2).
+For a given mean M and standard deviation D, use s² = ln(1 + D²/M²) and m = ln M − s²/2.
+
+Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCDF` does. With m = 0 and s = 1 it
+is [`Lognormal::transform(x)`](transform-classes.md#lognormal).
+
+`Real` is the type of the arithmetic, `double` by default, and it matters more here than for the normal variates. An exponential turns
+an absolute error of its argument into a relative error of the result. In `double` the result is within 1 ulp. In `float`
+it is off by 0.5 ulp on average, but by up to 23 ulp in the tails, and by more for a larger m or s.
+
 ## The unit disc
 
-The directions, and every normal method except `InverseCDF`, start from a point of the unit disc. Most code never sees
+The directions, and every method of `NormalSampler2D` except `InverseCDF`, start from a point of the unit disc. Most code never sees
 it. `disc.hpp` provides `DiscSampler`, with two ways to get there from two random numbers:
 
 - **Rejection**, the default: `DiscSampler::sample(next)` flips the
@@ -213,6 +235,7 @@ method without rejection.
 ```cpp
 #include <random>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
@@ -228,6 +251,7 @@ normal.sample(many, next);                                  // 1000 at once
 NormalSampler2D<NormalMethod::PolarModified> polar{5.0f, 2.0f};
 NormalVariates g = polar(next);                             // g.x, g.y
 float e = ExponentialSampler{0.5f}(next);
+float r = LognormalSampler<>{-1.0f, 0.5f}(next);
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);

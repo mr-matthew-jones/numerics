@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// The parameters of NormalSampler2D, NormalSampler and ExponentialSampler as a whole, and what RandomSource accepts.
+// The parameters of the samplers of normal, exponential and lognormal variates as a whole, and what RandomSource accepts.
 #include <gtest/gtest.h>
 
 #include <array>
@@ -14,8 +14,10 @@
 #include <vector>
 
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/lognormal.hpp>
 
 using namespace mmj::numerics::sampling;
 using mmj::numerics::transform::Exponential;
@@ -118,11 +120,14 @@ concept StaticSample = requires(SplitMix& next) { Sampler::sample(next); } || re
 TEST(Canonical, IgnoresTheParametersOfAnObject)
 {
     static_assert(!StaticSample<NormalSampler<>> && !StaticSample<NormalSampler2D<>> && !StaticSample<ExponentialSampler>);
+    static_assert(!StaticSample<LognormalSampler<>>);
     const NormalSampler2D<> normal{5.0f, 2.0f};
     const ExponentialSampler exponential{3.0f};
     SplitMix a{16}, b{16};
     EXPECT_EQ(normal.canonical(a).x, NormalSampler2D<>{}(b).x);
     EXPECT_EQ(exponential.canonical(a), ExponentialSampler{}(b));
+    const LognormalSampler<> lognormal{5.0f, 2.0f};
+    EXPECT_EQ(lognormal.canonical(a), LognormalSampler<>{}(b));
 }
 
 TEST(NormalSampler2DParameters, GettersAndDefaults)
@@ -303,6 +308,113 @@ TEST(ExponentialSampler, Moments)
     }
     EXPECT_NEAR(m1 / n, 0.25, 0.002);
     EXPECT_NEAR(m2 / n, 0.125, 0.002);
+}
+
+// ---- LognormalSampler ----
+
+template <class T>
+struct LognormalSingle : testing::Test {};
+TYPED_TEST_SUITE(LognormalSingle, Reals);
+
+TYPED_TEST(LognormalSingle, OneVariateFromEachSample)
+{
+    using mmj::numerics::transform::Lognormal;
+    using Sampler = LognormalSampler<TypeParam>;
+    SplitMix a{30}, b{30}, c{30};
+    for (int i = 0; i < 100'000; ++i)
+    {
+        const float z = Sampler::canonical(a);
+        ASSERT_EQ(z, Lognormal::quantile<TypeParam>(b()));
+        ASSERT_EQ(Sampler{}(c), z); // with the defaults, the arithmetic changes nothing
+    }
+}
+
+// exp(m + s z), for the z of the normal sampler. In double, the result is the exact one rounded, or next to it.
+TYPED_TEST(LognormalSingle, IsTheExponentialOfTheNormalVariate)
+{
+    using mmj::numerics::transform::Normal;
+    constexpr bool wide = std::is_same_v<TypeParam, double>;
+    for (const LognormalParams p : {LognormalParams{-1.0f, 0.5f}, {3.0f, 2.0f}, {0.1f, 0.01f}, {-20.0f, 3.0f}})
+    {
+        const LognormalSampler<TypeParam> lognormal{p};
+        SplitMix a{31}, b{31};
+        for (int i = 0; i < 20'000; ++i)
+        {
+            const double z = Normal::unrounded<double>(b()), exact = std::exp(double(p.m) + double(p.s) * z);
+            // In float, z can be 6 ulp off, and rounding m + s z adds to that. The exponential makes both relative errors.
+            const double ulp = std::ldexp(1.0, std::ilogb(exact) - 23), size = std::abs(p.m) + 7 * std::abs(p.s * z);
+            ASSERT_NEAR(lognormal(a), exact, (wide ? 0.51 : 2.0 + size) * ulp) << p.m << ' ' << p.s << ' ' << z;
+        }
+    }
+}
+
+TYPED_TEST(LognormalSingle, EveryWayOfDrawingAgrees)
+{
+    const LognormalSampler<TypeParam> lognormal{-1.0f, 0.5f}, other{2.0f, 7.0f};
+    for (const std::size_t n : {0, 1, 2, 7, 511, 512, 513, 2000})
+    {
+        SplitMix a{32}, b{32}, c{32};
+        constexpr float untouched = 123.0f;
+        std::vector<float> out(n + 1, untouched);
+        lognormal.sample(std::span(out).first(n), a);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            const float v = lognormal(b);
+            ASSERT_EQ(out[i], v);
+            ASSERT_EQ(other(c, {-1.0f, 0.5f}), v);
+        }
+        EXPECT_EQ(out[n], untouched);
+        EXPECT_EQ(a.state, b.state);
+    }
+    SplitMix a{33}, b{33};
+    for (const float v : lognormal.template sample<3>(a))
+        EXPECT_EQ(v, lognormal(b));
+    EXPECT_EQ(a.state, b.state);
+    EXPECT_EQ(other.params(), (LognormalParams{2.0f, 7.0f})); // unchanged by the calls
+}
+
+TEST(LognormalSampler, GettersAndDefaults)
+{
+    static_assert(LognormalSampler<>{}.params() == LognormalParams{0.0f, 1.0f});
+    static_assert(std::is_same_v<LognormalSampler<>, LognormalSampler<double>>);
+    constexpr LognormalSampler<> lognormal{5.0f, 2.0f};
+    static_assert(lognormal.m() == 5.0f && lognormal.s() == 2.0f);
+    static_assert(LognormalSampler<>{lognormal.params()}.params() == lognormal.params());
+    static_assert(LognormalSampler<>{3.0f}.s() == 1.0f);
+    static_assert(!std::is_convertible_v<float, LognormalSampler<>>);
+    // The defaults are those of the C++ standard library.
+    const std::lognormal_distribution<float> standard;
+    EXPECT_EQ(LognormalSampler<>{}.m(), standard.m());
+    EXPECT_EQ(LognormalSampler<>{}.s(), standard.s());
+
+    SplitMix sm{34};
+    const LognormalSampler<> constant{2.0f, 0.0f};
+    EXPECT_FLOAT_EQ(constant(sm), std::exp(2.0f));
+}
+
+TEST(LognormalSampler, Ends)
+{
+    const LognormalSampler<> lognormal{0.0f, 3.0f};
+    const float smallest = lognormal([] { return 0u; }), largest = lognormal([] { return 0xffff'ffffu; });
+    EXPECT_GT(smallest, 0.0f);
+    EXPECT_TRUE(std::isfinite(largest));
+    EXPECT_FLOAT_EQ(smallest * largest, 1.0f); // because the normal variates are symmetric
+}
+
+TEST(LognormalSampler, Moments)
+{
+    const LognormalSampler<> lognormal{-1.0f, 0.5f};
+    SplitMix sm{35};
+    constexpr int n = 2'000'000;
+    double m1 = 0, m2 = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        const double v = lognormal(sm);
+        m1 += v;
+        m2 += v * v;
+    }
+    EXPECT_NEAR(m1 / n, std::exp(-1.0 + 0.125), 0.001);
+    EXPECT_NEAR(m2 / n, std::exp(-2.0 + 0.5), 0.002);
 }
 
 // ---- RandomSource ----

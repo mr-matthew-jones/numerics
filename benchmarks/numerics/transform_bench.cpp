@@ -40,6 +40,7 @@
 #include <mmj/numerics/transform/accuracy.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
@@ -163,6 +164,7 @@ int main(int argc, char** argv) {
     add_class<transform::CosineHemisphere>("CosineHemisphere", full);
     add_class<transform::Exponential>("Exponential", full);
     add("transform.Exponential.language", full, [](std::uint32_t x) { return std_exponential(x); });
+    add_class<transform::Lognormal>("Lognormal", full);
     add_class<transform::Normal>("Normal", full);
     add_class<transform::NormalF>("NormalF", open_unit_float);
     add_class<transform::NormalPolarScaleClassical>("NormalPolarScaleClassical", not_zero);

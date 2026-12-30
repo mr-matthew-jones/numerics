@@ -275,20 +275,22 @@ foreach(platform x86_64_fast avx2_fast)
     endif()
 endforeach()
 
-# The batch form of the normal sampler gives the same pairs as one sample at a time, also when vectorised.
-mmj_numerics_gtest(sampling.normal_batch_test SOURCES ${TS}/sampling/normal_batch_test.cpp LABELS unit)
-foreach(platform IN LISTS MMJ_PLATFORMS)
-    if(NOT platform STREQUAL "x86_64" AND NOT platform STREQUAL "arm64")
-        set(test sampling.normal_batch_${platform}_test)
-        mmj_numerics_gtest(${test}
-            SOURCES ${TS}/sampling/normal_batch_test.cpp
-            LIBS ${MMJ_PLATFORM_LIBS}
-            LABELS unit
-            ${MMJ_PLATFORM_${platform}_TEST_OPTIONS})
-        target_compile_options(mmj_numerics_${test} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
-        target_compile_definitions(mmj_numerics_${test} PRIVATE
-            "MMJ_TEST_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
-    endif()
+# The batch forms of the samplers give the same results as one sample at a time, also when vectorised.
+foreach(batch normal_batch variate_batch)
+    mmj_numerics_gtest(sampling.${batch}_test SOURCES ${TS}/sampling/${batch}_test.cpp LABELS unit)
+    foreach(platform IN LISTS MMJ_PLATFORMS)
+        if(NOT platform STREQUAL "x86_64" AND NOT platform STREQUAL "arm64")
+            set(test sampling.${batch}_${platform}_test)
+            mmj_numerics_gtest(${test}
+                SOURCES ${TS}/sampling/${batch}_test.cpp
+                LIBS ${MMJ_PLATFORM_LIBS}
+                LABELS unit
+                ${MMJ_PLATFORM_${platform}_TEST_OPTIONS})
+            target_compile_options(mmj_numerics_${test} PRIVATE ${MMJ_PLATFORM_${platform}_FLAGS})
+            target_compile_definitions(mmj_numerics_${test} PRIVATE
+                "MMJ_TEST_PLATFORM_SUPPORTED=${MMJ_PLATFORM_${platform}_CPU}")
+        endif()
+    endforeach()
 endforeach()
 
 if(MMJ_NUMERICS_TEST_CUDA)
@@ -301,6 +303,7 @@ mmj_numerics_gtest(transform.accuracy
     SOURCES
         ${TS}/transform/cosine_hemisphere.cpp
         ${TS}/transform/exponential.cpp
+        ${TS}/transform/lognormal.cpp
         ${TS}/transform/normal.cpp
         ${TS}/transform/normal_polar_scale.cpp
         ${TS}/transform/uniform_hemisphere.cpp

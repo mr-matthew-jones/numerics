@@ -54,6 +54,9 @@ below 2 ulp.
 | `UniformSphere::accurate` | all | 86.6% | 37,752,841 | 23.1 | < 0.1 | 0.13 | 1 |
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.9 | 1.8 | 4.70 | 16,646,144 |
 | `Exponential::accurate` | all | 78.4% | 110,270,077 | 25.7 | < 0.1 | 0.22 | 1 |
+| `Lognormal::standard` | all | 42.4% | 27,547,491 | 24.4 | 1.1 | 1.50 | 15,186,223 |
+| `Lognormal::improved` | all | 64.4% | 39,605,424 | 25.0 | 0.6 | 0.50 | 23 |
+| `Lognormal::accurate` | all | 99.3% | 83,236,298 | 25.5 | < 0.1 | 0.01 | 1 |
 | `Normal::standard` | all | 25.3% | 28,635,380 | 24.5 | 2.0 | 5.74 | 16,755,988 |
 | `Normal::improved` | all | 57.0% | 134,731,230 | 25.9 | 0.6 | 0.46 | 6 |
 | `Normal::accurate` | all | 99.1% | 175,556,548 | 26.5 | < 0.1 | 0.01 | 1 |
@@ -97,6 +100,7 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 | `UniformHemisphereComplementF` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
 | `UniformSphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `Exponential` | 0.22, 1 | 0.71, 4 | 0.71, 4 | 0.71, 4 |
+| `Lognormal` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `Normal` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `NormalF` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `NormalPolarScaleClassical` | 0.29, 2 | 0.75, 7 | 0.74, 6 | 0.62, 6 |
@@ -105,7 +109,7 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 - Without `-ffast-math`, the `accurate` versions give the same errors on all three instruction sets.
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
   from the formula, so they stay.
-- `Normal::accurate` and `NormalF::accurate` give the same errors on every platform, because they work in `double` and
+- `Normal::accurate`, `NormalF::accurate` and `Lognormal::accurate` give the same errors on every platform, because they work in `double` and
   round once at the end. A plain loop over them is about as fast with `-ffast-math` as without: 4.3 ns against 4.8 ns for `Normal` on x86-64. For many values at once,
   `NormalSampler2D` has a batch form that is written to vectorise.
 - `UniformHemisphereComplementF::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303

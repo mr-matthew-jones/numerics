@@ -12,6 +12,7 @@ Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 - [Uniform sphere](#uniform-sphere)
 - [Exponential](#exponential)
 - [Normal distribution by the inverse CDF](#normal-distribution-by-the-inverse-cdf)
+- [Lognormal](#lognormal)
 - [Normal distribution by the polar method](#normal-distribution-by-the-polar-method)
 
 The snippets below assume:
@@ -153,6 +154,27 @@ closed form, so `Normal` approximates it. To draw variates with any mean and sta
   x = 0. `Normal` is finite for every input.
 - **The lower tail goes further,** to about −14.12 for the smallest `float`, 2⁻¹⁴⁹. So these versions include AS 241's
   formula for the far tail, which `Normal` does not need.
+
+## Lognormal
+
+`Lognormal` returns exp(z) for the standard normal variate z that `Normal` gives for the same input. To draw variates with any parameters,
+use [`LognormalSampler`](sampling.md#lognormal-variates).
+
+```cpp
+float x = Lognormal::transform(bits);
+```
+
+| Version | Method | Error over all 2³² inputs |
+|---|---|---|
+| `standard` | exp of `Normal::standard`, in `float` | Loses precision in the upper tail. It is 0 at x = 0 and infinite for the last 128 inputs |
+| `accurate` | exp of Acklam's formula in `double`, rounded once at the end | At most 1 ulp. 99.31% of results equal the reference |
+| `improved` | `quantile<float>`: exp of `Normal::improved`, using only integers and `float` | At most 23 ulp, 0.50 ulp on average |
+| `reference` | exp of Wichura's PPND16 in `double` | – |
+
+- **The exponential magnifies errors.** An absolute error e in z is a relative error e in exp(z). Near z = 6, neighbouring `float` values are
+  2⁻²¹ apart, so rounding z alone can cost 4 ulp of the result. That is why `accurate` does not call `Normal::accurate`, but
+  takes z before it is rounded, from `Normal::unrounded<double>(x)`.
+- **The results run from 0.00177 to 566,** e to the power ±6.34. They are never 0 or infinite, because the input is the middle of its step.
 
 ## Normal distribution by the polar method
 
