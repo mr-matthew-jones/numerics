@@ -769,7 +769,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 random or quasi-random sequence.</p>
 <p>Each class takes 32-bit pairs from a generator and returns a finished sample. Most draw pairs until one
 lands inside the unit disc, then map that point. The <code>InverseCdf</code> and <code>Concentric</code> methods of
-<code>NormalSampler</code> use every pair, so they suit structured inputs best. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
+<code>NormalSampler</code> use every pair, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
 <p><code>NormalSampler</code> takes a mean and a standard deviation, and <code>ExponentialSampler</code> a rate, as the C++ standard

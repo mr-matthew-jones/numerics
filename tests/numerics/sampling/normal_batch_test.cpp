@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// NormalSampler::sample(out, next), the batch form, against one sample(next) at a time. Built with
+// NormalSampler::sample(out, next), the batch form, against one pair at a time. Built with
 // the default flags, and for the vector platforms, where the compiler vectorises the batch.
 #include <gtest/gtest.h>
 
@@ -104,7 +104,7 @@ void check_batch(Generator generator)
         Sampler{}.sample(std::span(out).first(n), generator);
         for (std::size_t i = 0; i < n; ++i)
         {
-            const NormalVariates expected = Sampler{}.sample(single);
+            const NormalVariates expected = Sampler::canonical(single);
             ASSERT_TRUE(close(out[i].x, expected.x)) << i << " of " << n << ": " << out[i].x << ", " << expected.x;
             ASSERT_TRUE(close(out[i].y, expected.y)) << i << " of " << n << ": " << out[i].y << ", " << expected.y;
         }
@@ -217,7 +217,7 @@ TYPED_TEST(NormalBatch, AppliesTheParameters)
     normal.sample(out, batch);
     for (const NormalVariates& n : out)
     {
-        const NormalVariates expected = normal.sample(single);
+        const NormalVariates expected = normal(single);
         ASSERT_NEAR(n.x, expected.x, exact ? 0.0 : 4e-6);
         ASSERT_NEAR(n.y, expected.y, exact ? 0.0 : 4e-6);
     }

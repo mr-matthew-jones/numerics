@@ -31,7 +31,7 @@ template <NormalMethod Method, class Real = float>
 struct Library
 {
     template <class Next>
-    static NormalVariates sample(Next&& next) { return NormalSampler<Method, Real>{}.sample(next); }
+    static NormalVariates sample(Next&& next) { return NormalSampler<Method, Real>::canonical(next); }
 };
 
 // The Box–Muller method, for reference. It is not in the library: it costs a sine and a cosine as the concentric

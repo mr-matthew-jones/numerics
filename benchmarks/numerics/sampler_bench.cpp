@@ -163,7 +163,7 @@ template <sampling::NormalMethod Method, class Real>
 void add_method_version(const std::string& name) {
     using Sampler = sampling::NormalSampler<Method, Real>;
     mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
-        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler{}.sample(next); });
+        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::canonical(next); });
     });
     add_batch<Sampler>(name);
 }

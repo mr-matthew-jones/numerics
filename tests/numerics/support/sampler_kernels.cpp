@@ -103,7 +103,7 @@ void sample_each(const SamplePair* pairs, std::size_t n, float* out)
     Replay next{pairs};
     auto* r = results<NormalVariates>(out);
     for (std::size_t i = 0; i < n; ++i)
-        r[i] = Sampler{}.sample(next);
+        r[i] = Sampler::canonical(next);
 }
 
 template <class Sampler>

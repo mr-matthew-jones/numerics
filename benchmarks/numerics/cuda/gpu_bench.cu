@@ -88,12 +88,22 @@ struct IntegerNormal {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const { return integer_normal(x); }
 };
 
+// One sample. The samplers with parameters draw it with canonical(), and the directions with sample().
+template <class Sampler>
+MMJ_NUMERICS_HD auto draw(Generator next)
+{
+    if constexpr (requires { Sampler::canonical(next); })
+        return Sampler::canonical(next);
+    else
+        return Sampler::sample(next);
+}
+
 // One result of a sampler, with a generator that starts from x. All of the result is used, so none is optimised away.
 template <class Sampler>
 struct Sample {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const
     {
-        const auto v = Sampler{}.sample(Generator{x});
+        const auto v = draw<Sampler>(Generator{x});
         if constexpr (requires { v.z; })
             return v.x + v.y + v.z;
         else

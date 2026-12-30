@@ -7,8 +7,9 @@ take a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy 
 sequence, and return a finished sample: normal variates, exponential variates or a direction. The transform classes
 always give the standard form of a distribution, such as mean 0 and standard deviation 1. The samplers add the parameters.
 
-Every sampler has `sample(next)`, which draws from the generator `next`. `NormalSampler` and `ExponentialSampler` are objects
-that hold their [parameters](#parameters). The others have none, so there `sample` is static.
+`NormalSampler` and `ExponentialSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
+from it, as in `normal(next)`, or call the static `canonical(next)` for the standard distribution. The other samplers have no
+parameters, only a static `sample(next)`.
 
 `NormalSampler` and `ExponentialSampler` also have `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code
 that does not want its variates in pairs. It draws as many points as it needs and drops the spare variate if
@@ -31,11 +32,13 @@ The parameters work as they do in the standard library's distributions:
 
 ```cpp
 NormalSampler<> normal{5.0f, 2.0f};          // mean 5, standard deviation 2
-NormalVariates a = normal(next);             // the same as normal.sample(next)
-NormalVariates b = normal(next, {0.0f, 3.0f}); // other parameters, for this call only
+NormalVariates a = normal(next);
+NormalVariates b = normal(next, {0.0f, 3.0f});        // other parameters, for this call only
+NormalVariates z = NormalSampler<>::canonical(next);  // mean 0, standard deviation 1; needs no object
 
 ExponentialSampler exponential{0.5f};        // rate 0.5, so mean 2
 ExponentialVariates e = exponential(next);
+ExponentialVariates s = ExponentialSampler::canonical(next); // rate 1
 ```
 
 | Sampler | Parameters | Defaults | Each variate is | Like |
@@ -43,7 +46,10 @@ ExponentialVariates e = exponential(next);
 | `NormalSampler` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 
-- **z is the standard variate** from the transform layer, in `float`. With the default parameters, the result is z itself.
+- **z is the canonical variate,** the one that the transform layer gives, in `float`. `canonical(next)` returns z, and so does a sampler
+  with the default parameters.
+- **`canonical` never uses the parameters,** even when it is called on an object, as in `normal.canonical(next)`. Every other way to
+  draw needs an object and uses them.
 - **The cost** is one multiplication for each variate, and one addition for the normal ones. No sample needs a division, except where
   the exponential rate is given for one call.
 - **Unlike the standard classes,** a sampler gives two variates per call, takes a generator of pairs, and keeps
@@ -55,7 +61,7 @@ ExponentialVariates e = exponential(next);
 needs no template arguments:
 
 ```cpp
-NormalVariates g = NormalSampler<>{}.sample(next);   // g.x, g.y
+NormalVariates g = NormalSampler<>::canonical(next);   // g.x, g.y
 ```
 
 `Method` chooses how they are made. Every method has the same distribution, takes the same generator and returns the same
@@ -79,7 +85,7 @@ type, so changing it is a one-word change:
 `Real` is the type of the arithmetic, `double` by default. With `float`, only integers and `float` are used.
 
 **For many pairs, use a batch.** `sample(out, next)` fills a span of
-`NormalVariates`. It gives the same pairs as calling `sample(next)` once for each, from the same calls to
+`NormalVariates`. It gives the same pairs as drawing them one at a time, from the same calls to
 `next`, but it works on up to 256 points at a time in separate loops. That avoids mispredicted
 branches, and lets the compiler vectorise each step where it can. The logarithm needs
 `-ffast-math` for that, and the results can then differ from single samples in the last few bits. The drawing needs a `next`
@@ -105,7 +111,7 @@ multiplies by 1/λ:
 
 ```cpp
 ExponentialSampler exponential{sigma_t};
-ExponentialVariates e = exponential.sample(next);   // e.x, e.y
+ExponentialVariates e = exponential(next);   // e.x, e.y
 ```
 
 x depends only on the first number and y only on the second, and no pair is rejected, so it suits structured points as `InverseCdf`
@@ -168,13 +174,12 @@ UnitVector         a = CosineHemisphereSampler::transform(p);
 NormalVariates     b = NormalSampler<NormalMethod::PolarModified>::transform(p);
 ```
 
-Generic code can take any sampler as an argument:
+Generic code can take a sampler as an argument:
 
 ```cpp
-void fill(const auto& sampler, auto& next, auto& out) { for (auto& v : out) v = sampler.sample(next); }
+void fill(const auto& sampler, auto& next, auto& out) { for (auto& v : out) v = sampler(next); }
 
 fill(NormalSampler<NormalMethod::PolarClassical>{5.0f, 2.0f}, next, normals);
-fill(UniformSphereSampler{}, next, directions);
 ```
 
 ## Precision of the disc methods

@@ -90,13 +90,14 @@ enum class NormalMethod
 /// NormalSampler<> normal{5.0f, 2.0f};                  // mean 5, standard deviation 2; the default method
 /// NormalVariates n = normal(next);                     // a pair, n.x and n.y
 /// NormalVariates m = normal(next, {0.0f, 3.0f});       // other parameters, for this call only
+/// NormalVariates z = NormalSampler<>::canonical(next); // mean 0, standard deviation 1; needs no object
 /// auto [a, b, c]   = normal.sample<3>(next);           // any number, as a std::array<float, 3>
 ///
 /// std::vector<NormalVariates> many(1000);
 /// normal.sample(many, next);                           // many pairs at once, which can be much faster
 ///
-/// // Standard normal variates, by another method and without double:
-/// NormalSampler<NormalMethod::PolarModified, float> polar;
+/// // Another method, and without double:
+/// NormalSampler<NormalMethod::PolarModified, float> polar{5.0f, 2.0f};
 /// NormalVariates p = polar(next);
 /// ```
 ///
@@ -163,7 +164,7 @@ public:
     /// This is always the standard distribution, whatever the parameters of a sampler: it is static, and does not
     /// see them.
     ///
-    /// Most code needs only sample(). This is for mapping one disc point in several ways, and does not exist for
+    /// Most code needs only the call operator or canonical(). This is for mapping one disc point in several ways, and does not exist for
     /// `NormalMethod::InverseCdf`, which has no disc. Only the mapping matters here: the
     /// `Concentric` methods give the same results as the `Polar` ones.
     ///
@@ -205,11 +206,18 @@ public:
         return map<false>(p);
     }
 
-    /// @brief Draws one pair of normal variates.
+    /// @brief Draws one pair from the standard normal distribution, with mean 0 and standard deviation 1.
+    ///
+    /// ```cpp
+    /// NormalVariates z = NormalSampler<>::canonical(next);
+    /// ```
+    ///
+    /// It is static and needs no sampler object. Called on one, it still ignores the parameters. The canonical form is the
+    /// one that the classes in `mmj/numerics/transform/` give.
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
-    /// @return Two normal variates with this sampler's parameters, independent if the samples from `next` are.
+    /// @return Two standard normal variates, independent if the samples from `next` are.
     ///
     /// The output is a fixed function of one pair from `next`, with no extra random bits.
     ///
@@ -221,21 +229,44 @@ public:
     ///          See DiscSampler::sample().
     template <class Generator>
         requires std::invocable<Generator&>
-    MMJ_NUMERICS_HD NormalVariates sample(Generator&& next) const
+    MMJ_NUMERICS_HD static NormalVariates canonical(Generator&& next)
     {
-        return apply(params_, standard(next));
+        if constexpr (Method == NormalMethod::InverseCdf)
+        {
+            auto [a, b] = next();
+            using transform::Normal;
+            return {Normal::quantile<Real>(static_cast<std::uint32_t>(a)),
+                    Normal::quantile<Real>(static_cast<std::uint32_t>(b))};
+        }
+        else if constexpr (concentric)
+        {
+            return transform(DiscSampler::sample<DiscMethod::Concentric, Real>(next));
+        }
+        else
+        {
+            for (;;)
+            {
+                const DiscSampler::Point p = DiscSampler::sample(next);
+                if constexpr (classical)
+                    if (p.r2 == 0)
+                        continue;
+                return transform(p);
+            }
+        }
     }
 
-    /// @brief The same as sample(next), in the form of the standard library's distributions.
+    /// @brief Draws one pair of normal variates, mean + stddev · z for each z of canonical(next).
     ///
     /// @tparam Generator As for DiscSampler::sample().
-    /// @param next The generator.
-    /// @return Two normal variates with this sampler's parameters.
+    /// @param next The generator, called as many times as canonical() calls it.
+    /// @return Two normal variates with this sampler's parameters, independent if the samples from `next` are.
+    ///
+    /// @warning For the `Polar` methods, `next` must give a new pair on each call, or this may never return.
     template <class Generator>
         requires std::invocable<Generator&>
     MMJ_NUMERICS_HD NormalVariates operator()(Generator&& next) const
     {
-        return sample(next);
+        return apply(params_, canonical(next));
     }
 
     /// @brief Draws one pair with other parameters, for this call only.
@@ -249,7 +280,7 @@ public:
         requires std::invocable<Generator&>
     MMJ_NUMERICS_HD NormalVariates operator()(Generator&& next, NormalParams params) const
     {
-        return NormalSampler(params).sample(next);
+        return NormalSampler(params)(next);
     }
 
     /// @brief Draws `Size` normal variates, so that the caller need not handle them in pairs.
@@ -259,7 +290,7 @@ public:
     /// @param next The generator.
     /// @return `Size` normal variates with this sampler's parameters, independent if the pairs from `next` are.
     ///
-    /// The array holds the x and y of successive sample(next) results, in that order. If `Size` is odd,
+    /// The array holds the x and y of successive single draws, in that order. If `Size` is odd,
     /// the last y is dropped. Nothing is kept between calls, so `sample<1>` costs as much as
     /// `sample<2>`.
     ///
@@ -274,7 +305,7 @@ public:
         std::array<float, Size> variates;
         for (std::size_t i = 0; i < Size; i += 2)
         {
-            const NormalVariates n = sample(next);
+            const NormalVariates n = (*this)(next);
             variates[i] = n.x;
             if (i + 1 < Size)
                 variates[i + 1] = n.y;
@@ -288,7 +319,7 @@ public:
     /// @param out Where to write the pairs. It can have any size, including 0.
     /// @param next The generator. Its state must not overlap `out`.
     ///
-    /// This does the same as `for (auto& n : out) n = sample(next);`. The pairs come from the same candidates
+    /// This does the same as `for (auto& n : out) n = normal(next);` for a sampler `normal`. The pairs come from the same candidates
     /// in the same order, and `next` is called exactly as many times, so the two can be mixed freely. The
     /// results are identical too, except with `-ffast-math`, where the vector logarithm can differ
     /// from the scalar one in the last few bits. Measured there with GCC 13 and glibc 2.39 over 40 million
@@ -339,7 +370,7 @@ public:
             out = out.subspan(kept);
         }
         for (NormalVariates& n : out)
-            n = sample(next);
+            n = (*this)(next);
     }
 
 private:
@@ -349,34 +380,6 @@ private:
     MMJ_NUMERICS_HD static NormalVariates apply(NormalParams params, NormalVariates z) noexcept
     {
         return {params.mean + params.stddev * z.x, params.mean + params.stddev * z.y};
-    }
-
-    /// One pair of standard normal variates.
-    template <class Generator>
-    MMJ_NUMERICS_HD static NormalVariates standard(Generator& next)
-    {
-        if constexpr (Method == NormalMethod::InverseCdf)
-        {
-            auto [a, b] = next();
-            using transform::Normal;
-            return {Normal::quantile<Real>(static_cast<std::uint32_t>(a)),
-                    Normal::quantile<Real>(static_cast<std::uint32_t>(b))};
-        }
-        else if constexpr (concentric)
-        {
-            return transform(DiscSampler::sample<DiscMethod::Concentric, Real>(next));
-        }
-        else
-        {
-            for (;;)
-            {
-                const DiscSampler::Point p = DiscSampler::sample(next);
-                if constexpr (classical)
-                    if (p.r2 == 0)
-                        continue;
-                return transform(p);
-            }
-        }
     }
 
     /// The methods that give a pair of variates for every pair of samples, for a block of them.

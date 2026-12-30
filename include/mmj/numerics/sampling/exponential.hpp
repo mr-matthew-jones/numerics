@@ -43,6 +43,7 @@ struct ExponentialParams
 /// ExponentialSampler exponential{2.0f};                // rate 2, so mean ½
 /// ExponentialVariates e = exponential(next);           // a pair, e.x and e.y
 /// ExponentialVariates f = exponential(next, {0.5f});   // another rate, for this call only
+/// ExponentialVariates z = ExponentialSampler::canonical(next); // rate 1; needs no object
 /// auto [a, b, c]        = exponential.sample<3>(next); // any number, as a std::array<float, 3>
 ///
 /// std::vector<ExponentialVariates> many(1000);
@@ -93,29 +94,34 @@ public:
     /// @return The rate, in a structure.
     MMJ_NUMERICS_HD constexpr ExponentialParams params() const noexcept { return params_; }
 
-    /// @brief Draws one pair of exponential variates.
+    /// @brief Draws one pair from the standard exponential distribution, with rate 1.
+    ///
+    /// It is static and needs no sampler object. Called on one, it still ignores the rate. The canonical form is the one that
+    /// transform::Exponential gives.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly once.
+    /// @return Two exponential variates with rate 1, independent if the samples from `next` are.
+    template <class Generator>
+        requires std::invocable<Generator&>
+    MMJ_NUMERICS_HD static ExponentialVariates canonical(Generator&& next)
+    {
+        using transform::Exponential;
+        auto [a, b] = next();
+        return {Exponential::transform(static_cast<std::uint32_t>(a)), Exponential::transform(static_cast<std::uint32_t>(b))};
+    }
+
+    /// @brief Draws one pair of exponential variates, z · (1/λ) for each z of canonical(next).
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator, called exactly once.
     /// @return Two exponential variates with this sampler's rate, independent if the samples from `next` are.
     template <class Generator>
         requires std::invocable<Generator&>
-    MMJ_NUMERICS_HD ExponentialVariates sample(Generator&& next) const
-    {
-        auto [a, b] = next();
-        return map(scale_, static_cast<std::uint32_t>(a), static_cast<std::uint32_t>(b));
-    }
-
-    /// @brief The same as sample(next), in the form of the standard library's distributions.
-    ///
-    /// @tparam Generator As for DiscSampler::sample().
-    /// @param next The generator, called exactly once.
-    /// @return Two exponential variates with this sampler's rate.
-    template <class Generator>
-        requires std::invocable<Generator&>
     MMJ_NUMERICS_HD ExponentialVariates operator()(Generator&& next) const
     {
-        return sample(next);
+        const ExponentialVariates z = canonical(next);
+        return {z.x * scale_, z.y * scale_};
     }
 
     /// @brief Draws one pair with another rate, for this call only.
@@ -130,7 +136,7 @@ public:
         requires std::invocable<Generator&>
     MMJ_NUMERICS_HD ExponentialVariates operator()(Generator&& next, ExponentialParams params) const
     {
-        return ExponentialSampler(params).sample(next);
+        return ExponentialSampler(params)(next);
     }
 
     /// @brief Draws `Size` exponential variates, so that the caller need not handle them in pairs.
@@ -140,7 +146,7 @@ public:
     /// @param next The generator.
     /// @return `Size` exponential variates with this sampler's rate, independent if the pairs from `next` are.
     ///
-    /// The array holds the x and y of successive sample(next) results, in that order. If `Size` is odd,
+    /// The array holds the x and y of successive single draws, in that order. If `Size` is odd,
     /// the last y is dropped, and nothing is kept between calls.
     template <std::size_t Size, class Generator>
         requires (Size > 0) && std::invocable<Generator&>
@@ -149,7 +155,7 @@ public:
         std::array<float, Size> variates;
         for (std::size_t i = 0; i < Size; i += 2)
         {
-            const ExponentialVariates e = sample(next);
+            const ExponentialVariates e = (*this)(next);
             variates[i] = e.x;
             if (i + 1 < Size)
                 variates[i + 1] = e.y;
@@ -163,7 +169,7 @@ public:
     /// @param out Where to write the pairs. It can have any size, including 0.
     /// @param next The generator, called once for each pair. Its state must not overlap `out`.
     ///
-    /// This does the same as `for (auto& e : out) e = sample(next);`, and gives the same results, except with
+    /// This does the same as `for (auto& e : out) e = exponential(next);` for a sampler `exponential`, and gives the same results, except with
     /// `-ffast-math`. Only then can the logarithm be vectorised, and the vector one can differ in the last
     /// few bits.
     template <class Generator>
@@ -182,8 +188,9 @@ public:
                 as[i] = static_cast<std::uint32_t>(a);
                 bs[i] = static_cast<std::uint32_t>(b);
             }
+            using transform::Exponential;
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = map(scale, as[i], bs[i]);
+                out[i] = {Exponential::transform(as[i]) * scale, Exponential::transform(bs[i]) * scale};
             out = out.subspan(n);
         }
     }
@@ -191,12 +198,6 @@ public:
 private:
     ExponentialParams params_;
     float scale_ = 1.0f; // 1/λ
-
-    MMJ_NUMERICS_HD static ExponentialVariates map(float scale, std::uint32_t a, std::uint32_t b)
-    {
-        using transform::Exponential;
-        return {Exponential::transform(a) * scale, Exponential::transform(b) * scale};
-    }
 };
 
 } // namespace mmj::numerics::sampling
