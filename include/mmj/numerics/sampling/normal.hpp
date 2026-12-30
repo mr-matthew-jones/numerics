@@ -528,7 +528,7 @@ public:
                 DiscSampler::Point points[detail::block_size];
                 kept = detail::draw_block<classical>(next, points, n);
                 for (std::size_t i = 0; i < kept; ++i)
-                    out[i] = apply(params, map<transform::detail::vector_log>(points[i]));
+                    apply_to(out[i], params, map<transform::detail::vector_log>(points[i]));
             }
             out = out.subspan(kept);
         }
@@ -545,6 +545,13 @@ private:
         return {detail::scale_and_shift(params, z.x), detail::scale_and_shift(params, z.y)};
     }
 
+    /// The same, for the loops of the batch. Clang 18 vectorises them only if each field is written on its own.
+    static void apply_to(NormalVariates& out, NormalParams params, const NormalVariates& z) noexcept
+    {
+        out.x = detail::scale_and_shift(params, z.x);
+        out.y = detail::scale_and_shift(params, z.y);
+    }
+
     /// The methods that give a pair of variates for every point, for a block of them.
     static void map_pairs(NormalParams params, const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
     {
@@ -552,9 +559,14 @@ private:
         {
             constexpr bool branch_free = detail::branch_free<Real>;
             using transform::Normal;
+            // One coordinate at a time, which every compiler vectorises well.
+            float xs[detail::block_size], ys[detail::block_size];
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = apply(params, {Normal::quantile<Real, branch_free>(as[i]),
-                                        Normal::quantile<Real, branch_free>(bs[i])});
+                xs[i] = Normal::quantile<Real, branch_free>(as[i]);
+            for (std::size_t i = 0; i < n; ++i)
+                ys[i] = Normal::quantile<Real, branch_free>(bs[i]);
+            for (std::size_t i = 0; i < n; ++i)
+                apply_to(out[i], params, {xs[i], ys[i]});
         }
         else
         {
@@ -574,7 +586,7 @@ private:
                     points[i] = DiscSampler::concentric<double>(as[i], bs[i]);
             }
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = apply(params, map<transform::detail::vector_log>(points[i]));
+                apply_to(out[i], params, map<transform::detail::vector_log>(points[i]));
         }
     }
 
