@@ -26,8 +26,8 @@ namespace mmj::numerics::sampling {
 /// @brief The parameters of a Weibull distribution. The defaults give the standard exponential distribution.
 struct WeibullParams
 {
-    float shape = 1.0f; ///< The shape, k. Above 0. 1 is the exponential distribution and 2 the Rayleigh.
-    float scale = 1.0f; ///< The scale, λ. Above 0. A fraction 1 − 1/e, or 63%, of the variates are below it.
+    float shape = 1.0f; ///< The shape: a in the C++ standard, and often k in textbooks. Above 0. 1 is the exponential distribution and 2 the Rayleigh.
+    float scale = 1.0f; ///< The scale: b in the C++ standard, and often λ (lambda) in textbooks. Above 0. A fraction 1 − 1/e, or 63%, of the variates are below it.
 
     /// @brief Whether both parameters are the same.
     friend constexpr bool operator==(const WeibullParams&, const WeibullParams&) = default;
@@ -75,8 +75,8 @@ public:
 
     /// @brief A sampler with the given parameters.
     ///
-    /// @param shape The shape.
-    /// @param scale The scale.
+    /// @param shape The shape, a in the C++ standard.
+    /// @param scale The scale, b in the C++ standard.
     /// @pre shape > 0 and scale > 0. Debug builds assert this.
     MMJ_NUMERICS_HD explicit constexpr WeibullSampler(float shape, float scale = 1.0f) noexcept
         : WeibullSampler(WeibullParams{shape, scale})
