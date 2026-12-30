@@ -144,9 +144,9 @@ public:
     }
 
 private:
-    static constexpr std::uint32_t lower_end = 429'496'730;     ///< 0.1 · 2³², where the middle formula starts
-    static constexpr std::uint32_t upper_start = 3'435'973'837; ///< 0.8 · 2³², where the upper tail starts
-    static constexpr std::uint32_t origin = 1'580'030'168;      ///< the x whose u is nearest to 1/e: u − 1/e = −4.7 · 10⁻¹¹
+    static constexpr std::uint32_t lower_end = 0x1999'999a;   ///< 0.1 · 2³², where the middle formula starts
+    static constexpr std::uint32_t upper_start = 0xcccc'cccd; ///< 0.8 · 2³², where the upper tail starts
+    static constexpr std::uint32_t origin = 0x5e2d'58d8;      ///< the x whose u is nearest to 1/e: u − 1/e = −4.7 · 10⁻¹¹
 
     /// (i + ½) · 2⁻³². The product comes first so that it can be one FMA.
     MMJ_NUMERICS_HD static float middle_of_step(float i) { return i * 0x1p-32f + 0x1p-33f; }
