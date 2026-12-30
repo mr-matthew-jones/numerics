@@ -17,7 +17,7 @@ lists the compilers and what is tested.
   also has a `standard`, sometimes an `improved`, and an `accurate` version by name, measured against
   a `double` `reference` over every input.
 - **Sampling** (`mmj/numerics/sampling/*.hpp`, namespace `mmj::numerics::sampling`): any source of random
-  32-bit values, such as `std::mt19937`, to normal or exponential variates, with parameters as in the C++ standard library, or to a direction on the hemisphere or sphere.
+  32-bit values, such as `std::mt19937`, to normal, exponential or lognormal variates, with parameters as in the C++ standard library, or to a direction on the hemisphere or sphere.
 
 `mmj/numerics.hpp` includes all of them. To compile less, include only the headers you use.
 

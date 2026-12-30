@@ -220,6 +220,7 @@ SIZES = [('small', '4096 elements, in cache'), ('large', '4M elements, from memo
 DIST_CLASSES = [
     ('CosineHemisphere', 'all'),
     ('Exponential', 'all'),
+    ('Lognormal', 'all'),
     ('Normal', 'all'),
     ('NormalF', 'all, rounded to `float`, except 0 and 1'),
     ('NormalPolarScaleClassical', 'all except zero'),
@@ -247,12 +248,14 @@ SAMPLERS = [
 ]
 NORMAL_SAMPLER = [('NormalSampler', '`NormalSampler`')]
 EXPONENTIAL_SAMPLER = [('ExponentialSampler', '`ExponentialSampler`')]
-# The tables, each with the columns' names in the metrics and their headings. For the normal variates and pairs, accurate and reference
+LOGNORMAL_SAMPLER = [('LognormalSampler', '`LognormalSampler`')]
+# The tables, each with the columns' names in the metrics and their headings. For the normal variates and pairs, and the lognormal variates, accurate and reference
 # are the library's sampler with Real = float and Real = double.
 SAMPLER_TABLES = [
     ('Direction', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Normal variate', NORMAL_SAMPLER, [('accurate', '`float`'), ('reference', '`double`')]),
     ('Exponential variate', EXPONENTIAL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
+    ('Lognormal variate', LOGNORMAL_SAMPLER, [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
     ('Normal pair', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
 ]
 SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('batch', 'the same, all in one call'),
@@ -263,6 +266,7 @@ SAMPLER_CONTEXT = [
     ('std_normal_distribution', '`std::normal_distribution<float>`, two variates'),
     ('std_normal_distribution', '`std::normal_distribution<float>`, one variate', 'single'),
     ('std_exponential_distribution', '`std::exponential_distribution<float>`, one variate', 'single'),
+    ('std_lognormal_distribution', '`std::lognormal_distribution<float>`, one variate', 'single'),
 ]
 
 
@@ -332,8 +336,8 @@ def write_tables(key, data):
                 f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
                 f"{smeta.get('machine', '?')}. Time per direction, variate or pair of variates, on one "
                 'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the '
-                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, `float` and '
-                '`double` are `NormalSampler<Real>` and `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.', '']
+                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal variates, `float` and '
+                '`double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>` and `LognormalSampler<Real>` with that type as `Real`. The default is `double`.', '']
         for size in ('small', *PLATFORMS):
             if not any(k.startswith('sampling.') and k.endswith('.' + size) for k in m):
                 continue

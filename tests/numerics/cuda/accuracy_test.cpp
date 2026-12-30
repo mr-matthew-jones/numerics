@@ -17,11 +17,13 @@
 #include <mmj/numerics/conversion/round_cast.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
 #include <mmj/numerics/transform/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
@@ -71,6 +73,21 @@ double clear_low(double v) { return std::bit_cast<double>(std::bit_cast<std::uin
 [[maybe_unused]] double rcp_approx(double v) { return clear_low(1.0 / v); }
 [[maybe_unused]] double rsqrt_approx(double v) { return clear_low(1.0 / std::sqrt(v)); }
 
+/// In float they are the end result, so they are correctly rounded.
+[[maybe_unused]] float rcp_approx(float v) { return 1.0f / v; }
+[[maybe_unused]] float ex2_approx(float v) { return static_cast<float>(std::exp2(static_cast<double>(v))); }
+
+/// Clamped to [0, 1]. A NaN gives 0.
+[[maybe_unused]] float saturate(float v) { return v > 0.0f ? std::min(v, 1.0f) : 0.0f; }
+
+/// a b + c, rounded down.
+[[maybe_unused]] float fma_down(float a, float b, float c)
+{
+    const float nearest = std::fma(a, b, c);
+    const bool above = std::fma(double{a}, double{b}, double{c} - double{nearest}) < 0.0;
+    return above ? std::nextafter(nearest, -INFINITY) : nearest;
+}
+
 struct PtxKernel
 {
     const char* name;
@@ -117,6 +134,8 @@ const std::map<std::string, Expected> expected = {
     // Transforms, against the double-precision reference on the CPU.
     {"CosineHemisphere", {CosineHemisphere::reference, 1}},
     {"Exponential", {Exponential::reference, 1}},
+    {"Lognormal_improved", {Lognormal::reference, 23}},
+    {"Lognormal_accurate", {Lognormal::reference, 1}},
     {"Normal_improved", {Normal::reference, 6}},
     {"Normal_accurate", {Normal::reference, 1}},
     {"NormalF_accurate", {[](std::uint32_t x) { return NormalF::reference(static_cast<float>(x) * 0x1p-32f); }, 2}},
@@ -136,6 +155,9 @@ const std::map<std::string, Expected> expected = {
     {"Normal_params_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCDF, double>{100.0f, 2.0f}(Generator{x}).y; }, 2}},
     {"NormalSampler", {[](std::uint32_t x) { return NormalSampler<>::canonical(Generator{x}); }, 6}},
     {"NormalSampler_params", {[](std::uint32_t x) { return NormalSampler<>{100.0f, 2.0f}(Generator{x}); }, 2}},
+    {"LognormalSampler", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 12}},
+    {"LognormalSampler_double", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 1}},
+    {"LognormalSampler_params", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 1}},
     {"ExponentialSampler", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
     {"ExponentialSampler_params", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
 };

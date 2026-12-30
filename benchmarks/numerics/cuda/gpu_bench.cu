@@ -38,11 +38,13 @@
 #include <mmj/numerics/transform/accuracy.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
 #include <mmj/numerics/transform/uniform_sphere.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
@@ -407,6 +409,7 @@ int main(int argc, char** argv)
     time_it<InputAlone>("transform.input");
     time_versions<transform::CosineHemisphere>("CosineHemisphere");
     time_versions<transform::Exponential>("Exponential");
+    time_versions<transform::Lognormal>("Lognormal");
     time_versions<transform::Normal>("Normal");
     time_it<IntegerNormal>("transform.Normal.integer");
     time_it<Normcdfinvf>("transform.Normal.normcdfinvf");
@@ -428,6 +431,8 @@ int main(int argc, char** argv)
     time_it<Sample<smp::UniformHemisphereSampler>>("sampling.UniformHemisphereSampler.accurate.sample");
     time_it<Sample<smp::UniformSphereSampler>>("sampling.UniformSphereSampler.accurate.sample");
     time_it<Sample<smp::ExponentialSampler>>("sampling.ExponentialSampler.accurate.sample");
+    time_it<Sample<smp::LognormalSampler<float>>>("sampling.LognormalSampler.accurate.sample");
+    time_it<Sample<smp::LognormalSampler<double>>>("sampling.LognormalSampler.reference.sample");
     time_it<Sample<smp::NormalSampler<float>>>("sampling.NormalSampler.accurate.sample");
     time_it<Sample<smp::NormalSampler<double>>>("sampling.NormalSampler.reference.sample");
     normal_sampler<smp::NormalMethod::PolarClassical>("Classical");

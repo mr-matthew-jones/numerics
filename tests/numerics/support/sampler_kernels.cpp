@@ -25,6 +25,7 @@
 
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 #include "numerics/support/sampler_versions.hpp"   // in benchmarks/
@@ -130,12 +131,14 @@ void single_batch(const SamplePair* pairs, std::size_t n, float* out)
 }
 
 #ifdef __GLIBCXX__
+// The library's normal or lognormal distribution, which makes two variates from each point.
+template <class Distribution>
 void std_normal(const SamplePair* pairs, std::size_t n, float* out)
 {
     for (std::size_t i = 0; i < n; ++i)
     {
         ReplayBits bits{pairs[i]};
-        std::normal_distribution<float> normal;
+        Distribution normal;
         out[2 * i] = normal(bits);
         out[2 * i + 1] = normal(bits);
         if (bits.draws != 2)   // discarded: a mark that the test skips, which no result can be
@@ -200,13 +203,19 @@ constexpr SamplerKernel kernels[] = {
     SamplerKernel{"ExponentialSampler.accurate.sample", SamplerResult::Exponential, single_each<ExponentialSampler>},
     SamplerKernel{"ExponentialSampler.accurate.batch", SamplerResult::Exponential, single_batch<ExponentialSampler>},
     SamplerKernel{"ExponentialSampler.reference.sample", SamplerResult::Exponential, single_each<versions::ExponentialReference>},
+    SamplerKernel{"LognormalSampler.standard.sample", SamplerResult::Lognormal, single_each<versions::LognormalStandard>},
+    SamplerKernel{"LognormalSampler.accurate.sample", SamplerResult::Lognormal, single_each<LognormalSampler<float>>},
+    SamplerKernel{"LognormalSampler.accurate.batch", SamplerResult::Lognormal, single_batch<LognormalSampler<float>>},
+    SamplerKernel{"LognormalSampler.reference.sample", SamplerResult::Lognormal, single_each<LognormalSampler<double>>},
+    SamplerKernel{"LognormalSampler.reference.batch", SamplerResult::Lognormal, single_batch<LognormalSampler<double>>},
     MMJ_POLAR("Classical", PolarClassical),
     MMJ_POLAR("Modified", PolarModified),
     MMJ_NORMAL("InverseCDF", InverseCDF),
     MMJ_NORMAL("ConcentricModified", ConcentricModified),
     MMJ_NORMAL("ConcentricClassical", ConcentricClassical),
 #ifdef __GLIBCXX__
-    SamplerKernel{"std_normal_distribution.sample", SamplerResult::StdNormal, std_normal},
+    SamplerKernel{"std_normal_distribution.sample", SamplerResult::StdNormal, std_normal<std::normal_distribution<float>>},
+    SamplerKernel{"std_lognormal_distribution.single", SamplerResult::StdLognormal, std_normal<std::lognormal_distribution<float>>},
     SamplerKernel{"std_exponential_distribution.single", SamplerResult::Exponential, std_exponential_each},
 #endif
 };

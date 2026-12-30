@@ -23,6 +23,7 @@
 #include <mmj/numerics/transform/accuracy.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
@@ -822,6 +823,7 @@ static_assert(HasAccuracy<UniformHemisphere, Accuracy::Improved>);
 static_assert(HasAccuracy<UniformSphere, Accuracy::Improved>);
 static_assert(!HasAccuracy<Exponential, Accuracy::Improved>);
 static_assert(HasAccuracy<Normal, Accuracy::Improved>);
+static_assert(HasAccuracy<Lognormal, Accuracy::Improved>);
 static_assert(!HasAccuracy<NormalPolarScaleClassical, Accuracy::Improved>);
 static_assert(!HasAccuracy<NormalPolarScaleModified, Accuracy::Improved>);
 static_assert(!HasAccuracy<NormalF, Accuracy::Improved>);
@@ -834,7 +836,7 @@ static_assert(std::is_same_v<InputType<NormalF>, float>);
 template <class D>
 struct AccuracySelection : testing::Test {};
 
-using Transforms = testing::Types<CosineHemisphere, Exponential, Normal, NormalF, NormalPolarScaleClassical, NormalPolarScaleModified, UniformHemisphere,
+using Transforms = testing::Types<CosineHemisphere, Exponential, Lognormal, Normal, NormalF, NormalPolarScaleClassical, NormalPolarScaleModified, UniformHemisphere,
                                      UniformHemisphereF, UniformHemisphereComplementF, UniformSphere>;
 
 } // namespace

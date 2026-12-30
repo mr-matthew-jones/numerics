@@ -19,6 +19,7 @@
 #include <cstdint>
 
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -87,6 +88,9 @@ struct ExponentialStandard {
 };
 struct ExponentialReference {
     static float canonical(auto& next) { return mmj::numerics::transform::Exponential::reference(next()); }
+};
+struct LognormalStandard {
+    static float canonical(auto& next) { return mmj::numerics::transform::Lognormal::standard(next()); }
 };
 
 }  // namespace sampler_versions

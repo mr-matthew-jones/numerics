@@ -32,7 +32,8 @@ uniform in [0, 1), Q(u) has the distribution F.
 The table writes Q in terms of u, as usual. Since ū = 1 − u, the forms with 1 − u can equally be
 written with ū, for example Q(u) = −ln ū for the exponential.
 
-The normal distribution's own F and Q have no closed form in elementary functions. The polar
+The normal distribution's own F and Q have no closed form in elementary functions, and nor do those of the lognormal,
+Φ(ln x) and exp(Φ⁻¹(u)). The polar
 method avoids them by sampling the Rayleigh radius instead.
 
 These were checked numerically: F(Q(u)) = u, and the derivative of F is f, to rounding error.
@@ -82,6 +83,7 @@ What each class returns is in the [Quick reference](transforms.md#quick-referenc
 | `UniformHemisphereComplementF` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
 | `UniformSphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
 | `Normal` | Forward | ≈ −6.34 | ≈ 6.34 | Keeps the order of the input, and finite and symmetric at both ends |
+| `Lognormal` | Forward | ≈ 0.00177 | ≈ 566 | Keeps the order of the input, and finite and above 0 at both ends |
 | `NormalF` | Forward | – | – | Same function, for a `float` input. −∞ at u = 0 and +∞ at u = 1 |
 | `NormalPolarScaleClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
 | `NormalPolarScaleModified` | Forward, Q(u) / √u | √2, the limit | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](transform-classes.md#normal-distribution-by-the-polar-method)) |

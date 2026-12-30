@@ -8,7 +8,7 @@
 //   sample     Draws a disc point from the generator below and maps it. This is the whole cost: about
 //              1.27 candidate points, the rejection test and the mapping.
 //   transform  The mapping alone, on disc points drawn beforehand.
-//   batch      The same as sample, with one call for the whole array. Only the normal and exponential samplers have it.
+//   batch      The same as sample, with one call for the whole array. The directions do not have it.
 //
 // The mapping is timed in three versions, standard, accurate and reference; accurate is the library's.
 // See support/sampler_versions.hpp.
@@ -23,7 +23,7 @@
 //
 // std::normal_distribution<float> is the baseline for the normal samplers. Its `sample` is two
 // variates, to match a NormalVariates, and its `single` is one, to match NormalSampler. It takes its 32-bit values from the same generator.
-// std::exponential_distribution<float> is the same for ExponentialSampler.
+// std::exponential_distribution<float> and std::lognormal_distribution<float> are the same for their samplers.
 //
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
 // <sampler> is a class name or NormalSampler2D.<mapping>; and sampling.<name>.sample.small for
@@ -43,6 +43,7 @@
 #include "gbench.hpp"
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 #include "numerics/support/sampler_versions.hpp"
@@ -206,6 +207,11 @@ int main(int argc, char** argv) {
     add_single<sampling::ExponentialSampler>("sampling.ExponentialSampler.accurate");
     add_batch<sampling::ExponentialSampler, float>("sampling.ExponentialSampler.accurate");
     add_single<versions::ExponentialReference>("sampling.ExponentialSampler.reference");
+    add_single<versions::LognormalStandard>("sampling.LognormalSampler.standard");
+    add_single<sampling::LognormalSampler<float>>("sampling.LognormalSampler.accurate");
+    add_batch<sampling::LognormalSampler<float>, float>("sampling.LognormalSampler.accurate");
+    add_single<sampling::LognormalSampler<double>>("sampling.LognormalSampler.reference");
+    add_batch<sampling::LognormalSampler<double>, float>("sampling.LognormalSampler.reference");
     add_normal<sampling::NormalMethod::PolarClassical>("Classical");
     add_normal<sampling::NormalMethod::PolarModified>("Modified");
     add_method<sampling::NormalMethod::InverseCDF>("InverseCDF");
@@ -226,6 +232,10 @@ int main(int argc, char** argv) {
     mmj_bench::reg("sampling.std_exponential_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMix{1}, exponential = std::exponential_distribution<float>{}](
                     std::size_t) mutable { return exponential(bits); });
+    });
+    mmj_bench::reg("sampling.std_lognormal_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [bits = SplitMix{1}, lognormal = std::lognormal_distribution<float>{}](
+                    std::size_t) mutable { return lognormal(bits); });
     });
 
     benchmark::Initialize(&argc, argv);

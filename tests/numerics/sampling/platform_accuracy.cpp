@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "../support/sampler_kernels.hpp"
+#include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 
 // MMJ_PLATFORM_LIST(X) is X(name, whether the processor can run it) for each platform; CMake writes it.
@@ -100,6 +101,12 @@ std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
         out[0] = Normal::reference(pair.a), out[1] = Normal::reference(pair.b);
         return 2;
     }
+    if (result == SamplerResult::Lognormal)
+    {
+        using mmj::numerics::transform::Lognormal;
+        out[0] = Lognormal::reference(pair.a), out[1] = Lognormal::reference(pair.b);
+        return 2;
+    }
     if (result == SamplerResult::Exponential)
         return store({-std::log1p(-Real(pair.a) * 0x1p-32L), -std::log1p(-Real(pair.b) * 0x1p-32L)});
     if (result == SamplerResult::ConcentricClassical || result == SamplerResult::ConcentricModified)
@@ -134,6 +141,11 @@ std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
     {
         const Real k = polar_scale(u, u_bar, true);
         return store({y * k, x * k});
+    }
+    case SamplerResult::StdLognormal:
+    {
+        const Real k = polar_scale(u, u_bar, true);
+        return store({std::exp(y * k), std::exp(x * k)});
     }
     default:
     {
@@ -243,8 +255,10 @@ TEST(PlatformAccuracy, Samplers)
         if (reference || name.find(".accurate.") != name.npos)
         {
             EXPECT_EQ(s.infinity + s.nan, 0u) << jobs[j].platform << ' ' << name;
+            // In float, the exponential magnifies the error of the normal variate.
+            const bool magnified = name.starts_with("Lognormal");
             if (name.find("Concentric") == name.npos)
-                EXPECT_LE(s.max_ulp, reference ? 2 : fast ? 12 : 7) << jobs[j].platform << ' ' << name;
+                EXPECT_LE(s.max_ulp, reference ? 2 : magnified ? 30 : fast ? 12 : 7) << jobs[j].platform << ' ' << name;
             else
                 EXPECT_LE(s.sum_ulp / double(s.count), 1.5) << jobs[j].platform << ' ' << name;
         }

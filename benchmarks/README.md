@@ -62,7 +62,7 @@ build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 | `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
 | `distribution` | `mmj_numerics_transform_bench` | `numerics/transform_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, and `std::exponential_distribution` next to `Exponential`, on one thread and on all threads. |
 | `transform_<platform>`, `sampler_<platform>` | `mmj_numerics_transform_bench_<platform>`, `mmj_numerics_sampler_bench_<platform>` | The same sources | The same functions on another platform: `x86_64_fast`, `avx2`, `avx2_fast`, `avx512` or `avx512_fast`, or on 64-bit Arm `arm64` or `arm64_fast`. With GCC or Clang. |
-| `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: the whole sample with a live generator, and the mapping alone, each in `standard`, `accurate` and `reference` versions. `std::normal_distribution` is the baseline for the normal samplers. |
+| `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: the whole sample with a live generator, and the mapping alone, each in `standard`, `accurate` and `reference` versions. The matching distributions of the C++ standard library are the baselines. |
 
 ### What is compared
 
@@ -136,7 +136,7 @@ part of the library. Each version is timed in up to three ways, so that the part
 - **`sample`** is the whole cost, including the generator and the rejected candidates.
 - **`transform`** is the mapping alone, on disc points drawn beforehand.
 - **`batch`** is the whole cost again, but with one call that fills all 1024 results. The
-  directions do not have it. Of the normal samplers, the `accurate` and `reference` versions are timed, and of
+  directions do not have it. Of the normal and lognormal samplers, the `accurate` and `reference` versions are timed, and of
   `ExponentialSampler` the `accurate` one.
 - `NormalSampler`, and the `InverseCDF` and `Concentric` methods of `NormalSampler2D`, reject nothing, and are timed only as `sample`
   and `batch`, in `float` (`accurate`) and `double` (`reference`).
@@ -144,6 +144,8 @@ part of the library. Each version is timed in up to three ways, so that the part
   other sampler shares. **`generator`** is two calls of the generator, one point.
 
 `ExponentialSampler` makes one variate from each value. Its `standard` and `reference` versions are those of the class `Exponential`.
+`LognormalSampler` does too. As for `NormalSampler`, `accurate` is the library's sampler in `float` and `reference` the one in `double`,
+and `standard` is that of the class `Lognormal`.
 
 The time is per point, direction, variate or pair of variates, on one thread, in batches of 1024 that
 stay in the L1 cache. The generator is SplitMix64, called once for each 32-bit value, and it runs live. Replaying a short array of
@@ -151,7 +153,8 @@ stored values would let the branch predictor learn which candidates are rejected
 look faster than it is. With AVX-512, Clang 18 computes the two values of a point with
 one vector multiplication, which is slow on this processor. That adds about 3 ns to each `sample` that rejects points, and comes from the
 generator, not the samplers. `std::normal_distribution<float>` takes its bits from the same generator and is
-timed for two variates, to match a pair, and as `single` for one, to match `NormalSampler`. `std::exponential_distribution<float>` is timed for one, too.
+timed for two variates, to match a pair, and as `single` for one, to match `NormalSampler`. `std::exponential_distribution<float>` and
+`std::lognormal_distribution<float>` are timed for one, too.
 
 With `-ffast-math`, GCC 13 does not vectorise the benchmark's loop of single `accurate` draws from `ExponentialSampler` on
 plain x86-64 or AVX-512, so it takes 7.7 ns and 5.5 ns there, against 2.3 ns and 0.8 ns for the batch form. It does vectorise
@@ -160,7 +163,8 @@ a simple loop such as `for (float& v : out) v = exponential(next);` on plain x86
 The results page shows the largest error of each sampler below its time. For the normal
 pairs it calls the `accurate` and `reference` versions `float` and `double`, after the sampler's `Real`. The errors come from the
 test `sampling.platform_accuracy`. It compares every way of sampling timed here, `reference` included, with a separate calculation
-in `long double`, on 2²⁶ random points. For `InverseCDF` and `NormalSampler`, it compares with `Normal::reference`.
+in `long double`, on 2²⁶ random points. For `InverseCDF`, `NormalSampler` and `LognormalSampler`, it compares with the `reference` of
+`Normal` or `Lognormal`.
 
 ## Writing a benchmark
 

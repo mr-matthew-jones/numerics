@@ -28,6 +28,7 @@
 #include <mmj/numerics/transform/accuracy.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
@@ -264,6 +265,7 @@ constexpr std::uint32_t max32 = 0xffff'ffffu;
 
 TEST(PlatformAccuracy, CosineHemisphere) { sweep<transform::CosineHemisphere>("CosineHemisphere", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, Exponential) { sweep<transform::Exponential>("Exponential", 0, max32, 1, 9); }
+TEST(PlatformAccuracy, Lognormal) { sweep<transform::Lognormal>("Lognormal", 0, max32, 1, 9); }
 TEST(PlatformAccuracy, Normal) { sweep<transform::Normal>("Normal", 0, max32, 1, 9); }
 // Without the inputs that round to 0 and 1, where the result is infinite.
 TEST(PlatformAccuracy, NormalF) { sweep<transform::NormalF>("NormalF", 1, 0xffff'ff7fu, 1, 9); }

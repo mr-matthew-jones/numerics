@@ -14,8 +14,8 @@ anything else: each kernel is named kernel_<name>, takes (const uint32_t* in, fl
 branches, and reads and writes one element. The output is a table of functions, float(uint32_t).
 
 What is not exact:
-  - rcp.approx, rsqrt.approx and lg2.approx give the correctly rounded result (in double, with the low 32 bits
-    cleared), where a GPU has a small error.
+  - rcp.approx, rsqrt.approx, lg2.approx and ex2.approx give the correctly rounded result (rcp and rsqrt in double, with the low
+    32 bits cleared), where a GPU has a small error.
   - ptxas may fuse a multiplication and addition that PTX leaves separate.
 """
 import re
@@ -80,6 +80,8 @@ def expression(op, args):
             return f'{arg(1)} {ARITHMETIC[name]} {arg(2)}'
         if name == 'fma' and mods == ['rn']:
             return f'std::fma({arg(1)}, {arg(2)}, {arg(3)})'
+        if name == 'fma' and mods == ['rm'] and type_ == 'f32':
+            return f'fma_down({arg(1)}, {arg(2)}, {arg(3)})'
         if name == 'sqrt' and mods == ['rn']:
             return f'std::sqrt({arg(1)})'
         if name == 'neg':
@@ -88,7 +90,7 @@ def expression(op, args):
             return f'std::abs({arg(1)})'
         if name == 'copysign':  # the sign comes first
             return f'std::copysign({arg(2)}, {arg(1)})'
-        if name in ('rcp', 'rsqrt', 'lg2') and 'approx' in mods:
+        if name in ('rcp', 'rsqrt', 'lg2', 'ex2') and 'approx' in mods:
             return f'{name}_approx({arg(1)})'
     if name == 'cvt':
         source = parts[-1]
@@ -99,6 +101,8 @@ def expression(op, args):
             value = f'std::trunc({value})'
         elif rounding == ['rni']:
             value = f'std::nearbyint({value})'
+        elif rounding == ['sat'] and source == target == 'f32':
+            return f'saturate({value})'
         elif rounding not in ([], ['rn']):
             raise Unsupported(op)
         return f'static_cast<{TYPES[target]}>({value})'

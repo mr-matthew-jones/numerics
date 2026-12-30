@@ -31,8 +31,8 @@ The details are on pages of their own:
 
 - [Distributions and direction](quantiles.md): the density, distribution and quantile function behind each transform, and which end of the range each one reaches.
 - [Keeping precision](precision.md): where the textbook formulas lose precision, and the five techniques that keep it.
-- [The transforms one by one](transform-classes.md): the hemispheres, sphere, exponential and normal classes, with code and a comparison of the versions of each.
-- [Sampling from a random number generator](sampling.md): finished normal and exponential variates and directions.
+- [The transforms one by one](transform-classes.md): the hemispheres, sphere, exponential, normal and lognormal classes, with code and a comparison of the versions of each.
+- [Sampling from a random number generator](sampling.md): finished normal, exponential and lognormal variates and directions.
 - [Accuracy](accuracy.md): how it is measured, the results for every version and platform, and a comparison with the C++ standard library.
 - [Prior art, and what is new here](prior-art.md): how this relates to published work, and further reading.
 
@@ -84,6 +84,7 @@ An `F` at the end of a class name means that its input is a `float`. Every class
 | `Exponential` | `exponential.hpp` | `uint32_t` | −ln ū, an exponential variate with rate 1 |
 | `Normal` | `normal.hpp` | `uint32_t` | Φ⁻¹(u), a standard normal variate |
 | `NormalF` | `normal.hpp` | `float` u | Φ⁻¹(u), for a u that is already a `float`. Prefer `Normal` if you have the random bits: they keep the tail precise |
+| `Lognormal` | `lognormal.hpp` | `uint32_t` | exp(Φ⁻¹(u)), a standard lognormal variate |
 | `NormalPolarScaleClassical` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
 | `NormalPolarScaleModified` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
@@ -119,7 +120,7 @@ not have is a compile error.
   inputs, 0xffffff80 and above, give u = 1. There the classical one returns 0 and the modified one
   infinity. They are baselines only.
 - The 32-bit `accurate` versions use only integers, some of them 64-bit, and `float`, except that `Normal::accurate`
-  uses `double`; `Normal::improved` does not. `NormalF::accurate` uses `double` too, and `NormalF::standard` does not. Some baselines
+  and `Lognormal::accurate` use `double`; their `improved` versions do not. `NormalF::accurate` uses `double` too, and `NormalF::standard` does not. Some baselines
   compute part of the formula in `double`: `standard` in the polar normal classes, and
   `UniformHemisphere::improved`. On hardware where `double` is slow or unavailable, such as most
   GPUs, timing and accuracy will differ from the figures here.
