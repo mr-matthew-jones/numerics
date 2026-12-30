@@ -117,7 +117,8 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD static float canonical(Generator&& next)
     {
-        return transform::Exponential::transform(detail::draw(next));
+        const std::uint32_t x = detail::draw(next);
+        return transform::Exponential::transform(x);
     }
 
     /// @brief Draws a Weibull variate, b · z^(1/a) for the z of canonical(next).
@@ -129,7 +130,8 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD float operator()(Generator&& next) const
     {
-        return apply(params_.b, exponent_, canonical(next));
+        const float z = canonical(next);
+        return apply(params_.b, exponent_, z);
     }
 
     /// @brief Draws a variate with other parameters, for this call only.
@@ -161,6 +163,7 @@ public:
         std::array<float, Size> variates;
         for (std::size_t i = 0; i < Size; ++i)
             variates[i] = (*this)(next);
+
         return variates;
     }
 
@@ -187,9 +190,11 @@ public:
             float zs[block_size];
             for (std::size_t i = 0; i < n; ++i)
                 xs[i] = detail::draw(next);
+
             // The power has a loop of its own, because the two need vectors of different widths with `double`.
             for (std::size_t i = 0; i < n; ++i)
                 zs[i] = transform::Exponential::transform(xs[i]);
+
             if constexpr (std::same_as<Real, float>)
             {
                 for (std::size_t i = 0; i < n; ++i)
@@ -204,6 +209,7 @@ public:
                 for (std::size_t i = 0; i < n; ++i)
                     out[i] = apply(scale, exponent, zs[i]);
             }
+
             out = out.subspan(n);
         }
     }
@@ -215,7 +221,8 @@ private:
     /// The variate with the given scale and 1/shape, from the exponential one.
     MMJ_NUMERICS_HD static float apply(float scale, Real exponent, float z)
     {
-        return static_cast<float>(static_cast<Real>(scale) * std::pow(static_cast<Real>(z), exponent));
+        const Real power = std::pow(static_cast<Real>(z), exponent);
+        return static_cast<float>(static_cast<Real>(scale) * power);
     }
 };
 
