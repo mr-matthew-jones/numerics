@@ -220,7 +220,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 7.04 ns | 7.33 ns | 8.05 ns |
 | `UniformSphereSampler` | 7.62 ns | 7.82 ns | 8.21 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 6.45 ns | 6.79 ns |
 
@@ -250,7 +250,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 6.57 ns | 7.06 ns |
 
@@ -299,7 +299,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 7.07 ns | 6.19 ns | 7.12 ns |
 | `UniformSphereSampler` | 6.74 ns | 6.14 ns | 7.97 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.86 ns | 5.60 ns |
 
@@ -329,7 +329,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### x86-64 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.63 ns | 5.77 ns |
 
@@ -378,7 +378,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 7.09 ns | 8.14 ns | 7.66 ns |
 | `UniformSphereSampler` | 8.24 ns | 8.16 ns | 13.08 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 8.57 ns | 4.38 ns |
 
@@ -408,7 +408,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 3.82 ns | 5.67 ns |
 
@@ -457,7 +457,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 5.79 ns | 7.77 ns | 7.57 ns |
 | `UniformSphereSampler` | 7.01 ns | 7.01 ns | 7.05 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.88 ns | 5.01 ns |
 
@@ -487,7 +487,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 2.15 ns | 3.76 ns |
 
@@ -536,7 +536,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 10.74 ns | 12.20 ns | 12.15 ns |
 | `UniformSphereSampler` | 11.61 ns | 12.19 ns | 9.86 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.90 ns | 4.37 ns |
 
@@ -566,7 +566,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.12 ns | 4.44 ns |
 
@@ -615,7 +615,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 11.35 ns | 11.40 ns | 11.83 ns |
 | `UniformSphereSampler` | 10.88 ns | 11.64 ns | 11.57 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.39 ns | 4.78 ns |
 
@@ -645,7 +645,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 1.58 ns | 4.91 ns |
 

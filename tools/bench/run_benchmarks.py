@@ -256,7 +256,7 @@ WEIBULL_SAMPLER = [('WeibullSampler', '`WeibullSampler`, shape 1.5')]
 # are the library's sampler with Real = float and Real = double.
 SAMPLER_TABLES = [
     ('Sphere', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
-    ('Normal', NORMAL_SAMPLER, [('accurate', '`float`'), ('reference', '`double`')]),
+    ('Normal (Gaussian)', NORMAL_SAMPLER, [('accurate', '`float`'), ('reference', '`double`')]),
     ('Exponential', EXPONENTIAL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Gumbel', GUMBEL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Lognormal', LOGNORMAL_SAMPLER, [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),

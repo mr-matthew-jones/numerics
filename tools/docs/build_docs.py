@@ -751,7 +751,7 @@ const samplerLink = (key, label) => el('a', {href: `${API}classmmj_1_1numerics_1
 // reference are the library's sampler with Real = float and Real = double. Neither is what the errors are measured against.
 const SAMPLER_GROUPS = [
   {first: 'Sphere', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
-  {first: 'Normal', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Normal (Gaussian)', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Exponential', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
   {first: 'Gumbel', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
   {first: 'Lognormal', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
@@ -792,7 +792,7 @@ function timeCell(t, a) {
 
 // The tables of the samplers on platform p, without those that have nothing for the step: directions have no batch form, and
 // a sampler of single variates has no disc point to map.
-const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Sphere'], transform: ['Normal', 'Exponential', 'Gumbel', 'Lognormal', 'Weibull']}[step]?.includes(first)).map(({first, has, cols}) => {
+const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Sphere'], transform: ['Normal (Gaussian)', 'Exponential', 'Gumbel', 'Lognormal', 'Weibull']}[step]?.includes(first)).map(({first, has, cols}) => {
   const tb = el('tbody');
   for (const [key, label] of SAMPLERS.filter(([key]) => has(key))) {
     const cells = cols.map(([v]) => timeCell(samplerTime(key, v, step, p), samplerAcc(key, v, step, p)));

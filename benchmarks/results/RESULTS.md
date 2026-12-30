@@ -220,7 +220,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `UniformHemisphereSampler` | 6.06 ns | 6.72 ns | 6.66 ns |
 | `UniformSphereSampler` | 5.78 ns | 6.99 ns | 8.01 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 6.26 ns | 7.32 ns |
 
@@ -250,7 +250,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 
 ### batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 6.34 ns | 7.42 ns |
 
@@ -299,7 +299,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `UniformHemisphereSampler` | 6.18 ns | 6.63 ns | 6.81 ns |
 | `UniformSphereSampler` | 5.58 ns | 6.79 ns | 5.90 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.83 ns | 6.64 ns |
 
@@ -329,7 +329,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 
 ### x86-64 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.95 ns | 5.10 ns |
 
@@ -378,7 +378,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `UniformHemisphereSampler` | 7.14 ns | 7.24 ns | 7.17 ns |
 | `UniformSphereSampler` | 7.26 ns | 7.05 ns | 7.22 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 3.77 ns | 5.47 ns |
 
@@ -408,7 +408,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 
 ### AVX2, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.16 ns | 5.16 ns |
 
@@ -457,7 +457,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `UniformHemisphereSampler` | 6.70 ns | 6.80 ns | 6.53 ns |
 | `UniformSphereSampler` | 5.75 ns | 7.25 ns | 7.00 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 2.21 ns | 3.78 ns |
 
@@ -487,7 +487,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 
 ### AVX2 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 2.27 ns | 3.67 ns |
 
@@ -536,7 +536,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `UniformHemisphereSampler` | 6.48 ns | 10.34 ns | 10.92 ns |
 | `UniformSphereSampler` | 7.03 ns | 6.55 ns | 6.10 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.75 ns | 4.31 ns |
 
@@ -566,7 +566,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 
 ### AVX-512, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.01 ns | 4.56 ns |
 
@@ -615,7 +615,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `UniformHemisphereSampler` | 5.82 ns | 5.91 ns | 7.42 ns |
 | `UniformSphereSampler` | 5.45 ns | 6.91 ns | 7.19 ns |
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 1.56 ns | 3.21 ns |
 
@@ -645,7 +645,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 
 ### AVX-512 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal | `float` | `double` |
+| Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 1.35 ns | 3.06 ns |
 
