@@ -23,6 +23,7 @@
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 
 #include "generator.hpp"
 
@@ -84,6 +85,9 @@ KERNEL(NormalSampler_params, (NormalSampler<float>{100.0f, 2.0f}(Generator{x})))
 KERNEL(LognormalSampler, (LognormalSampler<float>{-1.0f, 0.5f}(Generator{x})))
 KERNEL(LognormalSampler_double, (LognormalSampler<>{-1.0f, 0.5f}(Generator{x})))
 KERNEL(LognormalSampler_params, LognormalSampler<>{}(Generator{x}, LognormalParams{-1.0f, 0.5f}))
+// Only in float: the power in double calls a function of NVIDIA's library, which ptx_to_cpp.py does not translate.
+KERNEL(WeibullSampler, (WeibullSampler<float>{1.5f, 4.0f}(Generator{x})))
+KERNEL(WeibullSampler_params, WeibullSampler<float>{}(Generator{x}, WeibullParams{1.5f, 4.0f}))
 KERNEL(ExponentialSampler, ExponentialSampler{4.0f}(Generator{x}))
 KERNEL(ExponentialSampler_params, ExponentialSampler{}(Generator{x}, ExponentialParams{4.0f}))
 

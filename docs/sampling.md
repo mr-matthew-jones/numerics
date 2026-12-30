@@ -4,14 +4,14 @@
 
 The headers in `include/mmj/numerics/sampling/` are a layer above the transform classes. They
 take a [random source](#random-sources), such as `std::mt19937` or a low-discrepancy
-sequence, and return a finished sample: normal, exponential or lognormal variates, or a direction. The transform classes
+sequence, and return a finished sample: normal, exponential, lognormal or Weibull variates, or a direction. The transform classes
 always give the standard form of a distribution, such as mean 0 and standard deviation 1. The samplers add the parameters.
 
-`NormalSampler`, `NormalSampler2D`, `ExponentialSampler` and `LognormalSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
+`NormalSampler`, `NormalSampler2D`, `ExponentialSampler`, `LognormalSampler` and `WeibullSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
 from it, as in `normal(next)`, or call the static `canonical(next)` for the standard distribution. The other samplers have no
 parameters, only a static `sample(next)`.
 
-The same four also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
+The same five also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
 of `NormalSampler2D` is a 2D point, and one of the others is a `float`.
 
 Symbols such as u and ū are explained under [Terms](transforms.md#terms).
@@ -23,6 +23,7 @@ Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 - [Normal variates](#normal-variates)
 - [Exponential variates](#exponential-variates)
 - [Lognormal variates](#lognormal-variates)
+- [Weibull variates](#weibull-variates)
 - [The unit disc](#the-unit-disc)
 - [Example](#example)
 - [Precision of the disc methods](#precision-of-the-disc-methods)
@@ -85,13 +86,14 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 | `NormalSampler`, `NormalSampler2D` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 | `LognormalSampler` | `m()`, `s()` | 0, 1 | exp(m + s · z), for the normal z | `std::lognormal_distribution<float>` |
+| `WeibullSampler` | `a()`, the shape, and `b()`, the scale | 1, 1 | b · z^(1/a), for the exponential z, with 1/a worked out once | `std::weibull_distribution<float>` |
 
 - **z is the canonical variate,** the one that the transform layer gives, in `float`. `canonical(next)` returns z, and so does a sampler
   with the default parameters. For the lognormal, z is the normal variate before it is rounded, and the canonical variate is exp(z).
 - **`canonical` never uses the parameters,** even when it is called on an object, as in `normal.canonical(next)`. Every other way to
   draw needs an object and uses them.
 - **The cost** is one multiplication for each variate, and one addition for the normal and lognormal ones. No sample needs a division, except where
-  the exponential rate is given for one call.
+  an exponential rate or a Weibull shape is given for one call.
 - **Unlike the standard classes,** a sampler keeps nothing but its parameters between calls. So it has no `reset()`, and threads can share
   one object.
 
@@ -202,6 +204,31 @@ is [`Lognormal::transform(x)`](transform-classes.md#lognormal).
 an absolute error of its argument into a relative error of the result. In `double` the result is within 1 ulp. In `float`
 it is off by 0.5 ulp on average, but by up to 23 ulp in the tails, and by more for a larger m or s.
 
+## Weibull variates
+
+`WeibullSampler` raises the exponential variate to the power 1/a and multiplies by b:
+
+```cpp
+WeibullSampler<> wind{2.0f, 8.0f};    // shape 2, scale 8
+float speed = wind(next);
+```
+
+The Weibull distribution models wind speeds and times to failure. The shape a decides what it looks like:
+
+- **Below 1,** most variates are small and the tail is long. For times to failure, the risk falls with age.
+- **1** is the exponential distribution, and `WeibullSampler<>{}` gives the same variates as `ExponentialSampler{}`. So there is no Weibull
+  class among the transforms: the canonical one is [`Exponential`](transform-classes.md#exponential).
+- **2** is the Rayleigh distribution, the length of a 2D normal vector with a standard deviation of b/√2.
+- **About 3.6** looks much like a normal distribution.
+
+The scale b is the point that 1 − 1/e of the variates, or 63%, are below. The mean is b · Γ(1 + 1/a).
+
+Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCDF` does. The tail reaches
+b · 22.18^(1/a).
+
+`Real` is the type of the power, `double` by default. The smallest variates come from the smallest z, and there the power is sensitive to how
+1/a is rounded. With a shape of 1.5, the largest error is 2 ulp in `double` and 4 ulp in `float`.
+
 ## The unit disc
 
 The directions, and every method of `NormalSampler2D` except `InverseCDF`, start from a point of the unit disc. Most code never sees
@@ -238,6 +265,7 @@ method without rejection.
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 
 using namespace mmj::numerics::sampling;
 
@@ -252,6 +280,7 @@ NormalSampler2D<NormalMethod::PolarModified> polar{5.0f, 2.0f};
 NormalVariates g = polar(next);                             // g.x, g.y
 float e = ExponentialSampler{0.5f}(next);
 float r = LognormalSampler<>{-1.0f, 0.5f}(next);
+float w = WeibullSampler<>{2.0f, 8.0f}(next);
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);

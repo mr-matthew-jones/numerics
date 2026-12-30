@@ -79,7 +79,7 @@ auto  d = sampling::CosineHemisphereSampler::sample(rng);     // unit vector d.x
 |---|---|---|
 | `mmj/numerics/conversion/` | `round_cast`: integer to float, rounding down, up, toward zero or to nearest. `fixed_point_cast`: a fixed-point sample to a float in [0, 1) or a range centred on zero. | [Rounding and conversion](docs/conversion.md) |
 | `mmj/numerics/transform/` | One uniform sample to one value: cosine and uniform hemisphere, uniform sphere, exponential, lognormal, and normal by the inverse CDF and the polar method. | [Transforms](docs/transforms.md) |
-| `mmj/numerics/sampling/` | Normal variates with any mean and standard deviation, by a choice of methods, exponential variates with any rate, lognormal variates, and directions on the hemisphere and sphere, from any source of random 32-bit values. | [Sampling from a random number generator](docs/sampling.md), [How fast normal sampling converges](docs/convergence.md) |
+| `mmj/numerics/sampling/` | Normal variates with any mean and standard deviation, by a choice of methods, exponential variates with any rate, lognormal and Weibull variates, and directions on the hemisphere and sphere, from any source of random 32-bit values. | [Sampling from a random number generator](docs/sampling.md), [How fast normal sampling converges](docs/convergence.md) |
 
 ## Building and testing
 

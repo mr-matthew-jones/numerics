@@ -2112,6 +2112,126 @@
    "value": 1.295,
    "unit": "ns"
   },
+  "sampling.WeibullSampler.accurate.batch.avx2": {
+   "value": 8.177,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.batch.avx2_fast": {
+   "value": 3.823,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.batch.avx512": {
+   "value": 11.01,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.batch.avx512_fast": {
+   "value": 3.685,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.batch.small": {
+   "value": 8.493,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.batch.x86_64_fast": {
+   "value": 8.21,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.sample.avx2": {
+   "value": 13.84,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.sample.avx2_fast": {
+   "value": 4.714,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.sample.avx512": {
+   "value": 13.52,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.sample.avx512_fast": {
+   "value": 9.393,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.sample.small": {
+   "value": 11.72,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.accurate.sample.x86_64_fast": {
+   "value": 12.8,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.batch.avx2": {
+   "value": 14.15,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.batch.avx2_fast": {
+   "value": 5.287,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.batch.avx512": {
+   "value": 18.58,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.batch.avx512_fast": {
+   "value": 6.041,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.batch.small": {
+   "value": 17.42,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.batch.x86_64_fast": {
+   "value": 16.52,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.sample.avx2": {
+   "value": 20.24,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.sample.avx2_fast": {
+   "value": 11.66,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.sample.avx512": {
+   "value": 25.86,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.sample.avx512_fast": {
+   "value": 10.17,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.sample.small": {
+   "value": 24.56,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.reference.sample.x86_64_fast": {
+   "value": 50.86,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.standard.sample.avx2": {
+   "value": 12.7,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.standard.sample.avx2_fast": {
+   "value": 5.613,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.standard.sample.avx512": {
+   "value": 11.34,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.standard.sample.avx512_fast": {
+   "value": 10.21,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.standard.sample.small": {
+   "value": 14.25,
+   "unit": "ns"
+  },
+  "sampling.WeibullSampler.standard.sample.x86_64_fast": {
+   "value": 12.75,
+   "unit": "ns"
+  },
   "sampling.generator.sample.avx2": {
    "value": 1.091,
    "unit": "ns"
@@ -2230,6 +2350,30 @@
   },
   "sampling.std_normal_distribution.single.x86_64_fast": {
    "value": 8.217,
+   "unit": "ns"
+  },
+  "sampling.std_weibull_distribution.single.avx2": {
+   "value": 89.03,
+   "unit": "ns"
+  },
+  "sampling.std_weibull_distribution.single.avx2_fast": {
+   "value": 25.92,
+   "unit": "ns"
+  },
+  "sampling.std_weibull_distribution.single.avx512": {
+   "value": 88.21,
+   "unit": "ns"
+  },
+  "sampling.std_weibull_distribution.single.avx512_fast": {
+   "value": 14.01,
+   "unit": "ns"
+  },
+  "sampling.std_weibull_distribution.single.small": {
+   "value": 83.44,
+   "unit": "ns"
+  },
+  "sampling.std_weibull_distribution.single.x86_64_fast": {
+   "value": 14.19,
    "unit": "ns"
   },
   "transform.CosineHemisphere.accurate.avx2": {

@@ -13,6 +13,7 @@
 
 #include <mmj/numerics/sampling/exponential.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 
 using namespace mmj::numerics::sampling;
 
@@ -60,10 +61,16 @@ struct Case<LognormalSampler<Real>>
     static constexpr LognormalSampler<Real> sampler{-1.0f, 0.5f};
     [[maybe_unused]] static constexpr double fast_ulp = sizeof(Real) == 8 ? 1 : 20;
 };
+template <class Real>
+struct Case<WeibullSampler<Real>>
+{
+    static constexpr WeibullSampler<Real> sampler{1.5f, 4.0f};
+    [[maybe_unused]] static constexpr double fast_ulp = 12;
+};
 
 template <class S>
 struct VariateBatch : testing::Test {};
-using Samplers = testing::Types<ExponentialSampler, LognormalSampler<double>, LognormalSampler<float>>;
+using Samplers = testing::Types<ExponentialSampler, LognormalSampler<double>, LognormalSampler<float>, WeibullSampler<double>, WeibullSampler<float>>;
 
 } // namespace
 

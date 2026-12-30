@@ -16,6 +16,7 @@
 #include "numerics/sampling/normal.hpp"
 #include "numerics/sampling/random_source.hpp"
 #include "numerics/sampling/sphere.hpp"
+#include "numerics/sampling/weibull.hpp"
 #include "numerics/transform/accuracy.hpp"
 #include "numerics/transform/cosine_hemisphere.hpp"
 #include "numerics/transform/exponential.hpp"

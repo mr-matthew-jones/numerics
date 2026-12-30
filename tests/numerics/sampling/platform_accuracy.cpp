@@ -85,6 +85,11 @@ Real polar_scale(Real u, Real u_bar, bool classical)
 }
 
 // The exact result for one pair, rounded once. Returns how many components it has.
+//
+// It must not be inlined: GCC 13 at -O3 then gets the first three cases wrong in the loop over every kind below.
+#if defined(__GNUC__)
+[[gnu::noinline]]
+#endif
 std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
 {
     const auto xi = static_cast<std::int32_t>(pair.a ^ 0x8000'0000u), yi = static_cast<std::int32_t>(pair.b ^ 0x8000'0000u);
@@ -107,8 +112,14 @@ std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
         out[0] = Lognormal::reference(pair.a), out[1] = Lognormal::reference(pair.b);
         return 2;
     }
-    if (result == SamplerResult::Exponential)
-        return store({-std::log1p(-Real(pair.a) * 0x1p-32L), -std::log1p(-Real(pair.b) * 0x1p-32L)});
+    if (result == SamplerResult::Exponential || result == SamplerResult::Weibull)
+    {
+        const Real a = -std::log1p(-Real(pair.a) * 0x1p-32L), b = -std::log1p(-Real(pair.b) * 0x1p-32L);
+        if (result == SamplerResult::Exponential)
+            return store({a, b});
+        const Real exponent = 1 / Real(1.5L);   // weibull_shape in sampler_versions.hpp
+        return store({std::pow(a, exponent), std::pow(b, exponent)});
+    }
     if (result == SamplerResult::ConcentricClassical || result == SamplerResult::ConcentricModified)
     {
         const Real a = (Real(xi) + 0.5L) * 0x1p-31L, b = (Real(yi) + 0.5L) * 0x1p-31L;
@@ -257,8 +268,10 @@ TEST(PlatformAccuracy, Samplers)
             EXPECT_EQ(s.infinity + s.nan, 0u) << jobs[j].platform << ' ' << name;
             // In float, the exponential magnifies the error of the normal variate.
             const bool magnified = name.starts_with("Lognormal");
+            // The Weibull variate starts from an exponential one in float, whatever its own type.
+            const bool rounded_twice = fast && name.starts_with("Weibull");
             if (name.find("Concentric") == name.npos)
-                EXPECT_LE(s.max_ulp, reference ? 2 : magnified ? 30 : fast ? 12 : 7) << jobs[j].platform << ' ' << name;
+                EXPECT_LE(s.max_ulp, reference && !rounded_twice ? 2 : magnified ? 30 : fast ? 12 : 7) << jobs[j].platform << ' ' << name;
             else
                 EXPECT_LE(s.sum_ulp / double(s.count), 1.5) << jobs[j].platform << ' ' << name;
         }

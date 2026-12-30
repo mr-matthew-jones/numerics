@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// The parameters of the samplers of normal, exponential and lognormal variates as a whole, and what RandomSource accepts.
+// The parameters of the samplers of normal, exponential, lognormal and Weibull variates as a whole, and what RandomSource accepts.
 #include <gtest/gtest.h>
 
 #include <array>
@@ -16,6 +16,7 @@
 #include <mmj/numerics/sampling/exponential.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 
@@ -120,7 +121,7 @@ concept StaticSample = requires(SplitMix& next) { Sampler::sample(next); } || re
 TEST(Canonical, IgnoresTheParametersOfAnObject)
 {
     static_assert(!StaticSample<NormalSampler<>> && !StaticSample<NormalSampler2D<>> && !StaticSample<ExponentialSampler>);
-    static_assert(!StaticSample<LognormalSampler<>>);
+    static_assert(!StaticSample<LognormalSampler<>> && !StaticSample<WeibullSampler<>>);
     const NormalSampler2D<> normal{5.0f, 2.0f};
     const ExponentialSampler exponential{3.0f};
     SplitMix a{16}, b{16};
@@ -128,6 +129,8 @@ TEST(Canonical, IgnoresTheParametersOfAnObject)
     EXPECT_EQ(exponential.canonical(a), ExponentialSampler{}(b));
     const LognormalSampler<> lognormal{5.0f, 2.0f};
     EXPECT_EQ(lognormal.canonical(a), LognormalSampler<>{}(b));
+    const WeibullSampler<> weibull{5.0f, 2.0f};
+    EXPECT_EQ(weibull.canonical(a), WeibullSampler<>{}(b));
 }
 
 TEST(NormalSampler2DParameters, GettersAndDefaults)
@@ -415,6 +418,106 @@ TEST(LognormalSampler, Moments)
     }
     EXPECT_NEAR(m1 / n, std::exp(-1.0 + 0.125), 0.001);
     EXPECT_NEAR(m2 / n, std::exp(-2.0 + 0.5), 0.002);
+}
+
+// ---- WeibullSampler ----
+
+template <class T>
+struct WeibullSingle : testing::Test {};
+TYPED_TEST_SUITE(WeibullSingle, Reals);
+
+// A shape of 1 is the exponential distribution, exactly, and a power of two for the scale adds no rounding.
+TYPED_TEST(WeibullSingle, ShapeOneIsExponential)
+{
+    using Sampler = WeibullSampler<TypeParam>;
+    SplitMix a{40}, b{40}, c{40}, d{40};
+    for (int i = 0; i < 100'000; ++i)
+    {
+        const float z = Exponential::transform(a());
+        ASSERT_EQ(Sampler::canonical(b), z);
+        ASSERT_EQ(Sampler{}(c), z);
+        ASSERT_EQ((Sampler{1.0f, 4.0f}(d)), 4.0f * z);
+    }
+}
+
+TYPED_TEST(WeibullSingle, IsThePowerOfTheExponentialVariate)
+{
+    constexpr bool wide = std::is_same_v<TypeParam, double>;
+    for (const WeibullParams p : {WeibullParams{2.0f, 8.0f}, {1.5f, 0.3f}, {0.5f, 1.0f}, {0.7f, 100.0f}, {7.3f, 1e-3f}})
+    {
+        const WeibullSampler<TypeParam> weibull{p};
+        SplitMix a{41}, b{41};
+        for (int i = 0; i < 20'000; ++i)
+        {
+            const double z = Exponential::transform(b()), exact = double(p.b) * std::pow(z, 1 / double(p.a));
+            const double ulp = std::ldexp(1.0, std::ilogb(exact) - 23);
+            // In float, 1/a is rounded, by up to half an ulp of it, and the power multiplies that by ln z.
+            ASSERT_NEAR(weibull(a), exact, (wide ? 0.51 : 3.0 + std::abs(std::log(z)) / double(p.a)) * ulp) << p.a << ' ' << z;
+        }
+    }
+}
+
+TYPED_TEST(WeibullSingle, EveryWayOfDrawingAgrees)
+{
+    const WeibullSampler<TypeParam> weibull{1.5f, 4.0f}, other{2.0f, 7.0f};
+    for (const std::size_t n : {0, 1, 2, 7, 511, 512, 513, 2000})
+    {
+        SplitMix a{42}, b{42}, c{42};
+        constexpr float untouched = 123.0f;
+        std::vector<float> out(n + 1, untouched);
+        weibull.sample(std::span(out).first(n), a);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            const float v = weibull(b);
+            ASSERT_EQ(out[i], v);
+            ASSERT_EQ(other(c, {1.5f, 4.0f}), v);
+        }
+        EXPECT_EQ(out[n], untouched);
+        EXPECT_EQ(a.state, b.state);
+    }
+    SplitMix a{43}, b{43};
+    for (const float v : weibull.template sample<3>(a))
+        EXPECT_EQ(v, weibull(b));
+    EXPECT_EQ(a.state, b.state);
+    EXPECT_EQ(other.params(), (WeibullParams{2.0f, 7.0f})); // unchanged by the calls
+}
+
+TEST(WeibullSampler, GettersAndDefaults)
+{
+    static_assert(WeibullSampler<>{}.params() == WeibullParams{1.0f, 1.0f});
+    static_assert(std::is_same_v<WeibullSampler<>, WeibullSampler<double>>);
+    constexpr WeibullSampler<> weibull{3.0f, 2.0f};
+    static_assert(weibull.a() == 3.0f && weibull.b() == 2.0f); // as given, not 1 / (1/a)
+    static_assert(WeibullSampler<>{weibull.params()}.params() == weibull.params());
+    static_assert(WeibullSampler<>{3.0f}.b() == 1.0f);
+    static_assert(!std::is_convertible_v<float, WeibullSampler<>>);
+    // The defaults are those of the C++ standard library.
+    const std::weibull_distribution<float> standard;
+    EXPECT_EQ(WeibullSampler<>{}.a(), standard.a());
+    EXPECT_EQ(WeibullSampler<>{}.b(), standard.b());
+}
+
+TEST(WeibullSampler, Ends)
+{
+    const WeibullSampler<> weibull{2.0f, 8.0f};
+    EXPECT_EQ(weibull([] { return 0u; }), 0.0f);
+    EXPECT_FLOAT_EQ(weibull([] { return 0xffff'ffffu; }), float(8 * std::sqrt(32 * std::log(2.0))));
+}
+
+TEST(WeibullSampler, Moments)
+{
+    const WeibullSampler<> weibull{1.5f, 2.0f};
+    SplitMix sm{45};
+    constexpr int n = 2'000'000;
+    double m1 = 0, m2 = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        const double v = weibull(sm);
+        m1 += v;
+        m2 += v * v;
+    }
+    EXPECT_NEAR(m1 / n, 2 * std::tgamma(1 + 1 / 1.5), 0.005);
+    EXPECT_NEAR(m2 / n, 4 * std::tgamma(1 + 2 / 1.5), 0.02);
 }
 
 // ---- RandomSource ----
