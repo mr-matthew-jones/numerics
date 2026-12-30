@@ -329,7 +329,7 @@ TYPED_TEST(LognormalSingle, OneVariateFromEachSample)
     }
 }
 
-// exp(m + s z), for the z of the normal sampler. In double, the result is the exact one rounded, or next to it.
+// exp(mean + stddev z), for the z of the normal sampler. In double, the result is the exact one rounded, or next to it.
 TYPED_TEST(LognormalSingle, IsTheExponentialOfTheNormalVariate)
 {
     using mmj::numerics::transform::Normal;
@@ -340,10 +340,10 @@ TYPED_TEST(LognormalSingle, IsTheExponentialOfTheNormalVariate)
         SplitMix a{31}, b{31};
         for (int i = 0; i < 20'000; ++i)
         {
-            const double z = Normal::unrounded<double>(b()), exact = std::exp(double(p.m) + double(p.s) * z);
-            // In float, z can be 6 ulp off, and rounding m + s z adds to that. The exponential makes both relative errors.
-            const double ulp = std::ldexp(1.0, std::ilogb(exact) - 23), size = std::abs(p.m) + 7 * std::abs(p.s * z);
-            ASSERT_NEAR(lognormal(a), exact, (wide ? 0.51 : 2.0 + size) * ulp) << p.m << ' ' << p.s << ' ' << z;
+            const double z = Normal::unrounded<double>(b()), exact = std::exp(double(p.mean) + double(p.stddev) * z);
+            // In float, z can be 6 ulp off, and rounding mean + stddev z adds to that. The exponential makes both relative errors.
+            const double ulp = std::ldexp(1.0, std::ilogb(exact) - 23), size = std::abs(p.mean) + 7 * std::abs(p.stddev * z);
+            ASSERT_NEAR(lognormal(a), exact, (wide ? 0.51 : 2.0 + size) * ulp) << p.mean << ' ' << p.stddev << ' ' << z;
         }
     }
 }
@@ -378,14 +378,14 @@ TEST(LognormalSampler, GettersAndDefaults)
     static_assert(LognormalSampler<>{}.params() == LognormalParams{0.0f, 1.0f});
     static_assert(std::is_same_v<LognormalSampler<>, LognormalSampler<double>>);
     constexpr LognormalSampler<> lognormal{5.0f, 2.0f};
-    static_assert(lognormal.m() == 5.0f && lognormal.s() == 2.0f);
+    static_assert(lognormal.mean() == 5.0f && lognormal.stddev() == 2.0f);
     static_assert(LognormalSampler<>{lognormal.params()}.params() == lognormal.params());
-    static_assert(LognormalSampler<>{3.0f}.s() == 1.0f);
+    static_assert(LognormalSampler<>{3.0f}.stddev() == 1.0f);
     static_assert(!std::is_convertible_v<float, LognormalSampler<>>);
     // The defaults are those of the C++ standard library.
     const std::lognormal_distribution<float> standard;
-    EXPECT_EQ(LognormalSampler<>{}.m(), standard.m());
-    EXPECT_EQ(LognormalSampler<>{}.s(), standard.s());
+    EXPECT_EQ(LognormalSampler<>{}.mean(), standard.m());
+    EXPECT_EQ(LognormalSampler<>{}.stddev(), standard.s());
 
     SplitMix sm{34};
     const LognormalSampler<> constant{2.0f, 0.0f};
