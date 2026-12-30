@@ -4,7 +4,7 @@
 /// @file
 /// @brief One uniform sample to one standard lognormal variate, exp(Φ⁻¹(u)).
 ///
-/// This is the canonical form, with mean 0 and standard deviation 1 of the logarithm. `sampling::LognormalSampler` takes both parameters.
+/// This is the canonical form, with μ = 0 and σ = 1. `sampling::LognormalSampler` takes both parameters.
 #pragma once
 
 #include <cmath>
@@ -52,7 +52,8 @@ public:
         requires std::same_as<Real, double> || std::same_as<Real, float>
     MMJ_NUMERICS_HD static float quantile(std::uint32_t x)
     {
-        return static_cast<float>(std::exp(Normal::unrounded<Real, BranchFree>(x)));
+        const Real z = Normal::unrounded<Real, BranchFree>(x);
+        return static_cast<float>(std::exp(z));
     }
 
     /// @brief exp(Φ⁻¹(u)), by quantile() in `float`, using only integers and `float`.
