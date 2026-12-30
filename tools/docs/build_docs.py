@@ -791,9 +791,8 @@ function timeCell(t, a) {
   return [td, t];
 }
 
-// The tables of the samplers on platform p, without those that have nothing for the step: directions have no batch form, and
-// a sampler of single variates has no disc point to map.
-const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Sphere'], transform: ['Normal (Gaussian)', 'Exponential', 'Gumbel', 'Lognormal', 'Weibull']}[step]?.includes(first)).map(({first, has, cols}) => {
+// The tables of the samplers on platform p, without that of the directions for a batch, which they have no form for.
+const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !(step === 'batch' && first === 'Sphere')).map(({first, has, cols}) => {
   const tb = el('tbody');
   for (const [key, label] of SAMPLERS.filter(([key]) => has(key))) {
     const cells = cols.map(([v]) => timeCell(samplerTime(key, v, step, p), samplerAcc(key, v, step, p)));
@@ -857,7 +856,7 @@ function drawSamplers(step) {
   });
   drawExtensions();
   seg(mathRow, 'Options:', {'': 'None', _fast: '-ffast-math'}, build.math, (k) => { build.math = k; drawBuild(); });
-  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, build.step, (k) => { build.step = k; drawBuild(); });
+  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch'}, build.step, (k) => { build.step = k; drawBuild(); });
 }
 let sizeSeg;
 // Only the default platform is timed at more than one size.
@@ -881,7 +880,7 @@ const drawRound = () => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS,
 const drawFixed = () => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, shown.fixed);
 seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, shown.round, (k) => { shown.round = k; drawRound(); });
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, shown.fixed, (k) => { shown.fixed = k; drawFixed(); });
-seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
+seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
 
 // ---- results on a GPU ----
 // These have tables of their own, because a GPU's time is that of the whole chip, over many threads.
@@ -1564,8 +1563,8 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 random or quasi-random sequence.</p>
 <p>Each class takes 32-bit values from a random number generator, such as <code>std::mt19937</code>, and returns a finished sample. Most
 draw points, two values each, until one lands inside the unit disc, then map that point. The <code>InverseCDF</code> and <code>Concentric</code> methods of
-<code>NormalSampler2D</code> use every point, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> is the
-mapping alone. <code>NormalSampler</code> needs no point: it makes one variate from each value, with the inverse CDF,
+<code>NormalSampler2D</code> use every point, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> only
+maps a point that you already have. <code>NormalSampler</code> needs no point: it makes one variate from each value, with the inverse CDF,
 and so do <code>ExponentialSampler</code>, <code>LognormalSampler</code>, <code>WeibullSampler</code> and <code>GumbelSampler</code>. All of these also have <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
 <p>The samplers of normal variates take a mean and a standard deviation, <code>ExponentialSampler</code> a rate, <code>LognormalSampler</code> the mean and the standard deviation of the logarithm, <code>WeibullSampler</code> a shape and a scale, and <code>GumbelSampler</code> a location and a scale, as the C++ standard
