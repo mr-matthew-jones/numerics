@@ -15,7 +15,7 @@ the error measured. It has three layers, each built on the one before and usable
   variate or the cosine for a cosine-weighted hemisphere. Each has a textbook version and a more
   accurate one, compared with a `double` reference over every input.
 - **Sampling:** a generator of 32-bit pairs to a finished sample, such as a pair of normal variates
-  or a direction on the hemisphere or sphere.
+  with a given mean and standard deviation, or a direction on the hemisphere or sphere.
 
 The transforms and sampling functions suit stratified and low-discrepancy input: each output is
 a fixed function of the input it uses, with no extra random bits, so the structure of the input
@@ -58,6 +58,7 @@ The same pages are in this repository, under [docs](docs).
 #include <random>
 #include <mmj/numerics/conversion/fixed_point.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
 using namespace mmj::numerics;
@@ -68,6 +69,7 @@ auto pair = [&] { return std::array{bits(), bits()}; };
 
 float u = fixed_point_cast<float>(bits());                    // [0, 1): rounds down, so never 1.0f
 float x = transform::Exponential::transform(bits());       // exponential variate, rate 1
+auto  n = sampling::NormalSampler<>{5.0f, 2.0f}(pair);        // normal variates n.x, n.y, mean 5 and stddev 2
 auto  d = sampling::CosineHemisphereSampler::sample(pair);    // unit vector d.x, d.y, d.z
 ```
 
@@ -77,7 +79,7 @@ auto  d = sampling::CosineHemisphereSampler::sample(pair);    // unit vector d.x
 |---|---|---|
 | `mmj/numerics/conversion/` | `round_cast`: integer to float, rounding down, up, toward zero or to nearest. `fixed_point_cast`: a fixed-point sample to a float in [0, 1) or a range centred on zero. | [Rounding and conversion](docs/conversion.md) |
 | `mmj/numerics/transform/` | One uniform sample to one value: cosine and uniform hemisphere, uniform sphere, exponential, and normal by the inverse CDF and the polar method. | [Transforms](docs/transforms.md) |
-| `mmj/numerics/sampling/` | Normal variates by a choice of methods, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/sampling.md), [How fast normal sampling converges](docs/convergence.md) |
+| `mmj/numerics/sampling/` | Normal variates with any mean and standard deviation, by a choice of methods, exponential variates with any rate, and directions on the hemisphere and sphere, from a generator of 32-bit pairs. | [Sampling from a generator of pairs](docs/sampling.md), [How fast normal sampling converges](docs/convergence.md) |
 
 ## Building and testing
 

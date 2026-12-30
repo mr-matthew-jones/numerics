@@ -1531,13 +1531,16 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
 {by_compiler(results, brief_samplers)}
-<p>Efficient sampling of normal variates, and of points in the disc and on the sphere and hemisphere, from a random or
-quasi-random sequence.</p>
+<p>Efficient sampling of normal and exponential variates, and of points in the disc and on the sphere and hemisphere, from a
+random or quasi-random sequence.</p>
 <p>Each class takes 32-bit pairs from a generator and returns a finished sample. Most draw pairs until one
 lands inside the unit disc, then map that point. The <code>InverseCdf</code> and <code>Concentric</code> methods of
 <code>NormalSampler</code> use every pair, so they suit structured inputs best. <code>sample(next)</code> does both steps, and <code>transform(p)</code> is the
 mapping alone. <code>NormalSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
+<p><code>NormalSampler</code> takes a mean and a standard deviation, and <code>ExponentialSampler</code> a rate, as the C++ standard
+distributions do. The times and errors here are for the default parameters. <code>ExponentialSampler</code> is not in the
+tables: it applies <a href="#Exponential"><code>Exponential</code></a> to each number of the pair.</p>
 <p>Guides: <a href="{SITE}sampling.html">Sampling from a generator of pairs</a> and
 <a href="{SITE}convergence.html">How fast normal sampling converges</a>, which compares the methods for normal variates.</p>
 <h2>Performance</h2>

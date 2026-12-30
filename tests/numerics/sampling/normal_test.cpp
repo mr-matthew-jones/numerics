@@ -205,7 +205,7 @@ TEST(NormalSamplerModified, KeepsTheCentre)
 {
     // Unlike the classical mapping, sample() does not skip the exact centre.
     Replay gen{{{0x8000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalSampler<NormalMethod::PolarModified>::sample(gen);
+    const NormalVariates g = NormalSampler<NormalMethod::PolarModified>{}.sample(gen);
     EXPECT_EQ(gen.next, 1u);
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
@@ -252,7 +252,7 @@ TEST(NormalSamplerClassical, GeneratorFormSkipsCentre)
 {
     // Only the exact centre is rejected; NearCentre covers the points next to it.
     Replay gen{{{0x8000'0000u, 0x8000'0000u}, {0xc000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalSampler<NormalMethod::PolarClassical>::sample(gen);
+    const NormalVariates g = NormalSampler<NormalMethod::PolarClassical>{}.sample(gen);
     EXPECT_EQ(gen.next, 2u);
     // Second point: (½, 0), r² = ¼.
     EXPECT_NEAR(g.x, 0.5 * classical_kernel(0.25), 1e-6);
@@ -269,7 +269,7 @@ void check_moments()
     double m1 = 0, m2 = 0, m4 = 0, xy = 0;
     for (int i = 0; i < n; ++i)
     {
-        const NormalVariates g = NormalSampler<Mapping, Real>::sample(sm);
+        const NormalVariates g = NormalSampler<Mapping, Real>{}.sample(sm);
         ASSERT_TRUE(std::isfinite(g.x) && std::isfinite(g.y));
         for (double v : {double(g.x), double(g.y)})
         {
@@ -297,13 +297,13 @@ void check_sized()
 {
     using Sampler = NormalSampler<Mapping, Real>;
     SplitMix sized{7}, paired{7};
-    static_assert(std::is_same_v<decltype(Sampler::template sample<Size>(sized)), std::array<float, Size>>);
+    static_assert(std::is_same_v<decltype(Sampler{}.template sample<Size>(sized)), std::array<float, Size>>);
     for (int i = 0; i < 1000; ++i)
     {
-        const std::array<float, Size> v = Sampler::template sample<Size>(sized);
+        const std::array<float, Size> v = Sampler{}.template sample<Size>(sized);
         for (std::size_t j = 0; j < Size; j += 2)
         {
-            const NormalVariates n = Sampler::sample(paired);
+            const NormalVariates n = Sampler{}.sample(paired);
             ASSERT_EQ(v[j], n.x);
             if (j + 1 < Size)
             {
@@ -332,7 +332,7 @@ TEST(NormalSamplerSized, SkipsRejectedPairs)
 {
     // A pair outside the disc, before each accepted one: (½, 0) and then (0, ½).
     Replay gen{{{0u, 0u}, {0xc000'0000u, 0x8000'0000u}, {0u, 0u}, {0x8000'0000u, 0xc000'0000u}}};
-    const auto [a, b, c] = NormalSampler<NormalMethod::PolarModified>::sample<3>(gen);
+    const auto [a, b, c] = NormalSampler<NormalMethod::PolarModified>{}.sample<3>(gen);
     EXPECT_EQ(gen.next, 4u);
     EXPECT_GT(a, 0.0f);
     EXPECT_EQ(b, 0.0f);
@@ -360,12 +360,12 @@ TEST(NormalSamplerFloat, Centre)
 {
     // The modified mapping keeps the exact centre; the classical one skips it.
     Replay modified{{{0x8000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalSampler<NormalMethod::PolarModified, float>::sample(modified);
+    const NormalVariates g = NormalSampler<NormalMethod::PolarModified, float>{}.sample(modified);
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 
     Replay classical{{{0x8000'0000u, 0x8000'0000u}, {0x8000'0000u, 0x7fff'ffffu}}};
-    const NormalVariates h = NormalSampler<NormalMethod::PolarClassical, float>::sample(classical);
+    const NormalVariates h = NormalSampler<NormalMethod::PolarClassical, float>{}.sample(classical);
     EXPECT_EQ(classical.next, 2u);
     EXPECT_EQ(h.x, 0.0f);
     EXPECT_FLOAT_EQ(h.y, float(-std::sqrt(-2.0 * std::log(0x1p-62)))); // the largest radius, about 9.27
@@ -480,10 +480,10 @@ TEST(DiscConcentricSample, CentreIsNeverReturned)
 {
     // So the classical mapping always has a finite result, also from a generator that repeats itself.
     const auto centre = [] { return std::array<std::uint32_t, 2>{0x8000'0000u, 0x7fff'ffffu}; };
-    const NormalVariates c = NormalSampler<NormalMethod::ConcentricClassical>::sample(centre);
+    const NormalVariates c = NormalSampler<NormalMethod::ConcentricClassical>{}.sample(centre);
     EXPECT_FLOAT_EQ(c.x, float(std::sqrt(-2.0 * std::log(0x1p-62))));
     EXPECT_EQ(c.y, 0.0f);
-    const NormalVariates m = NormalSampler<NormalMethod::ConcentricModified, float>::sample(centre);
+    const NormalVariates m = NormalSampler<NormalMethod::ConcentricModified, float>{}.sample(centre);
     EXPECT_FLOAT_EQ(m.x, float(0x1p-31 * std::sqrt(2.0)));
 }
 
@@ -494,14 +494,14 @@ TEST(NormalSamplerConcentric, LargestRadius)
 {
     const auto edge = [] { return std::array<std::uint32_t, 2>{0xffff'ffffu, 0x8000'0000u}; };
     const float expected = float(std::sqrt(-2.0 * std::log(0x1p-31))); // about 6.56
-    EXPECT_FLOAT_EQ((ConcentricNormal<double>::sample(edge).x), expected);
-    EXPECT_FLOAT_EQ((ConcentricNormal<float>::sample(edge).x), expected);
+    EXPECT_FLOAT_EQ((ConcentricNormal<double>{}.sample(edge).x), expected);
+    EXPECT_FLOAT_EQ((ConcentricNormal<float>{}.sample(edge).x), expected);
 }
 
 TEST(NormalSamplerConcentric, SizedDrawsOnePairPerTwoVariates)
 {
     Replay gen{{{0u, 0u}, {0xffff'ffffu, 0u}}};
-    const auto v = ConcentricNormal<double>::sample<3>(gen);
+    const auto v = ConcentricNormal<double>{}.sample<3>(gen);
     EXPECT_EQ(gen.next, 2u);
     EXPECT_LT(v[0], 0.0f);
     EXPECT_GT(v[2], 0.0f);
@@ -524,10 +524,10 @@ TEST(NormalSamplerInverseCdf, EachVariateFromItsOwnSample)
     using mmj::numerics::transform::Normal;
     // One pair per call. The replay fails if another is drawn.
     Replay gen{{{0u, 0xffff'ffffu}, {0x1234'5678u, 0x9abc'def0u}}};
-    const NormalVariates ends = NormalSampler<>::sample(gen);
+    const NormalVariates ends = NormalSampler<>{}.sample(gen);
     EXPECT_EQ(ends.x, -ends.y);
     EXPECT_NEAR(ends.y, 6.33796, 1e-5);
-    const auto [a, b] = NormalSampler<NormalMethod::InverseCdf, float>::sample(gen);
+    const auto [a, b] = NormalSampler<NormalMethod::InverseCdf, float>{}.sample(gen);
     EXPECT_EQ(a, Normal::quantile<float>(0x1234'5678u));
     EXPECT_EQ(b, Normal::quantile<float>(0x9abc'def0u));
 }
@@ -728,7 +728,7 @@ void check_fit()
     };
     for (int i = 0; i < n; ++i)
     {
-        const NormalVariates g = NormalSampler<Method, Real>::sample(sm);
+        const NormalVariates g = NormalSampler<Method, Real>{}.sample(sm);
         const double a = g.x, b = g.y, half_r2 = (a * a + b * b) / 2;
         x.push_back(phi(a));
         y.push_back(phi(b));

@@ -101,10 +101,10 @@ void check_batch(Generator generator)
     for (const std::size_t n : sizes)
     {
         std::vector<NormalVariates> out(n + 1, untouched);
-        Sampler::sample(std::span(out).first(n), generator);
+        Sampler{}.sample(std::span(out).first(n), generator);
         for (std::size_t i = 0; i < n; ++i)
         {
-            const NormalVariates expected = Sampler::sample(single);
+            const NormalVariates expected = Sampler{}.sample(single);
             ASSERT_TRUE(close(out[i].x, expected.x)) << i << " of " << n << ": " << out[i].x << ", " << expected.x;
             ASSERT_TRUE(close(out[i].y, expected.y)) << i << " of " << n << ": " << out[i].y << ", " << expected.y;
         }
@@ -154,8 +154,8 @@ TEST(NormalBatch, TakesAnyContiguousRangeAndGenerator)
     std::array<NormalVariates, 20> array{};
     std::vector<NormalVariates> vector(20);
     SplitMix a{13};
-    Sampler::sample(array, a);                                           // an lvalue
-    Sampler::sample(vector, [g = SplitMix{13}]() mutable { return g(); }); // a temporary
+    Sampler{}.sample(array, a);                                           // an lvalue
+    Sampler{}.sample(vector, [g = SplitMix{13}]() mutable { return g(); }); // a temporary
     for (std::size_t i = 0; i < array.size(); ++i)
     {
         EXPECT_EQ(array[i].x, vector[i].x);
@@ -205,4 +205,21 @@ TEST(Normal, BranchFreeFormMatches)
             ASSERT_LE(ulps(Normal::quantile<double, true>(x), Normal::quantile<double>(x)), exact ? 0 : 1) << x;
         }
     }
+}
+
+// The batch applies the parameters as a single sample does, on both sides of the switch to single samples.
+TYPED_TEST(NormalBatch, AppliesTheParameters)
+{
+    SKIP_UNLESS_SUPPORTED();
+    const NormalSampler<TypeParam::mapping, typename TypeParam::Real> normal{-3.0f, 0.25f};
+    SplitMix batch{15}, single{15};
+    std::vector<NormalVariates> out(1003);
+    normal.sample(out, batch);
+    for (const NormalVariates& n : out)
+    {
+        const NormalVariates expected = normal.sample(single);
+        ASSERT_NEAR(n.x, expected.x, exact ? 0.0 : 4e-6);
+        ASSERT_NEAR(n.y, expected.y, exact ? 0.0 : 4e-6);
+    }
+    EXPECT_EQ(batch(), single());
 }

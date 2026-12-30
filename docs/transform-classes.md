@@ -93,7 +93,8 @@ float dir[3] = { r * std::cos(phi), r * std::sin(phi), z };
 ## Exponential
 
 `Exponential` returns an exponential variate with rate 1, using the inverse of its cumulative
-distribution, −ln ū. Divide by the rate λ for other rates. Exponential sampling is used, for
+distribution, −ln ū. Divide by the rate λ for other rates, or use [`ExponentialSampler`](sampling.md#exponential-variates), which
+takes λ as a parameter. Exponential sampling is used, for
 example, for free-flight distances in participating media.
 
 ```cpp

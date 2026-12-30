@@ -17,7 +17,7 @@ lists the compilers and what is tested.
   also has a `standard`, sometimes an `improved`, and an `accurate` version by name, measured against
   a `double` `reference` over every input.
 - **Sampling** (`mmj/numerics/sampling/*.hpp`, namespace `mmj::numerics::sampling`): a generator of
-  32-bit pairs to a pair of normal variates, or to a direction on the hemisphere or sphere.
+  32-bit pairs to a pair of normal or exponential variates, with parameters as in the C++ standard library, or to a direction on the hemisphere or sphere.
 
 The transforms are designed for stratified and low-discrepancy input. Each output is
 a fixed function of its one input, with no extra random bits.

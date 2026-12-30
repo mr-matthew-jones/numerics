@@ -130,14 +130,14 @@ void add_sampler(const std::string& name) {
     add_version<Reference>("sampling." + name + ".reference");
 }
 
-// The library's own batch form: Sampler::sample(out, next).
+// The library's own batch form: Sampler{}.sample(out, next).
 template <class Sampler>
 void add_batch(const std::string& name) {
     mmj_bench::reg(name + ".batch." MMJ_BENCH_SIZE, [](state& s) {
         std::vector<sampling::NormalVariates> out(count);
         SplitMix next{1};
         for (auto _ : s) {
-            Sampler::sample(out, next);
+            Sampler{}.sample(out, next);
             benchmark::DoNotOptimize(out.data());
             benchmark::ClobberMemory();
         }
@@ -163,7 +163,7 @@ template <sampling::NormalMethod Method, class Real>
 void add_method_version(const std::string& name) {
     using Sampler = sampling::NormalSampler<Method, Real>;
     mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
-        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::sample(next); });
+        fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler{}.sample(next); });
     });
     add_batch<Sampler>(name);
 }

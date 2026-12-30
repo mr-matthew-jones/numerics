@@ -204,6 +204,7 @@ mmj_numerics_gtest(fixed_point.fixed_point_test SOURCES ${TS}/conversion/fixed_p
 mmj_numerics_gtest(transform.endpoints_test SOURCES ${TS}/transform/endpoints_test.cpp LABELS unit)
 mmj_numerics_gtest(transform.std_exponential_test SOURCES ${TS}/transform/std_exponential_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.normal_test SOURCES ${TS}/sampling/normal_test.cpp LABELS unit)
+mmj_numerics_gtest(sampling.params_test SOURCES ${TS}/sampling/params_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.sphere_test SOURCES ${TS}/sampling/sphere_test.cpp LABELS unit)
 
 # How fast each normal method converges on a low-discrepancy sequence. OpenQMC (Apache-2.0) is used as

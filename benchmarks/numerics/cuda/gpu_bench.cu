@@ -93,7 +93,7 @@ template <class Sampler>
 struct Sample {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const
     {
-        const auto v = Sampler::sample(Generator{x});
+        const auto v = Sampler{}.sample(Generator{x});
         if constexpr (requires { v.z; })
             return v.x + v.y + v.z;
         else

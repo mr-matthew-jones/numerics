@@ -4,30 +4,58 @@
 
 The headers in `include/mmj/numerics/sampling/` are a layer above the transform classes. They
 take a generator that returns pairs of `uint32_t`, such as a 2D low-discrepancy or blue-noise
-sequence, and return a finished sample: normal variates or a direction. The transform classes
-stay as they are, and production code can keep calling them directly.
+sequence, and return a finished sample: normal variates, exponential variates or a direction. The transform classes
+always give the standard form of a distribution, such as mean 0 and standard deviation 1. The samplers add the parameters.
 
-Every sampler has a static `sample(next)`, which draws from the generator `next`.
-`NormalSampler` also has `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code
-that does not want its normal variates in pairs. It draws as many points as it needs and drops the spare variate if
+Every sampler has `sample(next)`, which draws from the generator `next`. `NormalSampler` and `ExponentialSampler` are objects
+that hold their [parameters](#parameters). The others have none, so there `sample` is static.
+
+`NormalSampler` and `ExponentialSampler` also have `sample<Size>(next)`, which returns a `std::array<float, Size>`, for code
+that does not want its variates in pairs. It draws as many points as it needs and drops the spare variate if
 `Size` is odd.
 
 Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 
 ## Contents
 
+- [Parameters](#parameters)
 - [Normal variates](#normal-variates)
+- [Exponential variates](#exponential-variates)
 - [The unit disc](#the-unit-disc)
 - [Example](#example)
 - [Precision of the disc methods](#precision-of-the-disc-methods)
 
-## Normal variates
+## Parameters
 
-`NormalSampler<Method, Real>` gives standard normal variates. The default suits any generator, so most code
-needs no arguments:
+The parameters work as they do in the standard library's distributions:
 
 ```cpp
-NormalVariates g = NormalSampler<>::sample(next);   // g.x, g.y
+NormalSampler<> normal{5.0f, 2.0f};          // mean 5, standard deviation 2
+NormalVariates a = normal(next);             // the same as normal.sample(next)
+NormalVariates b = normal(next, {0.0f, 3.0f}); // other parameters, for this call only
+
+ExponentialSampler exponential{0.5f};        // rate 0.5, so mean 2
+ExponentialVariates e = exponential(next);
+```
+
+| Sampler | Parameters | Defaults | Each variate is | Like |
+|---|---|---|---|---|
+| `NormalSampler` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
+| `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
+
+- **z is the standard variate** from the transform layer, in `float`. With the default parameters, the result is z itself.
+- **The cost** is one multiplication for each variate, and one addition for the normal ones. No sample needs a division, except where
+  the exponential rate is given for one call.
+- **Unlike the standard classes,** a sampler gives two variates per call, takes a generator of pairs, and keeps
+  nothing but its parameters between calls. So it has no `reset()`, and threads can share one object.
+
+## Normal variates
+
+`NormalSampler<Method, Real>` gives normal variates, by default standard ones. The default method suits any generator, so most code
+needs no template arguments:
+
+```cpp
+NormalVariates g = NormalSampler<>{}.sample(next);   // g.x, g.y
 ```
 
 `Method` chooses how they are made. Every method has the same distribution, takes the same generator and returns the same
@@ -50,7 +78,7 @@ type, so changing it is a one-word change:
 
 `Real` is the type of the arithmetic, `double` by default. With `float`, only integers and `float` are used.
 
-**For many pairs, use a batch.** `NormalSampler<...>::sample(out, next)` fills a span of
+**For many pairs, use a batch.** `sample(out, next)` fills a span of
 `NormalVariates`. It gives the same pairs as calling `sample(next)` once for each, from the same calls to
 `next`, but it works on up to 256 points at a time in separate loops. That avoids mispredicted
 branches, and lets the compiler vectorise each step where it can. The logarithm needs
@@ -70,6 +98,20 @@ Drawing and mapping one pair in `float`, with SplitMix64 as the generator (GCC 1
 
 The [results page](index.html#samplers) has every build, with GCC and with Clang.
 
+## Exponential variates
+
+`ExponentialSampler` applies the [`Exponential`](transform-classes.md#exponential) transform to each number of the pair, and
+multiplies by 1/λ:
+
+```cpp
+ExponentialSampler exponential{sigma_t};
+ExponentialVariates e = exponential.sample(next);   // e.x, e.y
+```
+
+x depends only on the first number and y only on the second, and no pair is rejected, so it suits structured points as `InverseCdf`
+does. The tail reaches 22.18/λ. It has the same batch form, `sample(out, next)`. To turn a single `uint32_t` into one
+variate, call `Exponential::transform(x)` and divide by λ.
+
 ## The unit disc
 
 The directions, and every normal method except `InverseCdf`, start from a point of the unit disc. Most code never sees
@@ -83,7 +125,7 @@ it. `disc.hpp` provides `DiscSampler`, with two ways to get there from a pair:
   squeezes the whole square into the disc, so each pair gives one point.
 
 The result is a `DiscSampler::Point`, which holds x, y and r² = x² + y² exactly in integers. `transform(p)` of each sampler
-maps a point that you already have. No angle is needed, so it evaluates no sine or cosine.
+maps a point that you already have. For `NormalSampler` it is static and always gives standard variates. No angle is needed, so it evaluates no sine or cosine.
 
 **With rejection, `next` must give a new pair on each call.** `sample` loops until a point is accepted, so a generator
 that repeats a rejected pair never lets it return. OpenQMC's `drawSample` is an example: it is `const`,
@@ -101,6 +143,7 @@ method that calls `next` only once.
 ## Example
 
 ```cpp
+#include <mmj/numerics/sampling/exponential.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
@@ -109,12 +152,13 @@ using namespace mmj::numerics::sampling;
 // next() returns two uint32_t, for example the next point of a 2D low-discrepancy sequence
 auto next = [&] { return sequence.next_pair(); };
 
-using Sampler = NormalSampler<>; // or, for example, <NormalMethod::PolarModified, float>
+NormalSampler<> normal{5.0f, 2.0f}; // or, for example, NormalSampler<NormalMethod::PolarModified, float>
 
-NormalVariates g = Sampler::sample(next);                   // g.x, g.y
-auto [n0, n1, n2] = Sampler::sample<3>(next);               // std::array<float, 3>
+NormalVariates g = normal(next);                            // g.x, g.y
+auto [n0, n1, n2] = normal.sample<3>(next);                 // std::array<float, 3>
 std::vector<NormalVariates> many(1000);
-Sampler::sample(many, next);                                // 1000 pairs, faster than one at a time
+normal.sample(many, next);                                  // 1000 pairs, faster than one at a time
+ExponentialVariates e = ExponentialSampler{0.5f}(next);      // e.x, e.y
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);
@@ -124,13 +168,13 @@ UnitVector         a = CosineHemisphereSampler::transform(p);
 NormalVariates     b = NormalSampler<NormalMethod::PolarModified>::transform(p);
 ```
 
-Generic code can take the sampler as a template parameter:
+Generic code can take any sampler as an argument:
 
 ```cpp
-template <class Sampler>
-void fill(auto& next, auto& out) { for (auto& v : out) v = Sampler::sample(next); }
+void fill(const auto& sampler, auto& next, auto& out) { for (auto& v : out) v = sampler.sample(next); }
 
-fill<NormalSampler<NormalMethod::PolarClassical>>(next, normals);
+fill(NormalSampler<NormalMethod::PolarClassical>{5.0f, 2.0f}, next, normals);
+fill(UniformSphereSampler{}, next, directions);
 ```
 
 ## Precision of the disc methods
@@ -176,7 +220,7 @@ fill<NormalSampler<NormalMethod::PolarClassical>>(next, normals);
 - **The structure of the input is kept.** Rejection skips candidates but draws no extra random
   bits, and each output is a fixed function of the accepted pair.
 
-The exponential needs only one input, so it has no disc form.
+The exponential needs only one input for each variate, so it has no disc form.
 
 ---
 
