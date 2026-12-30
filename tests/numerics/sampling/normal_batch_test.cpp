@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// NormalPairSampler::sample(out, next), the batch form, against one pair at a time. Built with
+// NormalSampler2D::sample(out, next), the batch form, against one pair at a time. Built with
 // the default flags, and for the vector platforms, where the compiler vectorises the batch.
 #include <gtest/gtest.h>
 
@@ -76,7 +76,7 @@ std::int64_t ulps(float a, float b)
 template <NormalMethod Mapping, class Real, class Generator>
 void check_batch(Generator generator)
 {
-    using Sampler = NormalPairSampler<Mapping, Real>;
+    using Sampler = NormalSampler2D<Mapping, Real>;
     // Against the exact value, single samples are within 4 ulp and batches with -ffast-math were within 8.
     constexpr std::int64_t tolerance = exact ? 0 : 12;
     // The concentric map rounds each coordinate to a multiple of 2⁻³¹, after a sine or cosine that can differ. In
@@ -146,7 +146,7 @@ TYPED_TEST(NormalBatch, HandlesTheCentreAlike)
 TEST(NormalBatch, TakesAnyContiguousRangeAndGenerator)
 {
     SKIP_UNLESS_SUPPORTED();
-    using Sampler = NormalPairSampler<NormalMethod::PolarModified, float>;
+    using Sampler = NormalSampler2D<NormalMethod::PolarModified, float>;
     std::array<NormalVariates, 20> array{};
     std::vector<NormalVariates> vector(20);
     SplitMix a{13};
@@ -207,7 +207,7 @@ TEST(Normal, BranchFreeFormMatches)
 TYPED_TEST(NormalBatch, AppliesTheParameters)
 {
     SKIP_UNLESS_SUPPORTED();
-    const NormalPairSampler<TypeParam::mapping, typename TypeParam::Real> normal{-3.0f, 0.25f};
+    const NormalSampler2D<TypeParam::mapping, typename TypeParam::Real> normal{-3.0f, 0.25f};
     SplitMix batch{15}, single{15};
     std::vector<NormalVariates> out(1003);
     normal.sample(out, batch);

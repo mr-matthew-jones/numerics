@@ -107,7 +107,7 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
   from the formula, so they stay.
 - `Normal::accurate` and `NormalF::accurate` give the same errors on every platform, because they work in `double` and
   round once at the end. A plain loop over them is about as fast with `-ffast-math` as without: 4.3 ns against 4.8 ns for `Normal` on x86-64. For many values at once,
-  `NormalPairSampler` has a batch form that is written to vectorise.
+  `NormalSampler2D` has a batch form that is written to vectorise.
 - `UniformHemisphereComplementF::accurate` is not finite with `-ffast-math` on x86-64 and AVX2 for the 4,194,303
   smallest subnormal inputs, below about 6 × 10⁻³⁹. There the compiler computes √x from an estimate of 1/√x, which
   overflows. Integers scaled to [0, 1] never give inputs that small, so the results do not include them.

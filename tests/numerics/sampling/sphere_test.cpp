@@ -128,11 +128,11 @@ TEST(Sphere, LargestPossibleRadius)
             const double cx = x * 0x1p-31, cy = y * 0x1p-31; // the exact coordinates
 
             // The modified normal pair has its largest radius here, √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15.
-            const NormalVariates m = NormalPairSampler<NormalMethod::PolarModified>::transform(p);
+            const NormalVariates m = NormalSampler2D<NormalMethod::PolarModified>::transform(p);
             const double rm = std::sqrt(-2.0 * std::log(tiny));
             EXPECT_FLOAT_EQ(m.x, float(cx * rm));
             EXPECT_FLOAT_EQ(m.y, float(cy * rm));
-            const NormalVariates c = NormalPairSampler<NormalMethod::PolarClassical>::transform(p);
+            const NormalVariates c = NormalSampler2D<NormalMethod::PolarClassical>::transform(p);
             // For the classical pair r² rounds to 1 in `double`, so the exact radius, about 1.1e-9,
             // becomes 0.
             ASSERT_TRUE(std::isfinite(c.x) && std::isfinite(c.y));

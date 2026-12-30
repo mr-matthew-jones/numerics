@@ -37,10 +37,10 @@ techniques so that neither end of the input range loses precision. Which one dep
 
 | Technique | Used by |
 |---|---|
-| [Logarithm corrected for rounding](precision.md#5-correct-the-logarithm-for-the-rounding-of-its-argument) | `accurate` in `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, and `NormalPairSampler`, except the classical mapping in `double` |
+| [Logarithm corrected for rounding](precision.md#5-correct-the-logarithm-for-the-rounding-of-its-argument) | `accurate` in `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, and `NormalSampler2D`, except the classical mapping in `double` |
 | [Split at ½](precision.md#4-the-split-representation-with-log1p), with `log` on one side and `log1p` on the other | None now. Kept as a commented alternative in `Exponential::accurate` and `NormalPolarScaleClassical::scale` |
 | Split at ½, without a logarithm | `UniformSphere::improved` |
-| [Exact integer complement](precision.md#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, the direction samplers, and `NormalPairSampler`, except the classical mapping in `double`, which needs only u |
+| [Exact integer complement](precision.md#1-take-the-complement-in-integer-arithmetic) | `accurate` in `CosineHemisphere`, `Exponential`, `NormalPolarScaleClassical` and `NormalPolarScaleModified`, the direction samplers, and `NormalSampler2D`, except the classical mapping in `double`, which needs only u |
 | [Exact 64-bit integer polynomial](precision.md#2-compute-polynomials-exactly-in-64-bit-integers) | `UniformHemisphere::accurate` and `UniformSphere::accurate` |
 | [Factored difference of squares](precision.md#3-factor-out-the-cancellation) | `accurate` in `UniformHemisphereF` and `UniformHemisphereComplementF` |
 

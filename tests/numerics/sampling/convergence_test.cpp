@@ -202,8 +202,8 @@ TEST(NormalConvergence, ModifiedKeepsBlueNoiseBetweenPixels)
                 std::uint32_t v[2];
                 oqmc::SobolBnSampler(x, y, 0, i, cache.data()).newDomain(0).drawSample<2>(v);
                 const DiscSampler::Point p = DiscSampler::concentric(v[0], v[1]);
-                const NormalVariates nc = NormalPairSampler<NormalMethod::PolarClassical>::transform(p);
-                const NormalVariates nm = NormalPairSampler<NormalMethod::PolarModified>::transform(p);
+                const NormalVariates nc = NormalSampler2D<NormalMethod::PolarClassical>::transform(p);
+                const NormalVariates nm = NormalSampler2D<NormalMethod::PolarModified>::transform(p);
                 c += spot.f(double(nc.x), double(nc.y), {});
                 m += spot.f(double(nm.x), double(nm.y), {});
             }

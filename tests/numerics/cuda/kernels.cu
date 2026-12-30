@@ -61,10 +61,10 @@ KERNEL(NormalPolarScaleModified, NormalPolarScaleModified::accurate(x))
 KERNEL(UniformHemisphere, UniformHemisphere::accurate(x))
 KERNEL(UniformSphere, UniformSphere::accurate(x))
 
-using InverseCdfF = NormalPairSampler<NormalMethod::InverseCdf, float>;
-using PolarClassicalF = NormalPairSampler<NormalMethod::PolarClassical, float>;
-using PolarModifiedF = NormalPairSampler<NormalMethod::PolarModified, float>;
-using PolarModified = NormalPairSampler<NormalMethod::PolarModified>;
+using InverseCdfF = NormalSampler2D<NormalMethod::InverseCdf, float>;
+using PolarClassicalF = NormalSampler2D<NormalMethod::PolarClassical, float>;
+using PolarModifiedF = NormalSampler2D<NormalMethod::PolarModified, float>;
+using PolarModified = NormalSampler2D<NormalMethod::PolarModified>;
 
 KERNEL(CosineHemisphereSampler_x, CosineHemisphereSampler::sample(Generator{x}).x)
 KERNEL(CosineHemisphereSampler_z, CosineHemisphereSampler::sample(Generator{x}).z)
@@ -107,10 +107,10 @@ KERNEL(UniformHemisphereF_accurate, UniformHemisphereF::accurate(static_cast<flo
 KERNEL(UniformHemisphereComplementF_accurate, UniformHemisphereComplementF::accurate(static_cast<float>(x) * 0x1p-32f))
 
 // The concentric map calls the general sine and cosine, which use a table that the translator does not handle.
-KERNEL(ConcentricModified_float, NormalPairSampler<NormalMethod::ConcentricModified, float>::canonical(Generator{x}).x)
-KERNEL(ConcentricModified_double, NormalPairSampler<NormalMethod::ConcentricModified>::canonical(Generator{x}).x)
-KERNEL(ConcentricClassical_float, NormalPairSampler<NormalMethod::ConcentricClassical, float>::canonical(Generator{x}).x)
-KERNEL(ConcentricClassical_double, NormalPairSampler<NormalMethod::ConcentricClassical>::canonical(Generator{x}).x)
-KERNEL(InverseCdf_array, NormalPairSampler<>{}.sample<3>(Generator{x})[2])
+KERNEL(ConcentricModified_float, NormalSampler2D<NormalMethod::ConcentricModified, float>::canonical(Generator{x}).x)
+KERNEL(ConcentricModified_double, NormalSampler2D<NormalMethod::ConcentricModified>::canonical(Generator{x}).x)
+KERNEL(ConcentricClassical_float, NormalSampler2D<NormalMethod::ConcentricClassical, float>::canonical(Generator{x}).x)
+KERNEL(ConcentricClassical_double, NormalSampler2D<NormalMethod::ConcentricClassical>::canonical(Generator{x}).x)
+KERNEL(InverseCdf_array, NormalSampler2D<>{}.sample<3>(Generator{x})[2].y)
 KERNEL(evaluate_accurate, evaluate<Exponential, Accuracy::Accurate>(x))
 #endif

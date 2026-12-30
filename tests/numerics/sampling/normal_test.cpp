@@ -97,7 +97,7 @@ template <NormalMethod Mapping, class Real>
 void expect_near_reference(DiscSampler::Point p, double tolerance)
 {
     const double k = reference_scale<Mapping>(p);
-    const NormalVariates g = NormalPairSampler<Mapping, Real>::transform(p);
+    const NormalVariates g = NormalSampler2D<Mapping, Real>::transform(p);
     ASSERT_NEAR(g.x, p.x * k, tolerance * std::abs(p.x * k)) << p.x << ", " << p.y;
     ASSERT_NEAR(g.y, p.y * k, tolerance * std::abs(p.y * k)) << p.x << ", " << p.y;
 }
@@ -207,77 +207,77 @@ TEST(DiscSampler, CentreAndAcceptRate)
     EXPECT_NEAR(double(n) / (double(drawn) / 2), std::numbers::pi / 4, 0.005); // two values for each candidate
 }
 
-TEST(NormalPairSamplerModified, CentreMapsToOrigin)
+TEST(NormalSampler2DModified, CentreMapsToOrigin)
 {
-    const NormalVariates g = NormalPairSampler<NormalMethod::PolarModified>::transform(DiscSampler::Point{0, 0, 0});
+    const NormalVariates g = NormalSampler2D<NormalMethod::PolarModified>::transform(DiscSampler::Point{0, 0, 0});
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 
     // A point with r² below 2⁻³² keeps its resolution: it is scaled by √2.
-    const NormalVariates h = NormalPairSampler<NormalMethod::PolarModified>::transform(DiscSampler::Point{3, -4, 25});
+    const NormalVariates h = NormalSampler2D<NormalMethod::PolarModified>::transform(DiscSampler::Point{3, -4, 25});
     EXPECT_FLOAT_EQ(h.x, float(3 * 0x1p-31 * std::sqrt(2.0)));
     EXPECT_FLOAT_EQ(h.y, float(-4 * 0x1p-31 * std::sqrt(2.0)));
 }
 
-TEST(NormalPairSamplerModified, KeepsTheCentre)
+TEST(NormalSampler2DModified, KeepsTheCentre)
 {
     // Unlike the classical mapping, canonical() does not skip the exact centre.
     Replay gen{{{0x8000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalPairSampler<NormalMethod::PolarModified>::canonical(gen);
+    const NormalVariates g = NormalSampler2D<NormalMethod::PolarModified>::canonical(gen);
     EXPECT_EQ(gen.next, 1u);
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairSamplerModified, NearRim)
+TEST(NormalSampler2DModified, NearRim)
 {
     // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶² is formed exactly. LargestPossibleRadius in
     // sphere_test.cpp covers the outermost points.
     const DiscSampler::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
-    const NormalVariates g = NormalPairSampler<NormalMethod::PolarModified>::transform(p);
+    const NormalVariates g = NormalSampler2D<NormalMethod::PolarModified>::transform(p);
     EXPECT_FLOAT_EQ(g.x, float(std::sqrt(-2.0 * std::log(0x1p-30 - 0x1p-62))));
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairSamplerModified, MatchesReference) { check_against_reference<NormalMethod::PolarModified>(); }
+TEST(NormalSampler2DModified, MatchesReference) { check_against_reference<NormalMethod::PolarModified>(); }
 
-TEST(NormalPairSamplerClassical, NearCentre)
+TEST(NormalSampler2DClassical, NearCentre)
 {
     // The point next to the centre has the largest radius, √(−2 ln 2⁻⁶²) ≈ 9.27.
-    const NormalVariates g = NormalPairSampler<NormalMethod::PolarClassical>::transform(DiscSampler::Point{0, -1, 1});
+    const NormalVariates g = NormalSampler2D<NormalMethod::PolarClassical>::transform(DiscSampler::Point{0, -1, 1});
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_FLOAT_EQ(g.y, float(-std::sqrt(-2.0 * std::log(0x1p-62))));
 
     // r² = 25 · 2⁻⁶²: the direction is kept, (3, −4) / 5.
-    const NormalVariates h = NormalPairSampler<NormalMethod::PolarClassical>::transform(DiscSampler::Point{3, -4, 25});
+    const NormalVariates h = NormalSampler2D<NormalMethod::PolarClassical>::transform(DiscSampler::Point{3, -4, 25});
     const double r = std::sqrt(-2.0 * std::log(25 * 0x1p-62));
     EXPECT_FLOAT_EQ(h.x, float(0.6 * r));
     EXPECT_FLOAT_EQ(h.y, float(-0.8 * r));
 }
 
-TEST(NormalPairSamplerClassical, NearRim)
+TEST(NormalSampler2DClassical, NearRim)
 {
     // (1 − 2⁻³¹, 0): 1 − r² = 2⁻³⁰ − 2⁻⁶², the innermost rim point on an axis.
     const DiscSampler::Point p{0x7fff'ffff, 0, std::uint64_t{0x7fff'ffff} * 0x7fff'ffff};
     const double om = double((std::uint64_t{1} << 62) - p.r2) * 0x1p-62;
-    const NormalVariates g = NormalPairSampler<NormalMethod::PolarClassical>::transform(p);
+    const NormalVariates g = NormalSampler2D<NormalMethod::PolarClassical>::transform(p);
     const double r = std::sqrt(-2.0 * std::log1p(-om));
     EXPECT_NEAR(g.x, r, 3e-7 * r);
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairSamplerClassical, GeneratorFormSkipsCentre)
+TEST(NormalSampler2DClassical, GeneratorFormSkipsCentre)
 {
     // Only the exact centre is rejected; NearCentre covers the points next to it.
     Replay gen{{{0x8000'0000u, 0x8000'0000u}, {0xc000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalPairSampler<NormalMethod::PolarClassical>::canonical(gen);
+    const NormalVariates g = NormalSampler2D<NormalMethod::PolarClassical>::canonical(gen);
     EXPECT_EQ(gen.next, 2u);
     // Second point: (½, 0), r² = ¼.
     EXPECT_NEAR(g.x, 0.5 * classical_kernel(0.25), 1e-6);
     EXPECT_EQ(g.y, 0.0f);
 }
 
-TEST(NormalPairSamplerClassical, MatchesReference) { check_against_reference<NormalMethod::PolarClassical>(); }
+TEST(NormalSampler2DClassical, MatchesReference) { check_against_reference<NormalMethod::PolarClassical>(); }
 
 template <NormalMethod Mapping, class Real = double>
 void check_moments()
@@ -287,7 +287,7 @@ void check_moments()
     double m1 = 0, m2 = 0, m4 = 0, xy = 0;
     for (int i = 0; i < n; ++i)
     {
-        const NormalVariates g = NormalPairSampler<Mapping, Real>::canonical(sm);
+        const NormalVariates g = NormalSampler2D<Mapping, Real>::canonical(sm);
         ASSERT_TRUE(std::isfinite(g.x) && std::isfinite(g.y));
         for (double v : {double(g.x), double(g.y)})
         {
@@ -304,31 +304,27 @@ void check_moments()
     EXPECT_NEAR(xy / n, 0.0, 0.005);
 }
 
-TEST(NormalPairSamplerClassical, Moments) { check_moments<NormalMethod::PolarClassical>(); }
-TEST(NormalPairSamplerModified, Moments) { check_moments<NormalMethod::PolarModified>(); }
+TEST(NormalSampler2DClassical, Moments) { check_moments<NormalMethod::PolarClassical>(); }
+TEST(NormalSampler2DModified, Moments) { check_moments<NormalMethod::PolarModified>(); }
 
 // ---- sample<Size> ----
 
-// sample<Size> gives the variates of successive canonical() calls, and draws no more pairs than they do.
+// sample<Size> gives the points of successive canonical() calls, and draws no more candidates than they do.
 template <NormalMethod Mapping, class Real, std::size_t Size>
 void check_sized()
 {
-    using Sampler = NormalPairSampler<Mapping, Real>;
-    SplitMix sized{7}, paired{7};
-    static_assert(std::is_same_v<decltype(Sampler{}.template sample<Size>(sized)), std::array<float, Size>>);
+    using Sampler = NormalSampler2D<Mapping, Real>;
+    SplitMix sized{7}, single{7};
+    static_assert(std::is_same_v<decltype(Sampler{}.template sample<Size>(sized)), std::array<NormalVariates, Size>>);
     for (int i = 0; i < 1000; ++i)
     {
-        const std::array<float, Size> v = Sampler{}.template sample<Size>(sized);
-        for (std::size_t j = 0; j < Size; j += 2)
+        for (const NormalVariates& v : Sampler{}.template sample<Size>(sized))
         {
-            const NormalVariates n = Sampler::canonical(paired);
-            ASSERT_EQ(v[j], n.x);
-            if (j + 1 < Size)
-            {
-                ASSERT_EQ(v[j + 1], n.y);
-            }
+            const NormalVariates n = Sampler::canonical(single);
+            ASSERT_EQ(v.x, n.x);
+            ASSERT_EQ(v.y, n.y);
         }
-        ASSERT_EQ(sized.state, paired.state);
+        ASSERT_EQ(sized.state, single.state);
     }
 }
 
@@ -341,32 +337,33 @@ void check_sizes()
     check_sized<Mapping, Real, 8>();
 }
 
-TEST(NormalPairSamplerSized, ModifiedMatchesPairs) { check_sizes<NormalMethod::PolarModified, double>(); }
-TEST(NormalPairSamplerSized, ClassicalMatchesPairs) { check_sizes<NormalMethod::PolarClassical, double>(); }
-TEST(NormalPairSamplerSized, ModifiedFloatMatchesPairs) { check_sizes<NormalMethod::PolarModified, float>(); }
-TEST(NormalPairSamplerSized, ClassicalFloatMatchesPairs) { check_sizes<NormalMethod::PolarClassical, float>(); }
+TEST(NormalSampler2DSized, ModifiedMatchesSingleDraws) { check_sizes<NormalMethod::PolarModified, double>(); }
+TEST(NormalSampler2DSized, ClassicalMatchesSingleDraws) { check_sizes<NormalMethod::PolarClassical, double>(); }
+TEST(NormalSampler2DSized, ModifiedFloatMatchesSingleDraws) { check_sizes<NormalMethod::PolarModified, float>(); }
+TEST(NormalSampler2DSized, ClassicalFloatMatchesSingleDraws) { check_sizes<NormalMethod::PolarClassical, float>(); }
 
-TEST(NormalPairSamplerSized, SkipsRejectedPairs)
+TEST(NormalSampler2DSized, SkipsRejectedPairs)
 {
     // A pair outside the disc, before each accepted one: (½, 0) and then (0, ½).
     Replay gen{{{0u, 0u}, {0xc000'0000u, 0x8000'0000u}, {0u, 0u}, {0x8000'0000u, 0xc000'0000u}}};
-    const auto [a, b, c] = NormalPairSampler<NormalMethod::PolarModified>{}.sample<3>(gen);
+    const auto [a, b] = NormalSampler2D<NormalMethod::PolarModified>{}.sample<2>(gen);
     EXPECT_EQ(gen.next, 4u);
-    EXPECT_GT(a, 0.0f);
-    EXPECT_EQ(b, 0.0f);
-    EXPECT_EQ(c, 0.0f);
+    EXPECT_GT(a.x, 0.0f);
+    EXPECT_EQ(a.y, 0.0f);
+    EXPECT_EQ(b.x, 0.0f);
+    EXPECT_GT(b.y, 0.0f);
 }
 
-// ---- NormalPairSampler in float ----
+// ---- NormalSampler2D in float ----
 
-TEST(NormalPairSamplerFloat, ModifiedMatchesReference) { check_against_reference<NormalMethod::PolarModified, float>(); }
-TEST(NormalPairSamplerFloat, ClassicalMatchesReference) { check_against_reference<NormalMethod::PolarClassical, float>(); }
-TEST(NormalPairSamplerFloat, ModifiedNearRim) { check_float_near_rim<NormalMethod::PolarModified>(); }
-TEST(NormalPairSamplerFloat, ClassicalNearRim) { check_float_near_rim<NormalMethod::PolarClassical>(); }
-TEST(NormalPairSamplerFloat, ModifiedMoments) { check_moments<NormalMethod::PolarModified, float>(); }
-TEST(NormalPairSamplerFloat, ClassicalMoments) { check_moments<NormalMethod::PolarClassical, float>(); }
+TEST(NormalSampler2DFloat, ModifiedMatchesReference) { check_against_reference<NormalMethod::PolarModified, float>(); }
+TEST(NormalSampler2DFloat, ClassicalMatchesReference) { check_against_reference<NormalMethod::PolarClassical, float>(); }
+TEST(NormalSampler2DFloat, ModifiedNearRim) { check_float_near_rim<NormalMethod::PolarModified>(); }
+TEST(NormalSampler2DFloat, ClassicalNearRim) { check_float_near_rim<NormalMethod::PolarClassical>(); }
+TEST(NormalSampler2DFloat, ModifiedMoments) { check_moments<NormalMethod::PolarModified, float>(); }
+TEST(NormalSampler2DFloat, ClassicalMoments) { check_moments<NormalMethod::PolarClassical, float>(); }
 
-TEST(NormalPairSamplerFloat, OutermostPoint)
+TEST(NormalSampler2DFloat, OutermostPoint)
 {
     // The largest accepted r², 2⁶² − 3: s rounds to 1 in float, but the complement is exact.
     const DiscSampler::Point p{337'817'755, 2'120'746'374, (std::uint64_t{1} << 62) - 3};
@@ -374,16 +371,16 @@ TEST(NormalPairSamplerFloat, OutermostPoint)
     expect_near_reference<NormalMethod::PolarClassical, float>(p, tolerance<float>);
 }
 
-TEST(NormalPairSamplerFloat, Centre)
+TEST(NormalSampler2DFloat, Centre)
 {
     // The modified mapping keeps the exact centre; the classical one skips it.
     Replay modified{{{0x8000'0000u, 0x8000'0000u}}};
-    const NormalVariates g = NormalPairSampler<NormalMethod::PolarModified, float>::canonical(modified);
+    const NormalVariates g = NormalSampler2D<NormalMethod::PolarModified, float>::canonical(modified);
     EXPECT_EQ(g.x, 0.0f);
     EXPECT_EQ(g.y, 0.0f);
 
     Replay classical{{{0x8000'0000u, 0x8000'0000u}, {0x8000'0000u, 0x7fff'ffffu}}};
-    const NormalVariates h = NormalPairSampler<NormalMethod::PolarClassical, float>::canonical(classical);
+    const NormalVariates h = NormalSampler2D<NormalMethod::PolarClassical, float>::canonical(classical);
     EXPECT_EQ(classical.next, 2u);
     EXPECT_EQ(h.x, 0.0f);
     EXPECT_FLOAT_EQ(h.y, float(-std::sqrt(-2.0 * std::log(0x1p-62)))); // the largest radius, about 9.27
@@ -498,17 +495,17 @@ TEST(DiscConcentricSample, CentreIsNeverReturned)
 {
     // So the classical mapping always has a finite result, also from a generator that repeats itself.
     Repeat centre{0x8000'0000u, 0x7fff'ffffu};
-    const NormalVariates c = NormalPairSampler<NormalMethod::ConcentricClassical>::canonical(centre);
+    const NormalVariates c = NormalSampler2D<NormalMethod::ConcentricClassical>::canonical(centre);
     EXPECT_FLOAT_EQ(c.x, float(std::sqrt(-2.0 * std::log(0x1p-62))));
     EXPECT_EQ(c.y, 0.0f);
-    const NormalVariates m = NormalPairSampler<NormalMethod::ConcentricModified, float>::canonical(centre);
+    const NormalVariates m = NormalSampler2D<NormalMethod::ConcentricModified, float>::canonical(centre);
     EXPECT_FLOAT_EQ(m.x, float(0x1p-31 * std::sqrt(2.0)));
 }
 
 template <class Real>
-using ConcentricNormal = NormalPairSampler<NormalMethod::ConcentricModified, Real>;
+using ConcentricNormal = NormalSampler2D<NormalMethod::ConcentricModified, Real>;
 
-TEST(NormalPairSamplerConcentric, LargestRadius)
+TEST(NormalSampler2DConcentric, LargestRadius)
 {
     Repeat edge{0xffff'ffffu, 0x8000'0000u};
     const float expected = float(std::sqrt(-2.0 * std::log(0x1p-31))); // about 6.56
@@ -516,44 +513,44 @@ TEST(NormalPairSamplerConcentric, LargestRadius)
     EXPECT_FLOAT_EQ((ConcentricNormal<float>::canonical(edge).x), expected);
 }
 
-TEST(NormalPairSamplerConcentric, SizedDrawsOnePairPerTwoVariates)
+TEST(NormalSampler2DConcentric, SizedDrawsOnePointPerResult)
 {
     Replay gen{{{0u, 0u}, {0xffff'ffffu, 0u}}};
-    const auto v = ConcentricNormal<double>{}.sample<3>(gen);
+    const auto v = ConcentricNormal<double>{}.sample<2>(gen);
     EXPECT_EQ(gen.next, 2u);
-    EXPECT_LT(v[0], 0.0f);
-    EXPECT_GT(v[2], 0.0f);
+    EXPECT_LT(v[0].x, 0.0f);
+    EXPECT_GT(v[1].x, 0.0f);
 }
 
-TEST(NormalPairSamplerConcentric, Moments) { check_moments<NormalMethod::ConcentricModified, double>(); }
-TEST(NormalPairSamplerConcentric, FloatMoments) { check_moments<NormalMethod::ConcentricModified, float>(); }
-TEST(NormalPairSamplerConcentric, ClassicalMoments) { check_moments<NormalMethod::ConcentricClassical, double>(); }
-TEST(NormalPairSamplerConcentric, ClassicalFloatMoments) { check_moments<NormalMethod::ConcentricClassical, float>(); }
+TEST(NormalSampler2DConcentric, Moments) { check_moments<NormalMethod::ConcentricModified, double>(); }
+TEST(NormalSampler2DConcentric, FloatMoments) { check_moments<NormalMethod::ConcentricModified, float>(); }
+TEST(NormalSampler2DConcentric, ClassicalMoments) { check_moments<NormalMethod::ConcentricClassical, double>(); }
+TEST(NormalSampler2DConcentric, ClassicalFloatMoments) { check_moments<NormalMethod::ConcentricClassical, float>(); }
 
 // ---- NormalMethod::InverseCdf ----
 
-TEST(NormalPairSamplerInverseCdf, IsTheDefault)
+TEST(NormalSampler2DInverseCdf, IsTheDefault)
 {
-    static_assert(std::is_same_v<NormalPairSampler<>, NormalPairSampler<NormalMethod::InverseCdf, double>>);
+    static_assert(std::is_same_v<NormalSampler2D<>, NormalSampler2D<NormalMethod::InverseCdf, double>>);
 }
 
-TEST(NormalPairSamplerInverseCdf, EachVariateFromItsOwnSample)
+TEST(NormalSampler2DInverseCdf, EachVariateFromItsOwnSample)
 {
     using mmj::numerics::transform::Normal;
     // One pair per call. The replay fails if another is drawn.
     Replay gen{{{0u, 0xffff'ffffu}, {0x1234'5678u, 0x9abc'def0u}}};
-    const NormalVariates ends = NormalPairSampler<>::canonical(gen);
+    const NormalVariates ends = NormalSampler2D<>::canonical(gen);
     EXPECT_EQ(ends.x, -ends.y);
     EXPECT_NEAR(ends.y, 6.33796, 1e-5);
-    const auto [a, b] = NormalPairSampler<NormalMethod::InverseCdf, float>::canonical(gen);
+    const auto [a, b] = NormalSampler2D<NormalMethod::InverseCdf, float>::canonical(gen);
     EXPECT_EQ(a, Normal::quantile<float>(0x1234'5678u));
     EXPECT_EQ(b, Normal::quantile<float>(0x9abc'def0u));
 }
 
-TEST(NormalPairSamplerInverseCdf, Moments) { check_moments<NormalMethod::InverseCdf, double>(); }
-TEST(NormalPairSamplerInverseCdf, FloatMoments) { check_moments<NormalMethod::InverseCdf, float>(); }
-TEST(NormalPairSamplerInverseCdf, SizedMatchesPairs) { check_sizes<NormalMethod::InverseCdf, double>(); }
-TEST(NormalPairSamplerInverseCdf, SizedFloatMatchesPairs) { check_sizes<NormalMethod::InverseCdf, float>(); }
+TEST(NormalSampler2DInverseCdf, Moments) { check_moments<NormalMethod::InverseCdf, double>(); }
+TEST(NormalSampler2DInverseCdf, FloatMoments) { check_moments<NormalMethod::InverseCdf, float>(); }
+TEST(NormalSampler2DInverseCdf, SizedMatchesSingleDraws) { check_sizes<NormalMethod::InverseCdf, double>(); }
+TEST(NormalSampler2DInverseCdf, SizedFloatMatchesSingleDraws) { check_sizes<NormalMethod::InverseCdf, float>(); }
 
 // Lambert W on its principal branch, by bisection of w e^w = v, which rises for w >= -1.
 double lambert_w(double v)
@@ -746,7 +743,7 @@ void check_fit()
     };
     for (int i = 0; i < n; ++i)
     {
-        const NormalVariates g = NormalPairSampler<Method, Real>::canonical(sm);
+        const NormalVariates g = NormalSampler2D<Method, Real>::canonical(sm);
         const double a = g.x, b = g.y, half_r2 = (a * a + b * b) / 2;
         x.push_back(phi(a));
         y.push_back(phi(b));
@@ -769,7 +766,7 @@ void check_fit()
 template <NormalMethod... Methods>
 void check_fits() { (check_fit<Methods, double>(), ...); (check_fit<Methods, float>(), ...); }
 
-TEST(NormalPairSampler, GoodnessOfFit)
+TEST(NormalSampler2D, GoodnessOfFit)
 {
     check_fits<NormalMethod::InverseCdf, NormalMethod::PolarModified, NormalMethod::PolarClassical,
                NormalMethod::ConcentricModified, NormalMethod::ConcentricClassical>();
