@@ -12,6 +12,7 @@
 #include <vector>
 
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/gumbel.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/weibull.hpp>
 
@@ -55,6 +56,12 @@ struct Case<ExponentialSampler>
     static constexpr ExponentialSampler sampler{0.7f};
     [[maybe_unused]] static constexpr double fast_ulp = 12;
 };
+template <>
+struct Case<GumbelSampler>
+{
+    static constexpr GumbelSampler sampler{10.0f, 2.0f};
+    [[maybe_unused]] static constexpr double fast_ulp = 12;
+};
 template <class Real>
 struct Case<LognormalSampler<Real>>
 {
@@ -70,7 +77,7 @@ struct Case<WeibullSampler<Real>>
 
 template <class S>
 struct VariateBatch : testing::Test {};
-using Samplers = testing::Types<ExponentialSampler, LognormalSampler<double>, LognormalSampler<float>, WeibullSampler<double>, WeibullSampler<float>>;
+using Samplers = testing::Types<ExponentialSampler, GumbelSampler, LognormalSampler<double>, LognormalSampler<float>, WeibullSampler<double>, WeibullSampler<float>>;
 
 } // namespace
 

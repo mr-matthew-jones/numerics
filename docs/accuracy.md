@@ -54,6 +54,8 @@ below 2 ulp.
 | `UniformSphere::accurate` | all | 86.6% | 37,752,841 | 23.1 | < 0.1 | 0.13 | 1 |
 | `Exponential::standard` | all | 22.9% | 16,777,216 | 23.9 | 1.8 | 4.70 | 16,646,144 |
 | `Exponential::accurate` | all | 78.4% | 110,270,077 | 25.7 | < 0.1 | 0.22 | 1 |
+| `Gumbel::standard` | all | 34.3% | 33,955,732 | 24.6 | 1.9 | 5.43 | 16,709,657 |
+| `Gumbel::accurate` | all | 59.7% | 153,829,417 | 26.1 | 0.4 | 0.42 | 3 |
 | `Lognormal::standard` | all | 42.4% | 27,547,491 | 24.4 | 1.1 | 1.50 | 15,186,223 |
 | `Lognormal::improved` | all | 64.4% | 39,605,424 | 25.0 | 0.6 | 0.50 | 23 |
 | `Lognormal::accurate` | all | 99.3% | 83,236,298 | 25.5 | < 0.1 | 0.01 | 1 |
@@ -100,13 +102,15 @@ These are the mean and maximum ulp errors of the `accurate` versions, over every
 | `UniformHemisphereComplementF` | 0.21, 1 | 0.51, 4 | 0.50, 4 | 0.36, 2 |
 | `UniformSphere` | 0.13, 1 | 0.13, 1 | 0.13, 1 | 0.32, 2 |
 | `Exponential` | 0.22, 1 | 0.71, 4 | 0.71, 4 | 0.71, 4 |
+| `Gumbel` | 0.42, 3 | 0.45, 3 | 0.41, 3 | 0.40, 3 |
 | `Lognormal` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `Normal` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `NormalF` | 0.01, 1 | 0.01, 1 | 0.01, 1 | 0.01, 1 |
 | `NormalPolarScaleClassical` | 0.29, 2 | 0.75, 7 | 0.74, 6 | 0.62, 6 |
 | `NormalPolarScaleModified` | 0.23, 2 | 0.68, 5 | 0.67, 5 | 0.57, 4 |
 
-- Without `-ffast-math`, the `accurate` versions give the same errors on all three instruction sets.
+- Without `-ffast-math`, the `accurate` versions give the same errors on all three instruction sets, except
+  `Gumbel`: its mean falls from 0.42 to 0.38 ulp with AVX2 and AVX-512, where the polynomials use fused multiply-adds.
 - With it, they still have no large errors anywhere in the range. The large errors of the `standard` versions come
   from the formula, so they stay.
 - `Normal::accurate`, `NormalF::accurate` and `Lognormal::accurate` give the same errors on every platform, because they work in `double` and

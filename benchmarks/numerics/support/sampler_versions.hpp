@@ -19,6 +19,7 @@
 #include <cstdint>
 
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
@@ -102,6 +103,12 @@ struct WeibullStandard {
     static float canonical(auto& next) {
         return std::pow(mmj::numerics::transform::Exponential::standard(next()), 1.0f / weibull_shape);
     }
+};
+struct GumbelStandard {
+    static float canonical(auto& next) { return mmj::numerics::transform::Gumbel::standard(next()); }
+};
+struct GumbelReference {
+    static float canonical(auto& next) { return mmj::numerics::transform::Gumbel::reference(next()); }
 };
 struct LognormalStandard {
     static float canonical(auto& next) { return mmj::numerics::transform::Lognormal::standard(next()); }

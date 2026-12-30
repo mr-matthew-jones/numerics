@@ -23,7 +23,7 @@
 //
 // std::normal_distribution<float> is the baseline for the normal samplers. Its `sample` is two
 // variates, to match a NormalVariates, and its `single` is one, to match NormalSampler. It takes its 32-bit values from the same generator.
-// std::exponential_distribution<float>, std::lognormal_distribution<float> and std::weibull_distribution<float> are the same for
+// std::exponential_distribution, lognormal_distribution, weibull_distribution and extreme_value_distribution are the same for
 // their samplers. The Weibull ones have a shape of 1.5.
 //
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
@@ -44,6 +44,7 @@
 #include "gbench.hpp"
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/gumbel.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -219,6 +220,10 @@ int main(int argc, char** argv) {
     add_batch<versions::Weibull<float>, float>("sampling.WeibullSampler.accurate");
     add_single<versions::Weibull<double>>("sampling.WeibullSampler.reference");
     add_batch<versions::Weibull<double>, float>("sampling.WeibullSampler.reference");
+    add_single<versions::GumbelStandard>("sampling.GumbelSampler.standard");
+    add_single<sampling::GumbelSampler>("sampling.GumbelSampler.accurate");
+    add_batch<sampling::GumbelSampler, float>("sampling.GumbelSampler.accurate");
+    add_single<versions::GumbelReference>("sampling.GumbelSampler.reference");
     add_normal<sampling::NormalMethod::PolarClassical>("Classical");
     add_normal<sampling::NormalMethod::PolarModified>("Modified");
     add_method<sampling::NormalMethod::InverseCDF>("InverseCDF");
@@ -247,6 +252,10 @@ int main(int argc, char** argv) {
     mmj_bench::reg("sampling.std_weibull_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMix{1}, weibull = std::weibull_distribution<float>{versions::weibull_shape}](
                     std::size_t) mutable { return weibull(bits); });
+    });
+    mmj_bench::reg("sampling.std_extreme_value_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [bits = SplitMix{1}, gumbel = std::extreme_value_distribution<float>{}](
+                    std::size_t) mutable { return gumbel(bits); });
     });
 
     benchmark::Initialize(&argc, argv);

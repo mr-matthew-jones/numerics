@@ -8,6 +8,7 @@
 
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
@@ -26,6 +27,8 @@ TEST(Endpoints, FirstInput)
     EXPECT_EQ(UniformSphere::accurate(0), 0.0f);
     EXPECT_EQ(Exponential::accurate(0), 0.0f);
     EXPECT_FALSE(std::signbit(Exponential::accurate(0)));
+    EXPECT_FLOAT_EQ(Gumbel::accurate(0), Gumbel::reference(0));
+    EXPECT_NEAR(Gumbel::accurate(0), -3.13f, 0.005f);
     EXPECT_EQ(Lognormal::accurate(0), Lognormal::reference(0));
     EXPECT_GT(Lognormal::accurate(0), 0.0017f);
     EXPECT_EQ(NormalPolarScaleClassical::accurate(0), INFINITY);
@@ -45,6 +48,8 @@ TEST(Endpoints, LastInput)
     EXPECT_FLOAT_EQ(UniformHemisphere::accurate(last), UniformHemisphere::reference(last));
     EXPECT_FLOAT_EQ(UniformSphere::accurate(last), UniformSphere::reference(last));
     EXPECT_FLOAT_EQ(Exponential::accurate(last), Exponential::reference(last));
+    EXPECT_FLOAT_EQ(Gumbel::accurate(last), Gumbel::reference(last));
+    EXPECT_NEAR(Gumbel::accurate(last), 22.87f, 0.005f);
     EXPECT_FLOAT_EQ(Lognormal::accurate(last), Lognormal::reference(last));
     EXPECT_LT(Lognormal::accurate(last), 566.0f);
     EXPECT_FLOAT_EQ(NormalPolarScaleClassical::accurate(last), NormalPolarScaleClassical::reference(last));

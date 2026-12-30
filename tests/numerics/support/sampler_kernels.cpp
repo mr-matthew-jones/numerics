@@ -25,6 +25,7 @@
 
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/gumbel.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -168,6 +169,11 @@ void std_exponential_each(const SamplePair* pairs, std::size_t n, float* out)
     std_each(pairs, n, out, std::exponential_distribution<float>{});
 }
 
+void std_gumbel_each(const SamplePair* pairs, std::size_t n, float* out)
+{
+    std_each(pairs, n, out, std::extreme_value_distribution<float>{});
+}
+
 void std_weibull_each(const SamplePair* pairs, std::size_t n, float* out)
 {
     std_each(pairs, n, out, std::weibull_distribution<float>{versions::weibull_shape});
@@ -225,6 +231,10 @@ constexpr SamplerKernel kernels[] = {
     SamplerKernel{"WeibullSampler.accurate.batch", SamplerResult::Weibull, single_batch<versions::Weibull<float>>},
     SamplerKernel{"WeibullSampler.reference.sample", SamplerResult::Weibull, single_each<versions::Weibull<double>>},
     SamplerKernel{"WeibullSampler.reference.batch", SamplerResult::Weibull, single_batch<versions::Weibull<double>>},
+    SamplerKernel{"GumbelSampler.standard.sample", SamplerResult::Gumbel, single_each<versions::GumbelStandard>},
+    SamplerKernel{"GumbelSampler.accurate.sample", SamplerResult::Gumbel, single_each<GumbelSampler>},
+    SamplerKernel{"GumbelSampler.accurate.batch", SamplerResult::Gumbel, single_batch<GumbelSampler>},
+    SamplerKernel{"GumbelSampler.reference.sample", SamplerResult::Gumbel, single_each<versions::GumbelReference>},
     MMJ_POLAR("Classical", PolarClassical),
     MMJ_POLAR("Modified", PolarModified),
     MMJ_NORMAL("InverseCDF", InverseCDF),
@@ -235,6 +245,7 @@ constexpr SamplerKernel kernels[] = {
     SamplerKernel{"std_lognormal_distribution.single", SamplerResult::StdLognormal, std_normal<std::lognormal_distribution<float>>},
     SamplerKernel{"std_exponential_distribution.single", SamplerResult::Exponential, std_exponential_each},
     SamplerKernel{"std_weibull_distribution.single", SamplerResult::Weibull, std_weibull_each},
+    SamplerKernel{"std_extreme_value_distribution.single", SamplerResult::StdGumbel, std_gumbel_each},
 #endif
 };
 

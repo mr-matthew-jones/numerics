@@ -24,6 +24,7 @@
 #include <mmj/numerics/transform/accuracy.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
@@ -58,6 +59,8 @@ constexpr PlatformKernel kernels[] = {
     MMJ_KERNEL(Exponential, Standard),
     MMJ_KERNEL(Exponential, Accurate),
     PlatformKernel{"Exponential", "language", std_exponential_block},
+    MMJ_KERNEL(Gumbel, Standard),
+    MMJ_KERNEL(Gumbel, Accurate),
     MMJ_KERNEL(Lognormal, Standard),
     MMJ_KERNEL(Lognormal, Improved),
     MMJ_KERNEL(Lognormal, Accurate),

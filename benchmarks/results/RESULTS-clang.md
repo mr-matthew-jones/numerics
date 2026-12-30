@@ -78,6 +78,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.78 ns | 0.78 ns | 0.78 ns | – | 1.57 ns |
 | `Exponential` | all | 3.52 ns | – | 3.70 ns | 57.16 ns | 4.62 ns |
+| `Gumbel` | all | 6.18 ns | – | 3.97 ns | – | 19.85 ns |
 | `Lognormal` | all | 7.95 ns | 8.60 ns | 12.33 ns | – | 15.71 ns |
 | `Normal` | all | 4.12 ns | 4.42 ns | 4.87 ns | – | 6.24 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 3.05 ns | – | 4.32 ns | – | 6.51 ns |
@@ -94,6 +95,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.84 ns | 0.82 ns | 0.81 ns | – | 1.61 ns |
 | `Exponential` | all | 3.62 ns | – | 3.79 ns | 57.22 ns | 4.76 ns |
+| `Gumbel` | all | 6.51 ns | – | 5.98 ns | – | 24.17 ns |
 | `Lognormal` | all | 9.20 ns | 10.21 ns | 12.65 ns | – | 16.02 ns |
 | `Normal` | all | 5.45 ns | 4.75 ns | 5.20 ns | – | 7.28 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 4.34 ns | – | 4.46 ns | – | 9.49 ns |
@@ -110,6 +112,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.24 ns | 0.23 ns | 0.23 ns | – | 0.43 ns |
 | `Exponential` | all | 0.90 ns | – | 0.96 ns | 14.42 ns | 1.24 ns |
+| `Gumbel` | all | 2.05 ns | – | 1.85 ns | – | 7.16 ns |
 | `Lognormal` | all | 7.42 ns | 2.83 ns | 4.09 ns | – | 4.84 ns |
 | `Normal` | all | 3.98 ns | 1.20 ns | 1.32 ns | – | 1.86 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 1.23 ns | – | 1.15 ns | – | 2.43 ns |
@@ -126,6 +129,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.45 ns | 0.45 ns | 0.41 ns | – | 0.78 ns |
 | `Exponential` | all | 1.24 ns | – | 1.74 ns | 4.48 ns | 33.66 ns |
+| `Gumbel` | all | 2.71 ns | – | 3.35 ns | – | 15.56 ns |
 | `Lognormal` | all | 8.40 ns | 8.41 ns | 11.73 ns | – | 13.41 ns |
 | `Normal` | all | 3.03 ns | 3.59 ns | 4.01 ns | – | 4.89 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.32 ns | – | 3.25 ns | – | 4.93 ns |
@@ -142,6 +146,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.78 ns | 0.78 ns | 0.78 ns | – | 1.56 ns |
 | `Exponential` | all | 5.01 ns | – | 3.69 ns | 57.25 ns | 9.91 ns |
+| `Gumbel` | all | 6.30 ns | – | 2.81 ns | – | 16.24 ns |
 | `Lognormal` | all | 7.37 ns | 6.42 ns | 9.90 ns | – | 9.49 ns |
 | `Normal` | all | 2.96 ns | 3.28 ns | 3.60 ns | – | 4.10 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.62 ns | – | 3.26 ns | – | 5.14 ns |
@@ -158,6 +163,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.18 ns | 0.20 ns | 0.18 ns | – | 0.78 ns |
 | `Exponential` | all | 0.46 ns | – | 0.66 ns | 8.79 ns | 1.38 ns |
+| `Gumbel` | all | 1.04 ns | – | 3.11 ns | – | 19.97 ns |
 | `Lognormal` | all | 3.33 ns | 7.66 ns | 9.83 ns | – | 6.12 ns |
 | `Normal` | all | 2.31 ns | 2.78 ns | 2.80 ns | – | 4.07 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.71 ns | – | 2.61 ns | – | 7.34 ns |
@@ -174,6 +180,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.78 ns | 0.78 ns | 0.78 ns | – | 1.56 ns |
 | `Exponential` | all | 5.32 ns | – | 3.69 ns | 56.81 ns | 9.96 ns |
+| `Gumbel` | all | 7.51 ns | – | 3.44 ns | – | 18.55 ns |
 | `Lognormal` | all | 6.78 ns | 7.34 ns | 10.58 ns | – | 12.01 ns |
 | `Normal` | all | 2.94 ns | 3.23 ns | 3.59 ns | – | 4.20 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.64 ns | – | 3.23 ns | – | 5.24 ns |
@@ -190,6 +197,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.11 ns | 0.11 ns | 0.17 ns | – | 0.80 ns |
 | `Exponential` | all | 0.40 ns | – | 0.65 ns | 9.63 ns | 1.26 ns |
+| `Gumbel` | all | 0.96 ns | – | 3.01 ns | – | 18.40 ns |
 | `Lognormal` | all | 2.59 ns | 7.51 ns | 10.40 ns | – | 5.58 ns |
 | `Normal` | all | 1.88 ns | 2.78 ns | 2.90 ns | – | 6.01 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.35 ns | – | 2.55 ns | – | 6.90 ns |
@@ -202,7 +210,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 
 ## Samplers
 
-Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -219,6 +227,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 4.67 ns | 5.60 ns | 6.76 ns |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 9.24 ns | 8.03 ns | 27.36 ns |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -245,6 +257,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 4.70 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 7.26 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -291,6 +307,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|---:|
 | `ExponentialSampler` | 3.60 ns | 3.90 ns | 42.69 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 4.33 ns | 7.97 ns | 30.34 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 10.88 ns | 10.74 ns | 13.41 ns |
@@ -316,6 +336,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 3.19 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 6.35 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -362,6 +386,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|---:|
 | `ExponentialSampler` | 5.40 ns | 5.67 ns | 7.15 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 7.71 ns | 5.86 ns | 23.83 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 9.87 ns | 8.76 ns | 11.67 ns |
@@ -387,6 +415,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 5.19 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 5.47 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -433,6 +465,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|---:|
 | `ExponentialSampler` | 1.23 ns | 1.74 ns | 3.36 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 2.24 ns | 7.58 ns | 30.23 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 4.92 ns | 8.97 ns | 12.39 ns |
@@ -458,6 +494,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 1.35 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 2.63 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -504,6 +544,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|---:|
 | `ExponentialSampler` | 4.90 ns | 5.62 ns | 7.01 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 8.97 ns | 7.45 ns | 30.30 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 11.30 ns | 9.87 ns | 11.85 ns |
@@ -529,6 +573,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 5.33 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 7.41 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -575,6 +623,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|---:|
 | `ExponentialSampler` | 0.99 ns | 1.46 ns | 3.10 ns |
 
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | 1.72 ns | 6.63 ns | 27.97 ns |
+
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 10.58 ns | 9.20 ns | 12.15 ns |
@@ -600,6 +652,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Exponential variate | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 1.18 ns | – |
+
+| Gumbel variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `GumbelSampler` | – | 4.61 ns | – |
 
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -641,3 +697,4 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `std::exponential_distribution<float>`, one variate | 63.06 ns |
 | `std::lognormal_distribution<float>`, one variate | 80.96 ns |
 | `std::weibull_distribution<float>`, shape 1.5, one variate | 83.44 ns |
+| `std::extreme_value_distribution<float>`, one variate | 81.32 ns |

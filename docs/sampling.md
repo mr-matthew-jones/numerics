@@ -4,14 +4,14 @@
 
 The headers in `include/mmj/numerics/sampling/` are a layer above the transform classes. They
 take a [random source](#random-sources), such as `std::mt19937` or a low-discrepancy
-sequence, and return a finished sample: normal, exponential, lognormal or Weibull variates, or a direction. The transform classes
+sequence, and return a finished sample: normal, exponential, lognormal, Weibull or Gumbel variates, or a direction. The transform classes
 always give the standard form of a distribution, such as mean 0 and standard deviation 1. The samplers add the parameters.
 
-`NormalSampler`, `NormalSampler2D`, `ExponentialSampler`, `LognormalSampler` and `WeibullSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
+`NormalSampler`, `NormalSampler2D`, `ExponentialSampler`, `LognormalSampler`, `WeibullSampler` and `GumbelSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
 from it, as in `normal(next)`, or call the static `canonical(next)` for the standard distribution. The other samplers have no
 parameters, only a static `sample(next)`.
 
-The same five also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
+The same six also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
 of `NormalSampler2D` is a 2D point, and one of the others is a `float`.
 
 Symbols such as u and ū are explained under [Terms](transforms.md#terms).
@@ -24,6 +24,7 @@ Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 - [Exponential variates](#exponential-variates)
 - [Lognormal variates](#lognormal-variates)
 - [Weibull variates](#weibull-variates)
+- [Gumbel variates](#gumbel-variates)
 - [The unit disc](#the-unit-disc)
 - [Example](#example)
 - [Precision of the disc methods](#precision-of-the-disc-methods)
@@ -87,12 +88,13 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 | `LognormalSampler` | `mean()`, `stddev()`, of the logarithm | 0, 1 | exp(mean + stddev · z), for the normal z | `std::lognormal_distribution<float>` |
 | `WeibullSampler` | `shape()`, `scale()` | 1, 1 | scale · z^(1/shape), for the exponential z, with 1/shape worked out once | `std::weibull_distribution<float>` |
+| `GumbelSampler` | `location()`, `scale()` | 0, 1 | location + scale · z | `std::extreme_value_distribution<float>` |
 
 - **z is the canonical variate,** the one that the transform layer gives, in `float`. `canonical(next)` returns z, and so does a sampler
   with the default parameters. For the lognormal, z is the normal variate before it is rounded, and the canonical variate is exp(z).
 - **`canonical` never uses the parameters,** even when it is called on an object, as in `normal.canonical(next)`. Every other way to
   draw needs an object and uses them.
-- **The cost** is one multiplication for each variate, and one addition for the normal and lognormal ones. No sample needs a division, except where
+- **The cost** is one multiplication for each variate, and one addition for the normal, lognormal and Gumbel ones. No sample needs a division, except where
   an exponential rate or a Weibull shape is given for one call.
 - **Unlike the standard classes,** a sampler keeps nothing but its parameters between calls. So it has no `reset()`, and threads can share
   one object.
@@ -231,6 +233,33 @@ scale · 22.18^(1/shape).
 `Real` is the type of the power, `double` by default. The smallest variates come from the smallest z, and there the power is sensitive to how
 1/shape is rounded. With a shape of 1.5, the largest error is 2 ulp in `double` and 4 ulp in `float`.
 
+## Gumbel variates
+
+`GumbelSampler` draws from the type I extreme value distribution, the one of `std::extreme_value_distribution`:
+
+```cpp
+GumbelSampler flood{10.0f, 2.0f};    // location 10, scale 2
+float level = flood(next);
+```
+
+It models the largest of many values, such as the highest flood of a year. The location is the mode, and the mean is
+location + 0.5772 · scale. `std::extreme_value_distribution` calls the two parameters a and b.
+
+**It also picks among weighted choices.** Add a standard Gumbel variate to the logarithm of each weight, and take the largest sum. Item i
+wins with probability wᵢ / Σw. This Gumbel-max trick takes one pass, and needs neither the sum of the weights nor a table:
+
+```cpp
+float best = -INFINITY;
+std::size_t choice = 0;
+for (std::size_t i = 0; i < n; ++i)
+    if (const float key = log_weight[i] + GumbelSampler::canonical(next); key > best)
+        best = key, choice = i;
+```
+
+Each variate is location + scale · z for z = [`Gumbel::transform(x)`](transform-classes.md#gumbel). It is a function of one number and none is rejected, so
+it suits structured samples as `InverseCDF` does. It rises with the random value, where that of the standard library falls. z is always
+finite, in [−3.13, 22.87].
+
 ## The unit disc
 
 The directions, and every method of `NormalSampler2D` except `InverseCDF`, start from a point of the unit disc. Most code never sees
@@ -264,6 +293,7 @@ method without rejection.
 ```cpp
 #include <random>
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/gumbel.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -283,6 +313,7 @@ NormalVariates g = polar(next);                             // g.x, g.y
 float e = ExponentialSampler{0.5f}(next);
 float r = LognormalSampler<>{-1.0f, 0.5f}(next);
 float w = WeibullSampler<>{2.0f, 8.0f}(next);
+float g = GumbelSampler{10.0f, 2.0f}(next);
 UnitVector     c = CosineHemisphereSampler::sample(next);    // c.x, c.y, c.z
 UnitVector     h = UniformHemisphereSampler::sample(next);
 UnitVector     d = UniformSphereSampler::sample(next);

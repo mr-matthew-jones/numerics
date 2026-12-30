@@ -24,6 +24,7 @@ uniform in [0, 1), Q(u) has the distribution F.
 | Distribution | pdf f | CDF F | Inverse CDF Q(u) |
 |---|---|---|---|
 | Exponential, x ≥ 0 | e⁻ˣ | 1 − e⁻ˣ | −ln(1 − u) |
+| Gumbel | exp(−x − e⁻ˣ) | exp(−e⁻ˣ) | −ln(−ln u) |
 | Cosine hemisphere, z = cos θ in [0, 1] | 2z | z² | √u |
 | Uniform hemisphere, r = sin θ in [0, 1) | r / √(1 − r²) | 1 − √(1 − r²) | √(u(2 − u)) |
 | Uniform sphere, z = cos θ in [−1, 1] | ½ | (1 + z) / 2 | 2u − 1 |
@@ -83,6 +84,7 @@ What each class returns is in the [Quick reference](transforms.md#quick-referenc
 | `UniformHemisphereComplementF` | Forward | – | – | Precision: the caller supplies 1 − z, so the class never forms a complement |
 | `UniformSphere` | Neither: rises, then falls | 0, the pole z = 1 | 2⁻¹⁵ | z = 1 − 2u, and sin θ is symmetric about the equator |
 | `Normal` | Forward | ≈ −6.34 | ≈ 6.34 | Keeps the order of the input, and finite and symmetric at both ends |
+| `Gumbel` | Forward | ≈ −3.13 | ≈ 22.87 | Keeps the order of the input, and finite at both ends |
 | `Lognormal` | Forward | ≈ 0.00177 | ≈ 566 | Keeps the order of the input, and finite and above 0 at both ends |
 | `NormalF` | Forward | – | – | Same function, for a `float` input. −∞ at u = 0 and +∞ at u = 1 |
 | `NormalPolarScaleClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |

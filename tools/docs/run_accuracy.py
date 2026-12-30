@@ -41,6 +41,8 @@ NAMES = {
     'Exponential Language': ('Exponential', 'language'),
     'Exponential Standard': ('Exponential', 'standard'),
     'Exponential Accurate': ('Exponential', 'accurate'),
+    'Gumbel Standard': ('Gumbel', 'standard'),
+    'Gumbel Accurate': ('Gumbel', 'accurate'),
     'Lognormal Standard': ('Lognormal', 'standard'),
     'Lognormal Improved': ('Lognormal', 'improved'),
     'Lognormal Accurate': ('Lognormal', 'accurate'),

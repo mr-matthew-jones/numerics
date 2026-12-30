@@ -22,6 +22,7 @@
 #include <mmj/numerics/transform/accuracy.hpp>
 #include <mmj/numerics/transform/cosine_hemisphere.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
@@ -77,6 +78,7 @@ int main()
     measure_class<CosineHemisphere>("CosineHemisphere");
     measure_class<Exponential>("Exponential");
     measure("Exponential.language", [](std::uint32_t x) { return std_exponential(x); }, 0, all);
+    measure_class<Gumbel>("Gumbel");
     measure_class<Lognormal>("Lognormal");
     measure_class<Normal>("Normal");
     measure_class<NormalF>("NormalF", 1, all - 128);   // infinite where x * 2^-32 rounds to 0 or 1

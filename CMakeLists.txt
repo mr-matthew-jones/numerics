@@ -303,6 +303,7 @@ mmj_numerics_gtest(transform.accuracy
     SOURCES
         ${TS}/transform/cosine_hemisphere.cpp
         ${TS}/transform/exponential.cpp
+        ${TS}/transform/gumbel.cpp
         ${TS}/transform/lognormal.cpp
         ${TS}/transform/normal.cpp
         ${TS}/transform/normal_polar_scale.cpp

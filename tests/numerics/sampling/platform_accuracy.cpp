@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "../support/sampler_kernels.hpp"
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 #include <mmj/numerics/transform/normal.hpp>
 
@@ -112,11 +113,19 @@ std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
         out[0] = Lognormal::reference(pair.a), out[1] = Lognormal::reference(pair.b);
         return 2;
     }
-    if (result == SamplerResult::Exponential || result == SamplerResult::Weibull)
+    if (result == SamplerResult::Gumbel)
+    {
+        using mmj::numerics::transform::Gumbel;
+        out[0] = Gumbel::reference(pair.a), out[1] = Gumbel::reference(pair.b);
+        return 2;
+    }
+    if (result == SamplerResult::Exponential || result == SamplerResult::Weibull || result == SamplerResult::StdGumbel)
     {
         const Real a = -std::log1p(-Real(pair.a) * 0x1p-32L), b = -std::log1p(-Real(pair.b) * 0x1p-32L);
         if (result == SamplerResult::Exponential)
             return store({a, b});
+        if (result == SamplerResult::StdGumbel)
+            return store({-std::log(a), -std::log(b)});
         const Real exponent = 1 / Real(1.5L);   // weibull_shape in sampler_versions.hpp
         return store({std::pow(a, exponent), std::pow(b, exponent)});
     }

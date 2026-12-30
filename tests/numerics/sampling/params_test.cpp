@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// The parameters of the samplers of normal, exponential, lognormal and Weibull variates as a whole, and what RandomSource accepts.
+// The parameters of the samplers of normal, exponential, lognormal, Weibull and Gumbel variates as a whole, and what RandomSource accepts.
 #include <gtest/gtest.h>
 
 #include <array>
@@ -14,10 +14,12 @@
 #include <vector>
 
 #include <mmj/numerics/sampling/exponential.hpp>
+#include <mmj/numerics/sampling/gumbel.hpp>
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/weibull.hpp>
 #include <mmj/numerics/transform/exponential.hpp>
+#include <mmj/numerics/transform/gumbel.hpp>
 #include <mmj/numerics/transform/lognormal.hpp>
 
 using namespace mmj::numerics::sampling;
@@ -121,7 +123,7 @@ concept StaticSample = requires(SplitMix& next) { Sampler::sample(next); } || re
 TEST(Canonical, IgnoresTheParametersOfAnObject)
 {
     static_assert(!StaticSample<NormalSampler<>> && !StaticSample<NormalSampler2D<>> && !StaticSample<ExponentialSampler>);
-    static_assert(!StaticSample<LognormalSampler<>> && !StaticSample<WeibullSampler<>>);
+    static_assert(!StaticSample<LognormalSampler<>> && !StaticSample<WeibullSampler<>> && !StaticSample<GumbelSampler>);
     const NormalSampler2D<> normal{5.0f, 2.0f};
     const ExponentialSampler exponential{3.0f};
     SplitMix a{16}, b{16};
@@ -131,6 +133,8 @@ TEST(Canonical, IgnoresTheParametersOfAnObject)
     EXPECT_EQ(lognormal.canonical(a), LognormalSampler<>{}(b));
     const WeibullSampler<> weibull{5.0f, 2.0f};
     EXPECT_EQ(weibull.canonical(a), WeibullSampler<>{}(b));
+    const GumbelSampler gumbel{5.0f, 2.0f};
+    EXPECT_EQ(gumbel.canonical(a), GumbelSampler{}(b));
 }
 
 TEST(NormalSampler2DParameters, GettersAndDefaults)
@@ -518,6 +522,122 @@ TEST(WeibullSampler, Moments)
     }
     EXPECT_NEAR(m1 / n, 2 * std::tgamma(1 + 1 / 1.5), 0.005);
     EXPECT_NEAR(m2 / n, 4 * std::tgamma(1 + 2 / 1.5), 0.02);
+}
+
+// ---- GumbelSampler ----
+
+TEST(GumbelSampler, GettersAndDefaults)
+{
+    static_assert(GumbelSampler{}.params() == GumbelParams{0.0f, 1.0f});
+    constexpr GumbelSampler gumbel{3.0f, 2.0f};
+    static_assert(gumbel.location() == 3.0f && gumbel.scale() == 2.0f);
+    static_assert(GumbelSampler{gumbel.params()}.params() == gumbel.params());
+    static_assert(GumbelSampler{3.0f}.scale() == 1.0f);
+    static_assert(!std::is_convertible_v<float, GumbelSampler>);
+    // The defaults are those of the C++ standard library.
+    const std::extreme_value_distribution<float> standard;
+    EXPECT_EQ(GumbelSampler{}.location(), standard.a());
+    EXPECT_EQ(GumbelSampler{}.scale(), standard.b());
+}
+
+TEST(GumbelSampler, OneVariateFromEachSample)
+{
+    using mmj::numerics::transform::Gumbel;
+    SplitMix a{50}, b{50}, c{50}, d{50};
+    for (int i = 0; i < 100'000; ++i)
+    {
+        const std::uint32_t x = a();
+        const float z = Gumbel::transform(x);
+        ASSERT_EQ(GumbelSampler::canonical(b), z);
+        ASSERT_EQ(GumbelSampler{}(c), z);
+        ASSERT_NO_FATAL_FAILURE(expect_scaled(GumbelSampler{5.0f, 2.5f}(d), 5.0f, 2.5f, z));
+        ASSERT_EQ(Gumbel::quantile</*BranchFree=*/true>(x), z);
+    }
+}
+
+// Next to the zero, the relative error is as small as elsewhere, and where the formulas meet, neither is worse.
+TEST(GumbelSampler, AccurateNextToZeroAndWhereTheFormulasMeet)
+{
+    using mmj::numerics::transform::Gumbel;
+    for (const std::uint32_t middle : {1'580'030'168u, 429'496'730u, 3'435'973'837u})
+        for (std::uint32_t x = middle - 10'000; x != middle + 10'000; ++x)
+        {
+            const double exact = Gumbel::reference(x);
+            ASSERT_NEAR(Gumbel::accurate(x), exact, 4 * std::ldexp(1.0, std::ilogb(exact) - 23)) << x;
+            ASSERT_EQ(Gumbel::quantile</*BranchFree=*/true>(x), Gumbel::accurate(x)) << x;
+        }
+}
+
+// The input whose u is nearest to 1/e, and its neighbours, computed with 40 digits.
+TEST(GumbelSampler, ReferenceNextToZero)
+{
+    using mmj::numerics::transform::Gumbel;
+    EXPECT_FLOAT_EQ(Gumbel::reference(1'580'030'168u), -1.27909393381e-10f);
+    EXPECT_FLOAT_EQ(Gumbel::reference(1'580'030'169u), 5.04989914371e-10f);
+    EXPECT_FLOAT_EQ(Gumbel::reference(1'580'030'167u), -7.60808701134e-10f);
+    EXPECT_FLOAT_EQ(Gumbel::reference(1'580'031'168u), 6.32771398359e-7f);
+}
+
+TEST(GumbelSampler, EveryWayOfDrawingAgrees)
+{
+    const GumbelSampler gumbel{10.0f, 2.0f}, other{2.0f, 7.0f};
+    for (const std::size_t n : {0, 1, 2, 7, 511, 512, 513, 2000})
+    {
+        SplitMix a{52}, b{52}, c{52};
+        constexpr float untouched = 123.0f;
+        std::vector<float> out(n + 1, untouched);
+        gumbel.sample(std::span(out).first(n), a);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            const float v = gumbel(b);
+            ASSERT_EQ(out[i], v);
+            ASSERT_EQ(other(c, {10.0f, 2.0f}), v);
+        }
+        EXPECT_EQ(out[n], untouched);
+        EXPECT_EQ(a.state, b.state);
+    }
+    SplitMix a{53}, b{53};
+    for (const float v : gumbel.sample<3>(a))
+        EXPECT_EQ(v, gumbel(b));
+    EXPECT_EQ(a.state, b.state);
+    EXPECT_EQ(other.params(), (GumbelParams{2.0f, 7.0f})); // unchanged by the calls
+}
+
+TEST(GumbelSampler, Moments)
+{
+    const GumbelSampler gumbel{3.0f, 2.0f};
+    SplitMix sm{55};
+    constexpr int n = 2'000'000;
+    double m1 = 0, m2 = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        const double v = gumbel(sm);
+        m1 += v;
+        m2 += v * v;
+    }
+    m1 /= n;
+    EXPECT_NEAR(m1, 3 + 2 * 0.5772156649, 0.01);
+    EXPECT_NEAR(m2 / n - m1 * m1, 4 * 1.6449340668, 0.05); // scale² π²/6
+}
+
+// The Gumbel-max trick of the class comment: each item is chosen in proportion to its weight.
+TEST(GumbelSampler, WeightedChoice)
+{
+    const double weights[] = {1, 2, 5, 12};
+    std::array<int, 4> chosen{};
+    SplitMix sm{56};
+    constexpr int n = 400'000;
+    for (int i = 0; i < n; ++i)
+    {
+        float best = -INFINITY;
+        std::size_t choice = 0;
+        for (std::size_t k = 0; k < 4; ++k)
+            if (const float key = float(std::log(weights[k])) + GumbelSampler::canonical(sm); key > best)
+                best = key, choice = k;
+        ++chosen[choice];
+    }
+    for (std::size_t k = 0; k < 4; ++k)
+        EXPECT_NEAR(double(chosen[k]) / n, weights[k] / 20, 0.004) << k;
 }
 
 // ---- RandomSource ----
