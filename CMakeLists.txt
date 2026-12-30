@@ -207,6 +207,24 @@ mmj_numerics_gtest(sampling.normal_test SOURCES ${TS}/sampling/normal_test.cpp L
 mmj_numerics_gtest(sampling.params_test SOURCES ${TS}/sampling/params_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.sphere_test SOURCES ${TS}/sampling/sphere_test.cpp LABELS unit)
 
+# Every header compiles alone, so they can be included in any order. Each has a source file of its own, which includes it twice.
+file(GLOB_RECURSE headers CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/mmj/*.hpp)
+set(header_sources "")
+foreach(header IN LISTS headers)
+    string(REPLACE "/" "_" source ${header})
+    set(source ${CMAKE_CURRENT_BINARY_DIR}/headers/${source}.cpp)
+    file(CONFIGURE OUTPUT ${source} CONTENT "#include <${header}>\n#include <${header}>\n")
+    list(APPEND header_sources ${source})
+endforeach()
+add_library(mmj_numerics_headers OBJECT ${header_sources})
+target_link_libraries(mmj_numerics_headers PRIVATE mmj::numerics)
+target_compile_options(mmj_numerics_headers PRIVATE ${MMJ_WARNINGS})
+# mmj/numerics.hpp includes all the public ones.
+add_test(NAME headers.complete COMMAND ${CMAKE_COMMAND} -DINCLUDE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/include
+    -P ${TS}/headers/complete.cmake)
+set_tests_properties(headers.complete PROPERTIES LABELS unit)
+
 # How fast each normal method converges on a low-discrepancy sequence. OpenQMC (Apache-2.0) is used as
 # plain headers: SOURCE_SUBDIR names a directory without a CMakeLists.txt, so its own build, which needs a
 # newer CMake and adds an uninstall target, is not run. For offline builds, point

@@ -73,6 +73,8 @@ auto  d = sampling::CosineHemisphereSampler::sample(rng);     // unit vector d.x
 
 ## What's included
 
+`#include <mmj/numerics.hpp>` includes everything below. To compile less, include only the headers you use. They work alone and in any order.
+
 | Headers | Contents | Guide |
 |---|---|---|
 | `mmj/numerics/conversion/` | `round_cast`: integer to float, rounding down, up, toward zero or to nearest. `fixed_point_cast`: a fixed-point sample to a float in [0, 1) or a range centred on zero. | [Rounding and conversion](docs/conversion.md) |

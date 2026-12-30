@@ -19,6 +19,8 @@ lists the compilers and what is tested.
 - **Sampling** (`mmj/numerics/sampling/*.hpp`, namespace `mmj::numerics::sampling`): any source of random
   32-bit values, such as `std::mt19937`, to normal or exponential variates, with parameters as in the C++ standard library, or to a direction on the hemisphere or sphere.
 
+`mmj/numerics.hpp` includes all of them. To compile less, include only the headers you use.
+
 The transforms are designed for stratified and low-discrepancy input. Each output is
 a fixed function of its one input, with no extra random bits.
 
