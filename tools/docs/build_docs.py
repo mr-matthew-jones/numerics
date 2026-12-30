@@ -743,17 +743,21 @@ const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['Unif
   ['NormalSampler2D.InverseCDF', 'NormalSampler2D<InverseCDF>'],
   ['NormalSampler2D.ConcentricModified', 'NormalSampler2D<ConcentricModified>'],
   ['NormalSampler2D.ConcentricClassical', 'NormalSampler2D<ConcentricClassical>']];
+// The API reference: on the website, or beside this page when it ships as results.html.
+const API = location.pathname.endsWith('/results.html') ? '' : 'https://mr-matthew-jones.github.io/numerics/api/';
+// The name of a sampler, linked to the page of its class. The methods of NormalSampler2D share one page.
+const samplerLink = (key, label) => el('a', {href: `${API}classmmj_1_1numerics_1_1sampling_1_1${key.split('.')[0]}.html`}, el('code', {}, label));
 // The columns of each table: the version's name in the measurements, and its heading. For the normal samplers, accurate and
 // reference are the library's sampler with Real = float and Real = double. Neither is what the errors are measured against.
 const SAMPLER_GROUPS = [
-  {first: 'Direction', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
-  {first: 'Normal variate', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Exponential variate', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
-  {first: 'Gumbel variate', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
-  {first: 'Lognormal variate', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Weibull variate', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Sphere', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
+  {first: 'Normal', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Exponential', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
+  {first: 'Gumbel', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
+  {first: 'Lognormal', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Weibull', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Normal pair', has: (key) => key.startsWith('NormalSampler2D'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
-const SAMPLER_CONTEXT = [['generator', 'Generator alone, two values'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
+const SAMPLER_CONTEXT = [['generator', 'Generator alone, two values'], ['DiscSampler', `${samplerLink('DiscSampler', 'DiscSampler').outerHTML}: generator and rejection, no mapping`],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, one variate', 'single'],
   ['std_exponential_distribution', '<code>std::exponential_distribution&lt;float&gt;</code>, one variate', 'single'],
@@ -788,12 +792,12 @@ function timeCell(t, a) {
 
 // The tables of the samplers on platform p, without those that have nothing for the step: directions have no batch form, and
 // a sampler of single variates has no disc point to map.
-const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Direction'], transform: ['Normal variate', 'Exponential variate', 'Gumbel variate', 'Lognormal variate', 'Weibull variate']}[step]?.includes(first)).map(({first, has, cols}) => {
+const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Sphere'], transform: ['Normal', 'Exponential', 'Gumbel', 'Lognormal', 'Weibull']}[step]?.includes(first)).map(({first, has, cols}) => {
   const tb = el('tbody');
   for (const [key, label] of SAMPLERS.filter(([key]) => has(key))) {
     const cells = cols.map(([v]) => timeCell(samplerTime(key, v, step, p), samplerAcc(key, v, step, p)));
     rank(cells.map(([td, t]) => [td.firstChild, t]), true);
-    tb.append(el('tr', {}, el('td', {}, el('code', {}, label)), ...cells.map(([td]) => td)));
+    tb.append(el('tr', {}, el('td', {}, samplerLink(key, label)), ...cells.map(([td]) => td)));
   }
   const t = el('table', {class: 'num build'});
   t.append(el('thead', {}, el('tr', {}, el('th', {}, first), ...cols.map(([v, label]) => heading(v, p === 'x86_64' ? 'sampler' : `sampler_${p}`, label)))), tb);
@@ -917,7 +921,7 @@ function gpuTransforms(classes) {
 
 function gpuSamplers() {
   const rows = SAMPLERS.flatMap(([key, label]) => (/^(Normal|Lognormal|Weibull)/.test(key) ? [['accurate', ', float'], ['reference', ', double']] : [['accurate', '']])
-    .map(([v, real]) => [real && !label.endsWith('>') ? `${label}<${real.slice(2)}>` : label.replace(/>$/, real + '>'), false, gpuTimes(`sampling.${key}.${v}.sample`)]));
+    .map(([v, real]) => [samplerLink(key, real && !label.endsWith('>') ? `${label}<${real.slice(2)}>` : label.replace(/>$/, real + '>')), false, gpuTimes(`sampling.${key}.${v}.sample`)]));
   return gpuTable('Sampler', GPU_TIMES, [['', [['Generator alone', false, gpuTimes('sampling.generator.sample')], ...rows]]]);
 }
 
@@ -970,10 +974,10 @@ function useCompiler(key) {
   useCompiler(key);
 }
 
-// ---- link to the API reference: on the website, or beside this page when it ships as results.html ----
+// ---- link to the API reference ----
 {
   const a = document.createElement('a');
-  a.href = location.pathname.endsWith('/results.html') ? 'index.html' : 'https://mr-matthew-jones.github.io/numerics/api/';
+  a.href = API + 'index.html';
   a.textContent = 'API reference';
   document.getElementById('nav').append(a);
 }
@@ -1577,7 +1581,7 @@ exponential distribution.</p>
 <div id="smp-tables"></div>
 <ul>
 <li><strong>standard</strong> is the textbook formula in <code>float</code>.</li>
-<li>For directions, and exponential and Gumbel variates, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
+<li>For directions on the sphere and hemisphere, and exponential and Gumbel variates, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
 <code>double</code>, rounded once.</li>
 <li>For normal variates and pairs, and lognormal and Weibull variates, <strong>float</strong> and <strong>double</strong> are the library's samplers,
 <code>NormalSampler&lt;Real&gt;</code>, <code>NormalSampler2D&lt;Method, Real&gt;</code>, <code>LognormalSampler&lt;Real&gt;</code> and <code>WeibullSampler&lt;Real&gt;</code>, with that type as <code>Real</code>. The default is <code>double</code>.</li>

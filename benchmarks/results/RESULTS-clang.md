@@ -210,33 +210,33 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 
 ## Samplers
 
-Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions on the sphere and hemisphere, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 6.82 ns | 5.87 ns | 6.57 ns |
 | `UniformHemisphereSampler` | 7.04 ns | 7.33 ns | 8.05 ns |
 | `UniformSphereSampler` | 7.62 ns | 7.82 ns | 8.21 ns |
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 6.45 ns | 6.79 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 4.67 ns | 5.60 ns | 6.76 ns |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | 9.24 ns | 8.03 ns | 27.36 ns |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 11.09 ns | 11.22 ns | 14.38 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | 14.25 ns | 11.72 ns | 24.56 ns |
 
@@ -250,23 +250,23 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### batch (the same, all in one call)
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 6.57 ns | 7.06 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 4.70 ns | – |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | – | 7.26 ns | – |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 8.84 ns | 10.96 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | – | 8.49 ns | 17.42 ns |
 
@@ -280,7 +280,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### transform (the mapping alone)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 1.02 ns | 1.28 ns | 1.59 ns |
 | `UniformHemisphereSampler` | 1.59 ns | 1.98 ns | 2.08 ns |
@@ -293,29 +293,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### x86-64 with `-ffast-math`, sample (generator, rejection and mapping)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 6.01 ns | 6.78 ns | 7.37 ns |
 | `UniformHemisphereSampler` | 7.07 ns | 6.19 ns | 7.12 ns |
 | `UniformSphereSampler` | 6.74 ns | 6.14 ns | 7.97 ns |
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.86 ns | 5.60 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 3.60 ns | 3.90 ns | 42.69 ns |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | 4.33 ns | 7.97 ns | 30.34 ns |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 10.88 ns | 10.74 ns | 13.41 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | 12.75 ns | 12.80 ns | 50.86 ns |
 
@@ -329,23 +329,23 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### x86-64 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.63 ns | 5.77 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 3.19 ns | – |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | – | 6.35 ns | – |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 6.44 ns | 10.72 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | – | 8.21 ns | 16.52 ns |
 
@@ -359,7 +359,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### x86-64 with `-ffast-math`, transform (the mapping alone)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 0.97 ns | 0.99 ns | 1.86 ns |
 | `UniformHemisphereSampler` | 1.25 ns | 1.47 ns | 1.86 ns |
@@ -372,29 +372,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2, sample (generator, rejection and mapping)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 6.39 ns | 6.81 ns | 7.62 ns |
 | `UniformHemisphereSampler` | 7.09 ns | 8.14 ns | 7.66 ns |
 | `UniformSphereSampler` | 8.24 ns | 8.16 ns | 13.08 ns |
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 8.57 ns | 4.38 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 5.40 ns | 5.67 ns | 7.15 ns |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | 7.71 ns | 5.86 ns | 23.83 ns |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 9.87 ns | 8.76 ns | 11.67 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | 12.70 ns | 13.84 ns | 20.24 ns |
 
@@ -408,23 +408,23 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2, batch (the same, all in one call)
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 3.82 ns | 5.67 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 5.19 ns | – |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | – | 5.47 ns | – |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 6.95 ns | 8.04 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | – | 8.18 ns | 14.15 ns |
 
@@ -438,7 +438,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2, transform (the mapping alone)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 1.34 ns | 1.52 ns | 1.86 ns |
 | `UniformHemisphereSampler` | 1.80 ns | 1.99 ns | 2.96 ns |
@@ -451,29 +451,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2 with `-ffast-math`, sample (generator, rejection and mapping)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 6.12 ns | 6.19 ns | 6.60 ns |
 | `UniformHemisphereSampler` | 5.79 ns | 7.77 ns | 7.57 ns |
 | `UniformSphereSampler` | 7.01 ns | 7.01 ns | 7.05 ns |
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.88 ns | 5.01 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 1.23 ns | 1.74 ns | 3.36 ns |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | 2.24 ns | 7.58 ns | 30.23 ns |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 4.92 ns | 8.97 ns | 12.39 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | 5.61 ns | 4.71 ns | 11.66 ns |
 
@@ -487,23 +487,23 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 2.15 ns | 3.76 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 1.35 ns | – |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | – | 2.63 ns | – |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 2.72 ns | 5.46 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | – | 3.82 ns | 5.29 ns |
 
@@ -517,7 +517,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX2 with `-ffast-math`, transform (the mapping alone)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 1.16 ns | 1.47 ns | 1.83 ns |
 | `UniformHemisphereSampler` | 1.30 ns | 2.23 ns | 2.29 ns |
@@ -530,29 +530,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512, sample (generator, rejection and mapping)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 10.83 ns | 15.00 ns | 11.51 ns |
 | `UniformHemisphereSampler` | 10.74 ns | 12.20 ns | 12.15 ns |
 | `UniformSphereSampler` | 11.61 ns | 12.19 ns | 9.86 ns |
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.90 ns | 4.37 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 4.90 ns | 5.62 ns | 7.01 ns |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | 8.97 ns | 7.45 ns | 30.30 ns |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 11.30 ns | 9.87 ns | 11.85 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | 11.34 ns | 13.52 ns | 25.86 ns |
 
@@ -566,23 +566,23 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512, batch (the same, all in one call)
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.12 ns | 4.44 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 5.33 ns | – |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | – | 7.41 ns | – |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 7.66 ns | 7.18 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | – | 11.01 ns | 18.58 ns |
 
@@ -596,7 +596,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512, transform (the mapping alone)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 1.45 ns | 2.65 ns | 1.73 ns |
 | `UniformHemisphereSampler` | 1.75 ns | 2.18 ns | 2.06 ns |
@@ -609,29 +609,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512 with `-ffast-math`, sample (generator, rejection and mapping)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 13.89 ns | 8.57 ns | 11.27 ns |
 | `UniformHemisphereSampler` | 11.35 ns | 11.40 ns | 11.83 ns |
 | `UniformSphereSampler` | 10.88 ns | 11.64 ns | 11.57 ns |
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.39 ns | 4.78 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | 0.99 ns | 1.46 ns | 3.10 ns |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | 1.72 ns | 6.63 ns | 27.97 ns |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 10.58 ns | 9.20 ns | 12.15 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | 10.21 ns | 9.39 ns | 10.17 ns |
 
@@ -645,23 +645,23 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512 with `-ffast-math`, batch (the same, all in one call)
 
-| Normal variate | `float` | `double` |
+| Normal | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 1.58 ns | 4.91 ns |
 
-| Exponential variate | standard | accurate | reference |
+| Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
 | `ExponentialSampler` | – | 1.18 ns | – |
 
-| Gumbel variate | standard | accurate | reference |
+| Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
 | `GumbelSampler` | – | 4.61 ns | – |
 
-| Lognormal variate | standard | `float` | `double` |
+| Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 2.38 ns | 5.84 ns |
 
-| Weibull variate | standard | `float` | `double` |
+| Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `WeibullSampler`, shape 1.5 | – | 3.69 ns | 6.04 ns |
 
@@ -675,7 +675,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 
 ### AVX-512 with `-ffast-math`, transform (the mapping alone)
 
-| Direction | standard | accurate | reference |
+| Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
 | `CosineHemisphereSampler` | 1.61 ns | 1.23 ns | 1.78 ns |
 | `UniformHemisphereSampler` | 1.61 ns | 2.18 ns | 2.30 ns |
