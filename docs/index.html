@@ -417,7 +417,8 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 {
     if (x - lower_end &lt; upper_start - lower_end)
     {
-        const double q = static_cast&lt;double&gt;(static_cast&lt;std::int32_t&gt;(x - origin)) * 0x1p-32 - 4.7055236157749112e-11;
+        const auto dx = static_cast&lt;std::int32_t&gt;(x - origin);
+        const double q = static_cast&lt;double&gt;(dx) * 0x1p-32 - 4.7055236157749112e-11;
         return static_cast&lt;float&gt;(-std::log1p(-std::log1p(2.7182818284590452 * q)));
     }
     const double u = static_cast&lt;double&gt;(x) * 0x1p-32 + 0x1p-33;
