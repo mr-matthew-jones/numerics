@@ -88,7 +88,7 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 | `LognormalSampler` | `mean()`, `stddev()`, of the logarithm | 0, 1 | exp(mean + stddev · z), for the normal z | `std::lognormal_distribution<float>` |
 | `WeibullSampler` | `shape()`, `scale()` | 1, 1 | scale · z^(1/shape), for the exponential z, with 1/shape worked out once | `std::weibull_distribution<float>` |
-| `GumbelSampler` | `a()`, the location, and `b()`, the scale | 0, 1 | a + b · z | `std::extreme_value_distribution<float>` |
+| `GumbelSampler` | `location()`, `scale()` | 0, 1 | location + scale · z | `std::extreme_value_distribution<float>` |
 
 - **z is the canonical variate,** the one that the transform layer gives, in `float`. `canonical(next)` returns z, and so does a sampler
   with the default parameters. For the lognormal, z is the normal variate before it is rounded, and the canonical variate is exp(z).
@@ -242,7 +242,8 @@ GumbelSampler flood{10.0f, 2.0f};    // location 10, scale 2
 float level = flood(next);
 ```
 
-It models the largest of many values, such as the highest flood of a year. The location a is the mode, and the mean is a + 0.5772 b.
+It models the largest of many values, such as the highest flood of a year. The location is the mode, and the mean is
+location + 0.5772 · scale. `std::extreme_value_distribution` calls the two parameters a and b.
 
 **It also picks among weighted choices.** Add a standard Gumbel variate to the logarithm of each weight, and take the largest sum. Item i
 wins with probability wᵢ / Σw. This Gumbel-max trick takes one pass, and needs neither the sum of the weights nor a table:
@@ -255,7 +256,7 @@ for (std::size_t i = 0; i < n; ++i)
         best = key, choice = i;
 ```
 
-Each variate is a + b · z for z = [`Gumbel::transform(x)`](transform-classes.md#gumbel). It is a function of one number and none is rejected, so
+Each variate is location + scale · z for z = [`Gumbel::transform(x)`](transform-classes.md#gumbel). It is a function of one number and none is rejected, so
 it suits structured samples as `InverseCDF` does. It rises with the random value, where that of the standard library falls. z is always
 finite, in [−3.13, 22.87].
 

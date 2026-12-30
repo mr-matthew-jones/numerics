@@ -530,14 +530,14 @@ TEST(GumbelSampler, GettersAndDefaults)
 {
     static_assert(GumbelSampler{}.params() == GumbelParams{0.0f, 1.0f});
     constexpr GumbelSampler gumbel{3.0f, 2.0f};
-    static_assert(gumbel.a() == 3.0f && gumbel.b() == 2.0f);
+    static_assert(gumbel.location() == 3.0f && gumbel.scale() == 2.0f);
     static_assert(GumbelSampler{gumbel.params()}.params() == gumbel.params());
-    static_assert(GumbelSampler{3.0f}.b() == 1.0f);
+    static_assert(GumbelSampler{3.0f}.scale() == 1.0f);
     static_assert(!std::is_convertible_v<float, GumbelSampler>);
     // The defaults are those of the C++ standard library.
     const std::extreme_value_distribution<float> standard;
-    EXPECT_EQ(GumbelSampler{}.a(), standard.a());
-    EXPECT_EQ(GumbelSampler{}.b(), standard.b());
+    EXPECT_EQ(GumbelSampler{}.location(), standard.a());
+    EXPECT_EQ(GumbelSampler{}.scale(), standard.b());
 }
 
 TEST(GumbelSampler, OneVariateFromEachSample)
@@ -617,7 +617,7 @@ TEST(GumbelSampler, Moments)
     }
     m1 /= n;
     EXPECT_NEAR(m1, 3 + 2 * 0.5772156649, 0.01);
-    EXPECT_NEAR(m2 / n - m1 * m1, 4 * 1.6449340668, 0.05); // b² π²/6
+    EXPECT_NEAR(m2 / n - m1 * m1, 4 * 1.6449340668, 0.05); // scale² π²/6
 }
 
 // The Gumbel-max trick of the class comment: each item is chosen in proportion to its weight.

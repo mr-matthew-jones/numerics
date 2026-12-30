@@ -25,8 +25,8 @@ namespace mmj::numerics::sampling {
 /// @brief The parameters of a Gumbel distribution. The defaults give the standard one.
 struct GumbelParams
 {
-    float a = 0.0f; ///< The location, often written μ. It is the mode. The mean is a + 0.5772 b.
-    float b = 1.0f; ///< The scale, often written β. Above 0. The standard deviation is π/√6 · b, about 1.28 b.
+    float location = 0.0f; ///< The location, μ. It is the mode. The mean is μ + 0.5772 β.
+    float scale = 1.0f; ///< The scale, β. Above 0. The standard deviation is π/√6 · β, about 1.28 β.
 
     /// @brief Whether both parameters are the same.
     friend constexpr bool operator==(const GumbelParams&, const GumbelParams&) = default;
@@ -60,7 +60,7 @@ struct GumbelParams
 ///         best = key, choice = i;
 /// ```
 ///
-/// **Parameters.** They work as in `std::extreme_value_distribution<float>`, and default to a = 0 and b = 1. Each variate is a + b · z,
+/// **Parameters.** They work as a and b do in `std::extreme_value_distribution<float>`, and default to μ = 0 and β = 1. Each variate is μ + β · z,
 /// where z is the standard variate, in [−3.13, 22.87]. So the parameters cost one multiplication and one addition, and with the defaults the
 /// result is z itself. The accuracy is stated for z. The multiplication and addition round again, relative to the larger of their two terms.
 ///
@@ -76,27 +76,27 @@ public:
 
     /// @brief A sampler with the given location and scale.
     ///
-    /// @param a The location.
-    /// @param b The scale.
-    /// @pre b > 0. Debug builds assert this.
-    MMJ_NUMERICS_HD explicit constexpr GumbelSampler(float a, float b = 1.0f) noexcept : GumbelSampler(GumbelParams{a, b}) {}
+    /// @param location The location.
+    /// @param scale The scale.
+    /// @pre scale > 0. Debug builds assert this.
+    MMJ_NUMERICS_HD explicit constexpr GumbelSampler(float location, float scale = 1.0f) noexcept : GumbelSampler(GumbelParams{location, scale}) {}
 
     /// @brief A sampler with the given parameters.
     ///
     /// @param params The location and the scale.
-    /// @pre params.b > 0. Debug builds assert this.
+    /// @pre params.scale > 0. Debug builds assert this.
     MMJ_NUMERICS_HD explicit constexpr GumbelSampler(GumbelParams params) noexcept : params_(params)
     {
-        assert(params.b > 0.0f);
+        assert(params.scale > 0.0f);
     }
 
     /// @brief The location.
-    /// @return The parameter a.
-    MMJ_NUMERICS_HD constexpr float a() const noexcept { return params_.a; }
+    /// @return The parameter `location`.
+    MMJ_NUMERICS_HD constexpr float location() const noexcept { return params_.location; }
 
     /// @brief The scale.
-    /// @return The parameter b.
-    MMJ_NUMERICS_HD constexpr float b() const noexcept { return params_.b; }
+    /// @return The parameter `scale`.
+    MMJ_NUMERICS_HD constexpr float scale() const noexcept { return params_.scale; }
 
     /// @brief Both parameters.
     /// @return The location and the scale.
@@ -118,7 +118,7 @@ public:
         return transform::Gumbel::transform(x);
     }
 
-    /// @brief Draws a Gumbel variate, a + b · z for the z of canonical(next).
+    /// @brief Draws a Gumbel variate, μ + β · z for the z of canonical(next).
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator, called exactly once.
@@ -137,7 +137,7 @@ public:
     /// @param next The generator, called exactly once.
     /// @param params The parameters to use in place of this sampler's own, which do not change.
     /// @return A Gumbel variate with the parameters `params`.
-    /// @pre params.b > 0. Debug builds assert this.
+    /// @pre params.scale > 0. Debug builds assert this.
     template <class Generator>
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD float operator()(Generator&& next, GumbelParams params) const
@@ -199,7 +199,7 @@ private:
     GumbelParams params_;
 
     /// The variate with the given parameters, from the standard one.
-    MMJ_NUMERICS_HD static float apply(GumbelParams params, float z) noexcept { return params.a + params.b * z; }
+    MMJ_NUMERICS_HD static float apply(GumbelParams params, float z) noexcept { return params.location + params.scale * z; }
 };
 
 } // namespace mmj::numerics::sampling
