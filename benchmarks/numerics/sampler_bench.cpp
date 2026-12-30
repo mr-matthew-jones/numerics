@@ -23,7 +23,8 @@
 //
 // std::normal_distribution<float> is the baseline for the normal samplers. Its `sample` is two
 // variates, to match a NormalVariates, and its `single` is one, to match NormalSampler. It takes its 32-bit values from the same generator.
-// std::exponential_distribution<float> and std::lognormal_distribution<float> are the same for their samplers.
+// std::exponential_distribution<float>, std::lognormal_distribution<float> and std::weibull_distribution<float> are the same for
+// their samplers. The Weibull ones have a shape of 1.5.
 //
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
 // <sampler> is a class name or NormalSampler2D.<mapping>; and sampling.<name>.sample.small for
@@ -46,6 +47,7 @@
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 #include "numerics/support/sampler_versions.hpp"
 
 #ifdef MMJ_BENCH_PLATFORM
@@ -212,6 +214,11 @@ int main(int argc, char** argv) {
     add_batch<sampling::LognormalSampler<float>, float>("sampling.LognormalSampler.accurate");
     add_single<sampling::LognormalSampler<double>>("sampling.LognormalSampler.reference");
     add_batch<sampling::LognormalSampler<double>, float>("sampling.LognormalSampler.reference");
+    add_single<versions::WeibullStandard>("sampling.WeibullSampler.standard");
+    add_single<versions::Weibull<float>>("sampling.WeibullSampler.accurate");
+    add_batch<versions::Weibull<float>, float>("sampling.WeibullSampler.accurate");
+    add_single<versions::Weibull<double>>("sampling.WeibullSampler.reference");
+    add_batch<versions::Weibull<double>, float>("sampling.WeibullSampler.reference");
     add_normal<sampling::NormalMethod::PolarClassical>("Classical");
     add_normal<sampling::NormalMethod::PolarModified>("Modified");
     add_method<sampling::NormalMethod::InverseCDF>("InverseCDF");
@@ -236,6 +243,10 @@ int main(int argc, char** argv) {
     mmj_bench::reg("sampling.std_lognormal_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMix{1}, lognormal = std::lognormal_distribution<float>{}](
                     std::size_t) mutable { return lognormal(bits); });
+    });
+    mmj_bench::reg("sampling.std_weibull_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [bits = SplitMix{1}, weibull = std::weibull_distribution<float>{versions::weibull_shape}](
+                    std::size_t) mutable { return weibull(bits); });
     });
 
     benchmark::Initialize(&argc, argv);

@@ -26,6 +26,7 @@
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 
 #include "generator.hpp"
 
@@ -158,6 +159,8 @@ const std::map<std::string, Expected> expected = {
     {"LognormalSampler", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 12}},
     {"LognormalSampler_double", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 1}},
     {"LognormalSampler_params", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 1}},
+    {"WeibullSampler", {[](std::uint32_t x) { return WeibullSampler<>{1.5f, 4.0f}(Generator{x}); }, 9}},
+    {"WeibullSampler_params", {[](std::uint32_t x) { return WeibullSampler<>{1.5f, 4.0f}(Generator{x}); }, 9}},
     {"ExponentialSampler", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
     {"ExponentialSampler_params", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
 };

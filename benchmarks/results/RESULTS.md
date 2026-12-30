@@ -202,7 +202,7 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 ## Samplers
 
-Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>` and `LognormalSampler<Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -223,6 +223,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | 10.44 ns | 9.38 ns | 15.76 ns |
+
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | 13.24 ns | 14.58 ns | 22.49 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -245,6 +249,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 7.12 ns | 10.68 ns |
+
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | – | 10.50 ns | 17.66 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -287,6 +295,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `LognormalSampler` | 11.53 ns | 8.53 ns | 14.00 ns |
 
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | 21.40 ns | 30.43 ns | 28.32 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 11.74 ns | 11.84 ns | 11.61 ns |
@@ -308,6 +320,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 6.00 ns | 7.83 ns |
+
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | – | 12.63 ns | 15.01 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -350,6 +366,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `LognormalSampler` | 8.61 ns | 9.56 ns | 13.12 ns |
 
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | 13.22 ns | 14.21 ns | 24.40 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.28 ns | 9.68 ns | 11.03 ns |
@@ -371,6 +391,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 6.68 ns | 9.07 ns |
+
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | – | 10.60 ns | 17.48 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -413,6 +437,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `LognormalSampler` | 3.55 ns | 2.71 ns | 10.14 ns |
 
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | 20.64 ns | 22.21 ns | 27.55 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.86 ns | 10.36 ns | 14.41 ns |
@@ -434,6 +462,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 2.12 ns | 4.25 ns |
+
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | – | 10.65 ns | 14.86 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -476,6 +508,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `LognormalSampler` | 8.65 ns | 7.99 ns | 10.59 ns |
 
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | 11.90 ns | 11.53 ns | 26.00 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 11.07 ns | 9.93 ns | 14.02 ns |
@@ -497,6 +533,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 5.35 ns | 8.23 ns |
+
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | – | 11.45 ns | 19.46 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -539,6 +579,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 |---|---:|---:|---:|
 | `LognormalSampler` | 2.65 ns | 2.32 ns | 3.81 ns |
 
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | 21.63 ns | 20.99 ns | 28.59 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.30 ns | 10.32 ns | 13.72 ns |
@@ -560,6 +604,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | Lognormal variate | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `LognormalSampler` | – | 1.87 ns | 3.41 ns |
+
+| Weibull variate | standard | `float` | `double` |
+|---|---:|---:|---:|
+| `WeibullSampler`, shape 1.5 | – | 10.83 ns | 15.43 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -592,3 +640,4 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.1
 | `std::normal_distribution<float>`, one variate | 7.97 ns |
 | `std::exponential_distribution<float>`, one variate | 5.06 ns |
 | `std::lognormal_distribution<float>`, one variate | 13.06 ns |
+| `std::weibull_distribution<float>`, shape 1.5, one variate | 14.46 ns |

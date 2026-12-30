@@ -23,6 +23,7 @@
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 
 namespace sampler_versions {
 
@@ -88,6 +89,19 @@ struct ExponentialStandard {
 };
 struct ExponentialReference {
     static float canonical(auto& next) { return mmj::numerics::transform::Exponential::reference(next()); }
+};
+// A Weibull variate with a shape of 1 is an exponential one, so WeibullSampler is measured with a shape of 1.5.
+inline constexpr float weibull_shape = 1.5f;
+template <class Real>
+struct Weibull {
+    static constexpr mmj::numerics::sampling::WeibullSampler<Real> sampler{weibull_shape};
+    static float canonical(auto& next) { return sampler(next); }
+    static void sample(auto&& out, auto&& next) { sampler.sample(out, next); }
+};
+struct WeibullStandard {
+    static float canonical(auto& next) {
+        return std::pow(mmj::numerics::transform::Exponential::standard(next()), 1.0f / weibull_shape);
+    }
 };
 struct LognormalStandard {
     static float canonical(auto& next) { return mmj::numerics::transform::Lognormal::standard(next()); }

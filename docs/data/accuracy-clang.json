@@ -23159,6 +23159,51 @@
      "max": 16698427
     }
    },
+   "WeibullSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.975904,
+     "max": 51498
+    }
+   },
    "std_exponential_distribution.single": {
     "count": 134217728,
     "infinity": 0,
@@ -23184,6 +23229,15 @@
     "ulp": {
      "mean": 12.4174,
      "max": 15507963
+    }
+   },
+   "std_weibull_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.724876,
+     "max": 51498
     }
    }
   },
@@ -23719,6 +23773,51 @@
      "max": 16698427
     }
    },
+   "WeibullSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.516096,
+     "max": 4
+    }
+   },
+   "WeibullSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.513405,
+     "max": 3
+    }
+   },
+   "WeibullSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.975904,
+     "max": 51498
+    }
+   },
    "std_exponential_distribution.single": {
     "count": 134217728,
     "infinity": 0,
@@ -23744,6 +23843,15 @@
     "ulp": {
      "mean": 12.5902,
      "max": 15507963
+    }
+   },
+   "std_weibull_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.724876,
+     "max": 51498
     }
    }
   },
@@ -24279,6 +24387,51 @@
      "max": 16698427
     }
    },
+   "WeibullSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.975904,
+     "max": 51498
+    }
+   },
    "std_exponential_distribution.single": {
     "count": 134217728,
     "infinity": 0,
@@ -24304,6 +24457,15 @@
     "ulp": {
      "mean": 12.4174,
      "max": 15507963
+    }
+   },
+   "std_weibull_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.724876,
+     "max": 51498
     }
    }
   },
@@ -24839,6 +25001,51 @@
      "max": 16698427
     }
    },
+   "WeibullSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.516096,
+     "max": 4
+    }
+   },
+   "WeibullSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.513405,
+     "max": 3
+    }
+   },
+   "WeibullSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.975904,
+     "max": 51498
+    }
+   },
    "std_exponential_distribution.single": {
     "count": 134217728,
     "infinity": 0,
@@ -24864,6 +25071,15 @@
     "ulp": {
      "mean": 12.5902,
      "max": 15507963
+    }
+   },
+   "std_weibull_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.724876,
+     "max": 51498
     }
    }
   },
@@ -25399,6 +25615,51 @@
      "max": 16698427
     }
    },
+   "WeibullSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.975904,
+     "max": 51498
+    }
+   },
    "std_exponential_distribution.single": {
     "count": 134217728,
     "infinity": 0,
@@ -25424,6 +25685,15 @@
     "ulp": {
      "mean": 12.5695,
      "max": 15507963
+    }
+   },
+   "std_weibull_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.724876,
+     "max": 51498
     }
    }
   },
@@ -25959,6 +26229,51 @@
      "max": 16698427
     }
    },
+   "WeibullSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.516446,
+     "max": 4
+    }
+   },
+   "WeibullSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.297715,
+     "max": 4
+    }
+   },
+   "WeibullSampler.reference.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.513791,
+     "max": 4
+    }
+   },
+   "WeibullSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.220245,
+     "max": 2
+    }
+   },
+   "WeibullSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.975904,
+     "max": 51498
+    }
+   },
    "std_exponential_distribution.single": {
     "count": 134217728,
     "infinity": 0,
@@ -25984,6 +26299,15 @@
     "ulp": {
      "mean": 12.5695,
      "max": 15507963
+    }
+   },
+   "std_weibull_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.724876,
+     "max": 51498
     }
    }
   }

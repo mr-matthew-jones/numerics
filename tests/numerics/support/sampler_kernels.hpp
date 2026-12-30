@@ -21,6 +21,7 @@ enum class SamplerResult {
     InverseCDF,
     Exponential,   // two variates, one from each value
     Lognormal,     // the same
+    Weibull,       // the same, with the shape of sampler_versions.hpp
     StdLognormal,  // libstdc++'s std::lognormal_distribution: the exponentials of StdNormal
     ConcentricClassical,
     ConcentricModified,

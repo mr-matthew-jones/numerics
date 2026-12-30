@@ -47,6 +47,7 @@
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 
 #include "../../../tests/numerics/cuda/generator.hpp"
 #include "integer_normal.hpp"
@@ -100,6 +101,16 @@ MMJ_NUMERICS_HD auto draw(Generator next)
     else
         return Sampler::sample(next);
 }
+
+// WeibullSampler with a shape of 1.5, as on the CPU, because a shape of 1 is the exponential distribution.
+template <class Real>
+struct Weibull {
+    template <class Generator>
+    MMJ_NUMERICS_HD static float canonical(Generator&& next)
+    {
+        return smp::WeibullSampler<Real>{1.5f}(next);
+    }
+};
 
 // One result of a sampler, with a generator that starts from x. All of the result is used, so none is optimised away.
 template <class Sampler>
@@ -435,6 +446,8 @@ int main(int argc, char** argv)
     time_it<Sample<smp::LognormalSampler<double>>>("sampling.LognormalSampler.reference.sample");
     time_it<Sample<smp::NormalSampler<float>>>("sampling.NormalSampler.accurate.sample");
     time_it<Sample<smp::NormalSampler<double>>>("sampling.NormalSampler.reference.sample");
+    time_it<Sample<Weibull<float>>>("sampling.WeibullSampler.accurate.sample");
+    time_it<Sample<Weibull<double>>>("sampling.WeibullSampler.reference.sample");
     normal_sampler<smp::NormalMethod::PolarClassical>("Classical");
     normal_sampler<smp::NormalMethod::PolarModified>("Modified");
     normal_sampler<smp::NormalMethod::InverseCDF>("InverseCDF");

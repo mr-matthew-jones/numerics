@@ -28,6 +28,7 @@
 #include <mmj/numerics/sampling/lognormal.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
+#include <mmj/numerics/sampling/weibull.hpp>
 #include "numerics/support/sampler_versions.hpp"   // in benchmarks/
 
 namespace {
@@ -149,16 +150,27 @@ void std_normal(const SamplePair* pairs, std::size_t n, float* out)
 
 #ifdef __GLIBCXX__
 // One value each. The few inputs that the library rejects are discarded, as above.
-void std_exponential_each(const SamplePair* pairs, std::size_t n, float* out)
+template <class Distribution>
+void std_each(const SamplePair* pairs, std::size_t n, float* out, Distribution distribution)
 {
     for (std::size_t i = 0; i < 2 * n; ++i)
     {
         const std::uint32_t x = i % 2 == 0 ? pairs[i / 2].a : pairs[i / 2].b;
         ReplayBits bits{{x, x}};
-        out[i] = std::exponential_distribution<float>{}(bits);
+        out[i] = distribution(bits);
         if (bits.draws != 1)
             out[i] = 1e30f;
     }
+}
+
+void std_exponential_each(const SamplePair* pairs, std::size_t n, float* out)
+{
+    std_each(pairs, n, out, std::exponential_distribution<float>{});
+}
+
+void std_weibull_each(const SamplePair* pairs, std::size_t n, float* out)
+{
+    std_each(pairs, n, out, std::weibull_distribution<float>{versions::weibull_shape});
 }
 #endif
 
@@ -208,6 +220,11 @@ constexpr SamplerKernel kernels[] = {
     SamplerKernel{"LognormalSampler.accurate.batch", SamplerResult::Lognormal, single_batch<LognormalSampler<float>>},
     SamplerKernel{"LognormalSampler.reference.sample", SamplerResult::Lognormal, single_each<LognormalSampler<double>>},
     SamplerKernel{"LognormalSampler.reference.batch", SamplerResult::Lognormal, single_batch<LognormalSampler<double>>},
+    SamplerKernel{"WeibullSampler.standard.sample", SamplerResult::Weibull, single_each<versions::WeibullStandard>},
+    SamplerKernel{"WeibullSampler.accurate.sample", SamplerResult::Weibull, single_each<versions::Weibull<float>>},
+    SamplerKernel{"WeibullSampler.accurate.batch", SamplerResult::Weibull, single_batch<versions::Weibull<float>>},
+    SamplerKernel{"WeibullSampler.reference.sample", SamplerResult::Weibull, single_each<versions::Weibull<double>>},
+    SamplerKernel{"WeibullSampler.reference.batch", SamplerResult::Weibull, single_batch<versions::Weibull<double>>},
     MMJ_POLAR("Classical", PolarClassical),
     MMJ_POLAR("Modified", PolarModified),
     MMJ_NORMAL("InverseCDF", InverseCDF),
@@ -217,6 +234,7 @@ constexpr SamplerKernel kernels[] = {
     SamplerKernel{"std_normal_distribution.sample", SamplerResult::StdNormal, std_normal<std::normal_distribution<float>>},
     SamplerKernel{"std_lognormal_distribution.single", SamplerResult::StdLognormal, std_normal<std::lognormal_distribution<float>>},
     SamplerKernel{"std_exponential_distribution.single", SamplerResult::Exponential, std_exponential_each},
+    SamplerKernel{"std_weibull_distribution.single", SamplerResult::Weibull, std_weibull_each},
 #endif
 };
 
