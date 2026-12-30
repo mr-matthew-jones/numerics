@@ -856,7 +856,7 @@ function drawSamplers(step) {
   });
   drawExtensions();
   seg(mathRow, 'Options:', {'': 'None', _fast: '-ffast-math'}, build.math, (k) => { build.math = k; drawBuild(); });
-  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch'}, build.step, (k) => { build.step = k; drawBuild(); });
+  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Per sample (single)', batch: 'Per sample (batched)'}, build.step, (k) => { build.step = k; drawBuild(); });
 }
 let sizeSeg;
 // Only the default platform is timed at more than one size.
@@ -880,7 +880,7 @@ const drawRound = () => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS,
 const drawFixed = () => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, shown.fixed);
 seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, shown.round, (k) => { shown.round = k; drawRound(); });
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, shown.fixed, (k) => { shown.fixed = k; drawFixed(); });
-seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
+seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Per sample (single)', batch: 'Per sample (batched)'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
 
 // ---- results on a GPU ----
 // These have tables of their own, because a GPU's time is that of the whole chip, over many threads.
@@ -1455,8 +1455,8 @@ On one, with CMake, Python 3 and GCC or Clang, run these in the repository and c
 python3 tools/docs/build_docs.py''', 'Shell')}
 </div>
 <h2>Samplers</h2>
-<p>Time per direction, variate or pair of variates. The whole sample includes the generator and the candidates that are rejected.
-In a batch, one call fills 1024 results. The directions do not have that form. Below each time is the largest error of any
+<p>Time per direction, variate or pair of variates. It includes the generator and the candidates that are rejected.
+<strong>Single</strong> makes one call for each result, and <strong>batched</strong> one call for 1024 results. The directions do not have a batched form. Below each time is the largest error of any
 component, over 2<sup>26</sup> random points, measured against {SAMPLER_TRUTH}. For the normal samplers, <strong>float</strong> and
 <strong>double</strong> are the library's sampler with that type as <code>Real</code>. See <a href="#samplers">Samplers</a>.</p>
 <div class="ctl" id="build-smp-ctl"></div>
@@ -1575,7 +1575,8 @@ exponential distribution.</p>
 <h2>Performance</h2>
 {on_gpu('<div data-gpu="samplers"></div>')}
 <div class="cpu">
-<p>Time per direction, variate or pair of variates, on one thread; lower is better. In each row,
+<p>Time per direction, variate or pair of variates, on one thread; lower is better. <strong>Single</strong> makes
+one call for each result, and <strong>batched</strong> one call for 1024 results. The directions do not have a batched form. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
 <div class="ctl" id="smp-ctl"></div>
 <div id="smp-tables"></div>
@@ -1588,7 +1589,7 @@ exponential distribution.</p>
 <li><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called with the same generator, and
 twice for a pair, or <code>std::exponential_distribution&lt;float&gt;</code>,
 <code>std::lognormal_distribution&lt;float&gt;</code>, <code>std::weibull_distribution&lt;float&gt;</code> or
-<code>std::extreme_value_distribution&lt;float&gt;</code>. They make one value at a time, so they have no batch form. C++ has no equivalent for directions.</li>
+<code>std::extreme_value_distribution&lt;float&gt;</code>. They make one value at a time, so they have no batched form. C++ has no equivalent for directions.</li>
 </ul>
 <p>Below each time is the largest error of any component of the result, over 2<sup>26</sup> random points. It is measured against
 {SAMPLER_TRUTH}, so no column is 0 by definition. A sampler takes 64 random
@@ -1596,7 +1597,7 @@ bits, too many to try them all, so rarer points can have larger errors. The conc
 a component very close to 0 has few correct digits, and that is the large error shown. It is the same for <code>float</code> and
 <code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</p>
 <h3>For comparison</h3>
-<p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 points are drawn for each
+<p>The time of a sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 points are drawn for each
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
 <div class="scroll"><table class="num" id="smp-context"><thead><tr><th>Function</th><th>Time</th></tr></thead><tbody></tbody></table></div>
 {by_compiler(results, lambda r: meta_line(r['meta'].get('sampler'), 'timings'))}
