@@ -18,6 +18,7 @@
 #include <cmath>
 #include <cstdint>
 
+#include <mmj/numerics/transform/exponential.hpp>
 #include <mmj/numerics/sampling/disc.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -78,6 +79,14 @@ struct NormalStandard {
         const float k = static_cast<float>(std::sqrt(-2.0 * std::log(v) / d.u));
         return {d.x * k, d.y * k};
     }
+};
+
+// The textbook formula and the one in double, each on one value from the generator, as ExponentialSampler applies its own.
+struct ExponentialStandard {
+    static float canonical(auto& next) { return mmj::numerics::transform::Exponential::standard(next()); }
+};
+struct ExponentialReference {
+    static float canonical(auto& next) { return mmj::numerics::transform::Exponential::reference(next()); }
 };
 
 }  // namespace sampler_versions

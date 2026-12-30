@@ -194,7 +194,7 @@ Measured 28 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 ## Samplers
 
-Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction, normal variate or pair of them, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, `float` and `double` are `NormalSampler<Real>` and `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, `float` and `double` are `NormalSampler<Real>` and `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -207,6 +207,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.26 ns | 6.30 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 4.40 ns | 4.90 ns | 5.98 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -221,6 +225,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.30 ns | 6.24 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 4.47 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -255,6 +263,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 |---|---:|---:|
 | `NormalSampler` | 5.38 ns | 7.34 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 2.76 ns | 7.71 ns | 5.92 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.83 ns | 9.92 ns | 11.50 ns |
@@ -268,6 +280,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.48 ns | 5.93 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 2.29 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -302,6 +318,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 |---|---:|---:|
 | `NormalSampler` | 3.93 ns | 4.58 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 4.09 ns | 4.82 ns | 5.71 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.92 ns | 10.34 ns | 11.83 ns |
@@ -315,6 +335,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.01 ns | 4.53 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 4.31 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -349,6 +373,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 |---|---:|---:|
 | `NormalSampler` | 2.33 ns | 4.05 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 1.28 ns | 1.56 ns | 2.56 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 10.34 ns | 10.79 ns | 11.59 ns |
@@ -362,6 +390,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 2.04 ns | 4.04 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 1.49 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -396,6 +428,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 |---|---:|---:|
 | `NormalSampler` | 3.94 ns | 4.59 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 4.57 ns | 4.94 ns | 6.29 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 10.82 ns | 11.52 ns | 11.82 ns |
@@ -409,6 +445,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.34 ns | 5.95 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 4.39 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -443,6 +483,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 |---|---:|---:|
 | `NormalSampler` | 1.59 ns | 3.21 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 0.85 ns | 5.55 ns | 1.77 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.73 ns | 10.00 ns | 11.95 ns |
@@ -456,6 +500,10 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 1.36 ns | 3.02 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 0.81 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -486,3 +534,4 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.3
 | `DiscSampler`: generator and rejection, no mapping | 4.80 ns |
 | `std::normal_distribution<float>`, two variates | 14.88 ns |
 | `std::normal_distribution<float>`, one variate | 7.46 ns |
+| `std::exponential_distribution<float>`, one variate | 4.61 ns |

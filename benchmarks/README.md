@@ -135,20 +135,27 @@ part of the library. Each version is timed in up to three ways, so that the part
 
 - **`sample`** is the whole cost, including the generator and the rejected candidates.
 - **`transform`** is the mapping alone, on disc points drawn beforehand.
-- **`batch`** is the whole cost again, but with one call that fills all 1024 results. Only
-  the normal samplers have it, and only their `accurate` and `reference` versions are timed.
+- **`batch`** is the whole cost again, but with one call that fills all 1024 results. The
+  directions do not have it. Of the normal samplers, the `accurate` and `reference` versions are timed, and of
+  `ExponentialSampler` the `accurate` one.
 - `NormalSampler`, and the `InverseCDF` and `Concentric` methods of `NormalSampler2D`, reject nothing, and are timed only as `sample`
   and `batch`, in `float` (`accurate`) and `double` (`reference`).
 - **`DiscSampler`** has no mapping, so its `sample` is the generator and the rejection, which every
   other sampler shares. **`generator`** is two calls of the generator, one point.
 
-The time is per point, direction, normal variate or pair of normal variates, on one thread, in batches of 1024 that
+`ExponentialSampler` makes one variate from each value. Its `standard` and `reference` versions are those of the class `Exponential`.
+
+The time is per point, direction, variate or pair of variates, on one thread, in batches of 1024 that
 stay in the L1 cache. The generator is SplitMix64, called once for each 32-bit value, and it runs live. Replaying a short array of
 stored values would let the branch predictor learn which candidates are rejected, and `sample` would
 look faster than it is. With AVX-512, Clang 18 computes the two values of a point with
 one vector multiplication, which is slow on this processor. That adds about 3 ns to each `sample` that rejects points, and comes from the
 generator, not the samplers. `std::normal_distribution<float>` takes its bits from the same generator and is
-timed for two variates, to match a pair, and as `single` for one, to match `NormalSampler`.
+timed for two variates, to match a pair, and as `single` for one, to match `NormalSampler`. `std::exponential_distribution<float>` is timed for one, too.
+
+With `-ffast-math`, GCC 13 does not vectorise the benchmark's loop of single `accurate` draws from `ExponentialSampler` on
+plain x86-64 or AVX-512, so it takes 7.7 ns and 5.5 ns there, against 2.3 ns and 0.8 ns for the batch form. It does vectorise
+a simple loop such as `for (float& v : out) v = exponential(next);` on plain x86-64.
 
 The results page shows the largest error of each sampler below its time. For the normal
 pairs it calls the `accurate` and `reference` versions `float` and `double`, after the sampler's `Real`. The errors come from the

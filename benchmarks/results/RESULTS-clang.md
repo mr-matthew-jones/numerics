@@ -194,7 +194,7 @@ Measured 28 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 
 ## Samplers
 
-Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction, normal variate or pair of them, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, `float` and `double` are `NormalSampler<Real>` and `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions and exponential variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, `float` and `double` are `NormalSampler<Real>` and `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -207,6 +207,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.67 ns | 6.26 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 4.65 ns | 4.88 ns | 6.04 ns |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -221,6 +225,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 5.76 ns | 6.34 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 4.70 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -255,6 +263,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|
 | `NormalSampler` | 4.91 ns | 5.23 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 2.91 ns | 3.42 ns | 36.19 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 10.24 ns | 10.11 ns | 12.02 ns |
@@ -268,6 +280,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.71 ns | 5.27 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 2.65 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -302,6 +318,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|
 | `NormalSampler` | 4.33 ns | 4.62 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 4.38 ns | 4.91 ns | 6.00 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 10.35 ns | 10.58 ns | 12.12 ns |
@@ -315,6 +335,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.04 ns | 4.38 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 4.28 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -349,6 +373,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|
 | `NormalSampler` | 4.00 ns | 4.17 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 1.35 ns | 1.62 ns | 2.77 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.79 ns | 10.01 ns | 11.76 ns |
@@ -362,6 +390,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 1.82 ns | 3.93 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 1.30 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -396,6 +428,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|
 | `NormalSampler` | 4.31 ns | 5.13 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 4.39 ns | 4.91 ns | 6.00 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 15.57 ns | 16.31 ns | 17.12 ns |
@@ -409,6 +445,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 4.34 ns | 5.23 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 4.42 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -443,6 +483,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 |---|---:|---:|
 | `NormalSampler` | 3.99 ns | 4.16 ns |
 
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | 1.09 ns | 1.33 ns | 2.62 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 15.29 ns | 14.89 ns | 16.39 ns |
@@ -456,6 +500,10 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Normal variate | `float` | `double` |
 |---|---:|---:|
 | `NormalSampler` | 1.72 ns | 4.23 ns |
+
+| Exponential variate | standard | accurate | reference |
+|---|---:|---:|---:|
+| `ExponentialSampler` | – | 0.99 ns | – |
 
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -486,3 +534,4 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `DiscSampler`: generator and rejection, no mapping | 5.15 ns |
 | `std::normal_distribution<float>`, two variates | 163.80 ns |
 | `std::normal_distribution<float>`, one variate | 81.47 ns |
+| `std::exponential_distribution<float>`, one variate | 63.00 ns |
