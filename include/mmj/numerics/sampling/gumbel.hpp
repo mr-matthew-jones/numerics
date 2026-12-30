@@ -25,8 +25,8 @@ namespace mmj::numerics::sampling {
 /// @brief The parameters of a Gumbel distribution. The defaults give the standard one.
 struct GumbelParams
 {
-    float location = 0.0f; ///< The location, μ. It is the mode. The mean is μ + 0.5772 β.
-    float scale = 1.0f; ///< The scale, β. Above 0. The standard deviation is π/√6 · β, about 1.28 β.
+    float location = 0.0f; ///< The location: a in the C++ standard, and often μ (mu) in textbooks. It is the mode. The mean is μ + 0.5772 β.
+    float scale = 1.0f; ///< The scale: b in the C++ standard, and often β (beta) in textbooks. Above 0. The standard deviation is π/√6 · β, about 1.28 β.
 
     /// @brief Whether both parameters are the same.
     friend constexpr bool operator==(const GumbelParams&, const GumbelParams&) = default;
@@ -76,8 +76,8 @@ public:
 
     /// @brief A sampler with the given location and scale.
     ///
-    /// @param location The location.
-    /// @param scale The scale.
+    /// @param location The location, a in the C++ standard.
+    /// @param scale The scale, b in the C++ standard.
     /// @pre scale > 0. Debug builds assert this.
     MMJ_NUMERICS_HD explicit constexpr GumbelSampler(float location, float scale = 1.0f) noexcept : GumbelSampler(GumbelParams{location, scale}) {}
 
