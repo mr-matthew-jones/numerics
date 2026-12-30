@@ -727,17 +727,17 @@ const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
-  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalSampler.Classical', 'NormalSampler<PolarClassical>'],
-  ['NormalSampler.Modified', 'NormalSampler<PolarModified>'],
-  ['NormalSampler.InverseCdf', 'NormalSampler<InverseCdf>'],
-  ['NormalSampler.ConcentricModified', 'NormalSampler<ConcentricModified>'],
-  ['NormalSampler.ConcentricClassical', 'NormalSampler<ConcentricClassical>']];
+  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalPairSampler.Classical', 'NormalPairSampler<PolarClassical>'],
+  ['NormalPairSampler.Modified', 'NormalPairSampler<PolarModified>'],
+  ['NormalPairSampler.InverseCdf', 'NormalPairSampler<InverseCdf>'],
+  ['NormalPairSampler.ConcentricModified', 'NormalPairSampler<ConcentricModified>'],
+  ['NormalPairSampler.ConcentricClassical', 'NormalPairSampler<ConcentricClassical>']];
 // The columns of each table: the version's name in the measurements, and its heading. For the normal pairs, accurate and
 // reference are the library's sampler with Real = float and Real = double. Neither is what the errors are measured against.
 const SAMPLER_GROUPS = [
   {first: 'Direction', has: (key) => !key.startsWith('Normal'), cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
   {first: 'Normal pair', has: (key) => key.startsWith('Normal'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
-const SAMPLER_CONTEXT = [['generator', 'Generator alone, one pair'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
+const SAMPLER_CONTEXT = [['generator', 'Generator alone, two values'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates']];
 // The language version of a normal pair is std::normal_distribution, called twice. It has no batch form or mapping.
 const samplerTime = (key, v, step, p) => {
@@ -1160,7 +1160,7 @@ def brief_class(name, r):
         text += f', which has errors of up to {textbook_ulp} ulp{infinite}.'
     if name == 'Normal':
         pair = brief_normal_pair(r)
-        text += f' Used in pairs through <a href="#samplers"><code>NormalSampler</code></a>, it is {pair}.' if pair else ''
+        text += f' Used in pairs through <a href="#samplers"><code>NormalPairSampler</code></a>, it is {pair}.' if pair else ''
 
     text += brief_entropy(name, r['entropy'])
     text += f'<br><span class="meta">With {FAST_MATH}, it is within {largest(fast)} ulp and {speed(t_fast, std_fast)} the textbook formula'
@@ -1173,7 +1173,7 @@ def brief_normal_pair(r):
     """The default normal sampler against std::normal_distribution. 'reference' is its Real = double."""
     metrics, samplers = r['metrics'], r['samplers']
     language = [samplers.get(b, {}).get('std_normal_distribution.sample') for b in BUILDS]
-    ours = times(metrics, 'sampling.NormalSampler.InverseCdf.reference.sample', BUILDS)
+    ours = times(metrics, 'sampling.NormalPairSampler.InverseCdf.reference.sample', BUILDS)
     theirs = times(metrics, 'sampling.std_normal_distribution.sample', BUILDS)
     if not (all(language) and ours and theirs):
         return ''
@@ -1194,12 +1194,12 @@ def brief_samplers(r):
 
     directions = ['CosineHemisphereSampler', 'UniformHemisphereSampler', 'UniformSphereSampler']
     pair = brief_normal_pair(r)
-    normal = largest(['NormalSampler.InverseCdf.reference'])
+    normal = largest(['NormalPairSampler.InverseCdf.reference'])
     ours, textbook = (largest([f'{k}.{v}' for k in directions]) for v in ('accurate', 'standard'))
     t, std = time('accurate'), time('standard')
     if None in (normal, ours, textbook, t, std) or not pair:
         return ''
-    return brief(f'By default, <code>NormalSampler</code> is within {normal} {ULP} on 2<sup>26</sup> random points. '
+    return brief(f'By default, <code>NormalPairSampler</code> is within {normal} {ULP} on 2<sup>26</sup> random points. '
                  f'It is {pair}. The direction samplers are within {ours} ulp and {speed(t, std)} the textbook '
                  f'formulas, which have errors of up to {fmt_ulp(textbook)} ulp.')
 
@@ -1305,8 +1305,7 @@ samples and by time.</li>
 <tr><td><code>mmj/numerics/transform/*.hpp</code></td><td>The <a href="#transforms">transform classes</a>, in <code>mmj::numerics::transform</code></td></tr>
 <tr><td><code>mmj/numerics/sampling/*.hpp</code></td><td>The <a href="#samplers">samplers</a>, in <code>mmj::numerics::sampling</code></td></tr>
 </tbody></table>
-{example('''#include <array>
-#include <cstdint>
+{example('''#include <cstdint>
 #include <random>
 #include <mmj/numerics/transform/exponential.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
@@ -1316,8 +1315,7 @@ std::uint32_t bits = 0x8000'0000;  // one stratified sample
 float x = transform::Exponential::transform(bits);
 
 std::mt19937 rng;
-auto pair = [&] { return std::array{std::uint32_t(rng()), std::uint32_t(rng())}; };
-auto d = sampling::CosineHemisphereSampler::sample(pair);  // unit vector d.x, d.y, d.z''')}
+auto d = sampling::CosineHemisphereSampler::sample(rng);  // unit vector d.x, d.y, d.z''')}
 </section>""")
 
     # ---- conversions ----
@@ -1533,15 +1531,16 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 {by_compiler(results, brief_samplers)}
 <p>Efficient sampling of normal and exponential variates, and of points in the disc and on the sphere and hemisphere, from a
 random or quasi-random sequence.</p>
-<p>Each class takes 32-bit pairs from a generator and returns a finished sample. Most draw pairs until one
-lands inside the unit disc, then map that point. The <code>InverseCdf</code> and <code>Concentric</code> methods of
-<code>NormalSampler</code> use every pair, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> is the
-mapping alone. <code>NormalSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
+<p>Each class takes 32-bit values from a random number generator, such as <code>std::mt19937</code>, and returns a finished sample. Most
+draw points, two values each, until one lands inside the unit disc, then map that point. The <code>InverseCdf</code> and <code>Concentric</code> methods of
+<code>NormalPairSampler</code> use every point, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> is the
+mapping alone. <code>NormalPairSampler</code> also has <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
-<p><code>NormalSampler</code> takes a mean and a standard deviation, and <code>ExponentialSampler</code> a rate, as the C++ standard
-distributions do. The times and errors here are for the default parameters. <code>ExponentialSampler</code> is not in the
-tables: it applies <a href="#Exponential"><code>Exponential</code></a> to each number of the pair.</p>
-<p>Guides: <a href="{SITE}sampling.html">Sampling from a generator of pairs</a> and
+<p>The samplers of normal variates take a mean and a standard deviation, and <code>ExponentialSampler</code> a rate, as the C++ standard
+distributions do. The times and errors here are for the standard distributions. Two samplers are not in the tables, because each applies
+a transform to one value from the generator: <code>NormalSampler</code> applies <a href="#Normal"><code>Normal</code></a>, and
+<code>ExponentialSampler</code> applies <a href="#Exponential"><code>Exponential</code></a>.</p>
+<p>Guides: <a href="{SITE}sampling.html">Sampling from a random number generator</a> and
 <a href="{SITE}convergence.html">How fast normal sampling converges</a>, which compares the methods for normal variates.</p>
 <h2>Performance</h2>
 {on_gpu('<div data-gpu="samplers"></div>')}
@@ -1555,7 +1554,7 @@ tables: it applies <a href="#Exponential"><code>Exponential</code></a> to each n
 <li>For directions, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
 <code>double</code>, rounded once.</li>
 <li>For normal pairs, <strong>float</strong> and <strong>double</strong> are the library's sampler,
-<code>NormalSampler&lt;Method, Real&gt;</code>, with that type as <code>Real</code>. The default is <code>double</code>.</li>
+<code>NormalPairSampler&lt;Method, Real&gt;</code>, with that type as <code>Real</code>. The default is <code>double</code>.</li>
 <li><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called twice with the same generator. It
 makes one value at a time, so it has no batch form. C++ has no equivalent for directions.</li>
 </ul>
@@ -1565,7 +1564,7 @@ bits, too many to try them all, so rarer points can have larger errors. The conc
 a component very close to 0 has few correct digits, and that is the large error shown. It is the same for <code>float</code> and
 <code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</p>
 <h3>For comparison</h3>
-<p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 pairs are drawn for each
+<p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 points are drawn for each
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
 <div class="scroll"><table class="num" id="smp-context"><thead><tr><th>Function</th><th>Time</th></tr></thead><tbody></tbody></table></div>
 {by_compiler(results, lambda r: meta_line(r['meta'].get('sampler'), 'timings'))}

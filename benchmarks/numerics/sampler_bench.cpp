@@ -6,26 +6,26 @@
 // inputs, and reports the time per result (a point, a direction or a pair of normal variates):
 //
 //   sample     Draws a disc point from the generator below and maps it. This is the whole cost: about
-//              1.27 candidate pairs, the rejection test and the mapping.
+//              1.27 candidate points, the rejection test and the mapping.
 //   transform  The mapping alone, on disc points drawn beforehand.
 //   batch      The same as sample, with one call for the whole array. Only the normal pairs have it.
 //
 // The mapping is timed in three versions, standard, accurate and reference; accurate is the library's.
 // See support/sampler_versions.hpp.
 //
-// Two more put those in context. `generator` is one call of the generator, one pair. DiscSampler has
+// Two more put those in context. `generator` is two calls of the generator, one point. DiscSampler has
 // no mapping, so its `sample` is the cost of the generator and the rejection together, which every
 // other sampler shares.
 //
-// The generator runs live, instead of replaying stored pairs, because a branch predictor can learn
+// The generator runs live, instead of replaying stored values, because a branch predictor can learn
 // the accept/reject pattern of a short array that is read again and again, which would hide the
 // cost of the mispredictions.
 //
 // std::normal_distribution<float> is the baseline for the normal samplers. It is timed for two
-// variates, to match a NormalVariates, and takes the same 32-bit values from the same generator.
+// variates, to match a NormalVariates, and takes its 32-bit values from the same generator.
 //
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
-// <sampler> is a class name or NormalSampler.<mapping>; and sampling.<name>.sample.small for
+// <sampler> is a class name or NormalPairSampler.<mapping>; and sampling.<name>.sample.small for
 // generator, DiscSampler and std_normal_distribution.
 //
 // The same source also builds sampler_bench_<platform> for each platform in cmake/platforms.cmake, such as
@@ -58,35 +58,20 @@ namespace {
 
 constexpr std::size_t count = 1024;
 
-// SplitMix64, one 64-bit output split into a pair. Small and fast, so that the samplers dominate.
+// SplitMix64, the upper half of each output. Small and fast, so that the samplers dominate. It is also an engine for the
+// standard library's distributions.
 struct SplitMix {
-    std::uint64_t state;
-
-    std::array<std::uint32_t, 2> operator()() {
-        std::uint64_t z = (state += 0x9e37'79b9'7f4a'7c15ull);
-        z = (z ^ (z >> 30)) * 0xbf58'476d'1ce4'e5b9ull;
-        z = (z ^ (z >> 27)) * 0x94d0'49bb'1331'11ebull;
-        z ^= z >> 31;
-        return {static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(z >> 32)};
-    }
-};
-
-// The same values one at a time, as the standard library's distributions take them.
-struct SplitMixBits {
     using result_type = std::uint32_t;
     static constexpr result_type min() { return 0; }
     static constexpr result_type max() { return std::numeric_limits<result_type>::max(); }
 
-    SplitMix pairs;
-    std::array<std::uint32_t, 2> pair{};
-    bool second = false;
+    std::uint64_t state;
 
     result_type operator()() {
-        if (!second) {
-            pair = pairs();
-        }
-        second = !second;
-        return pair[second ? 0 : 1];
+        std::uint64_t z = (state += 0x9e37'79b9'7f4a'7c15ull);
+        z = (z ^ (z >> 30)) * 0xbf58'476d'1ce4'e5b9ull;
+        z = (z ^ (z >> 27)) * 0x94d0'49bb'1331'11ebull;
+        return static_cast<std::uint32_t>(z >> 32);
     }
 };
 
@@ -148,20 +133,20 @@ void add_batch(const std::string& name) {
 template <sampling::NormalMethod Mapping>
 void add_normal(const std::string& mapping) {
     add_sampler<sampler_versions::NormalStandard<Mapping>,
-                sampling::NormalSampler<Mapping, float>,
-                sampling::NormalSampler<Mapping, double>>("NormalSampler." +
+                sampling::NormalPairSampler<Mapping, float>,
+                sampling::NormalPairSampler<Mapping, double>>("NormalPairSampler." +
                                                                       mapping);
-    add_batch<sampling::NormalSampler<Mapping, float>>(
-        "sampling.NormalSampler." + mapping + ".accurate");
-    add_batch<sampling::NormalSampler<Mapping, double>>(
-        "sampling.NormalSampler." + mapping + ".reference");
+    add_batch<sampling::NormalPairSampler<Mapping, float>>(
+        "sampling.NormalPairSampler." + mapping + ".accurate");
+    add_batch<sampling::NormalPairSampler<Mapping, double>>(
+        "sampling.NormalPairSampler." + mapping + ".reference");
 }
 
 // The other normal methods. They have no rejection, and the textbook version of each is not of interest here,
 // so only the library's own sample and batch are timed.
 template <sampling::NormalMethod Method, class Real>
 void add_method_version(const std::string& name) {
-    using Sampler = sampling::NormalSampler<Method, Real>;
+    using Sampler = sampling::NormalPairSampler<Method, Real>;
     mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [next = SplitMix{1}](std::size_t) mutable { return Sampler::canonical(next); });
     });
@@ -170,8 +155,8 @@ void add_method_version(const std::string& name) {
 
 template <sampling::NormalMethod Method>
 void add_method(const std::string& method) {
-    add_method_version<Method, float>("sampling.NormalSampler." + method + ".accurate");
-    add_method_version<Method, double>("sampling.NormalSampler." + method + ".reference");
+    add_method_version<Method, float>("sampling.NormalPairSampler." + method + ".accurate");
+    add_method_version<Method, double>("sampling.NormalPairSampler." + method + ".reference");
 }
 
 }  // namespace
@@ -187,7 +172,10 @@ int main(int argc, char** argv) {
 #endif
 
     mmj_bench::reg("sampling.generator.sample." MMJ_BENCH_SIZE, [](state& s) {
-        fill(s, [next = SplitMix{1}](std::size_t) mutable { return next(); });
+        fill(s, [next = SplitMix{1}](std::size_t) mutable {
+            const std::uint32_t a = next(), b = next();
+            return std::array{a, b};
+        });
     });
     mmj_bench::reg("sampling.DiscSampler.sample." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [next = SplitMix{1}](std::size_t) mutable {
@@ -206,7 +194,7 @@ int main(int argc, char** argv) {
     add_method<sampling::NormalMethod::ConcentricModified>("ConcentricModified");
     add_method<sampling::NormalMethod::ConcentricClassical>("ConcentricClassical");
     mmj_bench::reg("sampling.std_normal_distribution.sample." MMJ_BENCH_SIZE, [](state& s) {
-        fill(s, [bits = SplitMixBits{{1}}, normal = std::normal_distribution<float>{}](
+        fill(s, [bits = SplitMix{1}, normal = std::normal_distribution<float>{}](
                     std::size_t) mutable {
             const float x = normal(bits);
             const float y = normal(bits);

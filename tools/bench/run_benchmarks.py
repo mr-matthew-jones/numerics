@@ -239,11 +239,11 @@ SAMPLERS = [
     ('CosineHemisphereSampler', '`CosineHemisphereSampler`'),
     ('UniformHemisphereSampler', '`UniformHemisphereSampler`'),
     ('UniformSphereSampler', '`UniformSphereSampler`'),
-    ('NormalSampler.Classical', '`NormalSampler<PolarClassical>`'),
-    ('NormalSampler.Modified', '`NormalSampler<PolarModified>`'),
-    ('NormalSampler.InverseCdf', '`NormalSampler<InverseCdf>`'),
-    ('NormalSampler.ConcentricModified', '`NormalSampler<ConcentricModified>`'),
-    ('NormalSampler.ConcentricClassical', '`NormalSampler<ConcentricClassical>`'),
+    ('NormalPairSampler.Classical', '`NormalPairSampler<PolarClassical>`'),
+    ('NormalPairSampler.Modified', '`NormalPairSampler<PolarModified>`'),
+    ('NormalPairSampler.InverseCdf', '`NormalPairSampler<InverseCdf>`'),
+    ('NormalPairSampler.ConcentricModified', '`NormalPairSampler<ConcentricModified>`'),
+    ('NormalPairSampler.ConcentricClassical', '`NormalPairSampler<ConcentricClassical>`'),
 ]
 # The tables, each with the columns' names in the metrics and their headings. For the normal pairs, accurate and reference
 # are the library's sampler with Real = float and Real = double.
@@ -327,7 +327,7 @@ def write_tables(key, data):
                 f"{smeta.get('machine', '?')}. Time per direction or pair of normal variates, on one "
                 'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the '
                 'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and '
-                '`double` are `NormalSampler<Method, Real>` with that type as `Real`. The default is `double`.', '']
+                '`double` are `NormalPairSampler<Method, Real>` with that type as `Real`. The default is `double`.', '']
         for size in ('small', *PLATFORMS):
             if not any(k.startswith('sampling.') and k.endswith('.' + size) for k in m):
                 continue

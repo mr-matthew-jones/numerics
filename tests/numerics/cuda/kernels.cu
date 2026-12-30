@@ -61,10 +61,10 @@ KERNEL(NormalPolarScaleModified, NormalPolarScaleModified::accurate(x))
 KERNEL(UniformHemisphere, UniformHemisphere::accurate(x))
 KERNEL(UniformSphere, UniformSphere::accurate(x))
 
-using InverseCdfF = NormalSampler<NormalMethod::InverseCdf, float>;
-using PolarClassicalF = NormalSampler<NormalMethod::PolarClassical, float>;
-using PolarModifiedF = NormalSampler<NormalMethod::PolarModified, float>;
-using PolarModified = NormalSampler<NormalMethod::PolarModified>;
+using InverseCdfF = NormalPairSampler<NormalMethod::InverseCdf, float>;
+using PolarClassicalF = NormalPairSampler<NormalMethod::PolarClassical, float>;
+using PolarModifiedF = NormalPairSampler<NormalMethod::PolarModified, float>;
+using PolarModified = NormalPairSampler<NormalMethod::PolarModified>;
 
 KERNEL(CosineHemisphereSampler_x, CosineHemisphereSampler::sample(Generator{x}).x)
 KERNEL(CosineHemisphereSampler_z, CosineHemisphereSampler::sample(Generator{x}).z)
@@ -75,8 +75,10 @@ KERNEL(PolarClassical_float_x, PolarClassicalF::canonical(Generator{x}).x)
 KERNEL(PolarModified_float_x, PolarModifiedF::canonical(Generator{x}).x)
 KERNEL(PolarModified_double_x, PolarModified::canonical(Generator{x}).x)
 KERNEL(Normal_params_y, (InverseCdfF{100.0f, 2.0f}(Generator{x}).y))
-KERNEL(ExponentialSampler_x, ExponentialSampler{4.0f}(Generator{x}).x)
-KERNEL(ExponentialSampler_params_y, ExponentialSampler{}(Generator{x}, ExponentialParams{4.0f}).y)
+KERNEL(NormalSampler, NormalSampler<float>::canonical(Generator{x}))
+KERNEL(NormalSampler_params, (NormalSampler<float>{100.0f, 2.0f}(Generator{x})))
+KERNEL(ExponentialSampler, ExponentialSampler{4.0f}(Generator{x}))
+KERNEL(ExponentialSampler_params, ExponentialSampler{}(Generator{x}, ExponentialParams{4.0f}))
 
 #ifdef MMJ_COMPILE_ONLY
 #define VERSIONS(D)                                                                                \
@@ -105,10 +107,10 @@ KERNEL(UniformHemisphereF_accurate, UniformHemisphereF::accurate(static_cast<flo
 KERNEL(UniformHemisphereComplementF_accurate, UniformHemisphereComplementF::accurate(static_cast<float>(x) * 0x1p-32f))
 
 // The concentric map calls the general sine and cosine, which use a table that the translator does not handle.
-KERNEL(ConcentricModified_float, NormalSampler<NormalMethod::ConcentricModified, float>::canonical(Generator{x}).x)
-KERNEL(ConcentricModified_double, NormalSampler<NormalMethod::ConcentricModified>::canonical(Generator{x}).x)
-KERNEL(ConcentricClassical_float, NormalSampler<NormalMethod::ConcentricClassical, float>::canonical(Generator{x}).x)
-KERNEL(ConcentricClassical_double, NormalSampler<NormalMethod::ConcentricClassical>::canonical(Generator{x}).x)
-KERNEL(InverseCdf_array, NormalSampler<>{}.sample<3>(Generator{x})[2])
+KERNEL(ConcentricModified_float, NormalPairSampler<NormalMethod::ConcentricModified, float>::canonical(Generator{x}).x)
+KERNEL(ConcentricModified_double, NormalPairSampler<NormalMethod::ConcentricModified>::canonical(Generator{x}).x)
+KERNEL(ConcentricClassical_float, NormalPairSampler<NormalMethod::ConcentricClassical, float>::canonical(Generator{x}).x)
+KERNEL(ConcentricClassical_double, NormalPairSampler<NormalMethod::ConcentricClassical>::canonical(Generator{x}).x)
+KERNEL(InverseCdf_array, NormalPairSampler<>{}.sample<3>(Generator{x})[2])
 KERNEL(evaluate_accurate, evaluate<Exponential, Accuracy::Accurate>(x))
 #endif

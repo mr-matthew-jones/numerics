@@ -24,7 +24,7 @@
 
 namespace sampler_versions {
 
-using mmj::numerics::sampling::NormalSampler;
+using mmj::numerics::sampling::NormalPairSampler;
 using mmj::numerics::sampling::NormalVariates;
 using mmj::numerics::sampling::NormalMethod;
 using mmj::numerics::sampling::UnitVector;

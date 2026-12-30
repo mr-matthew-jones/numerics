@@ -99,7 +99,7 @@ struct Expected
 };
 
 template <NormalMethod Method, class Real>
-using Sampler = NormalSampler<Method, Real>;
+using Sampler = NormalPairSampler<Method, Real>;
 
 const std::map<std::string, Expected> expected = {
     // Conversions are exact, so the GPU must give the same float as the CPU.
@@ -134,8 +134,10 @@ const std::map<std::string, Expected> expected = {
     {"PolarModified_float_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::canonical(Generator{x}).x; }, 4}},
     {"PolarModified_double_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::canonical(Generator{x}).x; }, 1}},
     {"Normal_params_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCdf, double>{100.0f, 2.0f}(Generator{x}).y; }, 2}},
-    {"ExponentialSampler_x", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}).x; }, 1}},
-    {"ExponentialSampler_params_y", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}).y; }, 1}},
+    {"NormalSampler", {[](std::uint32_t x) { return NormalSampler<>::canonical(Generator{x}); }, 6}},
+    {"NormalSampler_params", {[](std::uint32_t x) { return NormalSampler<>{100.0f, 2.0f}(Generator{x}); }, 2}},
+    {"ExponentialSampler", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
+    {"ExponentialSampler_params", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
 };
 
 class CudaPtx : public testing::TestWithParam<PtxKernel>

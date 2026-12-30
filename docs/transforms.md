@@ -32,7 +32,7 @@ The details are on pages of their own:
 - [Distributions and direction](quantiles.md): the density, distribution and quantile function behind each transform, and which end of the range each one reaches.
 - [Keeping precision](precision.md): where the textbook formulas lose precision, and the five techniques that keep it.
 - [The transforms one by one](transform-classes.md): the hemispheres, sphere, exponential and normal classes, with code and a comparison of the versions of each.
-- [Sampling from a generator of pairs](sampling.md): finished normal variates and directions, from a generator of 32-bit pairs.
+- [Sampling from a random number generator](sampling.md): finished normal and exponential variates and directions.
 - [Accuracy](accuracy.md): how it is measured, the results for every version and platform, and a comparison with the C++ standard library.
 - [Prior art, and what is new here](prior-art.md): how this relates to published work, and further reading.
 

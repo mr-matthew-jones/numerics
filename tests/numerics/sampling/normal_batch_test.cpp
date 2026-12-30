@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// NormalSampler::sample(out, next), the batch form, against one pair at a time. Built with
+// NormalPairSampler::sample(out, next), the batch form, against one pair at a time. Built with
 // the default flags, and for the vector platforms, where the compiler vectorises the batch.
 #include <gtest/gtest.h>
 
@@ -36,33 +36,29 @@ constexpr bool exact = false; // the batch and the single samples can use differ
 constexpr bool exact = true;
 #endif
 
-// SplitMix64, returning two 32-bit halves. It hashes a counter, so the compiler can vectorise it.
+// SplitMix64, returning the upper half of each result. It hashes a counter, so the compiler can vectorise it.
 struct SplitMix
 {
     std::uint64_t state;
-    std::array<std::uint32_t, 2> operator()()
+    std::uint32_t operator()()
     {
         std::uint64_t z = (state += 0x9e37'79b9'7f4a'7c15ull);
         z = (z ^ (z >> 30)) * 0xbf58'476d'1ce4'e5b9ull;
         z = (z ^ (z >> 27)) * 0x94d0'49bb'1331'11ebull;
-        z ^= z >> 31;
-        return {static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(z >> 32)};
+        return static_cast<std::uint32_t>(z >> 32);
     }
 };
 
-// SplitMix64, with the exact centre in place of every third pair and the corner in place of every seventh.
+// SplitMix64, with the exact centre in place of every third point and the corner in place of every seventh.
 struct ManyCentres
 {
-    SplitMix pairs;
+    SplitMix values;
     std::uint64_t calls = 0;
-    std::array<std::uint32_t, 2> operator()()
+    std::uint32_t operator()()
     {
-        ++calls;
-        if (calls % 3 == 0)
-            return {0x8000'0000u, 0x8000'0000u};
-        if (calls % 7 == 0)
-            return {0u, 0u};
-        return pairs();
+        const std::uint64_t point = calls++ / 2 + 1;
+        const std::uint32_t v = values();
+        return point % 3 == 0 ? 0x8000'0000u : point % 7 == 0 ? 0u : v;
     }
 };
 
@@ -80,7 +76,7 @@ std::int64_t ulps(float a, float b)
 template <NormalMethod Mapping, class Real, class Generator>
 void check_batch(Generator generator)
 {
-    using Sampler = NormalSampler<Mapping, Real>;
+    using Sampler = NormalPairSampler<Mapping, Real>;
     // Against the exact value, single samples are within 4 ulp and batches with -ffast-math were within 8.
     constexpr std::int64_t tolerance = exact ? 0 : 12;
     // The concentric map rounds each coordinate to a multiple of 2⁻³¹, after a sine or cosine that can differ. In
@@ -110,7 +106,7 @@ void check_batch(Generator generator)
         }
         ASSERT_EQ(out[n].x, untouched.x) << "wrote past the end of " << n;
         ASSERT_EQ(out[n].y, untouched.y) << "wrote past the end of " << n;
-        // The same number of pairs drawn, so the next pair is the same too.
+        // The same number of values drawn, so the next one is the same too.
         ASSERT_EQ(generator(), single()) << n;
     }
 }
@@ -150,7 +146,7 @@ TYPED_TEST(NormalBatch, HandlesTheCentreAlike)
 TEST(NormalBatch, TakesAnyContiguousRangeAndGenerator)
 {
     SKIP_UNLESS_SUPPORTED();
-    using Sampler = NormalSampler<NormalMethod::PolarModified, float>;
+    using Sampler = NormalPairSampler<NormalMethod::PolarModified, float>;
     std::array<NormalVariates, 20> array{};
     std::vector<NormalVariates> vector(20);
     SplitMix a{13};
@@ -175,7 +171,7 @@ TEST(Fixed62ToReal, VectorFormMatches)
     for (int shift = 2; shift < 64; ++shift)
         for (int i = 0; i < 10'000; ++i)
         {
-            const auto [a, b] = sm();
+            const std::uint32_t a = sm(), b = sm();
             values.push_back((std::uint64_t{a} << 32 | b) >> shift);
         }
     std::size_t differ = 0;
@@ -211,7 +207,7 @@ TEST(Normal, BranchFreeFormMatches)
 TYPED_TEST(NormalBatch, AppliesTheParameters)
 {
     SKIP_UNLESS_SUPPORTED();
-    const NormalSampler<TypeParam::mapping, typename TypeParam::Real> normal{-3.0f, 0.25f};
+    const NormalPairSampler<TypeParam::mapping, typename TypeParam::Real> normal{-3.0f, 0.25f};
     SplitMix batch{15}, single{15};
     std::vector<NormalVariates> out(1003);
     normal.sample(out, batch);
@@ -222,4 +218,22 @@ TYPED_TEST(NormalBatch, AppliesTheParameters)
         ASSERT_NEAR(n.y, expected.y, exact ? 0.0 : 4e-6);
     }
     EXPECT_EQ(batch(), single());
+}
+
+TEST(NormalSampler, BatchMatchesSingleSamples)
+{
+    SKIP_UNLESS_SUPPORTED();
+    const auto check = [](auto normal) {
+        SplitMix batch{16}, single{16};
+        std::vector<float> out(5003);
+        normal.sample(out, batch);
+        for (const float n : out)
+        {
+            const float expected = normal(single);
+            ASSERT_NEAR(n, expected, exact ? 0.0 : 4e-6);
+        }
+        EXPECT_EQ(batch(), single());
+    };
+    check(NormalSampler<double>{-3.0f, 0.25f});
+    check(NormalSampler<float>{-3.0f, 0.25f});
 }

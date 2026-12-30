@@ -109,8 +109,8 @@ float distance = Exponential::transform(x) / sigma_t;
 ## Normal distribution by the inverse CDF
 
 The inverse Φ⁻¹ of the normal distribution function turns one uniform sample into one normal variate. It has no
-closed form, so `Normal` approximates it. It is the default of
-[`NormalSampler`](sampling.md).
+closed form, so `Normal` approximates it. To draw variates with any mean and standard deviation, use
+[`NormalSampler`](sampling.md#normal-variates).
 
 | Version | Method | Error over all 2³² inputs |
 |---|---|---|
@@ -251,11 +251,11 @@ here takes u as its 32-bit input, for both mappings.
 | `NormalPolarScaleModified::standard` | √(−2 ln ū / u) in `float` | Loses precision near the mode (u → 0) and truncates the tail (u → 1). |
 | `NormalPolarScaleModified::accurate` | `scale_from_complement(u_bar)` in `float`: √(−2 ln ū / (1 − ū)), with ū kept below 1 | Accurate at both ends. |
 
-For normal pairs straight from a generator of 32-bit pairs, see
-[Sampling from a generator of pairs](sampling.md).
+For normal pairs straight from a random number generator, see
+[Sampling from a random number generator](sampling.md).
 
 ---
 
-Previous: [Keeping precision](precision.md) · Next: [Sampling from a generator of pairs](sampling.md)
+Previous: [Keeping precision](precision.md) · Next: [Sampling from a random number generator](sampling.md)
 
 Copyright © 2025–2027 Matthew Jones

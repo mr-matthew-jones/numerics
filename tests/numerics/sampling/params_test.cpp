@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// The parameters of NormalSampler, and ExponentialSampler as a whole.
+// The parameters of NormalPairSampler, NormalSampler and ExponentialSampler as a whole, and what RandomSource accepts.
 #include <gtest/gtest.h>
 
 #include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
+#include <random>
 #include <span>
 #include <type_traits>
 #include <vector>
@@ -20,24 +22,23 @@ using mmj::numerics::transform::Exponential;
 
 namespace {
 
-// SplitMix64, returning two 32-bit halves.
+// SplitMix64, returning the upper half of each result.
 struct SplitMix
 {
     std::uint64_t state;
-    std::array<std::uint32_t, 2> operator()()
+    std::uint32_t operator()()
     {
         std::uint64_t z = (state += 0x9e37'79b9'7f4a'7c15ull);
         z = (z ^ (z >> 30)) * 0xbf58'476d'1ce4'e5b9ull;
         z = (z ^ (z >> 27)) * 0x94d0'49bb'1331'11ebull;
-        z ^= z >> 31;
-        return {static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(z >> 32)};
+        return static_cast<std::uint32_t>(z >> 32);
     }
 };
 
 template <NormalMethod M, class R>
 struct Case
 {
-    using Sampler = NormalSampler<M, R>;
+    using Sampler = NormalPairSampler<M, R>;
 };
 using Cases = testing::Types<Case<NormalMethod::InverseCdf, double>, Case<NormalMethod::InverseCdf, float>,
                              Case<NormalMethod::PolarModified, double>, Case<NormalMethod::PolarModified, float>,
@@ -93,17 +94,17 @@ TYPED_TEST(NormalParameters, EveryWayOfDrawingAgrees)
 }
 
 // With the defaults, the arithmetic leaves the standard variate exactly as it is.
-TEST(NormalSamplerParameters, DefaultsAreExact)
+TEST(NormalPairSamplerParameters, DefaultsAreExact)
 {
     using mmj::numerics::transform::Normal;
     SplitMix a{3}, b{3}, c{3};
     for (int i = 0; i < 100'000; ++i)
     {
-        const NormalVariates v = NormalSampler<>{}(a);
-        const auto [x, y] = b();
+        const NormalVariates v = NormalPairSampler<>{}(a);
+        const std::uint32_t x = b(), y = b();
         ASSERT_EQ(v.x, Normal::transform(x));
         ASSERT_EQ(v.y, Normal::transform(y));
-        const NormalVariates z = NormalSampler<>::canonical(c);
+        const NormalVariates z = NormalPairSampler<>::canonical(c);
         ASSERT_EQ(z.x, v.x);
         ASSERT_EQ(z.y, v.y);
     }
@@ -116,30 +117,102 @@ concept StaticSample = requires(SplitMix& next) { Sampler::sample(next); } || re
 
 TEST(Canonical, IgnoresTheParametersOfAnObject)
 {
-    static_assert(!StaticSample<NormalSampler<>> && !StaticSample<ExponentialSampler>);
-    const NormalSampler<> normal{5.0f, 2.0f};
+    static_assert(!StaticSample<NormalSampler<>> && !StaticSample<NormalPairSampler<>> && !StaticSample<ExponentialSampler>);
+    const NormalPairSampler<> normal{5.0f, 2.0f};
     const ExponentialSampler exponential{3.0f};
     SplitMix a{16}, b{16};
-    EXPECT_EQ(normal.canonical(a).x, NormalSampler<>{}(b).x);
-    EXPECT_EQ(exponential.canonical(a).y, ExponentialSampler{}(b).y);
+    EXPECT_EQ(normal.canonical(a).x, NormalPairSampler<>{}(b).x);
+    EXPECT_EQ(exponential.canonical(a), ExponentialSampler{}(b));
 }
 
-TEST(NormalSamplerParameters, GettersAndDefaults)
+TEST(NormalPairSamplerParameters, GettersAndDefaults)
 {
-    constexpr NormalSampler<> standard;
+    constexpr NormalPairSampler<> standard;
     static_assert(standard.mean() == 0.0f && standard.stddev() == 1.0f);
-    constexpr NormalSampler<> normal{5.0f, 2.0f};
+    constexpr NormalPairSampler<> normal{5.0f, 2.0f};
     static_assert(normal.mean() == 5.0f && normal.stddev() == 2.0f);
     static_assert(normal.params() == NormalParams{5.0f, 2.0f});
-    static_assert(NormalSampler<>{normal.params()}.params() == normal.params());
-    static_assert(NormalSampler<>{3.0f}.stddev() == 1.0f);
-    static_assert(!std::is_convertible_v<float, NormalSampler<>>);
+    static_assert(NormalPairSampler<>{normal.params()}.params() == normal.params());
+    static_assert(NormalPairSampler<>{3.0f}.stddev() == 1.0f);
+    static_assert(!std::is_convertible_v<float, NormalPairSampler<>>);
 
     SplitMix sm{4};
-    const NormalVariates v = NormalSampler<>{5.0f, 0.0f}(sm);
+    const NormalVariates v = NormalPairSampler<>{5.0f, 0.0f}(sm);
     EXPECT_EQ(v.x, 5.0f);
     EXPECT_EQ(v.y, 5.0f);
 }
+
+// ---- NormalSampler, one variate at a time ----
+
+template <class T>
+struct NormalSingle : testing::Test {};
+using Reals = testing::Types<double, float>;
+TYPED_TEST_SUITE(NormalSingle, Reals);
+
+TYPED_TEST(NormalSingle, OneVariateFromEachSample)
+{
+    using mmj::numerics::transform::Normal;
+    using Sampler = NormalSampler<TypeParam>;
+    SplitMix a{20}, b{20}, c{20}, d{20};
+    for (int i = 0; i < 100'000; ++i)
+    {
+        const float z = Sampler::canonical(a);
+        ASSERT_EQ(z, Normal::quantile<TypeParam>(b()));
+        ASSERT_EQ(Sampler{}(c), z);
+        ASSERT_NO_FATAL_FAILURE(expect_scaled(Sampler{5.0f, 2.5f}(d), 5.0f, 2.5f, z));
+    }
+}
+
+// Two calls give what NormalPairSampler gives by the same method.
+TYPED_TEST(NormalSingle, MatchesPairs)
+{
+    const NormalSampler<TypeParam> one{5.0f, 2.5f};
+    const NormalPairSampler<NormalMethod::InverseCdf, TypeParam> two{one.params()};
+    SplitMix a{21}, b{21};
+    for (int i = 0; i < 1'000; ++i)
+    {
+        const NormalVariates v = two(a);
+        ASSERT_EQ(one(b), v.x);
+        ASSERT_EQ(one(b), v.y);
+    }
+    EXPECT_EQ(a.state, b.state);
+}
+
+TYPED_TEST(NormalSingle, EveryWayOfDrawingAgrees)
+{
+    const NormalSampler<TypeParam> normal{5.0f, 2.5f}, other{-1.0f, 7.0f};
+    for (const std::size_t n : {0, 1, 2, 7, 511, 512, 513, 2000})
+    {
+        SplitMix a{22}, b{22}, c{22};
+        constexpr float untouched = 123.0f;
+        std::vector<float> out(n + 1, untouched);
+        normal.sample(std::span(out).first(n), a);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            const float v = normal(b);
+            ASSERT_EQ(out[i], v);
+            ASSERT_EQ(other(c, {5.0f, 2.5f}), v);
+        }
+        EXPECT_EQ(out[n], untouched);
+        EXPECT_EQ(a.state, b.state);
+    }
+    SplitMix a{23}, b{23};
+    for (const float v : normal.template sample<3>(a))
+        EXPECT_EQ(v, normal(b));
+    EXPECT_EQ(a.state, b.state);
+}
+
+TEST(NormalSampler, GettersAndDefaults)
+{
+    static_assert(NormalSampler<>{}.params() == NormalParams{0.0f, 1.0f});
+    static_assert(std::is_same_v<NormalSampler<>, NormalSampler<double>>);
+    constexpr NormalSampler<> normal{5.0f, 2.0f};
+    static_assert(normal.mean() == 5.0f && normal.stddev() == 2.0f);
+    static_assert(NormalSampler<>{normal.params()}.params() == normal.params());
+    static_assert(!std::is_convertible_v<float, NormalSampler<>>);
+}
+
+// ---- ExponentialSampler ----
 
 TEST(ExponentialSampler, GettersAndDefaults)
 {
@@ -151,27 +224,23 @@ TEST(ExponentialSampler, GettersAndDefaults)
     static_assert(!std::is_convertible_v<float, ExponentialSampler>);
 }
 
-TEST(ExponentialSampler, EachVariateFromItsOwnSample)
+TEST(ExponentialSampler, OneVariateFromEachSample)
 {
     SplitMix a{5}, b{5}, c{5};
     for (int i = 0; i < 100'000; ++i)
     {
-        const auto [x, y] = a();
-        const ExponentialVariates standard = ExponentialSampler::canonical(b), half = ExponentialSampler{2.0f}(c);
-        ASSERT_EQ(standard.x, Exponential::transform(x));
-        ASSERT_EQ(standard.y, Exponential::transform(y));
+        const float standard = ExponentialSampler::canonical(b);
+        ASSERT_EQ(standard, Exponential::transform(a()));
         // A power of two adds no rounding.
-        ASSERT_EQ(half.x, 0.5f * standard.x);
-        ASSERT_EQ(half.y, 0.5f * standard.y);
+        ASSERT_EQ(ExponentialSampler{2.0f}(c), 0.5f * standard);
     }
 }
 
 TEST(ExponentialSampler, Ends)
 {
-    const auto ends = [] { return std::array<std::uint32_t, 2>{0u, 0xffff'ffffu}; };
-    const ExponentialVariates e = ExponentialSampler{0.5f}(ends);
-    EXPECT_EQ(e.x, 0.0f);
-    EXPECT_FLOAT_EQ(e.y, float(2 * 32 * std::log(2.0)));
+    const ExponentialSampler exponential{0.5f};
+    EXPECT_EQ(exponential([] { return 0u; }), 0.0f);
+    EXPECT_FLOAT_EQ(exponential([] { return 0xffff'ffffu; }), float(2 * 32 * std::log(2.0)));
 }
 
 TEST(ExponentialSampler, WithinTheStatedErrorOfDivision)
@@ -182,9 +251,9 @@ TEST(ExponentialSampler, WithinTheStatedErrorOfDivision)
         SplitMix z{7}, e{7};
         for (int i = 0; i < 20'000; ++i)
         {
-            const double exact = double(ExponentialSampler::canonical(z).x) / lambda;
+            const double exact = double(ExponentialSampler::canonical(z)) / lambda;
             const double ulp = std::ldexp(1.0, std::ilogb(exact) - 23);
-            ASSERT_NEAR(exponential(e).x, exact, 1.51 * ulp) << lambda;
+            ASSERT_NEAR(exponential(e), exact, 1.51 * ulp) << lambda;
         }
     }
 }
@@ -192,37 +261,31 @@ TEST(ExponentialSampler, WithinTheStatedErrorOfDivision)
 TEST(ExponentialSampler, EveryWayOfDrawingAgrees)
 {
     const ExponentialSampler exponential{0.7f}, other{9.0f};
-    for (const std::size_t n : {0, 1, 2, 7, 255, 256, 257, 1000})
+    for (const std::size_t n : {0, 1, 2, 7, 511, 512, 513, 2000})
     {
         SplitMix a{8}, b{8}, c{8}, d{8};
-        constexpr ExponentialVariates untouched{123.0f, 456.0f};
-        std::vector<ExponentialVariates> out(n + 1, untouched);
+        constexpr float untouched = 123.0f;
+        std::vector<float> out(n + 1, untouched);
         exponential.sample(std::span(out).first(n), a);
         for (std::size_t i = 0; i < n; ++i)
         {
-            const ExponentialVariates v = exponential(b), constructed = ExponentialSampler{exponential.params()}(c), overridden = other(d, {0.7f});
-            ASSERT_EQ(out[i].x, v.x);
-            ASSERT_EQ(out[i].y, v.y);
-            ASSERT_EQ(constructed.x, v.x);
-            ASSERT_EQ(constructed.y, v.y);
-            ASSERT_EQ(overridden.x, v.x);
-            ASSERT_EQ(overridden.y, v.y);
+            const float v = exponential(b);
+            ASSERT_EQ(out[i], v);
+            ASSERT_EQ(ExponentialSampler{exponential.params()}(c), v);
+            ASSERT_EQ(other(d, {0.7f}), v);
         }
-        EXPECT_EQ(out[n].x, untouched.x);
+        EXPECT_EQ(out[n], untouched);
         EXPECT_EQ(a.state, b.state);
     }
     EXPECT_EQ(other.lambda(), 9.0f);
 }
 
-TEST(ExponentialSampler, SizedMatchesPairs)
+TEST(ExponentialSampler, SizedMatchesSingleDraws)
 {
     const ExponentialSampler exponential{0.7f};
     SplitMix a{9}, b{9};
-    const std::array<float, 3> v = exponential.sample<3>(a);
-    const ExponentialVariates first = exponential(b), second = exponential(b);
-    EXPECT_EQ(v[0], first.x);
-    EXPECT_EQ(v[1], first.y);
-    EXPECT_EQ(v[2], second.x);
+    for (const float v : exponential.sample<3>(a))
+        EXPECT_EQ(v, exponential(b));
     EXPECT_EQ(a.state, b.state);
 }
 
@@ -230,16 +293,66 @@ TEST(ExponentialSampler, Moments)
 {
     const ExponentialSampler exponential{4.0f};
     SplitMix sm{10};
-    constexpr int n = 1'000'000;
-    double m1 = 0, m2 = 0, xy = 0;
+    constexpr int n = 2'000'000;
+    double m1 = 0, m2 = 0;
     for (int i = 0; i < n; ++i)
     {
-        const ExponentialVariates e = exponential(sm);
-        m1 += double(e.x) + e.y;
-        m2 += double(e.x) * e.x + double(e.y) * e.y;
-        xy += double(e.x) * e.y;
+        const double e = exponential(sm);
+        m1 += e;
+        m2 += e * e;
     }
-    EXPECT_NEAR(m1 / (2.0 * n), 0.25, 0.002);
-    EXPECT_NEAR(m2 / (2.0 * n), 0.125, 0.002);
-    EXPECT_NEAR(xy / n, 0.0625, 0.001);
+    EXPECT_NEAR(m1 / n, 0.25, 0.002);
+    EXPECT_NEAR(m2 / n, 0.125, 0.002);
+}
+
+// ---- RandomSource ----
+
+namespace {
+
+std::uint32_t plain_function() { return 0x4000'0000u; }
+
+template <std::uint64_t Min, std::uint64_t Max>
+struct Engine
+{
+    static constexpr std::uint64_t min() { return Min; }
+    static constexpr std::uint64_t max() { return Max; }
+    std::uint64_t operator()() { return Min; }
+};
+
+} // namespace
+
+TEST(RandomSource, AcceptsOnlySourcesOf32Bits)
+{
+    // The standard engines with full words, and what they are built from.
+    static_assert(RandomSource<std::mt19937> && RandomSource<std::mt19937&> && RandomSource<std::mt19937_64>);
+    static_assert(RandomSource<std::random_device>);
+    static_assert(RandomSource<std::independent_bits_engine<std::minstd_rand, 32, std::uint32_t>>);
+    static_assert(RandomSource<decltype(plain_function)&> && RandomSource<decltype(&plain_function)>);
+
+    // Too few bits, or not from 0.
+    static_assert(!RandomSource<std::minstd_rand> && !RandomSource<std::ranlux24>);
+    static_assert(RandomSource<std::ranlux48>);
+    static_assert(!RandomSource<Engine<1, 0xffff'ffffu>> && !RandomSource<Engine<0, 0xffff'fffeu>>);
+    static_assert(!RandomSource<Engine<0, 0x1'8000'0000u>>);
+    static_assert(!RandomSource<decltype(std::rand)&>);
+
+    // Not one unsigned value.
+    static_assert(!RandomSource<std::array<std::uint32_t, 2> (*)()> && !RandomSource<float (*)()>);
+    static_assert(!RandomSource<std::int32_t (*)()> && !RandomSource<std::uint16_t (*)()> && !RandomSource<bool (*)()>);
+    static_assert(!RandomSource<std::uint32_t (*)(int)> && !RandomSource<int>);
+}
+
+TEST(RandomSource, StandardEngineAndPlainFunction)
+{
+    std::mt19937 a{17}, b{17};
+    const NormalPairSampler<> normal{5.0f, 2.0f};
+    const NormalVariates v = normal(a), w = normal([&] { return static_cast<std::uint32_t>(b()); });
+    EXPECT_EQ(v.x, w.x);
+    EXPECT_EQ(v.y, w.y);
+    EXPECT_EQ(a, b);
+    EXPECT_NEAR(NormalPairSampler<>::canonical(plain_function).x, -0.67448975f, 1e-6);
+
+    // Only the low half of a wider value is used.
+    std::mt19937_64 c{18}, d{18};
+    EXPECT_EQ(ExponentialSampler::canonical(c), Exponential::transform(static_cast<std::uint32_t>(d())));
 }

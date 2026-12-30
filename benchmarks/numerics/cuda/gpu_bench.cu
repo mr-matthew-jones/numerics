@@ -115,8 +115,8 @@ struct GeneratorAlone {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const
     {
         Generator g{x};
-        const auto v = g();
-        return std::bit_cast<float>(v[0] ^ v[1]);
+        const std::uint32_t a = g(), b = g();
+        return std::bit_cast<float>(a ^ b);
     }
 };
 
@@ -361,8 +361,8 @@ void time_versions(const std::string& name, std::uint32_t first = 0, std::uint32
 template <smp::NormalMethod Method>
 void normal_sampler(const std::string& name)
 {
-    time_it<Sample<smp::NormalSampler<Method, float>>>("sampling.NormalSampler." + name + ".accurate.sample");
-    time_it<Sample<smp::NormalSampler<Method, double>>>("sampling.NormalSampler." + name + ".reference.sample");
+    time_it<Sample<smp::NormalPairSampler<Method, float>>>("sampling.NormalPairSampler." + name + ".accurate.sample");
+    time_it<Sample<smp::NormalPairSampler<Method, double>>>("sampling.NormalPairSampler." + name + ".reference.sample");
 }
 
 // ---- main ----------------------------------------------------------------------------------------------------------

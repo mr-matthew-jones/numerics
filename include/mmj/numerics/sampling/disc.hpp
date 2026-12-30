@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Matthew Jones
 // sampling/disc.hpp
 /// @file
-/// @brief A point uniformly distributed in the unit disc, from a generator of 32-bit pairs.
+/// @brief A point uniformly distributed in the unit disc, from a source of random 32-bit values.
 ///
 /// This is the bottom of the sampling layer. `normal.hpp` and `sphere.hpp` map the disc
 /// point to normal variates and to directions. The point is held exactly in integers, so each
@@ -19,8 +19,9 @@
 
 #include "../detail/host_device.hpp"
 #include "../transform/detail/conversion.hpp"
+#include "random_source.hpp"
 
-/// @brief Finished samples, such as normal pairs and directions, from a generator of 32-bit pairs.
+/// @brief Finished samples, such as normal pairs and directions, from a source of random 32-bit values.
 namespace mmj::numerics::sampling {
 
 /// Signed fixed point with 31 fractional bits: the integer v stands for v · 2⁻³¹. The coordinates of a
@@ -77,17 +78,17 @@ MMJ_NUMERICS_HD inline float sqrt(std::uint64_t v) noexcept
 
 } // namespace detail::fixed62
 
-/// @brief How DiscSampler turns pairs of 32-bit samples, points of a square, into points of the disc.
+/// @brief How DiscSampler turns two 32-bit samples, a point of a square, into a point of the disc.
 ///
-/// Both give a uniform distribution over the disc. They differ in how many pairs they use, and in what
+/// Both give a uniform distribution over the disc. They differ in how many samples they use, and in what
 /// happens to the structure of a low-discrepancy or blue-noise generator.
 enum class DiscMethod
 {
-    /// Draw pairs until one is inside the disc, which takes 1.27 on average. Exact in integers, and the
+    /// Draw points until one is inside the disc, which takes 1.27 on average. Exact in integers, and the
     /// default. With a structured generator, the cut along the rim adds an error of its own: the number of
     /// points near the rim is no longer as even as the generator made it.
     Rejection,
-    /// Shirley and Chiu's concentric map, which squeezes the whole square into the disc. Each pair gives one
+    /// Shirley and Chiu's concentric map, which squeezes the whole square into the disc. Two samples give one
     /// point, so there is no loop and nothing is cut off. It keeps areas, and keeps neighbours together.
     /// The better choice for a structured generator. It needs a sine and a cosine.
     Concentric,
@@ -143,11 +144,11 @@ public:
         MMJ_NUMERICS_HD constexpr bool valid() const noexcept { return r2 < detail::fixed62::one; }
     };
 
-    /// @brief The concentric map: the point of the disc for one pair of samples.
+    /// @brief The concentric map: the point of the disc for one point of the square.
     ///
     /// @tparam Real The type the direction is computed in, `double` or `float`. With `float`, only integers
     ///         and `float` are used.
-    /// @param a, b The two samples. Every pair gives a point.
+    /// @param a, b The two samples, the coordinates in the square. Every combination gives a point.
     /// @return A point strictly inside the disc, and never the exact centre.
     ///
     /// The square [−1, 1]² is made of square rings around its centre, and the map bends each ring into the
@@ -166,7 +167,7 @@ public:
     ///   near the rim, where the modified normal mapping needs it.
     /// - **x and y** are within about 2⁻³¹ in `double`. In `float` they have a relative error of a few ulp too.
     /// - **The centre** is replaced by the point next to it, (2⁻³¹, 0), because the classical normal mapping
-    ///   sends the centre to infinity. This affects only the 4 innermost of the 2⁶⁴ pairs.
+    ///   sends the centre to infinity. This affects only the 4 innermost of the 2⁶⁴ inputs.
     ///
     /// The radius depends on one 32-bit sample, not on both, so 1 − r² is at least 2⁻³¹. Rejection gets much
     /// closer to the rim, 3 · 2⁻⁶².
@@ -197,54 +198,55 @@ public:
         return {inner ? 1 : wide ? along : across, inner ? 0 : wide ? across : along, inner ? 1 : r2};
     }
 
-    /// @brief A point of the disc from the pairs that `next` returns, by the chosen method.
+    /// @brief A point of the disc from the values that `next` returns, by the chosen method.
     ///
     /// ```cpp
     /// DiscSampler::Point p = DiscSampler::sample(next);                         // rejection
-    /// DiscSampler::Point q = DiscSampler::sample<DiscMethod::Concentric>(next); // one pair, no loop
+    /// DiscSampler::Point q = DiscSampler::sample<DiscMethod::Concentric>(next); // no loop
     /// ```
     ///
-    /// **Rejection**, the default, draws pairs from `next` until one lands strictly inside the unit disc.
-    /// So one call can use several pairs. That matters for a structured generator, whose pairs are not
+    /// Two calls of `next` make one candidate, first x and then y.
+    ///
+    /// **Rejection**, the default, draws candidates until one lands strictly inside the unit disc.
+    /// So one call can use several of them. That matters for a structured generator, whose points are not
     /// all used. The rest of this description is about rejection.
     ///
-    /// **Concentric** calls `next` exactly once and returns concentric() of the pair.
+    /// **Concentric** calls `next` exactly twice and returns concentric() of the two values.
     ///
     /// @tparam Method How to get from the square to the disc.
     /// @tparam Real The type concentric() works in. Rejection uses only integers and ignores it.
-    /// @tparam Generator A callable with no arguments that returns two `uint32_t` values, as a
-    ///         `std::pair`, a `std::array` or any type that a structured binding can split in two.
-    /// @param next The generator. Each call is one candidate point.
-    /// @return The first candidate inside the disc, or the concentric map of the one pair.
+    /// @tparam Generator A RandomSource, which returns one 32-bit value per call, such as `std::mt19937`.
+    /// @param next The generator.
+    /// @return The first candidate inside the disc, or the concentric map of the only one.
     ///
     /// Each 32-bit sample a is read as the fixed-point value a · 2⁻³² in [0, 1) and mapped to the
     /// candidate coordinate 2a · 2⁻³² − 1 in [−1, 1) by flipping its top bit. That map is monotone,
     /// so neighbouring samples stay neighbours. The accept test x² + y² < 2⁶² is an exact 64-bit integer compare. It is
     /// strict, so candidates on the rim, including those with a coordinate of exactly −1, are
     /// rejected. The test is Point::valid(). A candidate is accepted with probability
-    /// π/4 ≈ 0.785, so on average 1.27 pairs are drawn.
+    /// π/4 ≈ 0.785, so on average 1.27 candidates are drawn.
     ///
-    /// @warning With rejection, `next` must give a new pair on each call. The loop ends only when a candidate is
-    ///          accepted, so if a generator returns the same pair every time and that pair is outside
+    /// @warning With rejection, `next` must give new values on each call. The loop ends only when a candidate is
+    ///          accepted, so if a generator returns the same values every time and they make a point outside
     ///          the disc, this never returns. An example is a lambda that calls OpenQMC's `drawSample`
     ///          on one domain: that function is `const`, so it repeats its result. Such a lambda has to
-    ///          move to a new domain on each call. The concentric method has no such requirement.
+    ///          move to a new domain for each point. The concentric method has no such requirement.
     template <DiscMethod Method = DiscMethod::Rejection, class Real = double, class Generator>
-        requires std::invocable<Generator&>
+        requires RandomSource<Generator>
     MMJ_NUMERICS_HD static Point sample(Generator&& next)
     {
         if constexpr (Method == DiscMethod::Concentric)
         {
-            auto [a, b] = next();
-            return concentric<Real>(static_cast<std::uint32_t>(a), static_cast<std::uint32_t>(b));
+            const std::uint32_t a = detail::draw(next);
+            const std::uint32_t b = detail::draw(next);
+            return concentric<Real>(a, b);
         }
         else
         {
             for (;;)
             {
-                auto [a, b] = next();
-                const auto x = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
-                const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
+                const auto x = static_cast<std::int32_t>(detail::draw(next) ^ 0x8000'0000u);
+                const auto y = static_cast<std::int32_t>(detail::draw(next) ^ 0x8000'0000u);
                 const Point p{x, y,
                               static_cast<std::uint64_t>(std::int64_t{x} * x) +
                                   static_cast<std::uint64_t>(std::int64_t{y} * y)};
@@ -276,7 +278,7 @@ inline constexpr std::size_t min_block_size = 8;
 /// @brief Draws `n` candidates from `next` and keeps the accepted ones, in order, at the front of `out`.
 ///
 /// @tparam SkipCentre Whether to reject the exact centre too, r2 = 0.
-/// @param next The generator, called exactly `n` times.
+/// @param next The generator, called exactly `2n` times.
 /// @param out Room for `n` points. Those past the returned count are left with unspecified values.
 /// @param n The number of candidates, at most `block_size`.
 /// @return The number of points kept.
@@ -294,9 +296,8 @@ std::size_t draw_block(Generator& next, DiscSampler::Point* out, std::size_t n)
     std::int32_t xs[block_size], ys[block_size];
     for (std::size_t i = 0; i < n; ++i)
     {
-        auto [a, b] = next();
-        xs[i] = static_cast<std::int32_t>(static_cast<std::uint32_t>(a) ^ 0x8000'0000u);
-        ys[i] = static_cast<std::int32_t>(static_cast<std::uint32_t>(b) ^ 0x8000'0000u);
+        xs[i] = static_cast<std::int32_t>(draw(next) ^ 0x8000'0000u);
+        ys[i] = static_cast<std::int32_t>(draw(next) ^ 0x8000'0000u);
     }
     std::size_t kept = 0;
     for (std::size_t i = 0; i < n; ++i)

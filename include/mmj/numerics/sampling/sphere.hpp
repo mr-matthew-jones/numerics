@@ -20,6 +20,7 @@
 
 #include "../detail/host_device.hpp"
 #include "disc.hpp"
+#include "random_source.hpp"
 
 namespace mmj::numerics::sampling {
 
@@ -56,7 +57,7 @@ public:
     /// @param next The generator.
     /// @return A cosine-weighted direction on the hemisphere.
     template <class Generator>
-        requires std::invocable<Generator&>
+        requires RandomSource<Generator>
     MMJ_NUMERICS_HD static UnitVector sample(Generator&& next)
     {
         return transform(DiscSampler::sample(next));
@@ -88,7 +89,7 @@ public:
     /// @param next The generator.
     /// @return A uniformly distributed direction on the hemisphere.
     template <class Generator>
-        requires std::invocable<Generator&>
+        requires RandomSource<Generator>
     MMJ_NUMERICS_HD static UnitVector sample(Generator&& next)
     {
         return transform(DiscSampler::sample(next));
@@ -122,7 +123,7 @@ public:
     /// @param next The generator.
     /// @return A uniformly distributed direction on the sphere.
     template <class Generator>
-        requires std::invocable<Generator&>
+        requires RandomSource<Generator>
     MMJ_NUMERICS_HD static UnitVector sample(Generator&& next)
     {
         return transform(DiscSampler::sample(next));
