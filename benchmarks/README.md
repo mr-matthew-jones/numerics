@@ -145,7 +145,9 @@ part of the library. Each version is timed in up to three ways, so that the part
 The time is per point, direction or pair of normal variates, on one thread, in batches of 1024 that
 stay in the L1 cache. The generator is SplitMix64, called once for each 32-bit value, and it runs live. Replaying a short array of
 stored values would let the branch predictor learn which candidates are rejected, and `sample` would
-look faster than it is. `std::normal_distribution<float>` takes its bits from the same generator and is
+look faster than it is. With AVX-512, Clang 18 computes the two values of a point with
+one vector multiplication, which is slow on this processor. That adds about 3 ns to each `sample` that rejects points, and comes from the
+generator, not the samplers. `std::normal_distribution<float>` takes its bits from the same generator and is
 timed for two variates, to match a pair.
 
 The results page shows the largest error of each sampler below its time. For the normal

@@ -156,11 +156,11 @@ Drawing and mapping one pair of variates in `float`, with SplitMix64 as the gene
 
 | `NormalMethod` | One at a time | Batch | Batch, AVX2 and `-ffast-math` | Batch, AVX-512 and `-ffast-math` |
 |---|---:|---:|---:|---:|
-| `InverseCdf` | 9.7 ns | 9.6 ns | 3.8 ns | 2.4 ns |
-| `PolarModified` | 10.0 ns | 7.2 ns | 4.3 ns | 2.7 ns |
-| `PolarClassical` | 10.3 ns | 7.5 ns | 4.7 ns | 2.8 ns |
-| `ConcentricModified` | 16.8 ns | 15.3 ns | 5.7 ns | 3.0 ns |
-| `ConcentricClassical` | 17.2 ns | 15.5 ns | 6.2 ns | 3.1 ns |
+| `InverseCdf` | 10.4 ns | 9.7 ns | 4.3 ns | 2.7 ns |
+| `PolarModified` | 10.1 ns | 7.7 ns | 4.8 ns | 3.1 ns |
+| `PolarClassical` | 10.4 ns | 8.0 ns | 5.3 ns | 3.2 ns |
+| `ConcentricModified` | 17.6 ns | 16.4 ns | 6.4 ns | 3.4 ns |
+| `ConcentricClassical` | 18.0 ns | 16.9 ns | 6.7 ns | 3.6 ns |
 
 The [results page](index.html#samplers) has every build, with GCC and with Clang.
 
