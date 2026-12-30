@@ -122,7 +122,7 @@ struct Case
 };
 using Cases = testing::Types<Case<NormalMethod::PolarModified, float>, Case<NormalMethod::PolarModified, double>,
                              Case<NormalMethod::PolarClassical, float>, Case<NormalMethod::PolarClassical, double>,
-                             Case<NormalMethod::InverseCdf, float>, Case<NormalMethod::InverseCdf, double>,
+                             Case<NormalMethod::InverseCDF, float>, Case<NormalMethod::InverseCDF, double>,
                              Case<NormalMethod::ConcentricModified, float>, Case<NormalMethod::ConcentricModified, double>,
                              Case<NormalMethod::ConcentricClassical, float>, Case<NormalMethod::ConcentricClassical, double>>;
 

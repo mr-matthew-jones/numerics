@@ -228,7 +228,7 @@ struct NormalVariates
 ///
 /// | Method | Use it for | Points drawn | Tail reaches |
 /// |---|---|---|---|
-/// | `InverseCdf`, the default | Any generator. The best choice for a structured one | 1 | 6.34σ per variate |
+/// | `InverseCDF`, the default | Any generator. The best choice for a structured one | 1 | 6.34σ per variate |
 /// | `PolarModified` | Independent random samples, or a longer tail | 1.27 on average | radius 9.15σ |
 /// | `PolarClassical` | The same. This is the textbook polar method | 1.27 on average | radius 9.27σ |
 /// | `ConcentricModified` | Structured points through the disc | 1 | radius 6.56σ |
@@ -238,7 +238,7 @@ enum class NormalMethod
     /// The inverse of the distribution function, applied to each uniform sample separately. x depends only on
     /// the first sample and y only on the second, so each keeps its own stratification, and
     /// neighbouring points stay neighbours. Uses `transform::Normal`.
-    InverseCdf,
+    InverseCDF,
     /// The polar method with rejection, where the centre of the disc maps to the mode. With independent
     /// samples it is as good as any. With structured points, rejection adds an error in the tail.
     /// See https://observablehq.com/@workspace-zero/marsaglia-modified.
@@ -292,7 +292,7 @@ enum class NormalMethod
 ///
 /// **Structured points.** Two calls of `next` are one input point, x and then y, and give one result. The structure
 /// is kept within each result. For more dimensions, use NormalSampler for each coordinate instead.
-template <NormalMethod Method = NormalMethod::InverseCdf, class Real = double>
+template <NormalMethod Method = NormalMethod::InverseCDF, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
 class NormalSampler2D
 {
@@ -340,7 +340,7 @@ public:
     /// see them.
     ///
     /// Most code needs only the call operator or canonical(). This is for mapping one disc point in several ways, and does not exist for
-    /// `NormalMethod::InverseCdf`, which has no disc. Only the mapping matters here: the
+    /// `NormalMethod::InverseCDF`, which has no disc. Only the mapping matters here: the
     /// `Concentric` methods give the same results as the `Polar` ones.
     ///
     /// @param p A point inside the unit disc. Debug builds assert p.valid().
@@ -376,7 +376,7 @@ public:
     /// variate is about 0.5 ulp on average, and at most 3.8 ulp (classical) or 3.1 ulp (modified). It
     /// is no larger near the centre or the rim. This is with a `std::log(float)` accurate to 1 ulp.
     MMJ_NUMERICS_HD static NormalVariates transform(DiscSampler::Point p)
-        requires(Method != NormalMethod::InverseCdf)
+        requires(Method != NormalMethod::InverseCDF)
     {
         return map<false>(p);
     }
@@ -396,7 +396,7 @@ public:
     ///
     /// The output is a fixed function of one point, two values from `next`, with no extra random bits.
     ///
-    /// - `InverseCdf` and the `Concentric` methods call `next` exactly twice.
+    /// - `InverseCDF` and the `Concentric` methods call `next` exactly twice.
     /// - The `Polar` methods draw points until one is accepted. `PolarClassical` also skips the exact centre of
     ///   the disc, which it would map to infinity.
     ///
@@ -406,7 +406,7 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD static NormalVariates canonical(Generator&& next)
     {
-        if constexpr (Method == NormalMethod::InverseCdf)
+        if constexpr (Method == NormalMethod::InverseCDF)
         {
             using transform::Normal;
             const float x = Normal::quantile<Real>(detail::draw(next));
@@ -497,7 +497,7 @@ public:
     /// How much faster it is depends on the build and on `next`:
     ///
     /// - The mapping is vectorised only with `-ffast-math`, because of the logarithm. `Real = float` gains most. For
-    ///   `InverseCdf`, that evaluates both of its formulas for every sample and chooses one: see
+    ///   `InverseCDF`, that evaluates both of its formulas for every sample and chooses one: see
     ///   transform::Normal::quantile().
     /// - The drawing is vectorised only if the compiler can inline `next` and each result comes from a counter,
     ///   as with SplitMix64. A generator where each state depends on the one before, such as
@@ -513,7 +513,7 @@ public:
         {
             const std::size_t n = std::min(out.size(), detail::block_size);
             std::size_t kept = n;
-            if constexpr (Method == NormalMethod::InverseCdf || concentric)
+            if constexpr (Method == NormalMethod::InverseCDF || concentric)
             {
                 std::uint32_t as[detail::block_size], bs[detail::block_size];
                 for (std::size_t i = 0; i < n; ++i)
@@ -555,7 +555,7 @@ private:
     /// The methods that give a pair of variates for every point, for a block of them.
     static void map_pairs(NormalParams params, const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
     {
-        if constexpr (Method == NormalMethod::InverseCdf)
+        if constexpr (Method == NormalMethod::InverseCDF)
         {
             constexpr bool branch_free = detail::branch_free<Real>;
             using transform::Normal;

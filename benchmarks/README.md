@@ -136,24 +136,24 @@ part of the library. Each version is timed in up to three ways, so that the part
 - **`sample`** is the whole cost, including the generator and the rejected candidates.
 - **`transform`** is the mapping alone, on disc points drawn beforehand.
 - **`batch`** is the whole cost again, but with one call that fills all 1024 results. Only
-  `NormalSampler2D` has it, so only its `accurate` and `reference` versions are timed.
-- The `InverseCdf` and `Concentric` methods of `NormalSampler2D` reject nothing, and are timed only as `sample`
+  the normal samplers have it, and only their `accurate` and `reference` versions are timed.
+- `NormalSampler`, and the `InverseCDF` and `Concentric` methods of `NormalSampler2D`, reject nothing, and are timed only as `sample`
   and `batch`, in `float` (`accurate`) and `double` (`reference`).
 - **`DiscSampler`** has no mapping, so its `sample` is the generator and the rejection, which every
   other sampler shares. **`generator`** is two calls of the generator, one point.
 
-The time is per point, direction or pair of normal variates, on one thread, in batches of 1024 that
+The time is per point, direction, normal variate or pair of normal variates, on one thread, in batches of 1024 that
 stay in the L1 cache. The generator is SplitMix64, called once for each 32-bit value, and it runs live. Replaying a short array of
 stored values would let the branch predictor learn which candidates are rejected, and `sample` would
 look faster than it is. With AVX-512, Clang 18 computes the two values of a point with
 one vector multiplication, which is slow on this processor. That adds about 3 ns to each `sample` that rejects points, and comes from the
 generator, not the samplers. `std::normal_distribution<float>` takes its bits from the same generator and is
-timed for two variates, to match a pair.
+timed for two variates, to match a pair, and as `single` for one, to match `NormalSampler`.
 
 The results page shows the largest error of each sampler below its time. For the normal
 pairs it calls the `accurate` and `reference` versions `float` and `double`, after the sampler's `Real`. The errors come from the
 test `sampling.platform_accuracy`. It compares every way of sampling timed here, `reference` included, with a separate calculation
-in `long double`, on 2²⁶ random points. For `InverseCdf`, it compares with `Normal::reference`.
+in `long double`, on 2²⁶ random points. For `InverseCDF` and `NormalSampler`, it compares with `Normal::reference`.
 
 ## Writing a benchmark
 

@@ -106,8 +106,10 @@ struct Sample {
         const auto v = draw<Sampler>(Generator{x});
         if constexpr (requires { v.z; })
             return v.x + v.y + v.z;
-        else
+        else if constexpr (requires { v.y; })
             return v.x + v.y;
+        else
+            return v;
     }
 };
 
@@ -424,9 +426,11 @@ int main(int argc, char** argv)
     time_it<Sample<smp::CosineHemisphereSampler>>("sampling.CosineHemisphereSampler.accurate.sample");
     time_it<Sample<smp::UniformHemisphereSampler>>("sampling.UniformHemisphereSampler.accurate.sample");
     time_it<Sample<smp::UniformSphereSampler>>("sampling.UniformSphereSampler.accurate.sample");
+    time_it<Sample<smp::NormalSampler<float>>>("sampling.NormalSampler.accurate.sample");
+    time_it<Sample<smp::NormalSampler<double>>>("sampling.NormalSampler.reference.sample");
     normal_sampler<smp::NormalMethod::PolarClassical>("Classical");
     normal_sampler<smp::NormalMethod::PolarModified>("Modified");
-    normal_sampler<smp::NormalMethod::InverseCdf>("InverseCdf");
+    normal_sampler<smp::NormalMethod::InverseCDF>("InverseCDF");
     normal_sampler<smp::NormalMethod::ConcentricModified>("ConcentricModified");
     normal_sampler<smp::NormalMethod::ConcentricClassical>("ConcentricClassical");
 

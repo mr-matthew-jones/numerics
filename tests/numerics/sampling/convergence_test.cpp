@@ -87,7 +87,7 @@ double ratio(const char* name, int count)
     return a / b;
 }
 
-using Inverse = Library<NormalMethod::InverseCdf>;
+using Inverse = Library<NormalMethod::InverseCDF>;
 using ConcentricModified = Library<NormalMethod::ConcentricModified>;
 using ConcentricClassical = Library<NormalMethod::ConcentricClassical>;
 using PolarModified = Library<NormalMethod::PolarModified>;
@@ -174,7 +174,7 @@ TEST(NormalConvergence, RejectionMakesItDependOnTheSignal)
     EXPECT_LT((ratio<PolarClassical, PolarModified>("Rotated gradient", 4096)), 0.5);
 }
 
-TEST(NormalConvergence, InverseCdfAgainstTheDisc)
+TEST(NormalConvergence, InverseCDFAgainstTheDisc)
 {
     for (const char* name : {"Horizontal gradient", "Vertical stripes", "Vertical edge"})
         EXPECT_GT((ratio<ConcentricModified, Inverse>(name, 1024)), 1.3);

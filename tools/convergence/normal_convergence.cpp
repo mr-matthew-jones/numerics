@@ -305,9 +305,9 @@ int main(int argc, char** argv)
     std::printf("},\n \"errors\": {");
     each([]<class Method, class Type>(const char* name, Method, Type) { print_errors<Method, typename Type::Type>(name); });
     std::printf("},\n \"random\": {\n");
-    print_errors<Library<NormalMethod::InverseCdf>, Random>("errors");
+    print_errors<Library<NormalMethod::InverseCDF>, Random>("errors");
     std::printf(",\n");
-    print_blurred<Library<NormalMethod::InverseCdf>, Random>("blurred");
+    print_blurred<Library<NormalMethod::InverseCDF>, Random>("blurred");
     std::printf("},\n \"blurred\": {");
     each([]<class Method, class Type>(const char* name, Method, Type) { print_blurred<Method, typename Type::Type>(name); });
 

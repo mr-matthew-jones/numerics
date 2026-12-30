@@ -194,7 +194,7 @@ Measured 28 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 
 ## Samplers
 
-Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction or pair of normal variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal pairs, `float` and `double` are `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz. Time per direction, normal variate or pair of them, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, `float` and `double` are `NormalSampler<Real>` and `NormalSampler2D<Method, Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -204,21 +204,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 6.27 ns | 6.69 ns | 6.80 ns |
 | `UniformSphereSampler` | 6.44 ns | 6.60 ns | 6.90 ns |
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 5.67 ns | 6.26 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 10.30 ns | 10.62 ns | 12.19 ns |
 | `NormalSampler2D<PolarModified>` | 13.01 ns | 10.16 ns | 12.79 ns |
-| `NormalSampler2D<InverseCdf>` | – | 11.27 ns | 12.38 ns |
+| `NormalSampler2D<InverseCDF>` | – | 11.27 ns | 12.38 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 17.13 ns | 25.00 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 17.49 ns | 25.02 ns |
 
 ### batch (the same, all in one call)
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 5.76 ns | 6.34 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | – | 8.92 ns | 9.90 ns |
 | `NormalSampler2D<PolarModified>` | – | 8.76 ns | 10.73 ns |
-| `NormalSampler2D<InverseCdf>` | – | 11.37 ns | 12.42 ns |
+| `NormalSampler2D<InverseCDF>` | – | 11.37 ns | 12.42 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 15.78 ns | 26.14 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 16.03 ns | 25.67 ns |
 
@@ -243,21 +251,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 6.82 ns | 6.76 ns | 6.80 ns |
 | `UniformSphereSampler` | 6.36 ns | 6.24 ns | 6.71 ns |
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 4.91 ns | 5.23 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 10.24 ns | 10.11 ns | 12.02 ns |
 | `NormalSampler2D<PolarModified>` | 10.09 ns | 9.77 ns | 12.27 ns |
-| `NormalSampler2D<InverseCdf>` | – | 9.95 ns | 9.84 ns |
+| `NormalSampler2D<InverseCDF>` | – | 9.95 ns | 9.84 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 14.28 ns | 23.10 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 14.21 ns | 23.23 ns |
 
 ### x86-64 with `-ffast-math`, batch (the same, all in one call)
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 4.71 ns | 5.27 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | – | 8.23 ns | 9.00 ns |
 | `NormalSampler2D<PolarModified>` | – | 7.23 ns | 9.18 ns |
-| `NormalSampler2D<InverseCdf>` | – | 9.54 ns | 10.73 ns |
+| `NormalSampler2D<InverseCDF>` | – | 9.54 ns | 10.73 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 11.15 ns | 22.08 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 11.76 ns | 21.49 ns |
 
@@ -282,21 +298,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 6.36 ns | 6.73 ns | 6.76 ns |
 | `UniformSphereSampler` | 6.33 ns | 6.58 ns | 6.80 ns |
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 4.33 ns | 4.62 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 10.35 ns | 10.58 ns | 12.12 ns |
 | `NormalSampler2D<PolarModified>` | 10.51 ns | 10.20 ns | 12.83 ns |
-| `NormalSampler2D<InverseCdf>` | – | 8.48 ns | 9.11 ns |
+| `NormalSampler2D<InverseCDF>` | – | 8.48 ns | 9.11 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 17.94 ns | 25.07 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 18.41 ns | 24.53 ns |
 
 ### AVX2, batch (the same, all in one call)
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 4.04 ns | 4.38 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | – | 8.18 ns | 9.45 ns |
 | `NormalSampler2D<PolarModified>` | – | 7.98 ns | 9.49 ns |
-| `NormalSampler2D<InverseCdf>` | – | 8.10 ns | 10.31 ns |
+| `NormalSampler2D<InverseCDF>` | – | 8.10 ns | 10.31 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 15.46 ns | 25.21 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 16.42 ns | 24.32 ns |
 
@@ -321,21 +345,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 6.27 ns | 6.63 ns | 6.77 ns |
 | `UniformSphereSampler` | 5.93 ns | 6.43 ns | 7.37 ns |
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 4.00 ns | 4.17 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 9.79 ns | 10.01 ns | 11.76 ns |
 | `NormalSampler2D<PolarModified>` | 10.03 ns | 9.82 ns | 12.34 ns |
-| `NormalSampler2D<InverseCdf>` | – | 8.16 ns | 7.75 ns |
+| `NormalSampler2D<InverseCDF>` | – | 8.16 ns | 7.75 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 13.77 ns | 22.04 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 13.49 ns | 21.82 ns |
 
 ### AVX2 with `-ffast-math`, batch (the same, all in one call)
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 1.82 ns | 3.93 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | – | 7.67 ns | 9.12 ns |
 | `NormalSampler2D<PolarModified>` | – | 4.16 ns | 5.54 ns |
-| `NormalSampler2D<InverseCdf>` | – | 3.76 ns | 7.93 ns |
+| `NormalSampler2D<InverseCDF>` | – | 3.76 ns | 7.93 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 5.28 ns | 8.68 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 5.36 ns | 8.10 ns |
 
@@ -360,21 +392,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 9.61 ns | 10.07 ns | 10.01 ns |
 | `UniformSphereSampler` | 9.51 ns | 9.86 ns | 10.77 ns |
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 4.31 ns | 5.13 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 15.57 ns | 16.31 ns | 17.12 ns |
 | `NormalSampler2D<PolarModified>` | 15.99 ns | 15.84 ns | 18.98 ns |
-| `NormalSampler2D<InverseCdf>` | – | 8.39 ns | 8.99 ns |
+| `NormalSampler2D<InverseCDF>` | – | 8.39 ns | 8.99 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 23.12 ns | 33.88 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 24.26 ns | 33.47 ns |
 
 ### AVX-512, batch (the same, all in one call)
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 4.34 ns | 5.23 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | – | 8.26 ns | 8.86 ns |
 | `NormalSampler2D<PolarModified>` | – | 7.91 ns | 9.66 ns |
-| `NormalSampler2D<InverseCdf>` | – | 8.22 ns | 9.02 ns |
+| `NormalSampler2D<InverseCDF>` | – | 8.22 ns | 9.02 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 16.30 ns | 26.38 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 16.74 ns | 25.65 ns |
 
@@ -399,21 +439,29 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `UniformHemisphereSampler` | 9.54 ns | 12.03 ns | 10.07 ns |
 | `UniformSphereSampler` | 9.22 ns | 9.86 ns | 9.76 ns |
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 3.99 ns | 4.16 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | 15.29 ns | 14.89 ns | 16.39 ns |
 | `NormalSampler2D<PolarModified>` | 15.76 ns | 18.92 ns | 17.54 ns |
-| `NormalSampler2D<InverseCdf>` | – | 8.32 ns | 7.83 ns |
+| `NormalSampler2D<InverseCDF>` | – | 8.32 ns | 7.83 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 21.60 ns | 39.69 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 21.46 ns | 31.04 ns |
 
 ### AVX-512 with `-ffast-math`, batch (the same, all in one call)
 
+| Normal variate | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler` | 1.72 ns | 4.23 ns |
+
 | Normal pair | standard | `float` | `double` |
 |---|---:|---:|---:|
 | `NormalSampler2D<PolarClassical>` | – | 3.20 ns | 4.49 ns |
 | `NormalSampler2D<PolarModified>` | – | 3.48 ns | 4.83 ns |
-| `NormalSampler2D<InverseCdf>` | – | 3.44 ns | 8.43 ns |
+| `NormalSampler2D<InverseCDF>` | – | 3.44 ns | 8.43 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 3.51 ns | 7.72 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 3.53 ns | 7.45 ns |
 
@@ -437,3 +485,4 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Generator alone, one pair | 1.96 ns |
 | `DiscSampler`: generator and rejection, no mapping | 5.15 ns |
 | `std::normal_distribution<float>`, two variates | 163.80 ns |
+| `std::normal_distribution<float>`, one variate | 81.47 ns |
