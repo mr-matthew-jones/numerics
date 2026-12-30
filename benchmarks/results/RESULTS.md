@@ -210,491 +210,564 @@ Measured 30 Dec 2026 with GCC 13.3. Time per sample; – means the class has no 
 
 ## Samplers
 
-Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions on the sphere and hemisphere, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.80GHz. Time per direction, variate, or 2D or 3D point, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions on the sphere and hemisphere, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and points, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `NormalSampler3D<Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 6.25 ns | 6.54 ns | 6.37 ns |
-| `UniformHemisphereSampler` | 6.06 ns | 6.72 ns | 6.66 ns |
-| `UniformSphereSampler` | 5.78 ns | 6.99 ns | 8.01 ns |
+| `CosineHemisphereSampler` | 8.25 ns | 9.03 ns | 9.01 ns |
+| `UniformHemisphereSampler` | 8.91 ns | 10.34 ns | 9.79 ns |
+| `UniformSphereSampler` | 8.97 ns | 9.42 ns | 10.02 ns |
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 6.26 ns | 7.32 ns |
+| `NormalSampler` | 9.30 ns | 11.32 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 11.01 ns | 12.51 ns | 10.93 ns |
-| `NormalSampler2D<PolarModified>` | 12.00 ns | 11.64 ns | 11.71 ns |
-| `NormalSampler2D<InverseCDF>` | – | 11.24 ns | 12.43 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 20.30 ns | 25.76 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 19.37 ns | 24.94 ns |
+| `NormalSampler2D<PolarClassical>` | 16.83 ns | 17.20 ns | 19.86 ns |
+| `NormalSampler2D<PolarModified>` | 17.68 ns | 16.79 ns | 20.65 ns |
+| `NormalSampler2D<InverseCDF>` | – | 18.44 ns | 22.51 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.16 ns | 40.88 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 26.41 ns | 40.10 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 21.13 ns | 24.81 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 30.85 ns | 36.26 ns |
+| `NormalSampler3D`, with a covariance | 31.80 ns | 39.06 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | 4.56 ns | 4.52 ns | 5.70 ns |
+| `ExponentialSampler` | 7.42 ns | 8.02 ns | 10.34 ns |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 7.85 ns | 7.90 ns | 31.02 ns |
+| `GumbelSampler` | 13.40 ns | 11.72 ns | 40.25 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | 10.44 ns | 9.38 ns | 15.76 ns |
+| `LognormalSampler` | 16.99 ns | 18.06 ns | 23.01 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | 13.24 ns | 14.58 ns | 22.49 ns |
+| `WeibullSampler`, shape 1.5 | 20.44 ns | 20.72 ns | 35.93 ns |
 
 ### batch (the same, all in one call)
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 6.34 ns | 7.42 ns |
+| `NormalSampler` | 10.43 ns | 11.88 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | – | 7.47 ns | 8.14 ns |
-| `NormalSampler2D<PolarModified>` | – | 7.53 ns | 9.56 ns |
-| `NormalSampler2D<InverseCDF>` | – | 10.15 ns | 12.04 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 19.34 ns | 25.26 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 17.17 ns | 24.46 ns |
+| `NormalSampler2D<PolarClassical>` | – | 15.99 ns | 16.67 ns |
+| `NormalSampler2D<PolarModified>` | – | 14.21 ns | 17.14 ns |
+| `NormalSampler2D<InverseCDF>` | – | 18.25 ns | 22.01 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 27.38 ns | 39.29 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 28.04 ns | 38.15 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 18.29 ns | 21.12 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 27.94 ns | 34.91 ns |
+| `NormalSampler3D`, with a covariance | 27.85 ns | 33.12 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | – | 4.25 ns | – |
+| `ExponentialSampler` | – | 7.79 ns | – |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 7.16 ns | – |
+| `GumbelSampler` | – | 11.96 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | – | 7.12 ns | 10.68 ns |
+| `LognormalSampler` | – | 13.18 ns | 17.73 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | – | 10.50 ns | 17.66 ns |
+| `WeibullSampler`, shape 1.5 | – | 15.84 ns | 27.69 ns |
 
 ### transform (the mapping alone)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 0.97 ns | 0.93 ns | 1.63 ns |
-| `UniformHemisphereSampler` | 1.09 ns | 1.45 ns | 1.90 ns |
-| `UniformSphereSampler` | 1.26 ns | 1.52 ns | 1.74 ns |
+| `CosineHemisphereSampler` | 1.38 ns | 1.55 ns | 1.97 ns |
+| `UniformHemisphereSampler` | 1.96 ns | 2.52 ns | 2.60 ns |
+| `UniformSphereSampler` | 2.34 ns | 2.40 ns | 3.01 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 5.32 ns | 5.65 ns | 5.04 ns |
-| `NormalSampler2D<PolarModified>` | 5.54 ns | 4.93 ns | 6.90 ns |
+| `NormalSampler2D<PolarClassical>` | 10.15 ns | 9.89 ns | 11.18 ns |
+| `NormalSampler2D<PolarModified>` | 10.54 ns | 8.78 ns | 12.11 ns |
 
 ### x86-64 with `-ffast-math`, sample (generator, rejection and mapping)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 6.63 ns | 6.29 ns | 7.13 ns |
-| `UniformHemisphereSampler` | 6.18 ns | 6.63 ns | 6.81 ns |
-| `UniformSphereSampler` | 5.58 ns | 6.79 ns | 5.90 ns |
+| `CosineHemisphereSampler` | 8.65 ns | 7.74 ns | 8.87 ns |
+| `UniformHemisphereSampler` | 8.26 ns | 9.03 ns | 9.36 ns |
+| `UniformSphereSampler` | 8.59 ns | 9.24 ns | 9.72 ns |
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 4.83 ns | 6.64 ns |
+| `NormalSampler` | 11.06 ns | 10.12 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 11.74 ns | 11.84 ns | 11.61 ns |
-| `NormalSampler2D<PolarModified>` | 11.88 ns | 9.52 ns | 13.15 ns |
-| `NormalSampler2D<InverseCDF>` | – | 11.95 ns | 10.00 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 15.14 ns | 25.69 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 18.26 ns | 25.99 ns |
+| `NormalSampler2D<PolarClassical>` | 16.75 ns | 17.40 ns | 19.51 ns |
+| `NormalSampler2D<PolarModified>` | 17.29 ns | 16.18 ns | 20.13 ns |
+| `NormalSampler2D<InverseCDF>` | – | 23.57 ns | 18.34 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 25.71 ns | 38.83 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 25.56 ns | 39.04 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 23.86 ns | 23.16 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 37.09 ns | 32.71 ns |
+| `NormalSampler3D`, with a covariance | 36.33 ns | 34.63 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | 2.54 ns | 7.23 ns | 5.94 ns |
+| `ExponentialSampler` | 5.58 ns | 13.92 ns | 9.81 ns |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 4.03 ns | 6.68 ns | 23.28 ns |
+| `GumbelSampler` | 8.79 ns | 11.61 ns | 32.51 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | 11.53 ns | 8.53 ns | 14.00 ns |
+| `LognormalSampler` | 16.82 ns | 15.97 ns | 22.59 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | 21.40 ns | 30.43 ns | 28.32 ns |
+| `WeibullSampler`, shape 1.5 | 32.32 ns | 42.94 ns | 45.17 ns |
 
 ### x86-64 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 4.95 ns | 5.10 ns |
+| `NormalSampler` | 9.21 ns | 11.02 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | – | 7.85 ns | 9.37 ns |
-| `NormalSampler2D<PolarModified>` | – | 6.80 ns | 9.20 ns |
-| `NormalSampler2D<InverseCDF>` | – | 9.00 ns | 9.52 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 10.86 ns | 15.76 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 11.70 ns | 17.92 ns |
+| `NormalSampler2D<PolarClassical>` | – | 14.28 ns | 16.85 ns |
+| `NormalSampler2D<PolarModified>` | – | 11.97 ns | 15.84 ns |
+| `NormalSampler2D<InverseCDF>` | – | 18.24 ns | 19.83 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 23.36 ns | 37.34 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 25.12 ns | 37.46 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 17.96 ns | 20.34 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 27.73 ns | 30.53 ns |
+| `NormalSampler3D`, with a covariance | 27.89 ns | 31.09 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | – | 2.34 ns | – |
+| `ExponentialSampler` | – | 4.58 ns | – |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 5.32 ns | – |
+| `GumbelSampler` | – | 11.06 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | – | 6.00 ns | 7.83 ns |
+| `LognormalSampler` | – | 10.77 ns | 12.55 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | – | 12.63 ns | 15.01 ns |
+| `WeibullSampler`, shape 1.5 | – | 23.26 ns | 25.07 ns |
 
 ### x86-64 with `-ffast-math`, transform (the mapping alone)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 0.95 ns | 1.00 ns | 1.67 ns |
-| `UniformHemisphereSampler` | 1.25 ns | 1.43 ns | 1.72 ns |
-| `UniformSphereSampler` | 1.12 ns | 1.31 ns | 1.49 ns |
+| `CosineHemisphereSampler` | 1.25 ns | 1.82 ns | 1.84 ns |
+| `UniformHemisphereSampler` | 1.90 ns | 2.57 ns | 2.63 ns |
+| `UniformSphereSampler` | 2.00 ns | 2.17 ns | 2.81 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 5.59 ns | 5.23 ns | 5.58 ns |
-| `NormalSampler2D<PolarModified>` | 5.45 ns | 4.82 ns | 6.12 ns |
+| `NormalSampler2D<PolarClassical>` | 9.70 ns | 9.88 ns | 10.86 ns |
+| `NormalSampler2D<PolarModified>` | 10.78 ns | 8.32 ns | 11.86 ns |
 
 ### AVX2, sample (generator, rejection and mapping)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 6.00 ns | 6.86 ns | 7.20 ns |
-| `UniformHemisphereSampler` | 7.14 ns | 7.24 ns | 7.17 ns |
-| `UniformSphereSampler` | 7.26 ns | 7.05 ns | 7.22 ns |
+| `CosineHemisphereSampler` | 8.60 ns | 8.24 ns | 8.69 ns |
+| `UniformHemisphereSampler` | 8.47 ns | 9.81 ns | 9.54 ns |
+| `UniformSphereSampler` | 8.77 ns | 9.21 ns | 9.77 ns |
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 3.77 ns | 5.47 ns |
+| `NormalSampler` | 6.62 ns | 7.64 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 9.28 ns | 9.68 ns | 11.03 ns |
-| `NormalSampler2D<PolarModified>` | 11.62 ns | 11.93 ns | 14.66 ns |
-| `NormalSampler2D<InverseCDF>` | – | 7.54 ns | 10.34 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 19.79 ns | 28.18 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 19.92 ns | 27.15 ns |
+| `NormalSampler2D<PolarClassical>` | 17.14 ns | 17.13 ns | 19.76 ns |
+| `NormalSampler2D<PolarModified>` | 17.52 ns | 16.64 ns | 20.37 ns |
+| `NormalSampler2D<InverseCDF>` | – | 12.64 ns | 14.92 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.22 ns | 40.60 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 26.99 ns | 40.03 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 14.13 ns | 16.21 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 20.33 ns | 23.60 ns |
+| `NormalSampler3D`, with a covariance | 21.09 ns | 24.60 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | 4.85 ns | 5.60 ns | 5.92 ns |
+| `ExponentialSampler` | 6.93 ns | 8.07 ns | 9.65 ns |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 9.33 ns | 7.55 ns | 29.12 ns |
+| `GumbelSampler` | 13.37 ns | 9.56 ns | 39.78 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | 8.61 ns | 9.56 ns | 13.12 ns |
+| `LognormalSampler` | 14.83 ns | 14.10 ns | 18.29 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | 13.22 ns | 14.21 ns | 24.40 ns |
+| `WeibullSampler`, shape 1.5 | 19.85 ns | 20.42 ns | 36.33 ns |
 
 ### AVX2, batch (the same, all in one call)
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 4.16 ns | 5.16 ns |
+| `NormalSampler` | 6.84 ns | 7.85 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | – | 9.12 ns | 8.19 ns |
-| `NormalSampler2D<PolarModified>` | – | 7.13 ns | 8.71 ns |
-| `NormalSampler2D<InverseCDF>` | – | 8.95 ns | 9.84 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 19.30 ns | 27.10 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 18.12 ns | 22.14 ns |
+| `NormalSampler2D<PolarClassical>` | – | 14.59 ns | 18.28 ns |
+| `NormalSampler2D<PolarModified>` | – | 13.91 ns | 19.58 ns |
+| `NormalSampler2D<InverseCDF>` | – | 14.70 ns | 17.32 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.40 ns | 46.10 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 27.37 ns | 44.43 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 14.75 ns | 17.20 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 21.91 ns | 25.49 ns |
+| `NormalSampler3D`, with a covariance | 22.97 ns | 25.85 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | – | 4.93 ns | – |
+| `ExponentialSampler` | – | 7.36 ns | – |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 6.26 ns | – |
+| `GumbelSampler` | – | 9.19 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | – | 6.68 ns | 9.07 ns |
+| `LognormalSampler` | – | 9.97 ns | 14.18 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | – | 10.60 ns | 17.48 ns |
+| `WeibullSampler`, shape 1.5 | – | 16.17 ns | 27.48 ns |
 
 ### AVX2, transform (the mapping alone)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 0.89 ns | 1.03 ns | 1.86 ns |
-| `UniformHemisphereSampler` | 1.23 ns | 1.70 ns | 1.89 ns |
-| `UniformSphereSampler` | 1.50 ns | 1.46 ns | 1.52 ns |
+| `CosineHemisphereSampler` | 1.18 ns | 1.83 ns | 1.84 ns |
+| `UniformHemisphereSampler` | 1.87 ns | 3.04 ns | 2.46 ns |
+| `UniformSphereSampler` | 2.10 ns | 3.04 ns | 2.78 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 4.38 ns | 4.41 ns | 5.19 ns |
-| `NormalSampler2D<PolarModified>` | 5.79 ns | 5.31 ns | 7.47 ns |
+| `NormalSampler2D<PolarClassical>` | 9.62 ns | 9.47 ns | 11.26 ns |
+| `NormalSampler2D<PolarModified>` | 10.15 ns | 8.87 ns | 12.21 ns |
 
 ### AVX2 with `-ffast-math`, sample (generator, rejection and mapping)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 6.47 ns | 6.47 ns | 6.37 ns |
-| `UniformHemisphereSampler` | 6.70 ns | 6.80 ns | 6.53 ns |
-| `UniformSphereSampler` | 5.75 ns | 7.25 ns | 7.00 ns |
+| `CosineHemisphereSampler` | 7.65 ns | 8.15 ns | 8.05 ns |
+| `UniformHemisphereSampler` | 7.98 ns | 9.35 ns | 9.40 ns |
+| `UniformSphereSampler` | 8.51 ns | 8.71 ns | 9.50 ns |
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 2.21 ns | 3.78 ns |
+| `NormalSampler` | 4.94 ns | 7.22 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 9.86 ns | 10.36 ns | 14.41 ns |
-| `NormalSampler2D<PolarModified>` | 11.95 ns | 18.72 ns | 19.55 ns |
-| `NormalSampler2D<InverseCDF>` | – | 5.02 ns | 8.16 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 15.14 ns | 34.30 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 17.07 ns | 22.90 ns |
+| `NormalSampler2D<PolarClassical>` | 16.79 ns | 16.94 ns | 19.35 ns |
+| `NormalSampler2D<PolarModified>` | 17.23 ns | 15.81 ns | 20.20 ns |
+| `NormalSampler2D<InverseCDF>` | – | 9.38 ns | 12.38 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 25.97 ns | 39.30 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 26.23 ns | 39.26 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 9.80 ns | 15.21 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 13.56 ns | 21.89 ns |
+| `NormalSampler3D`, with a covariance | 13.97 ns | 22.73 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | 1.86 ns | 1.67 ns | 2.38 ns |
+| `ExponentialSampler` | 2.13 ns | 2.89 ns | 5.14 ns |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 1.94 ns | 19.95 ns | 11.48 ns |
+| `GumbelSampler` | 3.16 ns | 29.47 ns | 22.32 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | 3.55 ns | 2.71 ns | 10.14 ns |
+| `LognormalSampler` | 7.85 ns | 5.73 ns | 18.04 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | 20.64 ns | 22.21 ns | 27.55 ns |
+| `WeibullSampler`, shape 1.5 | 32.12 ns | 38.68 ns | 37.56 ns |
 
 ### AVX2 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 2.27 ns | 3.67 ns |
+| `NormalSampler` | 4.17 ns | 9.27 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | – | 9.66 ns | 6.88 ns |
-| `NormalSampler2D<PolarModified>` | – | 4.55 ns | 5.79 ns |
-| `NormalSampler2D<InverseCDF>` | – | 4.89 ns | 8.34 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 5.68 ns | 15.74 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 6.39 ns | 9.62 ns |
+| `NormalSampler2D<PolarClassical>` | – | 10.42 ns | 13.37 ns |
+| `NormalSampler2D<PolarModified>` | – | 8.49 ns | 13.68 ns |
+| `NormalSampler2D<InverseCDF>` | – | 8.15 ns | 17.27 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 20.01 ns | 38.29 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 25.00 ns | 39.74 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 8.33 ns | 18.15 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 12.82 ns | 27.00 ns |
+| `NormalSampler3D`, with a covariance | 12.85 ns | 28.79 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | – | 1.30 ns | – |
+| `ExponentialSampler` | – | 2.43 ns | – |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 2.49 ns | – |
+| `GumbelSampler` | – | 4.31 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | – | 2.12 ns | 4.25 ns |
+| `LognormalSampler` | – | 4.74 ns | 13.13 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | – | 10.65 ns | 14.86 ns |
+| `WeibullSampler`, shape 1.5 | – | 24.24 ns | 26.48 ns |
 
 ### AVX2 with `-ffast-math`, transform (the mapping alone)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 0.99 ns | 0.91 ns | 1.72 ns |
-| `UniformHemisphereSampler` | 1.14 ns | 1.42 ns | 1.65 ns |
-| `UniformSphereSampler` | 1.11 ns | 1.51 ns | 1.87 ns |
+| `CosineHemisphereSampler` | 1.02 ns | 1.25 ns | 1.83 ns |
+| `UniformHemisphereSampler` | 1.56 ns | 2.49 ns | 2.28 ns |
+| `UniformSphereSampler` | 1.81 ns | 2.44 ns | 2.44 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 5.61 ns | 5.00 ns | 11.06 ns |
-| `NormalSampler2D<PolarModified>` | 9.20 ns | 7.33 ns | 8.82 ns |
+| `NormalSampler2D<PolarClassical>` | 9.27 ns | 9.42 ns | 11.01 ns |
+| `NormalSampler2D<PolarModified>` | 10.28 ns | 7.89 ns | 11.86 ns |
 
 ### AVX-512, sample (generator, rejection and mapping)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 5.38 ns | 6.92 ns | 6.25 ns |
-| `UniformHemisphereSampler` | 6.48 ns | 10.34 ns | 10.92 ns |
-| `UniformSphereSampler` | 7.03 ns | 6.55 ns | 6.10 ns |
+| `CosineHemisphereSampler` | 7.98 ns | 8.35 ns | 8.68 ns |
+| `UniformHemisphereSampler` | 8.56 ns | 8.90 ns | 9.70 ns |
+| `UniformSphereSampler` | 8.86 ns | 9.26 ns | 9.71 ns |
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 4.75 ns | 4.31 ns |
+| `NormalSampler` | 6.50 ns | 7.63 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 11.07 ns | 9.93 ns | 14.02 ns |
-| `NormalSampler2D<PolarModified>` | 9.41 ns | 9.38 ns | 12.63 ns |
-| `NormalSampler2D<InverseCDF>` | – | 7.78 ns | 10.83 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 18.12 ns | 27.68 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 19.99 ns | 23.32 ns |
+| `NormalSampler2D<PolarClassical>` | 17.22 ns | 17.55 ns | 19.91 ns |
+| `NormalSampler2D<PolarModified>` | 17.55 ns | 16.63 ns | 20.42 ns |
+| `NormalSampler2D<InverseCDF>` | – | 12.54 ns | 14.92 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.19 ns | 40.09 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 26.66 ns | 40.04 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 13.76 ns | 16.00 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 20.21 ns | 23.85 ns |
+| `NormalSampler3D`, with a covariance | 21.38 ns | 24.65 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | 4.06 ns | 4.53 ns | 5.32 ns |
+| `ExponentialSampler` | 7.51 ns | 8.08 ns | 9.66 ns |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 8.35 ns | 6.01 ns | 28.86 ns |
+| `GumbelSampler` | 13.15 ns | 9.61 ns | 39.68 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | 8.65 ns | 7.99 ns | 10.59 ns |
+| `LognormalSampler` | 14.60 ns | 14.05 ns | 18.33 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | 11.90 ns | 11.53 ns | 26.00 ns |
+| `WeibullSampler`, shape 1.5 | 21.11 ns | 20.91 ns | 36.48 ns |
 
 ### AVX-512, batch (the same, all in one call)
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 5.01 ns | 4.56 ns |
+| `NormalSampler` | 8.75 ns | 10.23 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | – | 6.80 ns | 10.01 ns |
-| `NormalSampler2D<PolarModified>` | – | 7.20 ns | 8.81 ns |
-| `NormalSampler2D<InverseCDF>` | – | 8.84 ns | 10.42 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 20.47 ns | 29.06 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 20.73 ns | 22.48 ns |
+| `NormalSampler2D<PolarClassical>` | – | 17.83 ns | 19.86 ns |
+| `NormalSampler2D<PolarModified>` | – | 16.59 ns | 21.24 ns |
+| `NormalSampler2D<InverseCDF>` | – | 16.24 ns | 19.55 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 35.55 ns | 52.32 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 36.65 ns | 50.98 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 16.43 ns | 18.88 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 24.60 ns | 28.34 ns |
+| `NormalSampler3D`, with a covariance | 24.90 ns | 28.39 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | – | 3.95 ns | – |
+| `ExponentialSampler` | – | 9.42 ns | – |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 5.51 ns | – |
+| `GumbelSampler` | – | 11.81 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | – | 5.35 ns | 8.23 ns |
+| `LognormalSampler` | – | 12.84 ns | 18.42 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | – | 11.45 ns | 19.46 ns |
+| `WeibullSampler`, shape 1.5 | – | 20.80 ns | 37.51 ns |
 
 ### AVX-512, transform (the mapping alone)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 0.87 ns | 1.05 ns | 1.86 ns |
-| `UniformHemisphereSampler` | 1.86 ns | 2.87 ns | 2.47 ns |
-| `UniformSphereSampler` | 1.21 ns | 1.42 ns | 1.61 ns |
+| `CosineHemisphereSampler` | 1.18 ns | 1.40 ns | 1.84 ns |
+| `UniformHemisphereSampler` | 1.88 ns | 2.17 ns | 2.52 ns |
+| `UniformSphereSampler` | 2.12 ns | 2.24 ns | 2.81 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 4.59 ns | 4.71 ns | 6.66 ns |
-| `NormalSampler2D<PolarModified>` | 4.70 ns | 4.55 ns | 6.28 ns |
+| `NormalSampler2D<PolarClassical>` | 9.96 ns | 10.03 ns | 11.34 ns |
+| `NormalSampler2D<PolarModified>` | 10.21 ns | 8.96 ns | 12.18 ns |
 
 ### AVX-512 with `-ffast-math`, sample (generator, rejection and mapping)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 5.71 ns | 5.80 ns | 5.49 ns |
-| `UniformHemisphereSampler` | 5.82 ns | 5.91 ns | 7.42 ns |
-| `UniformSphereSampler` | 5.45 ns | 6.91 ns | 7.19 ns |
+| `CosineHemisphereSampler` | 7.61 ns | 7.67 ns | 8.32 ns |
+| `UniformHemisphereSampler` | 8.11 ns | 8.41 ns | 9.45 ns |
+| `UniformSphereSampler` | 8.64 ns | 8.68 ns | 9.54 ns |
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 1.56 ns | 3.21 ns |
+| `NormalSampler` | 2.83 ns | 5.64 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 9.30 ns | 10.32 ns | 13.72 ns |
-| `NormalSampler2D<PolarModified>` | 10.46 ns | 9.89 ns | 14.37 ns |
-| `NormalSampler2D<InverseCDF>` | – | 3.16 ns | 7.66 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 3.40 ns | 5.26 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 3.15 ns | 4.70 ns |
+| `NormalSampler2D<PolarClassical>` | 16.82 ns | 17.08 ns | 19.48 ns |
+| `NormalSampler2D<PolarModified>` | 17.47 ns | 15.95 ns | 20.40 ns |
+| `NormalSampler2D<InverseCDF>` | – | 5.63 ns | 11.58 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 5.32 ns | 10.22 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 5.53 ns | 9.95 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 5.84 ns | 12.03 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 8.58 ns | 17.54 ns |
+| `NormalSampler3D`, with a covariance | 8.70 ns | 18.57 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | 0.96 ns | 6.23 ns | 1.83 ns |
+| `ExponentialSampler` | 1.19 ns | 9.16 ns | 2.83 ns |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 1.47 ns | 22.84 ns | 9.18 ns |
+| `GumbelSampler` | 1.82 ns | 28.59 ns | 18.37 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | 2.65 ns | 2.32 ns | 3.81 ns |
+| `LognormalSampler` | 3.85 ns | 3.64 ns | 8.96 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | 21.63 ns | 20.99 ns | 28.59 ns |
+| `WeibullSampler`, shape 1.5 | 32.78 ns | 32.92 ns | 34.72 ns |
 
 ### AVX-512 with `-ffast-math`, batch (the same, all in one call)
 
 | Normal (Gaussian) | `float` | `double` |
 |---|---:|---:|
-| `NormalSampler` | 1.35 ns | 3.06 ns |
+| `NormalSampler` | 2.52 ns | 6.08 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | – | 3.82 ns | 3.88 ns |
-| `NormalSampler2D<PolarModified>` | – | 3.08 ns | 5.37 ns |
-| `NormalSampler2D<InverseCDF>` | – | 2.83 ns | 7.18 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 4.15 ns | 6.24 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 3.41 ns | 5.57 ns |
+| `NormalSampler2D<PolarClassical>` | – | 6.43 ns | 9.47 ns |
+| `NormalSampler2D<PolarModified>` | – | 6.16 ns | 9.33 ns |
+| `NormalSampler2D<InverseCDF>` | – | 4.84 ns | 12.11 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 24.28 ns | 39.85 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 24.43 ns | 39.92 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 4.95 ns | 12.30 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 7.77 ns | 18.56 ns |
+| `NormalSampler3D`, with a covariance | 8.48 ns | 19.45 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
-| `ExponentialSampler` | – | 0.80 ns | – |
+| `ExponentialSampler` | – | 1.46 ns | – |
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 1.38 ns | – |
+| `GumbelSampler` | – | 2.46 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `LognormalSampler` | – | 1.87 ns | 3.41 ns |
+| `LognormalSampler` | – | 2.89 ns | 8.12 ns |
 
 | Weibull | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `WeibullSampler`, shape 1.5 | – | 10.83 ns | 15.43 ns |
+| `WeibullSampler`, shape 1.5 | – | 26.91 ns | 30.07 ns |
 
 ### AVX-512 with `-ffast-math`, transform (the mapping alone)
 
 | Sphere | standard | accurate | reference |
 |---|---:|---:|---:|
-| `CosineHemisphereSampler` | 0.67 ns | 0.85 ns | 0.99 ns |
-| `UniformHemisphereSampler` | 1.12 ns | 1.00 ns | 1.55 ns |
-| `UniformSphereSampler` | 1.04 ns | 1.10 ns | 1.11 ns |
+| `CosineHemisphereSampler` | 1.25 ns | 1.25 ns | 1.54 ns |
+| `UniformHemisphereSampler` | 1.60 ns | 1.98 ns | 2.39 ns |
+| `UniformSphereSampler` | 1.63 ns | 2.01 ns | 2.17 ns |
 
 | Normal (Gaussian) 2D | standard | `float` | `double` |
 |---|---:|---:|---:|
-| `NormalSampler2D<PolarClassical>` | 1.54 ns | 1.30 ns | 2.73 ns |
-| `NormalSampler2D<PolarModified>` | 1.46 ns | 1.06 ns | 2.78 ns |
+| `NormalSampler2D<PolarClassical>` | 2.46 ns | 2.06 ns | 4.29 ns |
+| `NormalSampler2D<PolarModified>` | 2.64 ns | 1.79 ns | 4.28 ns |
 
 ### For comparison, x86-64
 
 | | Time |
 |---|---:|
-| Generator alone, one pair | 1.25 ns |
-| `DiscSampler`: generator and rejection, no mapping | 5.11 ns |
-| `std::normal_distribution<float>`, two variates | 15.36 ns |
-| `std::normal_distribution<float>`, one variate | 7.97 ns |
-| `std::exponential_distribution<float>`, one variate | 5.06 ns |
-| `std::lognormal_distribution<float>`, one variate | 13.06 ns |
-| `std::weibull_distribution<float>`, shape 1.5, one variate | 14.46 ns |
-| `std::extreme_value_distribution<float>`, one variate | 11.20 ns |
+| Generator alone, one pair | 2.44 ns |
+| `DiscSampler`: generator and rejection, no mapping | 6.88 ns |
+| `std::normal_distribution<float>`, two variates | 28.17 ns |
+| `std::normal_distribution<float>`, three variates | 42.29 ns |
+| `std::normal_distribution<float>`, one variate | 14.16 ns |
+| `std::exponential_distribution<float>`, one variate | 7.87 ns |
+| `std::lognormal_distribution<float>`, one variate | 25.83 ns |
+| `std::weibull_distribution<float>`, shape 1.5, one variate | 21.50 ns |
+| `std::extreme_value_distribution<float>`, one variate | 15.38 ns |
