@@ -736,13 +736,14 @@ const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
-  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalSampler', 'NormalSampler'], ['ExponentialSampler', 'ExponentialSampler'],
-  ['GumbelSampler', 'GumbelSampler'], ['LognormalSampler', 'LognormalSampler'], ['WeibullSampler', 'WeibullSampler'],
+  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalSampler', 'NormalSampler'],
   ['NormalSampler2D.Classical', 'NormalSampler2D<PolarClassical>'],
   ['NormalSampler2D.Modified', 'NormalSampler2D<PolarModified>'],
   ['NormalSampler2D.InverseCDF', 'NormalSampler2D<InverseCDF>'],
   ['NormalSampler2D.ConcentricModified', 'NormalSampler2D<ConcentricModified>'],
-  ['NormalSampler2D.ConcentricClassical', 'NormalSampler2D<ConcentricClassical>']];
+  ['NormalSampler2D.ConcentricClassical', 'NormalSampler2D<ConcentricClassical>'],
+  ['ExponentialSampler', 'ExponentialSampler'], ['GumbelSampler', 'GumbelSampler'], ['LognormalSampler', 'LognormalSampler'],
+  ['WeibullSampler', 'WeibullSampler']];
 // The API reference: on the website, or beside this page when it ships as results.html.
 const API = location.pathname.endsWith('/results.html') ? '' : 'https://mr-matthew-jones.github.io/numerics/api/';
 // The name of a sampler, linked to the page of its class. The methods of NormalSampler2D share one page.
@@ -752,11 +753,11 @@ const samplerLink = (key, label) => el('a', {href: `${API}classmmj_1_1numerics_1
 const SAMPLER_GROUPS = [
   {first: 'Sphere', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
   {first: 'Normal (Gaussian)', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Normal (Gaussian) 2D', has: (key) => key.startsWith('NormalSampler2D'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Exponential', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
   {first: 'Gumbel', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
   {first: 'Lognormal', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Weibull', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Normal pair', has: (key) => key.startsWith('NormalSampler2D'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
+  {first: 'Weibull', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
 const SAMPLER_CONTEXT = [['generator', 'Generator alone, two values'], ['DiscSampler', `${samplerLink('DiscSampler', 'DiscSampler').outerHTML}: generator and rejection, no mapping`],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, one variate', 'single'],

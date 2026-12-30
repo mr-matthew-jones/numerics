@@ -257,11 +257,11 @@ WEIBULL_SAMPLER = [('WeibullSampler', '`WeibullSampler`, shape 1.5')]
 SAMPLER_TABLES = [
     ('Sphere', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Normal (Gaussian)', NORMAL_SAMPLER, [('accurate', '`float`'), ('reference', '`double`')]),
+    ('Normal (Gaussian) 2D', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
     ('Exponential', EXPONENTIAL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Gumbel', GUMBEL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Lognormal', LOGNORMAL_SAMPLER, [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
     ('Weibull', WEIBULL_SAMPLER, [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
-    ('Normal pair', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
 ]
 SAMPLER_STEPS = [('sample', 'generator, rejection and mapping'), ('batch', 'the same, all in one call'),
                  ('transform', 'the mapping alone')]
