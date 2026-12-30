@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Matthew Jones
 // sampling/normal.hpp
 /// @file
-/// @brief Standard normal variates from a generator of 32-bit pairs, by a choice of methods.
+/// @brief Normal variates from a source of random 32-bit values, with any mean and standard deviation.
 ///
-/// Include this for normal variates. The formulas are in `mmj/numerics/transform/normal.hpp`
+/// NormalSampler gives one variate at a time, and NormalSampler2D gives a 2D point, by a choice of methods. The formulas are in `mmj/numerics/transform/normal.hpp`
 /// and `normal_polar_scale.hpp`. The polar methods work on a point of the unit disc, from `disc.hpp`, and this
 /// file handles that step.
 #pragma once
@@ -23,13 +23,194 @@
 #include "../transform/normal.hpp"
 #include "../transform/normal_polar_scale.hpp"
 #include "disc.hpp"
+#include "random_source.hpp"
 
 namespace mmj::numerics::sampling {
 
-/// @brief Two independent standard normal variates.
+/// @brief The parameters of a normal distribution. The defaults give the standard one.
+struct NormalParams
+{
+    float mean = 0.0f;   ///< The mean, μ.
+    float stddev = 1.0f; ///< The standard deviation, σ. At least 0; with 0, every variate is the mean.
+
+    /// @brief Whether both parameters are the same.
+    friend constexpr bool operator==(const NormalParams&, const NormalParams&) = default;
+};
+
+namespace detail {
+
+/// The variate with the given parameters, from the standard one.
+MMJ_NUMERICS_HD inline float scale_and_shift(NormalParams params, float z) noexcept
+{
+    return params.mean + params.stddev * z;
+}
+
+/// Which form of transform::Normal::quantile() suits a loop over many inputs.
+template <class Real>
+inline constexpr bool branch_free = std::is_same_v<Real, float> ? transform::detail::fast_log : transform::detail::fast_log_double;
+
+} // namespace detail
+
+/// @brief Normal variates from a source of random 32-bit values, one for each value.
 ///
-/// Each variate has mean 0 and standard deviation σ = 1, so the radius √(x² + y²) is already in units
-/// of σ: a pair at radius 3 is 3σ from the mode. The probability of a radius above r is e^(−r²/2).
+/// ```cpp
+/// std::mt19937 next;                                // or any other RandomSource
+/// NormalSampler<> normal{5.0f, 2.0f};               // mean 5, standard deviation 2
+/// float n = normal(next);
+/// float m = normal(next, {0.0f, 3.0f});             // other parameters, for this call only
+/// float z = NormalSampler<>::canonical(next);       // mean 0, standard deviation 1; needs no object
+/// auto [a, b, c] = normal.sample<3>(next);          // any number, as a std::array<float, 3>
+///
+/// std::vector<float> many(1000);
+/// normal.sample(many, next);                        // many at once
+/// ```
+///
+/// Each variate is a fixed function of one value from `next`, by transform::Normal, and none is rejected. So
+/// the structure of a low-discrepancy or blue-noise generator is kept, and nothing is wasted. The polar methods, which make two
+/// variates at once, are in NormalSampler2D.
+///
+/// **Parameters.** They work as in `std::normal_distribution<float>`, and default to mean 0 and standard deviation 1.
+/// Each variate is mean + stddev · z, where z is the standard variate rounded to `float`. So the parameters cost one
+/// multiplication and one addition, and with the defaults the result is z itself. The accuracy and the reach
+/// of the tail, 6.34σ, are stated for z. The multiplication and addition round again, relative to the larger of their two terms.
+///
+/// Unlike the standard class, a sampler keeps nothing but its parameters between calls. So every member that draws is `const`,
+/// and one object can be shared between threads that have their own generators.
+///
+/// @tparam Real The type of the arithmetic, `double` or `float`. The result is `float` either way. With
+///         `float`, only integers and `float` are used.
+template <class Real = double>
+    requires std::same_as<Real, double> || std::same_as<Real, float>
+class NormalSampler
+{
+public:
+    /// @brief A sampler of the standard normal distribution, with mean 0 and standard deviation 1.
+    constexpr NormalSampler() = default;
+
+    /// @brief A sampler with the given mean and standard deviation.
+    ///
+    /// @param mean The mean.
+    /// @param stddev The standard deviation.
+    /// @pre stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD explicit constexpr NormalSampler(float mean, float stddev = 1.0f) noexcept
+        : NormalSampler(NormalParams{mean, stddev})
+    {
+    }
+
+    /// @brief A sampler with the given parameters.
+    ///
+    /// @param params The mean and the standard deviation.
+    /// @pre params.stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD explicit constexpr NormalSampler(NormalParams params) noexcept : params_(params)
+    {
+        assert(params.stddev >= 0.0f);
+    }
+
+    /// @brief The mean.
+    /// @return The mean, μ.
+    MMJ_NUMERICS_HD constexpr float mean() const noexcept { return params_.mean; }
+
+    /// @brief The standard deviation.
+    /// @return The standard deviation, σ.
+    MMJ_NUMERICS_HD constexpr float stddev() const noexcept { return params_.stddev; }
+
+    /// @brief Both parameters.
+    /// @return The mean and the standard deviation.
+    MMJ_NUMERICS_HD constexpr NormalParams params() const noexcept { return params_; }
+
+    /// @brief Draws a variate from the standard normal distribution, with mean 0 and standard deviation 1.
+    ///
+    /// It is static and needs no sampler object. Called on one, it still ignores the parameters. The canonical form is the
+    /// one that transform::Normal gives.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly once.
+    /// @return A standard normal variate.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD static float canonical(Generator&& next)
+    {
+        return transform::Normal::quantile<Real>(detail::draw(next));
+    }
+
+    /// @brief Draws a normal variate, mean + stddev · z for the z of canonical(next).
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly once.
+    /// @return A normal variate with this sampler's parameters.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD float operator()(Generator&& next) const
+    {
+        return detail::scale_and_shift(params_, canonical(next));
+    }
+
+    /// @brief Draws a variate with other parameters, for this call only.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly once.
+    /// @param params The parameters to use in place of this sampler's own, which do not change.
+    /// @return A normal variate with the parameters `params`.
+    /// @pre params.stddev ≥ 0. Debug builds assert this.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD float operator()(Generator&& next, NormalParams params) const
+    {
+        return NormalSampler(params)(next);
+    }
+
+    /// @brief Draws `Size` normal variates.
+    ///
+    /// @tparam Size The number of variates, at least 1. It must be given: `sample<3>(next)`.
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly `Size` times.
+    /// @return `Size` normal variates with this sampler's parameters, independent if the values from `next` are.
+    ///         They are the results of successive single draws, in that order.
+    template <std::size_t Size, class Generator>
+        requires (Size > 0) && RandomSource<Generator>
+    MMJ_NUMERICS_HD std::array<float, Size> sample(Generator&& next) const
+    {
+        std::array<float, Size> variates;
+        for (std::size_t i = 0; i < Size; ++i)
+            variates[i] = (*this)(next);
+        return variates;
+    }
+
+    /// @brief Fills `out` with normal variates, in blocks that the compiler can vectorise.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param out Where to write the variates. It can have any size, including 0.
+    /// @param next The generator, called once for each variate. Its state must not overlap `out`.
+    ///
+    /// This does the same as `for (float& n : out) n = normal(next);` for a sampler `normal`, and gives the
+    /// same results, except with `-ffast-math`. Only then can the logarithm be vectorised, and the vector one can
+    /// differ in the last few bits. See NormalSampler2D for when the drawing is vectorised.
+    template <class Generator>
+        requires RandomSource<Generator>
+    void sample(std::span<float> out, Generator&& next) const
+    {
+        constexpr std::size_t block_size = 512;
+        const NormalParams params = params_; // a copy, which writing to `out` cannot change
+        while (!out.empty())
+        {
+            const std::size_t n = std::min(out.size(), block_size);
+            std::uint32_t xs[block_size];
+            for (std::size_t i = 0; i < n; ++i)
+                xs[i] = detail::draw(next);
+            for (std::size_t i = 0; i < n; ++i)
+                out[i] = detail::scale_and_shift(params, transform::Normal::quantile<Real, detail::branch_free<Real>>(xs[i]));
+            out = out.subspan(n);
+        }
+    }
+
+private:
+    NormalParams params_;
+};
+
+/// @brief Two independent normal variates, which are a point of the 2D normal distribution.
+///
+/// With the default parameters, each variate has mean 0 and standard deviation σ = 1, so the radius √(x² + y²) is
+/// already in units of σ: a pair at radius 3 is 3σ from the mode. The probability of a radius above r is e^(−r²/2).
 /// So the 1σ circle, the unit circle of the output, holds 1 − e^(−1/2) ≈ 39% of the pairs. The familiar
 /// 68% is for one variate within ±1σ. This circle is not the unit disc that the input point comes from.
 struct NormalVariates
@@ -38,14 +219,14 @@ struct NormalVariates
     float y; ///< The second variate.
 };
 
-/// @brief How NormalSampler turns uniform samples into normal variates.
+/// @brief How NormalSampler2D turns uniform samples into normal variates.
 ///
 /// Every method gives the same distribution, takes the same generator and returns the same type, so
 /// changing it is a one-word change. They differ in speed, in how far the tail reaches, and in how well they
 /// keep the structure of a generator whose points are not independent, such as a low-discrepancy (Sobol)
 /// or blue-noise sequence.
 ///
-/// | Method | Use it for | Pairs drawn | Tail reaches |
+/// | Method | Use it for | Points drawn | Tail reaches |
 /// |---|---|---|---|
 /// | `InverseCdf`, the default | Any generator. The best choice for a structured one | 1 | 6.34σ per variate |
 /// | `PolarModified` | Independent random samples, or a longer tail | 1.27 on average | radius 9.15σ |
@@ -55,7 +236,7 @@ struct NormalVariates
 enum class NormalMethod
 {
     /// The inverse of the distribution function, applied to each uniform sample separately. x depends only on
-    /// the first sample of the pair and y only on the second, so each keeps its own stratification, and
+    /// the first sample and y only on the second, so each keeps its own stratification, and
     /// neighbouring points stay neighbours. Uses `transform::Normal`.
     InverseCdf,
     /// The polar method with rejection, where the centre of the disc maps to the mode. With independent
@@ -74,39 +255,91 @@ enum class NormalMethod
     ConcentricClassical,
 };
 
-/// @brief Standard normal variates from a generator of pairs of 32-bit samples.
+/// @brief Normal variates from a source of random 32-bit values, as 2D points, by a choice of methods.
+///
+/// Each result is a point of the 2D normal distribution: two independent variates, x and y. Every count is of points.
+/// The polar methods make two variates at once from a point of the disc, so they are here. For one variate at a time, use
+/// NormalSampler, which wastes nothing.
 ///
 /// ```cpp
-/// using Sampler = NormalSampler<>;                     // the default method, for any generator
-/// NormalVariates n = Sampler::sample(next);            // a pair, n.x and n.y
-/// auto [a, b, c]   = Sampler::sample<3>(next);         // any number, as a std::array<float, 3>
+/// std::mt19937 next;                                   // or any other RandomSource
+/// NormalSampler2D<> normal{5.0f, 2.0f};                // mean 5, standard deviation 2; the default method
+/// NormalVariates n = normal(next);                     // a point, n.x and n.y
+/// NormalVariates m = normal(next, {0.0f, 3.0f});       // other parameters, for this call only
+/// NormalVariates z = NormalSampler2D<>::canonical(next); // mean 0, standard deviation 1; no object needed
+/// auto [a, b, c]   = normal.sample<3>(next);           // three points, as a std::array<NormalVariates, 3>
 ///
 /// std::vector<NormalVariates> many(1000);
-/// Sampler::sample(many, next);                         // many pairs at once, which can be much faster
+/// normal.sample(many, next);                           // 1000 points at once, which can be much faster
 ///
 /// // Another method, and without double:
-/// using Polar = NormalSampler<NormalMethod::PolarModified, float>;
-/// NormalVariates p = Polar::sample(next);
+/// NormalSampler2D<NormalMethod::PolarModified, float> polar{5.0f, 2.0f};
+/// NormalVariates p = polar(next);
 /// ```
+///
+/// **Parameters.** They work as in `std::normal_distribution<float>`, and default to mean 0 and standard deviation 1.
+/// Each variate is mean + stddev · z, where z is the standard variate rounded to `float`. So the parameters cost one
+/// multiplication and one addition per variate, and with the defaults the result is z itself. The accuracy
+/// and the reach of the tail are stated for z. The multiplication and addition round again, relative to the
+/// larger of their two terms.
+///
+/// Unlike the standard class, a sampler keeps nothing but its parameters between calls. So every member that draws is `const`,
+/// and one object can be shared between threads that have their own generators.
 ///
 /// @tparam Method How the variates are made. The default suits every generator.
 /// @tparam Real The type of the arithmetic, `double` or `float`. The result is `float` either way. With
 ///         `float`, only integers and `float` are used.
 ///
-/// **Structured points.** Each call of `next` is one 2D point, and gives one pair of variates. The structure is
-/// kept within each pair. For a point with more dimensions, apply `transform::Normal` to
-/// each coordinate instead.
+/// **Structured points.** Two calls of `next` are one input point, x and then y, and give one result. The structure
+/// is kept within each result. For more dimensions, use NormalSampler for each coordinate instead.
 template <NormalMethod Method = NormalMethod::InverseCdf, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
-class NormalSampler
+class NormalSampler2D
 {
     static constexpr bool classical = Method == NormalMethod::PolarClassical || Method == NormalMethod::ConcentricClassical;
     static constexpr bool concentric = Method == NormalMethod::ConcentricModified || Method == NormalMethod::ConcentricClassical;
 
 public:
+    /// @brief A sampler of the standard normal distribution, with mean 0 and standard deviation 1.
+    constexpr NormalSampler2D() = default;
+
+    /// @brief A sampler with the given mean and standard deviation.
+    ///
+    /// @param mean The mean.
+    /// @param stddev The standard deviation.
+    /// @pre stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD explicit constexpr NormalSampler2D(float mean, float stddev = 1.0f) noexcept
+        : NormalSampler2D(NormalParams{mean, stddev})
+    {
+    }
+
+    /// @brief A sampler with the given parameters.
+    ///
+    /// @param params The mean and the standard deviation.
+    /// @pre params.stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD explicit constexpr NormalSampler2D(NormalParams params) noexcept : params_(params)
+    {
+        assert(params.stddev >= 0.0f);
+    }
+
+    /// @brief The mean.
+    /// @return The mean, μ.
+    MMJ_NUMERICS_HD constexpr float mean() const noexcept { return params_.mean; }
+
+    /// @brief The standard deviation.
+    /// @return The standard deviation, σ.
+    MMJ_NUMERICS_HD constexpr float stddev() const noexcept { return params_.stddev; }
+
+    /// @brief Both parameters.
+    /// @return The mean and the standard deviation.
+    MMJ_NUMERICS_HD constexpr NormalParams params() const noexcept { return params_; }
+
     /// @brief The mapping step of the polar methods: scales a disc point to a pair of normal variates.
     ///
-    /// Most code needs only sample(). This is for mapping one disc point in several ways, and does not exist for
+    /// This is always the standard distribution, whatever the parameters of a sampler: it is static, and does not
+    /// see them.
+    ///
+    /// Most code needs only the call operator or canonical(). This is for mapping one disc point in several ways, and does not exist for
     /// `NormalMethod::InverseCdf`, which has no disc. Only the mapping matters here: the
     /// `Concentric` methods give the same results as the `Polar` ones.
     ///
@@ -148,30 +381,37 @@ public:
         return map<false>(p);
     }
 
-    /// @brief Draws one pair of normal variates.
+    /// @brief Draws one point from the standard normal distribution, with mean 0 and standard deviation 1.
+    ///
+    /// ```cpp
+    /// NormalVariates z = NormalSampler2D<>::canonical(next);
+    /// ```
+    ///
+    /// It is static and needs no sampler object. Called on one, it still ignores the parameters. The canonical form is the
+    /// one that the classes in `mmj/numerics/transform/` give.
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
     /// @return Two standard normal variates, independent if the samples from `next` are.
     ///
-    /// The output is a fixed function of one pair from `next`, with no extra random bits.
+    /// The output is a fixed function of one point, two values from `next`, with no extra random bits.
     ///
-    /// - `InverseCdf` and the `Concentric` methods call `next` exactly once.
-    /// - The `Polar` methods call it until a pair is accepted. `PolarClassical` also skips the exact centre of
+    /// - `InverseCdf` and the `Concentric` methods call `next` exactly twice.
+    /// - The `Polar` methods draw points until one is accepted. `PolarClassical` also skips the exact centre of
     ///   the disc, which it would map to infinity.
     ///
-    /// @warning For the `Polar` methods, `next` must give a new pair on each call, or this may never return.
+    /// @warning For the `Polar` methods, `next` must give new values on each call, or this may never return.
     ///          See DiscSampler::sample().
     template <class Generator>
-        requires std::invocable<Generator&>
-    MMJ_NUMERICS_HD static NormalVariates sample(Generator&& next)
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD static NormalVariates canonical(Generator&& next)
     {
         if constexpr (Method == NormalMethod::InverseCdf)
         {
-            auto [a, b] = next();
             using transform::Normal;
-            return {Normal::quantile<Real>(static_cast<std::uint32_t>(a)),
-                    Normal::quantile<Real>(static_cast<std::uint32_t>(b))};
+            const float x = Normal::quantile<Real>(detail::draw(next));
+            const float y = Normal::quantile<Real>(detail::draw(next));
+            return {x, y};
         }
         else if constexpr (concentric)
         {
@@ -190,43 +430,60 @@ public:
         }
     }
 
-    /// @brief Draws `Size` normal variates, so that the caller need not handle them in pairs.
+    /// @brief Draws one point, with each coordinate mean + stddev · z for each z of canonical(next).
     ///
-    /// @tparam Size The number of variates, at least 1. It must be given: `sample<3>(next)`.
     /// @tparam Generator As for DiscSampler::sample().
-    /// @param next The generator.
-    /// @return `Size` standard normal variates, independent if the pairs from `next` are.
+    /// @param next The generator, called as many times as canonical() calls it.
+    /// @return Two normal variates with this sampler's parameters, independent if the samples from `next` are.
     ///
-    /// The array holds the x and y of successive sample(next) results, in that order. If `Size` is odd,
-    /// the last y is dropped. Nothing is kept between calls, so `sample<1>` costs as much as
-    /// `sample<2>`.
-    ///
-    /// Each two variates use one point. With a structured generator, a `Size` above 2 therefore
-    /// uses several of its points, and the structure is kept within each pair, not across the array.
-    ///
-    /// @warning For the polar methods, `next` must give a new pair on each call, or this may never return.
-    template <std::size_t Size, class Generator>
-        requires (Size > 0) && std::invocable<Generator&>
-    MMJ_NUMERICS_HD static std::array<float, Size> sample(Generator&& next)
+    /// @warning For the `Polar` methods, `next` must give new values on each call, or this may never return.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD NormalVariates operator()(Generator&& next) const
     {
-        std::array<float, Size> variates;
-        for (std::size_t i = 0; i < Size; i += 2)
-        {
-            const NormalVariates n = sample(next);
-            variates[i] = n.x;
-            if (i + 1 < Size)
-                variates[i + 1] = n.y;
-        }
-        return variates;
+        return apply(params_, canonical(next));
     }
 
-    /// @brief Fills `out` with pairs of normal variates, in blocks that the compiler can vectorise.
+    /// @brief Draws one point with other parameters, for this call only.
     ///
     /// @tparam Generator As for DiscSampler::sample().
-    /// @param out Where to write the pairs. It can have any size, including 0.
+    /// @param next The generator.
+    /// @param params The parameters to use in place of this sampler's own, which do not change.
+    /// @return Two normal variates with the parameters `params`.
+    /// @pre params.stddev ≥ 0. Debug builds assert this.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD NormalVariates operator()(Generator&& next, NormalParams params) const
+    {
+        return NormalSampler2D(params)(next);
+    }
+
+    /// @brief Draws `Size` points.
+    ///
+    /// @tparam Size The number of points, at least 1. It must be given: `sample<3>(next)`.
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator.
+    /// @return `Size` points with this sampler's parameters, independent if the values from `next` are. They are the
+    ///         results of successive single draws, in that order.
+    ///
+    /// @warning For the `Polar` methods, `next` must give new values on each call, or this may never return.
+    template <std::size_t Size, class Generator>
+        requires (Size > 0) && RandomSource<Generator>
+    MMJ_NUMERICS_HD std::array<NormalVariates, Size> sample(Generator&& next) const
+    {
+        std::array<NormalVariates, Size> points;
+        for (std::size_t i = 0; i < Size; ++i)
+            points[i] = (*this)(next);
+        return points;
+    }
+
+    /// @brief Fills `out` with 2D points, in blocks that the compiler can vectorise.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param out Where to write the points. It can have any size, including 0.
     /// @param next The generator. Its state must not overlap `out`.
     ///
-    /// This does the same as `for (auto& n : out) n = sample(next);`. The pairs come from the same candidates
+    /// This does the same as `for (auto& n : out) n = normal(next);` for a sampler `normal`. The pairs come from the same candidates
     /// in the same order, and `next` is called exactly as many times, so the two can be mixed freely. The
     /// results are identical too, except with `-ffast-math`, where the vector logarithm can differ
     /// from the scalar one in the last few bits. Measured there with GCC 13 and glibc 2.39 over 40 million
@@ -244,13 +501,14 @@ public:
     ///   transform::Normal::quantile().
     /// - The drawing is vectorised only if the compiler can inline `next` and each result comes from a counter,
     ///   as with SplitMix64. A generator where each state depends on the one before, such as
-    ///   `std::mt19937`, still works but is called one pair at a time.
+    ///   `std::mt19937`, still works but is called one value at a time.
     ///
-    /// @warning For the `Polar` methods, `next` must give a new pair on each call, or this may never return.
+    /// @warning For the `Polar` methods, `next` must give new values on each call, or this may never return.
     template <class Generator>
-        requires std::invocable<Generator&>
-    static void sample(std::span<NormalVariates> out, Generator&& next)
+        requires RandomSource<Generator>
+    void sample(std::span<NormalVariates> out, Generator&& next) const
     {
+        const NormalParams params = params_; // a copy, which writing to `out` cannot change
         while (out.size() >= detail::min_block_size)
         {
             const std::size_t n = std::min(out.size(), detail::block_size);
@@ -260,37 +518,55 @@ public:
                 std::uint32_t as[detail::block_size], bs[detail::block_size];
                 for (std::size_t i = 0; i < n; ++i)
                 {
-                    auto [a, b] = next();
-                    as[i] = static_cast<std::uint32_t>(a);
-                    bs[i] = static_cast<std::uint32_t>(b);
+                    as[i] = detail::draw(next);
+                    bs[i] = detail::draw(next);
                 }
-                map_pairs(as, bs, out.data(), n);
+                map_pairs(params, as, bs, out.data(), n);
             }
             else
             {
                 DiscSampler::Point points[detail::block_size];
                 kept = detail::draw_block<classical>(next, points, n);
                 for (std::size_t i = 0; i < kept; ++i)
-                    out[i] = map<transform::detail::vector_log>(points[i]);
+                    apply_to(out[i], params, map<transform::detail::vector_log>(points[i]));
             }
             out = out.subspan(kept);
         }
         for (NormalVariates& n : out)
-            n = sample(next);
+            n = (*this)(next);
     }
 
 private:
-    /// The methods that give a pair of variates for every pair of samples, for a block of them.
-    static void map_pairs(const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
+    NormalParams params_;
+
+    /// The variates with the given parameters, from standard ones.
+    MMJ_NUMERICS_HD static NormalVariates apply(NormalParams params, NormalVariates z) noexcept
+    {
+        return {detail::scale_and_shift(params, z.x), detail::scale_and_shift(params, z.y)};
+    }
+
+    /// The same, for the loops of the batch. Clang 18 vectorises them only if each field is written on its own.
+    static void apply_to(NormalVariates& out, NormalParams params, const NormalVariates& z) noexcept
+    {
+        out.x = detail::scale_and_shift(params, z.x);
+        out.y = detail::scale_and_shift(params, z.y);
+    }
+
+    /// The methods that give a pair of variates for every point, for a block of them.
+    static void map_pairs(NormalParams params, const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
     {
         if constexpr (Method == NormalMethod::InverseCdf)
         {
-            constexpr bool branch_free =
-                std::is_same_v<Real, float> ? transform::detail::fast_log : transform::detail::fast_log_double;
+            constexpr bool branch_free = detail::branch_free<Real>;
             using transform::Normal;
+            // One coordinate at a time, which every compiler vectorises well.
+            float xs[detail::block_size], ys[detail::block_size];
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = {Normal::quantile<Real, branch_free>(as[i]),
-                          Normal::quantile<Real, branch_free>(bs[i])};
+                xs[i] = Normal::quantile<Real, branch_free>(as[i]);
+            for (std::size_t i = 0; i < n; ++i)
+                ys[i] = Normal::quantile<Real, branch_free>(bs[i]);
+            for (std::size_t i = 0; i < n; ++i)
+                apply_to(out[i], params, {xs[i], ys[i]});
         }
         else
         {
@@ -310,7 +586,7 @@ private:
                     points[i] = DiscSampler::concentric<double>(as[i], bs[i]);
             }
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = map<transform::detail::vector_log>(points[i]);
+                apply_to(out[i], params, map<transform::detail::vector_log>(points[i]));
         }
     }
 

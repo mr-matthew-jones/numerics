@@ -22,7 +22,7 @@
 
 namespace normal_methods {
 
-using mmj::numerics::sampling::NormalSampler;
+using mmj::numerics::sampling::NormalSampler2D;
 using mmj::numerics::sampling::NormalMethod;
 using mmj::numerics::sampling::NormalVariates;
 using Pair = std::array<std::uint32_t, 2>;
@@ -31,7 +31,7 @@ template <NormalMethod Method, class Real = float>
 struct Library
 {
     template <class Next>
-    static NormalVariates sample(Next&& next) { return NormalSampler<Method, Real>::sample(next); }
+    static NormalVariates sample(Next&& next) { return NormalSampler2D<Method, Real>::canonical(next); }
 };
 
 // The Box–Muller method, for reference. It is not in the library: it costs a sine and a cosine as the concentric
@@ -41,9 +41,9 @@ struct BoxMuller
     template <class Next>
     static NormalVariates sample(Next&& next)
     {
-        const Pair v = next();
-        const float r = std::sqrt(-2.0f * std::log((static_cast<float>(v[0]) + 0.5f) * 0x1p-32f));
-        const float angle = 2.0f * std::numbers::pi_v<float> * 0x1p-32f * static_cast<float>(static_cast<std::int32_t>(v[1]));
+        const std::uint32_t a = next(), b = next();
+        const float r = std::sqrt(-2.0f * std::log((static_cast<float>(a) + 0.5f) * 0x1p-32f));
+        const float angle = 2.0f * std::numbers::pi_v<float> * 0x1p-32f * static_cast<float>(static_cast<std::int32_t>(b));
         return {r * std::cos(angle), r * std::sin(angle)};
     }
 };
@@ -60,18 +60,29 @@ void for_each_method(Visit visit)
     visit("BoxMuller", BoxMuller{});
 }
 
-// One 2D sequence for each randomisation. Every call gives the next point. Each point is a fixed function
+// One 2D sequence for each randomisation. Every two calls give the next point, x and then y. Each point is a fixed function
 // of the randomisation and its index, so results do not vary between runs. The randomisations are the pixels of a
 // 256-pixel-wide image, which is what OpenQMC's blue noise is arranged over.
 template <class Sampler, bool Independent = false>
 struct Sequence
 {
     int x, y, index = 0;
+    Pair point{};
+    bool second = false;
 
     explicit Sequence(int randomisation) : Sequence(randomisation & 255, randomisation >> 8) {}
     Sequence(int x_, int y_) : x(x_), y(y_) { cache(); }
 
-    Pair operator()()
+    std::uint32_t operator()()
+    {
+        second = !second;
+        if (second)
+            point = next_point();
+        return point[second ? 0 : 1];
+    }
+
+private:
+    Pair next_point()
     {
         const auto domain = Sampler(x, y, 0, index++, cache()).newDomain(0);
         std::uint32_t v[2];
@@ -82,7 +93,6 @@ struct Sequence
         return {v[0], v[1]};
     }
 
-private:
     // The tables that some samplers need, filled in on first use.
     static const void* cache()
     {

@@ -122,7 +122,7 @@ These benchmarks replace the serial and parallel timings that the accuracy tests
 
 ### Samplers
 
-A sampler draws pairs from a generator until one lands inside the unit disc, then maps that point to
+A sampler draws points, two 32-bit values each, until one lands inside the unit disc, then maps that point to
 its result. The mapping is timed in three versions, named as in the transform classes:
 
 - **`accurate`** is the library's sampler. For the normal pairs it is the one that works in `float`.
@@ -136,16 +136,18 @@ part of the library. Each version is timed in up to three ways, so that the part
 - **`sample`** is the whole cost, including the generator and the rejected candidates.
 - **`transform`** is the mapping alone, on disc points drawn beforehand.
 - **`batch`** is the whole cost again, but with one call that fills all 1024 results. Only
-  `NormalSampler` has it, so only its `accurate` and `reference` versions are timed.
-- The `InverseCdf` and `Concentric` methods of `NormalSampler` reject nothing, and are timed only as `sample`
+  `NormalSampler2D` has it, so only its `accurate` and `reference` versions are timed.
+- The `InverseCdf` and `Concentric` methods of `NormalSampler2D` reject nothing, and are timed only as `sample`
   and `batch`, in `float` (`accurate`) and `double` (`reference`).
 - **`DiscSampler`** has no mapping, so its `sample` is the generator and the rejection, which every
-  other sampler shares. **`generator`** is one call of the generator.
+  other sampler shares. **`generator`** is two calls of the generator, one point.
 
 The time is per point, direction or pair of normal variates, on one thread, in batches of 1024 that
-stay in the L1 cache. The generator is SplitMix64, and it runs live. Replaying a short array of
-stored pairs would let the branch predictor learn which candidates are rejected, and `sample` would
-look faster than it is. `std::normal_distribution<float>` takes its bits from the same generator and is
+stay in the L1 cache. The generator is SplitMix64, called once for each 32-bit value, and it runs live. Replaying a short array of
+stored values would let the branch predictor learn which candidates are rejected, and `sample` would
+look faster than it is. With AVX-512, Clang 18 computes the two values of a point with
+one vector multiplication, which is slow on this processor. That adds about 3 ns to each `sample` that rejects points, and comes from the
+generator, not the samplers. `std::normal_distribution<float>` takes its bits from the same generator and is
 timed for two variates, to match a pair.
 
 The results page shows the largest error of each sampler below its time. For the normal

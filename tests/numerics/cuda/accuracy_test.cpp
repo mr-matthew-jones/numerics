@@ -21,6 +21,7 @@
 #include <mmj/numerics/transform/normal_polar_scale.hpp>
 #include <mmj/numerics/transform/uniform_hemisphere.hpp>
 #include <mmj/numerics/transform/uniform_sphere.hpp>
+#include <mmj/numerics/sampling/exponential.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 
@@ -98,7 +99,7 @@ struct Expected
 };
 
 template <NormalMethod Method, class Real>
-using Sampler = NormalSampler<Method, Real>;
+using Sampler = NormalSampler2D<Method, Real>;
 
 const std::map<std::string, Expected> expected = {
     // Conversions are exact, so the GPU must give the same float as the CPU.
@@ -128,10 +129,15 @@ const std::map<std::string, Expected> expected = {
     {"CosineHemisphereSampler_z", {[](std::uint32_t x) { return CosineHemisphereSampler::sample(Generator{x}).z; }, 0}},
     {"UniformHemisphereSampler_x", {[](std::uint32_t x) { return UniformHemisphereSampler::sample(Generator{x}).x; }, 0}},
     {"UniformSphereSampler_z", {[](std::uint32_t x) { return UniformSphereSampler::sample(Generator{x}).z; }, 0}},
-    {"InverseCdf_float_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCdf, double>::sample(Generator{x}).y; }, 6}},
-    {"PolarClassical_float_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarClassical, double>::sample(Generator{x}).x; }, 4}},
-    {"PolarModified_float_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::sample(Generator{x}).x; }, 4}},
-    {"PolarModified_double_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::sample(Generator{x}).x; }, 1}},
+    {"InverseCdf_float_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCdf, double>::canonical(Generator{x}).y; }, 6}},
+    {"PolarClassical_float_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarClassical, double>::canonical(Generator{x}).x; }, 4}},
+    {"PolarModified_float_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::canonical(Generator{x}).x; }, 4}},
+    {"PolarModified_double_x", {[](std::uint32_t x) { return Sampler<NormalMethod::PolarModified, double>::canonical(Generator{x}).x; }, 1}},
+    {"Normal_params_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCdf, double>{100.0f, 2.0f}(Generator{x}).y; }, 2}},
+    {"NormalSampler", {[](std::uint32_t x) { return NormalSampler<>::canonical(Generator{x}); }, 6}},
+    {"NormalSampler_params", {[](std::uint32_t x) { return NormalSampler<>{100.0f, 2.0f}(Generator{x}); }, 2}},
+    {"ExponentialSampler", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
+    {"ExponentialSampler_params", {[](std::uint32_t x) { return ExponentialSampler{4.0f}(Generator{x}); }, 1}},
 };
 
 class CudaPtx : public testing::TestWithParam<PtxKernel>

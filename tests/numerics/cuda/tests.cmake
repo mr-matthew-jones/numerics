@@ -60,7 +60,7 @@ function(mmj_numerics_cuda_cpu_test name source)
 endfunction()
 
 foreach(test conversion/round_cast_test conversion/fixed_point_test transform/endpoints_test
-        sampling/sphere_test sampling/normal_test)
+        sampling/sphere_test sampling/normal_test sampling/params_test)
     get_filename_component(name ${test} NAME)
     set(source ${CMAKE_CURRENT_BINARY_DIR}/cuda/${name}.cu)
     file(CONFIGURE OUTPUT ${source} @ONLY CONTENT "// Written by tests/numerics/cuda/tests.cmake.\n#include \"${TS}/${test}.cpp\"\n")

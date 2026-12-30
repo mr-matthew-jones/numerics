@@ -88,12 +88,22 @@ struct IntegerNormal {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const { return integer_normal(x); }
 };
 
+// One sample. The samplers with parameters draw it with canonical(), and the directions with sample().
+template <class Sampler>
+MMJ_NUMERICS_HD auto draw(Generator next)
+{
+    if constexpr (requires { Sampler::canonical(next); })
+        return Sampler::canonical(next);
+    else
+        return Sampler::sample(next);
+}
+
 // One result of a sampler, with a generator that starts from x. All of the result is used, so none is optimised away.
 template <class Sampler>
 struct Sample {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const
     {
-        const auto v = Sampler::sample(Generator{x});
+        const auto v = draw<Sampler>(Generator{x});
         if constexpr (requires { v.z; })
             return v.x + v.y + v.z;
         else
@@ -105,8 +115,8 @@ struct GeneratorAlone {
     MMJ_NUMERICS_HD float operator()(std::uint32_t x) const
     {
         Generator g{x};
-        const auto v = g();
-        return std::bit_cast<float>(v[0] ^ v[1]);
+        const std::uint32_t a = g(), b = g();
+        return std::bit_cast<float>(a ^ b);
     }
 };
 
@@ -351,8 +361,8 @@ void time_versions(const std::string& name, std::uint32_t first = 0, std::uint32
 template <smp::NormalMethod Method>
 void normal_sampler(const std::string& name)
 {
-    time_it<Sample<smp::NormalSampler<Method, float>>>("sampling.NormalSampler." + name + ".accurate.sample");
-    time_it<Sample<smp::NormalSampler<Method, double>>>("sampling.NormalSampler." + name + ".reference.sample");
+    time_it<Sample<smp::NormalSampler2D<Method, float>>>("sampling.NormalSampler2D." + name + ".accurate.sample");
+    time_it<Sample<smp::NormalSampler2D<Method, double>>>("sampling.NormalSampler2D." + name + ".reference.sample");
 }
 
 // ---- main ----------------------------------------------------------------------------------------------------------

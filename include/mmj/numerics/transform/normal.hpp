@@ -6,7 +6,7 @@
 ///
 /// `Normal` takes the 32 random bits, and `NormalF` a `float` u. Use `Normal` if you have the bits.
 ///
-/// This is the building block of `sampling::NormalSampler` for its default method. Use it
+/// This is the building block of `sampling::NormalSampler`, and of `sampling::NormalSampler2D` for its default method. Use it
 /// directly when each dimension of a point is needed on its own, such as a 3D or 4D low-discrepancy point:
 /// apply it to each coordinate, and the point keeps its structure.
 #pragma once

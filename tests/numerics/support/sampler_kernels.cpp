@@ -33,14 +33,15 @@ namespace {
 using namespace mmj::numerics::sampling;
 namespace versions = sampler_versions;
 
-// Returns the given pairs in turn.
+// Returns the two values of each given pair in turn.
 struct Replay {
     const SamplePair* next;
+    bool second = false;
 
-    std::array<std::uint32_t, 2> operator()()
+    std::uint32_t operator()()
     {
-        const SamplePair p = *next++;
-        return {p.a, p.b};
+        second = !second;
+        return second ? next->a : next++->b;
     }
 };
 
@@ -103,13 +104,13 @@ void sample_each(const SamplePair* pairs, std::size_t n, float* out)
     Replay next{pairs};
     auto* r = results<NormalVariates>(out);
     for (std::size_t i = 0; i < n; ++i)
-        r[i] = Sampler::sample(next);
+        r[i] = Sampler::canonical(next);
 }
 
 template <class Sampler>
 void sample_batch(const SamplePair* pairs, std::size_t n, float* out)
 {
-    Sampler::sample(std::span(results<NormalVariates>(out), n), Replay{pairs});
+    Sampler{}.sample(std::span(results<NormalVariates>(out), n), Replay{pairs});
 }
 
 #ifdef __GLIBCXX__
@@ -136,23 +137,23 @@ void std_normal(const SamplePair* pairs, std::size_t n, float* out)
         MMJ_DISC(#D "Sampler", "reference", D, versions::D<double>)
 
 template <NormalMethod Method, class Real>
-using Normal = NormalSampler<Method, Real>;
+using Normal = NormalSampler2D<Method, Real>;
 
 #define MMJ_NORMAL(name, M)                                                                                 \
-    SamplerKernel{"NormalSampler." name ".accurate.sample", SamplerResult::M,                   \
+    SamplerKernel{"NormalSampler2D." name ".accurate.sample", SamplerResult::M,                   \
                   sample_each<Normal<NormalMethod::M, float>>},                                             \
-        SamplerKernel{"NormalSampler." name ".accurate.batch", SamplerResult::M,                \
+        SamplerKernel{"NormalSampler2D." name ".accurate.batch", SamplerResult::M,                \
                       sample_batch<Normal<NormalMethod::M, float>>},                                        \
-        SamplerKernel{"NormalSampler." name ".reference.sample", SamplerResult::M,              \
+        SamplerKernel{"NormalSampler2D." name ".reference.sample", SamplerResult::M,              \
                       sample_each<Normal<NormalMethod::M, double>>},                                        \
-        SamplerKernel{"NormalSampler." name ".reference.batch", SamplerResult::M,               \
+        SamplerKernel{"NormalSampler2D." name ".reference.batch", SamplerResult::M,               \
                       sample_batch<Normal<NormalMethod::M, double>>}
 
 #define MMJ_POLAR(name, M)                                                                                  \
-    MMJ_DISC("NormalSampler." name, "standard", M, versions::NormalStandard<NormalMethod::M>),  \
-        SamplerKernel{"NormalSampler." name ".accurate.transform", SamplerResult::M,            \
+    MMJ_DISC("NormalSampler2D." name, "standard", M, versions::NormalStandard<NormalMethod::M>),  \
+        SamplerKernel{"NormalSampler2D." name ".accurate.transform", SamplerResult::M,            \
                       transform_disc<Normal<NormalMethod::M, float>>},                                      \
-        SamplerKernel{"NormalSampler." name ".reference.transform", SamplerResult::M,           \
+        SamplerKernel{"NormalSampler2D." name ".reference.transform", SamplerResult::M,           \
                       transform_disc<Normal<NormalMethod::M, double>>},                                     \
         MMJ_NORMAL(name, M)
 

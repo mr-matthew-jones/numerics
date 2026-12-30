@@ -162,11 +162,7 @@ struct SplitMix
         return z ^ (z >> 31);
     }
     double uniform() { return static_cast<double>(bits() >> 11) * 0x1p-53; }
-    Pair operator()()
-    {
-        const std::uint64_t z = bits();
-        return {static_cast<std::uint32_t>(z >> 32), static_cast<std::uint32_t>(z)};
-    }
+    std::uint32_t operator()() { return static_cast<std::uint32_t>(bits() >> 32); }
 };
 
 volatile float sink;
@@ -236,8 +232,8 @@ void print_points(const char* name, const std::vector<Pair>& input)
     for (const Pair& p : input)
         try
         {
-            // A second call means that the method rejected the point.
-            output.push_back(Method::sample([&, calls = 0]() mutable { return calls++ ? throw Rejected{} : p; }));
+            // A third call means that the method rejected the point.
+            output.push_back(Method::sample([&, calls = 0]() mutable { return calls < 2 ? p[std::size_t(calls++)] : throw Rejected{}; }));
         }
         catch (const Rejected&)
         {

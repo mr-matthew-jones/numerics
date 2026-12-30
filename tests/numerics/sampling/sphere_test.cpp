@@ -19,13 +19,12 @@ namespace {
 struct SplitMix
 {
     std::uint64_t state;
-    std::array<std::uint32_t, 2> operator()()
+    std::uint32_t operator()()
     {
         std::uint64_t z = (state += 0x9e37'79b9'7f4a'7c15ull);
         z = (z ^ (z >> 30)) * 0xbf58'476d'1ce4'e5b9ull;
         z = (z ^ (z >> 27)) * 0x94d0'49bb'1331'11ebull;
-        z ^= z >> 31;
-        return {static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(z >> 32)};
+        return static_cast<std::uint32_t>(z >> 32);
     }
 };
 
@@ -117,7 +116,7 @@ TEST(Sphere, LargestPossibleRadius)
             if (variant & 4)
                 std::swap(x, y);
             // The generator returns the samples that map to (x, y): flip the top bit back.
-            auto next = [&] { return std::pair<std::uint32_t, std::uint32_t>{std::uint32_t(x) ^ 0x8000'0000u, std::uint32_t(y) ^ 0x8000'0000u}; };
+            auto next = [&, second = true]() mutable { second = !second; return std::uint32_t(second ? y : x) ^ 0x8000'0000u; };
 
             const DiscSampler::Point p = DiscSampler::sample(next);
             ASSERT_EQ(p.x, x);
@@ -129,11 +128,11 @@ TEST(Sphere, LargestPossibleRadius)
             const double cx = x * 0x1p-31, cy = y * 0x1p-31; // the exact coordinates
 
             // The modified normal pair has its largest radius here, √(−2 ln(3 · 2⁻⁶²)) ≈ 9.15.
-            const NormalVariates m = NormalSampler<NormalMethod::PolarModified>::transform(p);
+            const NormalVariates m = NormalSampler2D<NormalMethod::PolarModified>::transform(p);
             const double rm = std::sqrt(-2.0 * std::log(tiny));
             EXPECT_FLOAT_EQ(m.x, float(cx * rm));
             EXPECT_FLOAT_EQ(m.y, float(cy * rm));
-            const NormalVariates c = NormalSampler<NormalMethod::PolarClassical>::transform(p);
+            const NormalVariates c = NormalSampler2D<NormalMethod::PolarClassical>::transform(p);
             // For the classical pair r² rounds to 1 in `double`, so the exact radius, about 1.1e-9,
             // becomes 0.
             ASSERT_TRUE(std::isfinite(c.x) && std::isfinite(c.y));
