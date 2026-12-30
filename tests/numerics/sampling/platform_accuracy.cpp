@@ -100,6 +100,8 @@ std::size_t exact_result(SamplerResult result, SamplePair pair, float* out)
         out[0] = Normal::reference(pair.a), out[1] = Normal::reference(pair.b);
         return 2;
     }
+    if (result == SamplerResult::Exponential)
+        return store({-std::log1p(-Real(pair.a) * 0x1p-32L), -std::log1p(-Real(pair.b) * 0x1p-32L)});
     if (result == SamplerResult::ConcentricClassical || result == SamplerResult::ConcentricModified)
     {
         const Real a = (Real(xi) + 0.5L) * 0x1p-31L, b = (Real(yi) + 0.5L) * 0x1p-31L;

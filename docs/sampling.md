@@ -175,7 +175,9 @@ float distance = exponential(next);
 ```
 
 Each variate is a function of one number and none is rejected, so it suits structured samples as `InverseCDF`
-does. The tail reaches 22.18/λ. Its batch form, `sample(out, next)`, fills a span of `float`. For a `uint32_t` that you already have,
+does. The tail reaches 22.18/λ. Its batch form, `sample(out, next)`, fills a span of `float`.
+For many values with `-ffast-math`, prefer it. Whether GCC 13 vectorises a loop of single draws depends on how the loop
+is written, and the batch form does not have that problem. For a `uint32_t` that you already have,
 call `Exponential::transform(x)` and divide by λ.
 
 ## The unit disc

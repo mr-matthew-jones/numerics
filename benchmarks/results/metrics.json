@@ -840,6 +840,102 @@
    "value": 4.76,
    "unit": "ns"
   },
+  "sampling.ExponentialSampler.accurate.batch.avx2": {
+   "value": 4.307,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.batch.avx2_fast": {
+   "value": 1.491,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.batch.avx512": {
+   "value": 4.386,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.batch.avx512_fast": {
+   "value": 0.8058,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.batch.small": {
+   "value": 4.47,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.batch.x86_64_fast": {
+   "value": 2.293,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.sample.avx2": {
+   "value": 4.821,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.sample.avx2_fast": {
+   "value": 1.557,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.sample.avx512": {
+   "value": 4.942,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.sample.avx512_fast": {
+   "value": 5.546,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.sample.small": {
+   "value": 4.903,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.accurate.sample.x86_64_fast": {
+   "value": 7.707,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.reference.sample.avx2": {
+   "value": 5.707,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.reference.sample.avx2_fast": {
+   "value": 2.561,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.reference.sample.avx512": {
+   "value": 6.294,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.reference.sample.avx512_fast": {
+   "value": 1.768,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.reference.sample.small": {
+   "value": 5.976,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.reference.sample.x86_64_fast": {
+   "value": 5.924,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.standard.sample.avx2": {
+   "value": 4.089,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.standard.sample.avx2_fast": {
+   "value": 1.277,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.standard.sample.avx512": {
+   "value": 4.57,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.standard.sample.avx512_fast": {
+   "value": 0.8514,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.standard.sample.small": {
+   "value": 4.404,
+   "unit": "ns"
+  },
+  "sampling.ExponentialSampler.standard.sample.x86_64_fast": {
+   "value": 2.763,
+   "unit": "ns"
+  },
   "sampling.NormalSampler.accurate.batch.avx2": {
    "value": 4.01,
    "unit": "ns"
@@ -1918,6 +2014,30 @@
   },
   "sampling.generator.sample.x86_64_fast": {
    "value": 1.055,
+   "unit": "ns"
+  },
+  "sampling.std_exponential_distribution.single.avx2": {
+   "value": 4.552,
+   "unit": "ns"
+  },
+  "sampling.std_exponential_distribution.single.avx2_fast": {
+   "value": 1.381,
+   "unit": "ns"
+  },
+  "sampling.std_exponential_distribution.single.avx512": {
+   "value": 4.937,
+   "unit": "ns"
+  },
+  "sampling.std_exponential_distribution.single.avx512_fast": {
+   "value": 0.7274,
+   "unit": "ns"
+  },
+  "sampling.std_exponential_distribution.single.small": {
+   "value": 4.606,
+   "unit": "ns"
+  },
+  "sampling.std_exponential_distribution.single.x86_64_fast": {
+   "value": 2.902,
    "unit": "ns"
   },
   "sampling.std_normal_distribution.sample.avx2": {

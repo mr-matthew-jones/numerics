@@ -19,6 +19,7 @@ enum class SamplerResult {
     PolarClassical,
     PolarModified,
     InverseCDF,
+    Exponential,   // two variates, one from each value
     ConcentricClassical,
     ConcentricModified,
     StdNormal,   // libstdc++'s std::normal_distribution: PolarClassical with x and y the other way round

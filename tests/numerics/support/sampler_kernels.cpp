@@ -24,6 +24,7 @@
 #define sampler_versions MMJ_JOIN(sampler_versions_, MMJ_PLATFORM)
 
 #include <mmj/numerics/sampling/disc.hpp>
+#include <mmj/numerics/sampling/exponential.hpp>
 #include <mmj/numerics/sampling/normal.hpp>
 #include <mmj/numerics/sampling/sphere.hpp>
 #include "numerics/support/sampler_versions.hpp"   // in benchmarks/
@@ -113,19 +114,19 @@ void sample_batch(const SamplePair* pairs, std::size_t n, float* out)
     Sampler{}.sample(std::span(results<NormalVariates>(out), n), Replay{pairs});
 }
 
-// NormalSampler, which gives one variate for each value, so two for each pair.
-template <class Real>
+// A sampler that gives one variate for each value, so two for each pair.
+template <class Sampler>
 void single_each(const SamplePair* pairs, std::size_t n, float* out)
 {
     Replay next{pairs};
     for (std::size_t i = 0; i < 2 * n; ++i)
-        out[i] = NormalSampler<Real>::canonical(next);
+        out[i] = Sampler::canonical(next);
 }
 
-template <class Real>
+template <class Sampler>
 void single_batch(const SamplePair* pairs, std::size_t n, float* out)
 {
-    NormalSampler<Real>{}.sample(std::span(out, 2 * n), Replay{pairs});
+    Sampler{}.sample(std::span(out, 2 * n), Replay{pairs});
 }
 
 #ifdef __GLIBCXX__
@@ -139,6 +140,21 @@ void std_normal(const SamplePair* pairs, std::size_t n, float* out)
         out[2 * i + 1] = normal(bits);
         if (bits.draws != 2)   // discarded: a mark that the test skips, which no result can be
             out[2 * i] = out[2 * i + 1] = 1e30f;
+    }
+}
+#endif
+
+#ifdef __GLIBCXX__
+// One value each. The few inputs that the library rejects are discarded, as above.
+void std_exponential_each(const SamplePair* pairs, std::size_t n, float* out)
+{
+    for (std::size_t i = 0; i < 2 * n; ++i)
+    {
+        const std::uint32_t x = i % 2 == 0 ? pairs[i / 2].a : pairs[i / 2].b;
+        ReplayBits bits{{x, x}};
+        out[i] = std::exponential_distribution<float>{}(bits);
+        if (bits.draws != 1)
+            out[i] = 1e30f;
     }
 }
 #endif
@@ -176,10 +192,14 @@ constexpr SamplerKernel kernels[] = {
     MMJ_DIRECTION(CosineHemisphere),
     MMJ_DIRECTION(UniformHemisphere),
     MMJ_DIRECTION(UniformSphere),
-    SamplerKernel{"NormalSampler.accurate.sample", SamplerResult::InverseCDF, single_each<float>},
-    SamplerKernel{"NormalSampler.accurate.batch", SamplerResult::InverseCDF, single_batch<float>},
-    SamplerKernel{"NormalSampler.reference.sample", SamplerResult::InverseCDF, single_each<double>},
-    SamplerKernel{"NormalSampler.reference.batch", SamplerResult::InverseCDF, single_batch<double>},
+    SamplerKernel{"NormalSampler.accurate.sample", SamplerResult::InverseCDF, single_each<NormalSampler<float>>},
+    SamplerKernel{"NormalSampler.accurate.batch", SamplerResult::InverseCDF, single_batch<NormalSampler<float>>},
+    SamplerKernel{"NormalSampler.reference.sample", SamplerResult::InverseCDF, single_each<NormalSampler<double>>},
+    SamplerKernel{"NormalSampler.reference.batch", SamplerResult::InverseCDF, single_batch<NormalSampler<double>>},
+    SamplerKernel{"ExponentialSampler.standard.sample", SamplerResult::Exponential, single_each<versions::ExponentialStandard>},
+    SamplerKernel{"ExponentialSampler.accurate.sample", SamplerResult::Exponential, single_each<ExponentialSampler>},
+    SamplerKernel{"ExponentialSampler.accurate.batch", SamplerResult::Exponential, single_batch<ExponentialSampler>},
+    SamplerKernel{"ExponentialSampler.reference.sample", SamplerResult::Exponential, single_each<versions::ExponentialReference>},
     MMJ_POLAR("Classical", PolarClassical),
     MMJ_POLAR("Modified", PolarModified),
     MMJ_NORMAL("InverseCDF", InverseCDF),
@@ -187,6 +207,7 @@ constexpr SamplerKernel kernels[] = {
     MMJ_NORMAL("ConcentricClassical", ConcentricClassical),
 #ifdef __GLIBCXX__
     SamplerKernel{"std_normal_distribution.sample", SamplerResult::StdNormal, std_normal},
+    SamplerKernel{"std_exponential_distribution.single", SamplerResult::Exponential, std_exponential_each},
 #endif
 };
 

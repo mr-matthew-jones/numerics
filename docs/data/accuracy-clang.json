@@ -20246,6 +20246,42 @@
      "max": 16249201
     }
    },
+   "ExponentialSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "ExponentialSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.39727,
+     "max": 69632
+    }
+   },
    "NormalSampler.accurate.batch": {
     "count": 134217728,
     "infinity": 0,
@@ -20640,6 +20676,15 @@
     "ulp": {
      "mean": 3.64074,
      "max": 16698427
+    }
+   },
+   "std_exponential_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.02378,
+     "max": 69632
     }
    },
    "std_normal_distribution.sample": {
@@ -20707,6 +20752,42 @@
      "max": 16249201
     }
    },
+   "ExponentialSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.710188,
+     "max": 4
+    }
+   },
+   "ExponentialSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "ExponentialSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.39727,
+     "max": 69632
+    }
+   },
    "NormalSampler.accurate.batch": {
     "count": 134217728,
     "infinity": 0,
@@ -21101,6 +21182,15 @@
     "ulp": {
      "mean": 3.64074,
      "max": 16698427
+    }
+   },
+   "std_exponential_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.02378,
+     "max": 69632
     }
    },
    "std_normal_distribution.sample": {
@@ -21168,6 +21258,42 @@
      "max": 16249201
     }
    },
+   "ExponentialSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "ExponentialSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.39727,
+     "max": 69632
+    }
+   },
    "NormalSampler.accurate.batch": {
     "count": 134217728,
     "infinity": 0,
@@ -21564,6 +21690,15 @@
      "max": 16698427
     }
    },
+   "std_exponential_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.02378,
+     "max": 69632
+    }
+   },
    "std_normal_distribution.sample": {
     "count": 134217728,
     "infinity": 0,
@@ -21627,6 +21762,42 @@
     "ulp": {
      "mean": 0.941855,
      "max": 16249201
+    }
+   },
+   "ExponentialSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.710188,
+     "max": 4
+    }
+   },
+   "ExponentialSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "ExponentialSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.39727,
+     "max": 69632
     }
    },
    "NormalSampler.accurate.batch": {
@@ -22025,6 +22196,15 @@
      "max": 16698427
     }
    },
+   "std_exponential_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.02378,
+     "max": 69632
+    }
+   },
    "std_normal_distribution.sample": {
     "count": 134217728,
     "infinity": 0,
@@ -22088,6 +22268,42 @@
     "ulp": {
      "mean": 0.941855,
      "max": 16249201
+    }
+   },
+   "ExponentialSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "ExponentialSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.39727,
+     "max": 69632
     }
    },
    "NormalSampler.accurate.batch": {
@@ -22486,6 +22702,15 @@
      "max": 16698427
     }
    },
+   "std_exponential_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.02378,
+     "max": 69632
+    }
+   },
    "std_normal_distribution.sample": {
     "count": 134217728,
     "infinity": 0,
@@ -22549,6 +22774,42 @@
     "ulp": {
      "mean": 0.941855,
      "max": 16249201
+    }
+   },
+   "ExponentialSampler.accurate.batch": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.710869,
+     "max": 4
+    }
+   },
+   "ExponentialSampler.accurate.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.225878,
+     "max": 1
+    }
+   },
+   "ExponentialSampler.reference.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0,
+     "max": 0
+    }
+   },
+   "ExponentialSampler.standard.sample": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.39727,
+     "max": 69632
     }
    },
    "NormalSampler.accurate.batch": {
@@ -22945,6 +23206,15 @@
     "ulp": {
      "mean": 3.64074,
      "max": 16698427
+    }
+   },
+   "std_exponential_distribution.single": {
+    "count": 134217728,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 1.02378,
+     "max": 69632
     }
    },
    "std_normal_distribution.sample": {
