@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026 Matthew Jones
-// NormalSampler2D::sample(out, next), the batch form, against one pair at a time. Built with
+// sample(out, next) of the normal samplers, the batch form, against one pair at a time. Built with
 // the default flags, and for the vector platforms, where the compiler vectorises the batch.
 #include <gtest/gtest.h>
 
@@ -203,21 +203,24 @@ TEST(Normal, BranchFreeFormMatches)
     }
 }
 
-// The batch applies the parameters as a single sample does, on both sides of the switch to single samples.
+// The batch applies the parameters as a single sample does, on both sides of the switch to single samples, with and without a covariance.
 TYPED_TEST(NormalBatch, AppliesTheParameters)
 {
     SKIP_UNLESS_SUPPORTED();
-    const NormalSampler2D<TypeParam::mapping, typename TypeParam::Real> normal{-3.0f, 0.25f};
-    SplitMix batch{15}, single{15};
-    std::vector<NormalVariates> out(1003);
-    normal.sample(out, batch);
-    for (const NormalVariates& n : out)
+    using Sampler = NormalSampler2D<TypeParam::mapping, typename TypeParam::Real>;
+    for (const Sampler& normal : {Sampler{-3.0f, 0.25f}, Sampler{{-3.0f, 2.0f}, Covariance2D{0.0625f, -0.03f, 0.09f}}})
     {
-        const NormalVariates expected = normal(single);
-        ASSERT_NEAR(n.x, expected.x, exact ? 0.0 : 4e-6);
-        ASSERT_NEAR(n.y, expected.y, exact ? 0.0 : 4e-6);
+        SplitMix batch{15}, single{15};
+        std::vector<NormalVariates> out(1003);
+        normal.sample(out, batch);
+        for (const NormalVariates& n : out)
+        {
+            const NormalVariates expected = normal(single);
+            ASSERT_NEAR(n.x, expected.x, exact ? 0.0 : 4e-6);
+            ASSERT_NEAR(n.y, expected.y, exact ? 0.0 : 4e-6);
+        }
+        EXPECT_EQ(batch(), single());
     }
-    EXPECT_EQ(batch(), single());
 }
 
 TEST(NormalSampler, BatchMatchesSingleSamples)
@@ -236,4 +239,35 @@ TEST(NormalSampler, BatchMatchesSingleSamples)
     };
     check(NormalSampler<double>{-3.0f, 0.25f});
     check(NormalSampler<float>{-3.0f, 0.25f});
+}
+
+TEST(NormalSampler3D, BatchMatchesSingleSamples)
+{
+    SKIP_UNLESS_SUPPORTED();
+    const auto check = [](auto normal) {
+        constexpr NormalVariates3D untouched{123.0f, 456.0f, 789.0f};
+        SplitMix batch{17}, single{17};
+        for (const std::size_t n : {0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 255, 256, 257, 511, 512, 513, 100'000})
+        {
+            std::vector<NormalVariates3D> out(n + 1, untouched);
+            normal.sample(std::span(out).first(n), batch);
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                const NormalVariates3D expected = normal(single);
+                ASSERT_NEAR(out[i].x, expected.x, exact ? 0.0 : 4e-6) << i << " of " << n;
+                ASSERT_NEAR(out[i].y, expected.y, exact ? 0.0 : 4e-6) << i << " of " << n;
+                ASSERT_NEAR(out[i].z, expected.z, exact ? 0.0 : 4e-6) << i << " of " << n;
+            }
+            ASSERT_EQ(out[n].x, untouched.x) << "wrote past the end of " << n;
+            ASSERT_EQ(out[n].y, untouched.y) << "wrote past the end of " << n;
+            ASSERT_EQ(out[n].z, untouched.z) << "wrote past the end of " << n;
+            // The same number of values drawn, so the next one is the same too.
+            ASSERT_EQ(batch(), single()) << n;
+        }
+    };
+    check(NormalSampler3D<double>{-3.0f, 0.25f});
+    check(NormalSampler3D<float>{-3.0f, 0.25f});
+    const Covariance3D covariance{0.0625f, -0.03f, 0.01f, 0.09f, 0.02f, 0.04f};
+    check(NormalSampler3D<double>{{-3.0f, 2.0f, 1.0f}, covariance});
+    check(NormalSampler3D<float>{{-3.0f, 2.0f, 1.0f}, covariance});
 }

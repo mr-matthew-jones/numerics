@@ -86,7 +86,7 @@ TYPED_TEST(NormalParameters, EveryWayOfDrawingAgrees)
     SplitMix a{2}, b{2}, c{2}, d{2};
     for (int i = 0; i < 1'000; ++i)
     {
-        const NormalVariates v = normal(a), constructed = Sampler{normal.params()}(b), overridden = other(c, {5.0f, 2.5f});
+        const NormalVariates v = normal(a), constructed = Sampler{NormalParams{5.0f, 2.5f}}(b), overridden = other(c, {5.0f, 2.5f});
         const std::array<NormalVariates, 1> sized = normal.template sample<1>(d);
         ASSERT_EQ(constructed.x, v.x);
         ASSERT_EQ(constructed.y, v.y);
@@ -95,7 +95,8 @@ TYPED_TEST(NormalParameters, EveryWayOfDrawingAgrees)
         ASSERT_EQ(sized[0].x, v.x);
         ASSERT_EQ(sized[0].y, v.y);
     }
-    EXPECT_EQ(other.params(), (NormalParams{-1.0f, 7.0f})); // unchanged by the calls
+    EXPECT_EQ(other.mean().x, -1.0f); // unchanged by the calls
+    EXPECT_EQ(other.factor().xx, 7.0f);
 }
 
 // With the defaults, the arithmetic leaves the standard variate exactly as it is.
@@ -122,12 +123,14 @@ concept StaticSample = requires(SplitMix& next) { Sampler::sample(next); } || re
 
 TEST(Canonical, IgnoresTheParametersOfAnObject)
 {
-    static_assert(!StaticSample<NormalSampler<>> && !StaticSample<NormalSampler2D<>> && !StaticSample<ExponentialSampler>);
+    static_assert(!StaticSample<NormalSampler<>> && !StaticSample<NormalSampler2D<>> && !StaticSample<NormalSampler3D<>> && !StaticSample<ExponentialSampler>);
     static_assert(!StaticSample<LognormalSampler<>> && !StaticSample<WeibullSampler<>> && !StaticSample<GumbelSampler>);
     const NormalSampler2D<> normal{5.0f, 2.0f};
     const ExponentialSampler exponential{3.0f};
     SplitMix a{16}, b{16};
     EXPECT_EQ(normal.canonical(a).x, NormalSampler2D<>{}(b).x);
+    const NormalSampler3D<> normal3d{5.0f, 2.0f};
+    EXPECT_EQ(normal3d.canonical(a).z, NormalSampler3D<>{}(b).z);
     EXPECT_EQ(exponential.canonical(a), ExponentialSampler{}(b));
     const LognormalSampler<> lognormal{5.0f, 2.0f};
     EXPECT_EQ(lognormal.canonical(a), LognormalSampler<>{}(b));
@@ -140,12 +143,15 @@ TEST(Canonical, IgnoresTheParametersOfAnObject)
 TEST(NormalSampler2DParameters, GettersAndDefaults)
 {
     constexpr NormalSampler2D<> standard;
-    static_assert(standard.mean() == 0.0f && standard.stddev() == 1.0f);
+    static_assert(standard.mean().x == 0.0f && standard.mean().y == 0.0f && standard.factor() == CholeskyFactor2D{} && !standard.has_covariance());
     constexpr NormalSampler2D<> normal{5.0f, 2.0f};
-    static_assert(normal.mean() == 5.0f && normal.stddev() == 2.0f);
-    static_assert(normal.params() == NormalParams{5.0f, 2.0f});
-    static_assert(NormalSampler2D<>{normal.params()}.params() == normal.params());
-    static_assert(NormalSampler2D<>{3.0f}.stddev() == 1.0f);
+    static_assert(normal.mean().x == 5.0f && normal.mean().y == 5.0f && normal.factor() == CholeskyFactor2D{2.0f, 0.0f, 2.0f});
+    static_assert(NormalSampler2D<>{NormalParams{5.0f, 2.0f}}.factor() == normal.factor());
+    static_assert(NormalSampler2D<>{3.0f}.factor() == CholeskyFactor2D{});
+    constexpr NormalSampler2D<> around{{1.0f, 2.0f}, 0.5f};
+    static_assert(around.mean().x == 1.0f && around.mean().y == 2.0f && !around.has_covariance());
+    constexpr NormalSampler2D<> sheared{{1.0f, 2.0f}, CholeskyFactor2D{1.0f, 2.0f, 3.0f}};
+    static_assert(sheared.has_covariance() && sheared.factor() == CholeskyFactor2D{1.0f, 2.0f, 3.0f});
     static_assert(!std::is_convertible_v<float, NormalSampler2D<>>);
 
     SplitMix sm{4};
@@ -179,7 +185,7 @@ TYPED_TEST(NormalSingle, OneVariateFromEachSample)
 TYPED_TEST(NormalSingle, MatchesThe2DSampler)
 {
     const NormalSampler<TypeParam> one{5.0f, 2.5f};
-    const NormalSampler2D<NormalMethod::InverseCDF, TypeParam> two{one.params()};
+    const NormalSampler2D<NormalMethod::InverseCDF, TypeParam> two{NormalParams{5.0f, 2.5f}};
     SplitMix a{21}, b{21};
     for (int i = 0; i < 1'000; ++i)
     {
@@ -223,6 +229,356 @@ TEST(NormalSampler, GettersAndDefaults)
     static_assert(NormalSampler<>{normal.params()}.params() == normal.params());
     static_assert(!std::is_convertible_v<float, NormalSampler<>>);
 }
+
+// ---- NormalSampler3D ----
+
+template <class T>
+struct Normal3D : testing::Test {};
+TYPED_TEST_SUITE(Normal3D, Reals);
+
+// Each coordinate comes from one value: x from the first, y from the second and z from the third.
+TYPED_TEST(Normal3D, OneVariateFromEachSample)
+{
+    using mmj::numerics::transform::Normal;
+    using Sampler = NormalSampler3D<TypeParam>;
+    SplitMix a{24}, b{24}, c{24}, d{24};
+    for (int i = 0; i < 100'000; ++i)
+    {
+        const NormalVariates3D s = Sampler::canonical(a);
+        ASSERT_EQ(s.x, Normal::quantile<TypeParam>(b()));
+        ASSERT_EQ(s.y, Normal::quantile<TypeParam>(b()));
+        ASSERT_EQ(s.z, Normal::quantile<TypeParam>(b()));
+        const NormalVariates3D same = Sampler{}(c); // the defaults change nothing
+        ASSERT_EQ(same.x, s.x);
+        ASSERT_EQ(same.y, s.y);
+        ASSERT_EQ(same.z, s.z);
+        const NormalVariates3D v = Sampler{5.0f, 2.5f}(d);
+        ASSERT_NO_FATAL_FAILURE(expect_scaled(v.x, 5.0f, 2.5f, s.x));
+        ASSERT_NO_FATAL_FAILURE(expect_scaled(v.y, 5.0f, 2.5f, s.y));
+        ASSERT_NO_FATAL_FAILURE(expect_scaled(v.z, 5.0f, 2.5f, s.z));
+    }
+    EXPECT_EQ(a.state, b.state);
+    EXPECT_EQ(a.state, c.state);
+    EXPECT_EQ(a.state, d.state);
+}
+
+// Three calls of NormalSampler with the same parameters give the same point.
+TYPED_TEST(Normal3D, MatchesTheSingleSampler)
+{
+    const NormalSampler3D<TypeParam> three{5.0f, 2.5f};
+    const NormalSampler<TypeParam> one{5.0f, 2.5f};
+    SplitMix a{25}, b{25};
+    for (int i = 0; i < 1'000; ++i)
+    {
+        const NormalVariates3D v = three(a);
+        ASSERT_EQ(one(b), v.x);
+        ASSERT_EQ(one(b), v.y);
+        ASSERT_EQ(one(b), v.z);
+    }
+    EXPECT_EQ(a.state, b.state);
+}
+
+TYPED_TEST(Normal3D, EveryWayOfDrawingAgrees)
+{
+    const NormalSampler3D<TypeParam> normal{5.0f, 2.5f}, other{-1.0f, 7.0f};
+    SplitMix a{26}, b{26}, c{26};
+    static_assert(std::is_same_v<decltype(normal.template sample<4>(a)), std::array<NormalVariates3D, 4>>);
+    for (int i = 0; i < 1'000; ++i)
+        for (const NormalVariates3D& v : normal.template sample<4>(a))
+        {
+            const NormalVariates3D single = normal(b), overridden = other(c, {5.0f, 2.5f});
+            ASSERT_EQ(v.x, single.x);
+            ASSERT_EQ(v.y, single.y);
+            ASSERT_EQ(v.z, single.z);
+            ASSERT_EQ(v.x, overridden.x);
+            ASSERT_EQ(v.y, overridden.y);
+            ASSERT_EQ(v.z, overridden.z);
+        }
+    EXPECT_EQ(a.state, b.state);
+    EXPECT_EQ(other.mean().x, -1.0f); // unchanged by the calls
+    EXPECT_EQ(other.factor().xx, 7.0f);
+}
+
+// The first and last values give the ends of the range, which are finite.
+TYPED_TEST(Normal3D, Ends)
+{
+    unsigned calls = 0;
+    const std::uint32_t values[] = {0u, 0x8000'0000u, 0xffff'ffffu};
+    const NormalVariates3D v = NormalSampler3D<TypeParam>::canonical([&] { return values[calls++]; });
+    EXPECT_EQ(calls, 3u);
+    EXPECT_NEAR(v.x, -6.34f, 0.01f);
+    EXPECT_NEAR(v.y, 0.0f, 1e-6f);
+    EXPECT_NEAR(v.z, 6.34f, 0.2f);
+}
+
+// The mean and the covariance of the coordinates, and the share of the points inside each sphere around the mean.
+TYPED_TEST(Normal3D, HasThe3DNormalDistribution)
+{
+    constexpr int count = 1'000'000;
+    const NormalSampler3D<TypeParam> normal{2.0f, 0.5f};
+    SplitMix next{27};
+    double sum[3]{}, products[3][3]{};
+    int inside[3]{};
+    for (int i = 0; i < count; ++i)
+    {
+        const NormalVariates3D v = normal(next);
+        const double s[] = {(double(v.x) - 2.0) / 0.5, (double(v.y) - 2.0) / 0.5, (double(v.z) - 2.0) / 0.5};
+        for (int j = 0; j < 3; ++j)
+        {
+            sum[j] += s[j];
+            for (int k = 0; k < 3; ++k)
+                products[j][k] += s[j] * s[k];
+        }
+        const double r = std::hypot(s[0], s[1], s[2]);
+        for (int j = 0; j < 3; ++j)
+            inside[j] += r < j + 1;
+    }
+    // Each bound is at least five standard errors, which are at most 1.5e-3.
+    for (int j = 0; j < 3; ++j)
+    {
+        EXPECT_NEAR(sum[j] / count, 0.0, 5e-3);
+        for (int k = 0; k < 3; ++k)
+            EXPECT_NEAR(products[j][k] / count, j == k ? 1.0 : 0.0, 7.5e-3) << j << ", " << k;
+        const double r = j + 1;
+        const double expected = std::erf(r / std::sqrt(2.0)) - std::sqrt(2.0 / std::acos(-1.0)) * r * std::exp(-r * r / 2);
+        EXPECT_NEAR(double(inside[j]) / count, expected, 2.5e-3) << "radius " << r;
+    }
+}
+
+TEST(NormalSampler3D, GettersAndDefaults)
+{
+    static_assert(NormalSampler3D<>{}.mean().z == 0.0f && NormalSampler3D<>{}.factor() == CholeskyFactor3D{} && !NormalSampler3D<>{}.has_covariance());
+    static_assert(std::is_same_v<NormalSampler3D<>, NormalSampler3D<double>>);
+    static_assert(sizeof(NormalVariates3D) == 3 * sizeof(float));
+    constexpr NormalSampler3D<> normal{5.0f, 2.0f};
+    static_assert(normal.mean().x == 5.0f && normal.mean().y == 5.0f && normal.mean().z == 5.0f);
+    static_assert(normal.factor() == CholeskyFactor3D{.xx = 2.0f, .yy = 2.0f, .zz = 2.0f});
+    static_assert(NormalSampler3D<>{NormalParams{5.0f, 2.0f}}.factor() == normal.factor());
+    static_assert(NormalSampler3D<>{3.0f}.factor() == CholeskyFactor3D{});
+    constexpr NormalSampler3D<> around{{1.0f, 2.0f, 3.0f}, 0.5f};
+    static_assert(around.mean().x == 1.0f && around.mean().y == 2.0f && around.mean().z == 3.0f && !around.has_covariance());
+    constexpr NormalSampler3D<> sheared{{1.0f, 2.0f, 3.0f}, CholeskyFactor3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f}};
+    static_assert(sheared.has_covariance() && sheared.factor() == CholeskyFactor3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f});
+    static_assert(!std::is_convertible_v<float, NormalSampler3D<>>);
+
+    SplitMix sm{28};
+    const NormalVariates3D v = NormalSampler3D<>{5.0f, 0.0f}(sm);
+    EXPECT_EQ(v.x, 5.0f);
+    EXPECT_EQ(v.y, 5.0f);
+    EXPECT_EQ(v.z, 5.0f);
+}
+
+// ---- The covariance of the 2D and 3D samplers ----
+
+namespace {
+
+// L·Lᵀ against the covariance, relative to the standard deviations.
+void expect_factor(const Covariance2D& c, const CholeskyFactor2D& l, double tolerance)
+{
+    const double sx = std::sqrt(double(c.xx)), sy = std::sqrt(double(c.yy));
+    EXPECT_GE(l.xx, 0.0f);
+    EXPECT_GE(l.yy, 0.0f);
+    EXPECT_NEAR(double(l.xx) * l.xx, c.xx, tolerance * sx * sx);
+    EXPECT_NEAR(double(l.yx) * l.xx, c.xy, tolerance * sx * sy);
+    EXPECT_NEAR(double(l.yx) * l.yx + double(l.yy) * l.yy, c.yy, tolerance * sy * sy);
+}
+
+// yz comes from what is left after the first column. For a nearly singular matrix, rounding by 2⁻²⁴ can change that by about 2⁻¹².
+void expect_factor(const Covariance3D& c, const CholeskyFactor3D& l, double tolerance)
+{
+    expect_factor(Covariance2D{c.xx, c.xy, c.yy}, CholeskyFactor2D{l.xx, l.yx, l.yy}, tolerance);
+    const double sx = std::sqrt(double(c.xx)), sy = std::sqrt(double(c.yy)), sz = std::sqrt(double(c.zz));
+    EXPECT_GE(l.zz, 0.0f);
+    EXPECT_NEAR(double(l.zx) * l.xx, c.xz, tolerance * sx * sz);
+    EXPECT_NEAR(double(l.zx) * l.yx + double(l.zy) * l.yy, c.yz, 1e-3 * sy * sz);
+    EXPECT_NEAR(double(l.zx) * l.zx + double(l.zy) * l.zy + double(l.zz) * l.zz, c.zz, tolerance * sz * sz);
+}
+
+} // namespace
+
+template <class T>
+struct Covariance : testing::Test {};
+TYPED_TEST_SUITE(Covariance, Reals);
+
+TYPED_TEST(Covariance, FactorsKnownMatrices)
+{
+    using Sampler2D = NormalSampler2D<NormalMethod::InverseCDF, TypeParam>;
+    using Sampler3D = NormalSampler3D<TypeParam>;
+    // Matrices whose factors are whole numbers.
+    EXPECT_EQ((Sampler2D{{}, Covariance2D{4.0f, 2.0f, 10.0f}}.factor()), (CholeskyFactor2D{2.0f, 1.0f, 3.0f}));
+    const CholeskyFactor3D l = Sampler3D{{}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}}.factor();
+    EXPECT_FLOAT_EQ(l.xx, 2.0f);
+    EXPECT_FLOAT_EQ(l.yx, 1.0f);
+    EXPECT_FLOAT_EQ(l.yy, 3.0f);
+    EXPECT_FLOAT_EQ(l.zx, -3.0f);
+    EXPECT_FLOAT_EQ(l.zy, 4.0f);
+    EXPECT_FLOAT_EQ(l.zz, 5.0f);
+    EXPECT_EQ((Sampler3D{{}, Covariance3D{}}.factor()), CholeskyFactor3D{});
+}
+
+// Random matrices A·Aᵀ, of rank 3, 2 and 1 and with very different scales, each rounded to float.
+TYPED_TEST(Covariance, FactorsRandomMatrices)
+{
+    SplitMix next{30};
+    for (int i = 0; i < 30'000; ++i)
+    {
+        const int rank = 1 + i % 3;
+        double a[3][3]{};
+        for (int row = 0; row < 3; ++row)
+        {
+            const double scale = std::exp2(double(next() % 41) - 20.0);
+            for (int column = 0; column < rank; ++column)
+                a[row][column] = scale * NormalSampler<>::canonical(next);
+        }
+        const auto dot = [&](int j, int k) { return static_cast<float>(a[j][0] * a[k][0] + a[j][1] * a[k][1] + a[j][2] * a[k][2]); };
+        const Covariance3D c{dot(0, 0), dot(0, 1), dot(0, 2), dot(1, 1), dot(1, 2), dot(2, 2)};
+        // Rounding a singular matrix can make it impossible by about as much.
+        expect_factor(c, NormalSampler3D<TypeParam>{{}, c}.factor(), 2e-6);
+        const Covariance2D c2{c.xx, c.xy, c.yy};
+        expect_factor(c2, NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, c2}.factor(), 2e-6);
+        ASSERT_FALSE(this->HasFailure()) << i;
+    }
+}
+
+// Singular matrices whose pivots are exactly 0, in each position. No element may be infinite, NaN or invented.
+TYPED_TEST(Covariance, FactorsFlatMatrices)
+{
+    using Sampler = NormalSampler3D<TypeParam>;
+    EXPECT_EQ((Sampler{{}, Covariance3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}.factor()), (CholeskyFactor3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{0.0f, 0.0f, 0.0f, 4.0f, 0.0f, 9.0f}}.factor()), (CholeskyFactor3D{0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 3.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 9.0f}}.factor()), (CholeskyFactor3D{2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 0.0f, 0.0f, 9.0f, 0.0f, 0.0f}}.factor()), (CholeskyFactor3D{2.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f}));
+    // Points on the line x = y = z, and on x = -y.
+    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 4.0f}}.factor()), (CholeskyFactor3D{2.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f}));
+    EXPECT_EQ((NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, Covariance2D{4.0f, -4.0f, 4.0f}}.factor()), (CholeskyFactor2D{2.0f, -2.0f, 0.0f}));
+}
+
+// mean + L·v, for the standard point v of the same method.
+TYPED_TEST(NormalParameters, CovarianceMultipliesTheStandardPoint)
+{
+    using Sampler = typename TypeParam::Sampler;
+    const Sampler normal{{5.0f, -3.0f}, Covariance2D{4.0f, -3.0f, 9.0f}};
+    const CholeskyFactor2D l = normal.factor();
+    ASSERT_TRUE(normal.has_covariance());
+    SplitMix a{31}, b{31}, c{31}, d{31};
+    const Sampler factored{normal.mean(), l};
+    for (int i = 0; i < 10'000; ++i)
+    {
+        const NormalVariates v = normal(a), z = Sampler::canonical(b), same = factored(c), sized = normal.template sample<1>(d)[0];
+        ASSERT_NEAR(v.x, 5.0 + double(l.xx) * z.x, 4e-6);
+        ASSERT_NEAR(v.y, -3.0 + double(l.yx) * z.x + double(l.yy) * z.y, 6e-6);
+        ASSERT_EQ(same.x, v.x);
+        ASSERT_EQ(same.y, v.y);
+        ASSERT_EQ(sized.x, v.x);
+        ASSERT_EQ(sized.y, v.y);
+    }
+    EXPECT_EQ(a.state, b.state);
+    // Parameters for one call replace the covariance too.
+    const NormalVariates once = normal(a, {1.0f, 2.0f}), other = Sampler{1.0f, 2.0f}(b);
+    EXPECT_EQ(once.x, other.x);
+    EXPECT_EQ(once.y, other.y);
+}
+
+TYPED_TEST(Normal3D, CovarianceMultipliesTheStandardPoint)
+{
+    using Sampler = NormalSampler3D<TypeParam>;
+    const Sampler normal{{5.0f, -3.0f, 1.0f}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}};
+    const CholeskyFactor3D l = normal.factor();
+    ASSERT_TRUE(normal.has_covariance());
+    SplitMix a{32}, b{32}, c{32}, d{32};
+    const Sampler factored{normal.mean(), l};
+    for (int i = 0; i < 10'000; ++i)
+    {
+        const NormalVariates3D v = normal(a), s = Sampler::canonical(b), same = factored(c), sized = normal.template sample<1>(d)[0];
+        ASSERT_NEAR(v.x, 5.0 + double(l.xx) * s.x, 4e-6);
+        ASSERT_NEAR(v.y, -3.0 + double(l.yx) * s.x + double(l.yy) * s.y, 8e-6);
+        ASSERT_NEAR(v.z, 1.0 + double(l.zx) * s.x + double(l.zy) * s.y + double(l.zz) * s.z, 2e-5);
+        ASSERT_EQ(same.x, v.x);
+        ASSERT_EQ(same.y, v.y);
+        ASSERT_EQ(same.z, v.z);
+        ASSERT_EQ(sized.x, v.x);
+        ASSERT_EQ(sized.y, v.y);
+        ASSERT_EQ(sized.z, v.z);
+    }
+    EXPECT_EQ(a.state, b.state);
+    const NormalVariates3D once = normal(a, {1.0f, 2.0f}), other = Sampler{1.0f, 2.0f}(b);
+    EXPECT_EQ(once.x, other.x);
+    EXPECT_EQ(once.y, other.y);
+    EXPECT_EQ(once.z, other.z);
+}
+
+// The matrix of a covariance that is σ² times the identity gives the same points as the branch that skips it.
+TYPED_TEST(Normal3D, BothBranchesAgree)
+{
+    const NormalSampler3D<TypeParam> skipped{{1.0f, 2.0f, 3.0f}, 2.5f};
+    const NormalSampler3D<TypeParam> multiplied{{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 6.25f, .yy = 6.25f, .zz = 6.25f}};
+    SplitMix a{33}, b{33};
+    for (int i = 0; i < 10'000; ++i)
+    {
+        const NormalVariates3D v = skipped(a), w = multiplied(b);
+        ASSERT_EQ(v.x, w.x);
+        ASSERT_EQ(v.y, w.y);
+        ASSERT_EQ(v.z, w.z);
+    }
+}
+
+// The mean and the covariance of many points are those that were asked for.
+TYPED_TEST(NormalParameters, PointsHaveTheCovariance)
+{
+    constexpr int count = 1'000'000;
+    const typename TypeParam::Sampler normal{{5.0f, -3.0f}, Covariance2D{4.0f, -3.0f, 9.0f}};
+    SplitMix next{34};
+    double x = 0, y = 0, xx = 0, xy = 0, yy = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        const NormalVariates v = normal(next);
+        const double dx = double(v.x) - 5.0, dy = double(v.y) + 3.0;
+        x += dx, y += dy, xx += dx * dx, xy += dx * dy, yy += dy * dy;
+    }
+    // Five standard errors, from Var(products) = Cxx Cyy + Cxy².
+    EXPECT_NEAR(x / count, 0.0, 0.010);
+    EXPECT_NEAR(y / count, 0.0, 0.015);
+    EXPECT_NEAR(xx / count, 4.0, 0.029);
+    EXPECT_NEAR(xy / count, -3.0, 0.034);
+    EXPECT_NEAR(yy / count, 9.0, 0.064);
+}
+
+TYPED_TEST(Normal3D, PointsHaveTheCovariance)
+{
+    constexpr int count = 1'000'000;
+    const double c[3][3] = {{4, 2, -6}, {2, 10, 9}, {-6, 9, 50}};
+    const NormalSampler3D<TypeParam> normal{{5.0f, -3.0f, 1.0f}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}};
+    SplitMix next{35};
+    double sum[3]{}, products[3][3]{};
+    for (int i = 0; i < count; ++i)
+    {
+        const NormalVariates3D v = normal(next);
+        const double d[] = {double(v.x) - 5.0, double(v.y) + 3.0, double(v.z) - 1.0};
+        for (int j = 0; j < 3; ++j)
+        {
+            sum[j] += d[j];
+            for (int k = 0; k < 3; ++k)
+                products[j][k] += d[j] * d[k];
+        }
+    }
+    for (int j = 0; j < 3; ++j)
+    {
+        EXPECT_NEAR(sum[j] / count, 0.0, 5e-3 * std::sqrt(c[j][j]));
+        for (int k = 0; k < 3; ++k)
+            EXPECT_NEAR(products[j][k] / count, c[j][k], 5e-3 * std::sqrt(c[j][j] * c[k][k] + c[j][k] * c[j][k])) << j << ", " << k;
+    }
+}
+
+#if !defined(NDEBUG) && GTEST_HAS_DEATH_TEST
+TEST(CovarianceDeathTest, RejectsImpossibleMatrices)
+{
+    EXPECT_DEATH((NormalSampler2D<>{{}, Covariance2D{1.0f, 1.1f, 1.0f}}), "semidefinite");
+    EXPECT_DEATH((NormalSampler2D<>{{}, Covariance2D{0.0f, 0.1f, 1.0f}}), "semidefinite");
+    EXPECT_DEATH((NormalSampler2D<>{{}, Covariance2D{-1.0f, 0.0f, 1.0f}}), "");
+    // Each pair of coordinates is possible, but not all three together.
+    EXPECT_DEATH((NormalSampler3D<>{{}, Covariance3D{1.0f, 0.9f, 0.9f, 1.0f, -0.9f, 1.0f}}), "semidefinite");
+}
+#endif
 
 // ---- ExponentialSampler ----
 

@@ -24248,7 +24248,7 @@
  "sampler_meta": {
   "date": "30 Dec 2026",
   "compiler": "GCC 13.3",
-  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz"
  },
  "samplers": {
   "avx2": {
@@ -24709,6 +24709,42 @@
     "ulp": {
      "mean": 2.17375,
      "max": 15234406
+    }
+   },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
     }
    },
    "UniformHemisphereSampler.accurate.sample": {
@@ -25195,7 +25231,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.987143,
+     "mean": 0.939003,
      "max": 527535
     }
    },
@@ -25231,7 +25267,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.945864,
+     "mean": 0.897186,
      "max": 677051
     }
    },
@@ -25368,6 +25404,42 @@
     "ulp": {
      "mean": 2.17375,
      "max": 15234406
+    }
+   },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.353444,
+     "max": 7
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
     }
    },
    "UniformHemisphereSampler.accurate.sample": {
@@ -26029,6 +26101,42 @@
      "max": 15234406
     }
    },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
    "UniformHemisphereSampler.accurate.sample": {
     "count": 201326592,
     "infinity": 0,
@@ -26513,7 +26621,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.933741,
+     "mean": 0.871735,
      "max": 527535
     }
    },
@@ -26549,7 +26657,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.933272,
+     "mean": 0.86654,
      "max": 677051
     }
    },
@@ -26686,6 +26794,42 @@
     "ulp": {
      "mean": 2.27453,
      "max": 15234406
+    }
+   },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.352263,
+     "max": 6
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
     }
    },
    "UniformHemisphereSampler.accurate.sample": {
@@ -27347,6 +27491,42 @@
      "max": 15234406
     }
    },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.418335,
+     "max": 5
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.418335,
+     "max": 5
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
    "UniformHemisphereSampler.accurate.sample": {
     "count": 201326592,
     "infinity": 0,
@@ -27831,7 +28011,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.998121,
+     "mean": 0.944776,
      "max": 527535
     }
    },
@@ -27867,7 +28047,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.955749,
+     "mean": 0.902987,
      "max": 677051
     }
    },
@@ -28004,6 +28184,42 @@
     "ulp": {
      "mean": 2.17375,
      "max": 15234406
+    }
+   },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.423053,
+     "max": 7
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.418335,
+     "max": 5
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
     }
    },
    "UniformHemisphereSampler.accurate.sample": {

@@ -7,12 +7,12 @@ take a [random source](#random-sources), such as `std::mt19937` or a low-discrep
 sequence, and return a finished sample: normal, exponential, lognormal, Weibull or Gumbel variates, or a direction. The transform classes
 always give the standard form of a distribution, such as mean 0 and standard deviation 1. The samplers add the parameters.
 
-`NormalSampler`, `NormalSampler2D`, `ExponentialSampler`, `LognormalSampler`, `WeibullSampler` and `GumbelSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
+`NormalSampler`, `NormalSampler2D`, `NormalSampler3D`, `ExponentialSampler`, `LognormalSampler`, `WeibullSampler` and `GumbelSampler` are objects that hold their [parameters](#parameters). Call one with a generator to draw
 from it, as in `normal(next)`, or call the static `canonical(next)` for the standard distribution. The other samplers have no
 parameters, only a static `sample(next)`.
 
-The same six also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
-of `NormalSampler2D` is a 2D point, and one of the others is a `float`.
+The same seven also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
+of `NormalSampler2D` is a 2D point, one of `NormalSampler3D` a 3D point, and one of the others a `float`.
 
 Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 
@@ -51,7 +51,7 @@ The result has to be an unsigned integer of at least 32 bits. Of a wider one, su
   `std::independent_bits_engine<std::minstd_rand, 32, std::uint32_t>`.
 
 **For 2D points,** such as those of a low-discrepancy or blue-noise sequence, return x and then y. The disc, the directions and `NormalSampler2D`
-call `next` twice for each point, so a new sample always starts with a new point. This adapter does it for a sequence that gives whole points:
+call `next` twice for each point, so a new sample always starts with a new point. `NormalSampler3D` calls it three times, for x, y and then z. This adapter does it for a sequence that gives whole points:
 
 ```cpp
 auto next = [&, p = std::array<std::uint32_t, 2>{}, second = false]() mutable {
@@ -76,6 +76,8 @@ float z = NormalSampler<>::canonical(next);           // mean 0, standard deviat
 
 NormalSampler2D<> normal2d{5.0f, 2.0f};               // the same, as 2D points
 NormalVariates p = normal2d(next);                      // p.x, p.y
+NormalSampler3D<> normal3d{5.0f, 2.0f};               // and as 3D points
+NormalVariates3D q = normal3d(next);                  // q.x, q.y, q.z
 
 ExponentialSampler exponential{0.5f};        // rate 0.5, so mean 2
 float e = exponential(next);
@@ -84,7 +86,8 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 
 | Sampler | Parameters | Defaults | Each variate is | Like |
 |---|---|---|---|---|
-| `NormalSampler`, `NormalSampler2D` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
+| `NormalSampler` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
+| `NormalSampler2D`, `NormalSampler3D` | `mean()`, `factor()` | 0, the identity | mean + stddev · z, or mean + L · z [with a covariance](#with-a-covariance) | `std::normal_distribution<float>`, for each coordinate |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 | `LognormalSampler` | `mean()`, `stddev()`, of the logarithm | 0, 1 | exp(mean + stddev · z), for the normal z | `std::lognormal_distribution<float>` |
 | `WeibullSampler` | `shape()`, `scale()` | 1, 1 | scale · z^(1/shape), for the exponential z, with 1/shape worked out once | `std::weibull_distribution<float>` |
@@ -101,12 +104,13 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 
 ## Normal variates
 
-There are two classes, with the same parameters:
+There are three classes:
 
 | Class | Returns | Method |
 |---|---|---|
 | `NormalSampler<Real>` | One `float` from each number | The inverse of the distribution function |
 | `NormalSampler2D<Method, Real>` | `NormalVariates`, a 2D point | A choice of five |
+| `NormalSampler3D<Real>` | `NormalVariates3D`, a 3D point | The inverse of the distribution function |
 
 **`NormalSampler` is the one to start with.** Each variate depends on one number only, so nothing is rejected or wasted, and structured
 samples keep their structure:
@@ -144,7 +148,7 @@ type, so changing it is a one-word change:
   See [How fast normal sampling converges](convergence.md) for the measurements and charts.
 - **Which input drives which output:** with `InverseCDF`, x depends only on the first number and y only on the
   second. The other methods mix the two. The structure of a point is kept within each result,
-  and not across them. For a sequence with more dimensions, use `Normal` on each.
+  and not across them. For a sequence with three dimensions, use `NormalSampler3D`, and with more, `Normal` on each.
 
 `Real` is the type of the arithmetic, `double` by default. With `float`, only integers and `float` are used.
 
@@ -156,7 +160,7 @@ branches, and lets the compiler vectorise each step where it can. The logarithm 
 that the compiler can inline and that hashes a counter, rather than one like `std::mt19937`, where each
 state depends on the one before.
 
-`NormalSampler` has the same form for a span of `float`.
+`NormalSampler` has the same form for a span of `float`, and `NormalSampler3D` for one of `NormalVariates3D`.
 
 Drawing and mapping one pair of variates in `float`, with SplitMix64 as the generator (GCC 13):
 
@@ -169,6 +173,43 @@ Drawing and mapping one pair of variates in `float`, with SplitMix64 as the gene
 | `ConcentricClassical` | 18.0 ns | 16.9 ns | 6.7 ns | 3.6 ns |
 
 The [results page](index.html#samplers) has every build, with GCC and with Clang.
+
+### 3D points
+
+`NormalSampler3D` gives points of the 3D normal distribution, such as the steps of a Brownian motion, thermal velocities or random offsets:
+
+```cpp
+NormalSampler3D<> normal{5.0f, 2.0f};                  // the same mean and standard deviation for each coordinate
+NormalVariates3D p = normal(next);                     // p.x, p.y, p.z
+NormalSampler3D<> around{{1.0f, 2.0f, 3.0f}, 0.5f};    // a mean for each
+
+std::vector<NormalVariates3D> many(1000);
+normal.sample(many, next);                             // 1000 points at once
+```
+
+It takes three numbers from `next` for each point, and gives the same variates as three calls of `NormalSampler`. There is no choice
+of method, because the polar methods make variates in pairs.
+
+### With a covariance
+
+`NormalSampler2D`, with any method, and `NormalSampler3D` can take a covariance matrix in place of the standard deviation. The coordinates can then have different
+spreads and depend on each other, as for anisotropic pixel filters and jitter, correlated noise and Gaussian splats:
+
+```cpp
+NormalSampler2D<> filter{{0.0f, 0.0f}, Covariance2D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f}};
+NormalSampler3D<> splat{{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f, .zz = 0.25f}};
+NormalVariates3D p = splat(next);
+
+NormalSampler3D<> same{splat.mean(), splat.factor()};  // from the Cholesky factor, if you have it already
+```
+
+- **The matrix is symmetric,** so only its upper triangle is given. The diagonal holds variances, which are squares of standard deviations.
+  What is left out is that of the identity: 1 on the diagonal and 0 elsewhere.
+- **The constructor factors it once,** into L · Lᵀ, where L is lower-triangular (Cholesky). Each point is then mean + L · z, for the standard point z.
+  Keep the sampler, instead of making one for each point. If you have L, pass it as a `CholeskyFactor2D` or `CholeskyFactor3D`.
+- **Without a covariance,** a branch skips the matrix. It always goes the same way for one sampler, so it costs little.
+- **A singular covariance works,** such as that of a flat splat. One that is impossible, such as a correlation above 1, fails an assertion in debug builds.
+- **With structured points,** y depends on the first two numbers and z on all three.
 
 ## Exponential variates
 
@@ -310,6 +351,7 @@ std::vector<float> many(1000);
 normal.sample(many, next);                                  // 1000 at once
 NormalSampler2D<NormalMethod::PolarModified> polar{5.0f, 2.0f};
 NormalVariates g = polar(next);                             // g.x, g.y
+NormalVariates3D q = NormalSampler3D<>{5.0f, 2.0f}(next);   // q.x, q.y, q.z
 float e = ExponentialSampler{0.5f}(next);
 float r = LognormalSampler<>{-1.0f, 0.5f}(next);
 float w = WeibullSampler<>{2.0f, 8.0f}(next);

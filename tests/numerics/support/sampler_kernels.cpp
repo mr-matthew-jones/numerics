@@ -132,6 +132,27 @@ void single_batch(const SamplePair* pairs, std::size_t n, float* out)
     Sampler{}.sample(std::span(out, 2 * n), Replay{pairs});
 }
 
+// A sampler that gives a 3D point for each three values, so the pairs run together. Up to two values are left over at
+// the end, and their results are discarded: see std_normal() below.
+template <class Sampler>
+void triple_each(const SamplePair* pairs, std::size_t n, float* out)
+{
+    const std::size_t points = 2 * n / 3;
+    Replay next{pairs};
+    auto* r = results<NormalVariates3D>(out);
+    for (std::size_t i = 0; i < points; ++i)
+        r[i] = Sampler::canonical(next);
+    std::fill(out + 3 * points, out + 2 * n, 1e30f);
+}
+
+template <class Sampler>
+void triple_batch(const SamplePair* pairs, std::size_t n, float* out)
+{
+    const std::size_t points = 2 * n / 3;
+    Sampler{}.sample(std::span(results<NormalVariates3D>(out), points), Replay{pairs});
+    std::fill(out + 3 * points, out + 2 * n, 1e30f);
+}
+
 #ifdef __GLIBCXX__
 // The library's normal or lognormal distribution, which makes two variates from each point.
 template <class Distribution>
@@ -217,6 +238,10 @@ constexpr SamplerKernel kernels[] = {
     SamplerKernel{"NormalSampler.accurate.batch", SamplerResult::InverseCDF, single_batch<NormalSampler<float>>},
     SamplerKernel{"NormalSampler.reference.sample", SamplerResult::InverseCDF, single_each<NormalSampler<double>>},
     SamplerKernel{"NormalSampler.reference.batch", SamplerResult::InverseCDF, single_batch<NormalSampler<double>>},
+    SamplerKernel{"NormalSampler3D.accurate.sample", SamplerResult::InverseCDF, triple_each<NormalSampler3D<float>>},
+    SamplerKernel{"NormalSampler3D.accurate.batch", SamplerResult::InverseCDF, triple_batch<NormalSampler3D<float>>},
+    SamplerKernel{"NormalSampler3D.reference.sample", SamplerResult::InverseCDF, triple_each<NormalSampler3D<double>>},
+    SamplerKernel{"NormalSampler3D.reference.batch", SamplerResult::InverseCDF, triple_batch<NormalSampler3D<double>>},
     SamplerKernel{"ExponentialSampler.standard.sample", SamplerResult::Exponential, single_each<versions::ExponentialStandard>},
     SamplerKernel{"ExponentialSampler.accurate.sample", SamplerResult::Exponential, single_each<ExponentialSampler>},
     SamplerKernel{"ExponentialSampler.accurate.batch", SamplerResult::Exponential, single_batch<ExponentialSampler>},

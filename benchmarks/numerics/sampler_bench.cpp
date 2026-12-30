@@ -3,7 +3,7 @@
 // The samplers in mmj/numerics/sampling/, on Google Benchmark.
 //
 // Each benchmark fills an array of 1024 results on one thread, which stays in the L1 cache with its
-// inputs, and reports the time per result (a point, a direction, a variate or a pair of them):
+// inputs, and reports the time per result (a point, a direction, a variate, or two or three of them):
 //
 //   sample     Draws a disc point from the generator below and maps it. This is the whole cost: about
 //              1.27 candidate points, the rejection test and the mapping.
@@ -22,12 +22,14 @@
 // cost of the mispredictions.
 //
 // std::normal_distribution<float> is the baseline for the normal samplers. Its `sample` is two
-// variates, to match a NormalVariates, and its `single` is one, to match NormalSampler. It takes its 32-bit values from the same generator.
+// variates, to match a NormalVariates, its `single` is one, to match NormalSampler, and its `triple` is three, to match
+// a NormalVariates3D. It takes its 32-bit values from the same generator.
 // std::exponential_distribution, lognormal_distribution, weibull_distribution and extreme_value_distribution are the same for
 // their samplers. The Weibull ones have a shape of 1.5.
 //
 // Metric names: sampling.<sampler>.<standard|accurate|reference>.<sample|transform|batch>.small, where
-// <sampler> is a class name or NormalSampler2D.<mapping>; and sampling.<name>.sample.small for
+// <sampler> is a class name, NormalSampler2D.<mapping>, or NormalSampler2D.Covariance or NormalSampler3D.Covariance for a sampler
+// with a covariance (by InverseCDF in 2D); and sampling.<name>.sample.small for
 // generator, DiscSampler and std_normal_distribution.
 //
 // The same source also builds sampler_bench_<platform> for each platform in cmake/platforms.cmake, such as
@@ -173,6 +175,27 @@ void add_single(const std::string& name) {
     });
 }
 
+// A sampler object with its parameters, one point at a time and as a batch. The compiler does not see their values, so it
+// cannot leave out the branch on the covariance, or the multiplications.
+template <class Sampler>
+void add_object(const std::string& name, Sampler sampler) {
+    mmj_bench::reg(name + ".sample." MMJ_BENCH_SIZE, [sampler](state& s) mutable {
+        benchmark::DoNotOptimize(sampler);
+        fill(s, [next = SplitMix{1}, sampler](std::size_t) mutable { return sampler(next); });
+    });
+    mmj_bench::reg(name + ".batch." MMJ_BENCH_SIZE, [sampler](state& s) mutable {
+        benchmark::DoNotOptimize(sampler);
+        SplitMix next{1};
+        std::vector<decltype(sampler(next))> out(count);
+        for (auto _ : s) {
+            sampler.sample(out, next);
+            benchmark::DoNotOptimize(out.data());
+            benchmark::ClobberMemory();
+        }
+        mmj_bench::per_op_each(s, double(count));
+    });
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -206,6 +229,11 @@ int main(int argc, char** argv) {
     add_batch<sampling::NormalSampler<float>, float>("sampling.NormalSampler.accurate");
     add_single<sampling::NormalSampler<double>>("sampling.NormalSampler.reference");
     add_batch<sampling::NormalSampler<double>, float>("sampling.NormalSampler.reference");
+    add_object("sampling.NormalSampler3D.accurate", sampling::NormalSampler3D<float>{});
+    add_object("sampling.NormalSampler3D.reference", sampling::NormalSampler3D<double>{});
+    constexpr sampling::Covariance3D covariance3d{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f};
+    add_object("sampling.NormalSampler3D.Covariance.accurate", sampling::NormalSampler3D<float>{{}, covariance3d});
+    add_object("sampling.NormalSampler3D.Covariance.reference", sampling::NormalSampler3D<double>{{}, covariance3d});
     add_single<versions::ExponentialStandard>("sampling.ExponentialSampler.standard");
     add_single<sampling::ExponentialSampler>("sampling.ExponentialSampler.accurate");
     add_batch<sampling::ExponentialSampler, float>("sampling.ExponentialSampler.accurate");
@@ -227,6 +255,11 @@ int main(int argc, char** argv) {
     add_normal<sampling::NormalMethod::PolarClassical>("Classical");
     add_normal<sampling::NormalMethod::PolarModified>("Modified");
     add_method<sampling::NormalMethod::InverseCDF>("InverseCDF");
+    constexpr sampling::Covariance2D covariance2d{4.0f, 2.0f, 10.0f};
+    add_object("sampling.NormalSampler2D.Covariance.accurate",
+               sampling::NormalSampler2D<sampling::NormalMethod::InverseCDF, float>{{}, covariance2d});
+    add_object("sampling.NormalSampler2D.Covariance.reference",
+               sampling::NormalSampler2D<sampling::NormalMethod::InverseCDF, double>{{}, covariance2d});
     add_method<sampling::NormalMethod::ConcentricModified>("ConcentricModified");
     add_method<sampling::NormalMethod::ConcentricClassical>("ConcentricClassical");
     mmj_bench::reg("sampling.std_normal_distribution.sample." MMJ_BENCH_SIZE, [](state& s) {
@@ -240,6 +273,15 @@ int main(int argc, char** argv) {
     mmj_bench::reg("sampling.std_normal_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMix{1}, normal = std::normal_distribution<float>{}](
                     std::size_t) mutable { return normal(bits); });
+    });
+    mmj_bench::reg("sampling.std_normal_distribution.triple." MMJ_BENCH_SIZE, [](state& s) {
+        fill(s, [bits = SplitMix{1}, normal = std::normal_distribution<float>{}](
+                    std::size_t) mutable {
+            const float x = normal(bits);
+            const float y = normal(bits);
+            const float z = normal(bits);
+            return sampling::NormalVariates3D{x, y, z};
+        });
     });
     mmj_bench::reg("sampling.std_exponential_distribution.single." MMJ_BENCH_SIZE, [](state& s) {
         fill(s, [bits = SplitMix{1}, exponential = std::exponential_distribution<float>{}](
