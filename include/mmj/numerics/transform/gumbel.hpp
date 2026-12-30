@@ -153,21 +153,19 @@ private:
 
     /// −ln(−ln u) for 0.1 ≤ u < 0.8, from dx, the distance of x to `origin`.
     ///
-    /// The form is a common one for quantiles: a rational function about a central point, as in Wichura's AS 241 and Acklam's
-    /// formula for the normal distribution. The coefficients are not from a publication. They were fitted for this library, to make
-    /// the largest relative error of the whole result as small as possible, by Lawson's method: least squares, repeated with more
-    /// weight where the error is largest. Both polynomials are in Horner's form, one step per line. Each is a single expression, so
-    /// that a compiler can use fused multiply-adds: by default, Clang does not fuse across statements.
+    /// Custom fit, not from a publication: a rational minimax approximation of degree (5, 5), fitted for this library by Lawson's
+    /// method (reweighted least squares). The form is the well-known one of Wichura's AS 241 and Acklam's formula. It is in Horner's
+    /// form, and each polynomial is one expression, because by default Clang does not fuse multiply-adds across statements.
     MMJ_NUMERICS_HD static float centre(float dx)
     {
         const float q = dx * 0x1p-32f - 4.70552362e-11f;
-        const float num = ((((1.928404559f
+        const float num = ((((       1.928404559f
                               * q - 10.02676219f)
-                              * q - 8.087243397f)
-                              * q + 6.458003144f)
-                              * q + 3.347595509f)
-                              * q - 1.422473228e-06f;
-        const float den = ((((5.305568027f
+                              * q -  8.087243397f)
+                              * q +  6.458003144f)
+                              * q +  3.347595509f)
+                              * q -  1.422473228e-06f;
+        const float den = ((((      5.305568027f
                               * q + 3.968900502f)
                               * q - 8.795390982f)
                               * q - 3.598519073f)
@@ -178,11 +176,10 @@ private:
 
     /// ln(−ln(1 − p) / p) / p for 0 < p ≤ 0.2. Before rounding, it adds a relative error of about 10⁻⁸ to the result.
     ///
-    /// The series is ½ + 5p/24 + p²/8 + …. This is a polynomial minimax fit instead, made for this library in the same way as the
-    /// one in centre(), and also in Horner's form.
+    /// Custom fit: a polynomial minimax approximation of degree 5 in Horner's form, fitted in the same way as centre().
     MMJ_NUMERICS_HD static float log_ratio(float p)
     {
-        return ((((0.1004017348f
+        return ((((      0.1004017348f
                    * p + 0.05054061035f)
                    * p + 0.08948201137f)
                    * p + 0.1248234844f)
