@@ -736,24 +736,29 @@ const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
-  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalSampler', 'NormalSampler'], ['ExponentialSampler', 'ExponentialSampler'],
-  ['GumbelSampler', 'GumbelSampler'], ['LognormalSampler', 'LognormalSampler'], ['WeibullSampler', 'WeibullSampler'],
+  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalSampler', 'NormalSampler'],
   ['NormalSampler2D.Classical', 'NormalSampler2D<PolarClassical>'],
   ['NormalSampler2D.Modified', 'NormalSampler2D<PolarModified>'],
   ['NormalSampler2D.InverseCDF', 'NormalSampler2D<InverseCDF>'],
   ['NormalSampler2D.ConcentricModified', 'NormalSampler2D<ConcentricModified>'],
-  ['NormalSampler2D.ConcentricClassical', 'NormalSampler2D<ConcentricClassical>']];
+  ['NormalSampler2D.ConcentricClassical', 'NormalSampler2D<ConcentricClassical>'],
+  ['ExponentialSampler', 'ExponentialSampler'], ['GumbelSampler', 'GumbelSampler'], ['LognormalSampler', 'LognormalSampler'],
+  ['WeibullSampler', 'WeibullSampler']];
+// The API reference: on the website, or beside this page when it ships as results.html.
+const API = location.pathname.endsWith('/results.html') ? '' : 'https://mr-matthew-jones.github.io/numerics/api/';
+// The name of a sampler, linked to the page of its class. The methods of NormalSampler2D share one page.
+const samplerLink = (key, label) => el('a', {href: `${API}classmmj_1_1numerics_1_1sampling_1_1${key.split('.')[0]}.html`}, el('code', {}, label));
 // The columns of each table: the version's name in the measurements, and its heading. For the normal samplers, accurate and
 // reference are the library's sampler with Real = float and Real = double. Neither is what the errors are measured against.
 const SAMPLER_GROUPS = [
-  {first: 'Direction', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
-  {first: 'Normal variate', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Exponential variate', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
-  {first: 'Gumbel variate', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
-  {first: 'Lognormal variate', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Weibull variate', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Normal pair', has: (key) => key.startsWith('NormalSampler2D'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
-const SAMPLER_CONTEXT = [['generator', 'Generator alone, two values'], ['DiscSampler', '<code>DiscSampler</code>: generator and rejection, no mapping'],
+  {first: 'Sphere', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
+  {first: 'Normal (Gaussian)', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Normal (Gaussian) 2D', has: (key) => key.startsWith('NormalSampler2D'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Exponential', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
+  {first: 'Gumbel', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
+  {first: 'Lognormal', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
+  {first: 'Weibull', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
+const SAMPLER_CONTEXT = [['generator', 'Generator alone, two values'], ['DiscSampler', `${samplerLink('DiscSampler', 'DiscSampler').outerHTML}: generator and rejection, no mapping`],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, two variates'],
   ['std_normal_distribution', '<code>std::normal_distribution&lt;float&gt;</code>, one variate', 'single'],
   ['std_exponential_distribution', '<code>std::exponential_distribution&lt;float&gt;</code>, one variate', 'single'],
@@ -786,14 +791,13 @@ function timeCell(t, a) {
   return [td, t];
 }
 
-// The tables of the samplers on platform p, without those that have nothing for the step: directions have no batch form, and
-// a sampler of single variates has no disc point to map.
-const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !{batch: ['Direction'], transform: ['Normal variate', 'Exponential variate', 'Gumbel variate', 'Lognormal variate', 'Weibull variate']}[step]?.includes(first)).map(({first, has, cols}) => {
+// The tables of the samplers on platform p, without that of the directions for a batch, which they have no form for.
+const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !(step === 'batch' && first === 'Sphere')).map(({first, has, cols}) => {
   const tb = el('tbody');
   for (const [key, label] of SAMPLERS.filter(([key]) => has(key))) {
     const cells = cols.map(([v]) => timeCell(samplerTime(key, v, step, p), samplerAcc(key, v, step, p)));
     rank(cells.map(([td, t]) => [td.firstChild, t]), true);
-    tb.append(el('tr', {}, el('td', {}, el('code', {}, label)), ...cells.map(([td]) => td)));
+    tb.append(el('tr', {}, el('td', {}, samplerLink(key, label)), ...cells.map(([td]) => td)));
   }
   const t = el('table', {class: 'num build'});
   t.append(el('thead', {}, el('tr', {}, el('th', {}, first), ...cols.map(([v, label]) => heading(v, p === 'x86_64' ? 'sampler' : `sampler_${p}`, label)))), tb);
@@ -852,7 +856,7 @@ function drawSamplers(step) {
   });
   drawExtensions();
   seg(mathRow, 'Options:', {'': 'None', _fast: '-ffast-math'}, build.math, (k) => { build.math = k; drawBuild(); });
-  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, build.step, (k) => { build.step = k; drawBuild(); });
+  seg(document.getElementById('build-smp-ctl'), 'Time:', {sample: 'Per sample (single)', batch: 'Per sample (batched)'}, build.step, (k) => { build.step = k; drawBuild(); });
 }
 let sizeSeg;
 // Only the default platform is timed at more than one size.
@@ -876,7 +880,7 @@ const drawRound = () => { drawCast('rc-table', 'round_cast', ROUND, ROUND_PAIRS,
 const drawFixed = () => drawCast('fp-table', 'fixed_point', FIXED, FIXED_PAIRS, shown.fixed);
 seg(document.getElementById('rc-ctl'), 'Size:', CAST_SIZES, shown.round, (k) => { shown.round = k; drawRound(); });
 seg(document.getElementById('fp-ctl'), 'Size:', CAST_SIZES, shown.fixed, (k) => { shown.fixed = k; drawFixed(); });
-seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Whole sample', batch: 'Whole sample, in a batch', transform: 'Mapping alone'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
+seg(document.getElementById('smp-ctl'), 'Time:', {sample: 'Per sample (single)', batch: 'Per sample (batched)'}, shown.step, (k) => { shown.step = k; drawSamplers(k); });
 
 // ---- results on a GPU ----
 // These have tables of their own, because a GPU's time is that of the whole chip, over many threads.
@@ -917,7 +921,7 @@ function gpuTransforms(classes) {
 
 function gpuSamplers() {
   const rows = SAMPLERS.flatMap(([key, label]) => (/^(Normal|Lognormal|Weibull)/.test(key) ? [['accurate', ', float'], ['reference', ', double']] : [['accurate', '']])
-    .map(([v, real]) => [real && !label.endsWith('>') ? `${label}<${real.slice(2)}>` : label.replace(/>$/, real + '>'), false, gpuTimes(`sampling.${key}.${v}.sample`)]));
+    .map(([v, real]) => [samplerLink(key, real && !label.endsWith('>') ? `${label}<${real.slice(2)}>` : label.replace(/>$/, real + '>')), false, gpuTimes(`sampling.${key}.${v}.sample`)]));
   return gpuTable('Sampler', GPU_TIMES, [['', [['Generator alone', false, gpuTimes('sampling.generator.sample')], ...rows]]]);
 }
 
@@ -970,10 +974,10 @@ function useCompiler(key) {
   useCompiler(key);
 }
 
-// ---- link to the API reference: on the website, or beside this page when it ships as results.html ----
+// ---- link to the API reference ----
 {
   const a = document.createElement('a');
-  a.href = location.pathname.endsWith('/results.html') ? 'index.html' : 'https://mr-matthew-jones.github.io/numerics/api/';
+  a.href = API + 'index.html';
   a.textContent = 'API reference';
   document.getElementById('nav').append(a);
 }
@@ -1451,8 +1455,8 @@ On one, with CMake, Python 3 and GCC or Clang, run these in the repository and c
 python3 tools/docs/build_docs.py''', 'Shell')}
 </div>
 <h2>Samplers</h2>
-<p>Time per direction, variate or pair of variates. The whole sample includes the generator and the candidates that are rejected.
-In a batch, one call fills 1024 results. The directions do not have that form. Below each time is the largest error of any
+<p>Time per direction, variate or pair of variates. It includes the generator and the candidates that are rejected.
+<strong>Single</strong> makes one call for each result, and <strong>batched</strong> one call for 1024 results. The directions do not have a batched form. Below each time is the largest error of any
 component, over 2<sup>26</sup> random points, measured against {SAMPLER_TRUTH}. For the normal samplers, <strong>float</strong> and
 <strong>double</strong> are the library's sampler with that type as <code>Real</code>. See <a href="#samplers">Samplers</a>.</p>
 <div class="ctl" id="build-smp-ctl"></div>
@@ -1559,8 +1563,8 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 random or quasi-random sequence.</p>
 <p>Each class takes 32-bit values from a random number generator, such as <code>std::mt19937</code>, and returns a finished sample. Most
 draw points, two values each, until one lands inside the unit disc, then map that point. The <code>InverseCDF</code> and <code>Concentric</code> methods of
-<code>NormalSampler2D</code> use every point, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> is the
-mapping alone. <code>NormalSampler</code> needs no point: it makes one variate from each value, with the inverse CDF,
+<code>NormalSampler2D</code> use every point, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> only
+maps a point that you already have. <code>NormalSampler</code> needs no point: it makes one variate from each value, with the inverse CDF,
 and so do <code>ExponentialSampler</code>, <code>LognormalSampler</code>, <code>WeibullSampler</code> and <code>GumbelSampler</code>. All of these also have <code>sample(out, next)</code>, which fills a whole array with the
 same results in blocks that the compiler can vectorise.</p>
 <p>The samplers of normal variates take a mean and a standard deviation, <code>ExponentialSampler</code> a rate, <code>LognormalSampler</code> the mean and the standard deviation of the logarithm, <code>WeibullSampler</code> a shape and a scale, and <code>GumbelSampler</code> a location and a scale, as the C++ standard
@@ -1571,20 +1575,21 @@ exponential distribution.</p>
 <h2>Performance</h2>
 {on_gpu('<div data-gpu="samplers"></div>')}
 <div class="cpu">
-<p>Time per direction, variate or pair of variates, on one thread; lower is better. In each row,
+<p>Time per direction, variate or pair of variates, on one thread; lower is better. <strong>Single</strong> makes
+one call for each result, and <strong>batched</strong> one call for 1024 results. The directions do not have a batched form. In each row,
 <span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
 <div class="ctl" id="smp-ctl"></div>
 <div id="smp-tables"></div>
 <ul>
 <li><strong>standard</strong> is the textbook formula in <code>float</code>.</li>
-<li>For directions, and exponential and Gumbel variates, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
+<li>For directions on the sphere and hemisphere, and exponential and Gumbel variates, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
 <code>double</code>, rounded once.</li>
 <li>For normal variates and pairs, and lognormal and Weibull variates, <strong>float</strong> and <strong>double</strong> are the library's samplers,
 <code>NormalSampler&lt;Real&gt;</code>, <code>NormalSampler2D&lt;Method, Real&gt;</code>, <code>LognormalSampler&lt;Real&gt;</code> and <code>WeibullSampler&lt;Real&gt;</code>, with that type as <code>Real</code>. The default is <code>double</code>.</li>
 <li><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called with the same generator, and
 twice for a pair, or <code>std::exponential_distribution&lt;float&gt;</code>,
 <code>std::lognormal_distribution&lt;float&gt;</code>, <code>std::weibull_distribution&lt;float&gt;</code> or
-<code>std::extreme_value_distribution&lt;float&gt;</code>. They make one value at a time, so they have no batch form. C++ has no equivalent for directions.</li>
+<code>std::extreme_value_distribution&lt;float&gt;</code>. They make one value at a time, so they have no batched form. C++ has no equivalent for directions.</li>
 </ul>
 <p>Below each time is the largest error of any component of the result, over 2<sup>26</sup> random points. It is measured against
 {SAMPLER_TRUTH}, so no column is 0 by definition. A sampler takes 64 random
@@ -1592,7 +1597,7 @@ bits, too many to try them all, so rarer points can have larger errors. The conc
 a component very close to 0 has few correct digits, and that is the large error shown. It is the same for <code>float</code> and
 <code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</p>
 <h3>For comparison</h3>
-<p>The whole sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 points are drawn for each
+<p>The time of a sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 points are drawn for each
 result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
 <div class="scroll"><table class="num" id="smp-context"><thead><tr><th>Function</th><th>Time</th></tr></thead><tbody></tbody></table></div>
 {by_compiler(results, lambda r: meta_line(r['meta'].get('sampler'), 'timings'))}
