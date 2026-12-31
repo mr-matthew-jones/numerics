@@ -1625,7 +1625,7 @@ finished sample.</p>
 <dl class="def">
 <dt>Parameters</dt><dd>The rate λ.</dd>
 <dt>Draws</dt><dd>One value for each variate.</dd>
-<dt>Use it for</dt><dd>Free-flight distances and the times between random events.</dd>
+<dt>Recommended for</dt><dd>Free-flight distances and the times between random events.</dd>
 </dl>
 <div class="cpu" data-smp="Exponential"></div>
 
@@ -1634,7 +1634,7 @@ finished sample.</p>
 <dl class="def">
 <dt>Parameters</dt><dd>The mean and the standard deviation.</dd>
 <dt>Draws</dt><dd>One value for each variate, which goes through the inverse CDF.</dd>
-<dt>Use it for</dt><dd>Most code. Structured inputs, such as low-discrepancy sequences, keep their structure.</dd>
+<dt>Recommended for</dt><dd>Most code, and structured inputs such as low-discrepancy sequences, which keep their structure.</dd>
 </dl>
 <div class="cpu" data-smp="Normal (Gaussian)"></div>
 <h3 id="smp-normal-2d">2D points</h3>
@@ -1642,7 +1642,7 @@ finished sample.</p>
 <dt>Parameters</dt><dd>The mean, and a standard deviation, a covariance or a matrix.</dd>
 <dt>Draws</dt><dd>Two values for each point with the <code>InverseCDF</code> and <code>Concentric</code> methods. The <code>Polar</code> methods need pairs of
 values until one lands inside the unit disc, 1.27 pairs on average.</dd>
-<dt>Use it for</dt><dd>Points with a choice of method. <code>InverseCDF</code>, the default, is the best one for structured inputs. The <code>Polar</code> methods
+<dt>Recommended for</dt><dd>2D points, with a choice of method. <code>InverseCDF</code>, the default, is the best one for structured inputs. The <code>Polar</code> methods
 suit independent random numbers.</dd>
 </dl>
 <div class="cpu" data-smp="Normal (Gaussian) 2D"></div>
@@ -1650,7 +1650,7 @@ suit independent random numbers.</dd>
 <dl class="def">
 <dt>Parameters</dt><dd>The mean, and a standard deviation, a covariance or a matrix.</dd>
 <dt>Draws</dt><dd>Three values for each point, one for each coordinate, by the inverse CDF.</dd>
-<dt>Use it for</dt><dd>Brownian motion, thermal velocities and Gaussian splats.</dd>
+<dt>Recommended for</dt><dd>Brownian motion, thermal velocities and Gaussian splats.</dd>
 </dl>
 <div class="cpu" data-smp="Normal (Gaussian) 3D"></div>
 
@@ -1659,7 +1659,7 @@ suit independent random numbers.</dd>
 <dt>Parameters</dt><dd>None.</dd>
 <dt>Draws</dt><dd>Pairs of values until one lands inside the unit disc, 1.27 pairs on average. <code>transform(p)</code> maps a disc point that you already
 have, and <code>DiscSampler</code> makes one, with or without rejection.</dd>
-<dt>Use it for</dt><dd>Unit vectors: uniform on the sphere or hemisphere, or cosine-weighted for diffuse reflection.</dd>
+<dt>Recommended for</dt><dd>Unit vectors: uniform on the sphere or hemisphere, or cosine-weighted for diffuse reflection.</dd>
 </dl>
 <div class="cpu" data-smp="Sphere"></div>
 
@@ -1668,19 +1668,19 @@ have, and <code>DiscSampler</code> makes one, with or without rejection.</dd>
 <h3 id="smp-gumbel">Gumbel</h3>
 <dl class="def">
 <dt>Parameters</dt><dd>The location and the scale.</dd>
-<dt>Use it for</dt><dd>The largest of many values, and picking among weighted choices.</dd>
+<dt>Recommended for</dt><dd>Modelling the largest of many values, and picking among weighted choices.</dd>
 </dl>
 <div class="cpu" data-smp="Gumbel"></div>
 <h3 id="smp-lognormal">Lognormal</h3>
 <dl class="def">
 <dt>Parameters</dt><dd>The mean and the standard deviation of the logarithm.</dd>
-<dt>Use it for</dt><dd>Positive quantities that vary by a factor, such as particle sizes.</dd>
+<dt>Recommended for</dt><dd>Positive quantities that vary by a factor, such as particle sizes.</dd>
 </dl>
 <div class="cpu" data-smp="Lognormal"></div>
 <h3 id="smp-weibull">Weibull</h3>
 <dl class="def">
 <dt>Parameters</dt><dd>The shape and the scale.</dd>
-<dt>Use it for</dt><dd>Wind speeds and times to failure.</dd>
+<dt>Recommended for</dt><dd>Wind speeds and times to failure.</dd>
 </dl>
 <div class="cpu" data-smp="Weibull"></div>
 
