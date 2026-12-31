@@ -405,8 +405,10 @@ enum class NormalMethod
 ///
 /// With a covariance, the point is mean + L·z, where z is the standard point and L the lower-triangular Cholesky factor of
 /// the covariance, L·Lᵀ. The constructor works out L once, from the covariance
-/// or from any matrix A that gives it as A·Aᵀ. Each point then costs three multiplications and three additions,
-/// instead of two of each. A sampler remembers whether it has a covariance, and a branch skips the matrix when it has
+/// or from any matrix A that gives it as A·Aᵀ. Each point then costs three multiplications and three additions.
+/// That is more than the two of each for a single standard deviation, but fewer than the four of each for applying A itself.
+///
+/// A sampler remembers whether it has a covariance, and a branch skips the matrix when it has
 /// none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
 ///
 /// Unlike the standard class, a sampler keeps nothing but its parameters between calls. So every member that draws is `const`,
@@ -1000,7 +1002,10 @@ struct LinearTransform3D
 /// to `float`, as in NormalSampler. With one, the point is mean + L·v, where v is the standard point and L the lower-triangular
 /// Cholesky factor of the covariance, L·Lᵀ. The constructor works out L once, from the covariance
 /// or from any matrix A that gives it as A·Aᵀ. Each point then costs six
-/// multiplications and six additions, instead of three of each. A sampler remembers whether it has a covariance, and
+/// multiplications and six additions. That is more than the three of each for a single standard deviation, but fewer than the nine of
+/// each for applying A itself.
+///
+/// A sampler remembers whether it has a covariance, and
 /// a branch skips the matrix when it has none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
 ///
 /// A sampler keeps nothing but its parameters between calls. So every member that draws is `const`, and one object can be shared
