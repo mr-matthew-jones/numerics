@@ -24248,7 +24248,7 @@
  "sampler_meta": {
   "date": "31 Dec 2026",
   "compiler": "Clang 18.1",
-  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
+  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz"
  },
  "samplers": {
   "avx2": {
@@ -24709,6 +24709,42 @@
     "ulp": {
      "mean": 2.17375,
      "max": 15234406
+    }
+   },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
     }
    },
    "UniformHemisphereSampler.accurate.sample": {
@@ -25370,6 +25406,42 @@
      "max": 15234406
     }
    },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.351272,
+     "max": 6
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
    "UniformHemisphereSampler.accurate.sample": {
     "count": 201326592,
     "infinity": 0,
@@ -26027,6 +26099,42 @@
     "ulp": {
      "mean": 2.17375,
      "max": 15234406
+    }
+   },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
     }
    },
    "UniformHemisphereSampler.accurate.sample": {
@@ -26688,6 +26796,42 @@
      "max": 15234406
     }
    },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.350401,
+     "max": 7
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.349083,
+     "max": 4
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
    "UniformHemisphereSampler.accurate.sample": {
     "count": 201326592,
     "infinity": 0,
@@ -27347,6 +27491,42 @@
      "max": 15234406
     }
    },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.418335,
+     "max": 5
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.418335,
+     "max": 5
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
    "UniformHemisphereSampler.accurate.sample": {
     "count": 201326592,
     "infinity": 0,
@@ -28004,6 +28184,42 @@
     "ulp": {
      "mean": 2.17375,
      "max": 15234406
+    }
+   },
+   "NormalSampler3D.accurate.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.479818,
+     "max": 8
+    }
+   },
+   "NormalSampler3D.accurate.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.418335,
+     "max": 5
+    }
+   },
+   "NormalSampler3D.reference.batch": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
+    }
+   },
+   "NormalSampler3D.reference.sample": {
+    "count": 134184960,
+    "infinity": 0,
+    "nan": 0,
+    "ulp": {
+     "mean": 0.00854561,
+     "max": 1
     }
    },
    "UniformHemisphereSampler.accurate.sample": {

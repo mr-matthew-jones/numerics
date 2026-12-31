@@ -247,18 +247,21 @@ SAMPLERS = [
     ('NormalSampler2D.InverseCDF', '`NormalSampler2D<InverseCDF>`'),
     ('NormalSampler2D.ConcentricModified', '`NormalSampler2D<ConcentricModified>`'),
     ('NormalSampler2D.ConcentricClassical', '`NormalSampler2D<ConcentricClassical>`'),
+    ('NormalSampler2D.Covariance', '`NormalSampler2D<InverseCDF>`, with a covariance'),
 ]
 NORMAL_SAMPLER = [('NormalSampler', '`NormalSampler`')]
+NORMAL_SAMPLER_3D = [('NormalSampler3D', '`NormalSampler3D`'), ('NormalSampler3D.Covariance', '`NormalSampler3D`, with a covariance')]
 EXPONENTIAL_SAMPLER = [('ExponentialSampler', '`ExponentialSampler`')]
 GUMBEL_SAMPLER = [('GumbelSampler', '`GumbelSampler`')]
 LOGNORMAL_SAMPLER = [('LognormalSampler', '`LognormalSampler`')]
 WEIBULL_SAMPLER = [('WeibullSampler', '`WeibullSampler`, shape 1.5')]
-# The tables, each with the columns' names in the metrics and their headings. For the normal variates and pairs, and the lognormal and Weibull variates, accurate and reference
+# The tables, each with the columns' names in the metrics and their headings. For the normal variates and points, and the lognormal and Weibull variates, accurate and reference
 # are the library's sampler with Real = float and Real = double.
 SAMPLER_TABLES = [
     ('Sphere', SAMPLERS[:3], [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Normal (Gaussian)', NORMAL_SAMPLER, [('accurate', '`float`'), ('reference', '`double`')]),
     ('Normal (Gaussian) 2D', SAMPLERS[3:], [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
+    ('Normal (Gaussian) 3D', NORMAL_SAMPLER_3D, [('accurate', '`float`'), ('reference', '`double`')]),
     ('Exponential', EXPONENTIAL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Gumbel', GUMBEL_SAMPLER, [('standard', 'standard'), ('accurate', 'accurate'), ('reference', 'reference')]),
     ('Lognormal', LOGNORMAL_SAMPLER, [('standard', 'standard'), ('accurate', '`float`'), ('reference', '`double`')]),
@@ -270,6 +273,7 @@ SAMPLER_CONTEXT = [
     ('generator', 'Generator alone, one pair'),
     ('DiscSampler', '`DiscSampler`: generator and rejection, no mapping'),
     ('std_normal_distribution', '`std::normal_distribution<float>`, two variates'),
+    ('std_normal_distribution', '`std::normal_distribution<float>`, three variates', 'triple'),
     ('std_normal_distribution', '`std::normal_distribution<float>`, one variate', 'single'),
     ('std_exponential_distribution', '`std::exponential_distribution<float>`, one variate', 'single'),
     ('std_lognormal_distribution', '`std::lognormal_distribution<float>`, one variate', 'single'),
@@ -344,10 +348,10 @@ def write_tables(key, data):
     if any(k.startswith('sampling.') for k in m):
         out += ['## Samplers', '',
                 f"Measured {smeta.get('date', '?')} with {smeta.get('compiler', '?')} on "
-                f"{smeta.get('machine', '?')}. Time per direction, variate or pair of variates, on one "
+                f"{smeta.get('machine', '?')}. Time per direction, variate, or 2D or 3D point, on one "
                 'thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions on the sphere and hemisphere, and exponential and Gumbel variates, `accurate` is the '
-                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and '
-                '`double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.', '']
+                'library\'s sampler, and `reference` the formula in `double`, rounded once. For normal variates and points, and lognormal and Weibull variates, `float` and '
+                '`double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `NormalSampler3D<Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.', '']
         for size in ('small', *PLATFORMS):
             if not any(k.startswith('sampling.') and k.endswith('.' + size) for k in m):
                 continue

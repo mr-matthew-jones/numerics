@@ -33,7 +33,7 @@ enum class SamplerResult {
 struct SamplerKernel {
     const char* name;   // as in the benchmarks, such as "NormalSampler2D.Modified.accurate.batch"
     SamplerResult result;
-    // Fills out with n results, one for each pair. Each pair must be inside the disc, and not its centre.
+    // Fills out with n results, one for each pair, or with 3D points from the same 2n values in turn. Each pair must be inside the disc, and not its centre.
     void (*evaluate)(const SamplePair* pairs, std::size_t n, float* out);
 };
 

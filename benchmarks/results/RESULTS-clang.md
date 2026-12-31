@@ -240,7 +240,7 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 
 ## Samplers
 
-Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate or pair of variates, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions on the sphere and hemisphere, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and pairs, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
+Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz. Time per direction, variate, or 2D or 3D point, on one thread, 1024 at a time. `standard` is the textbook formula in `float`. For directions on the sphere and hemisphere, and exponential and Gumbel variates, `accurate` is the library's sampler, and `reference` the formula in `double`, rounded once. For normal variates and points, and lognormal and Weibull variates, `float` and `double` are `NormalSampler<Real>`, `NormalSampler2D<Method, Real>`, `NormalSampler3D<Real>`, `LognormalSampler<Real>` and `WeibullSampler<Real>` with that type as `Real`. The default is `double`.
 
 ### sample (generator, rejection and mapping)
 
@@ -261,6 +261,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 13.86 ns | 16.17 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 20.26 ns | 27.96 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 16.24 ns | 24.64 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 15.04 ns | 16.25 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 21.15 ns | 22.78 ns |
+| `NormalSampler3D`, with a covariance | 22.35 ns | 24.03 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -291,6 +297,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 14.39 ns | 14.83 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 18.60 ns | 29.46 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 14.85 ns | 25.77 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 13.51 ns | 14.89 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 20.68 ns | 22.47 ns |
+| `NormalSampler3D`, with a covariance | 20.73 ns | 22.58 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -340,6 +352,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 10.97 ns | 10.71 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 15.90 ns | 26.80 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 16.83 ns | 26.59 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 13.61 ns | 13.60 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 19.00 ns | 20.19 ns |
+| `NormalSampler3D`, with a covariance | 20.30 ns | 21.64 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -370,6 +388,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 10.67 ns | 11.82 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 13.00 ns | 26.13 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 13.00 ns | 19.99 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 11.51 ns | 12.86 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 17.19 ns | 19.30 ns |
+| `NormalSampler3D`, with a covariance | 17.32 ns | 19.51 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -419,6 +443,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 10.05 ns | 10.85 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 16.61 ns | 43.77 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 21.32 ns | 28.83 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 11.29 ns | 11.52 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 16.34 ns | 17.18 ns |
+| `NormalSampler3D`, with a covariance | 16.77 ns | 17.57 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -449,6 +479,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 10.01 ns | 8.50 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 14.77 ns | 30.07 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 14.57 ns | 26.30 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 9.75 ns | 10.76 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 14.90 ns | 16.01 ns |
+| `NormalSampler3D`, with a covariance | 14.92 ns | 16.05 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -498,6 +534,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 9.72 ns | 9.23 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 13.28 ns | 25.88 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 15.38 ns | 25.73 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 10.78 ns | 10.62 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 15.32 ns | 15.89 ns |
+| `NormalSampler3D`, with a covariance | 15.74 ns | 16.46 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -528,6 +570,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 4.42 ns | 7.53 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 5.98 ns | 10.00 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 6.38 ns | 7.91 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 4.50 ns | 9.31 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 7.63 ns | 16.25 ns |
+| `NormalSampler3D`, with a covariance | 7.76 ns | 16.27 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -577,6 +625,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 10.21 ns | 10.74 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 27.63 ns | 40.50 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 29.37 ns | 37.77 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 11.37 ns | 11.30 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 16.41 ns | 16.97 ns |
+| `NormalSampler3D`, with a covariance | 16.69 ns | 17.61 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -607,6 +661,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 10.58 ns | 10.76 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 19.70 ns | 31.82 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 19.85 ns | 29.06 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 9.85 ns | 10.70 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 15.83 ns | 18.23 ns |
+| `NormalSampler3D`, with a covariance | 15.50 ns | 18.06 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -656,6 +716,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 9.50 ns | 9.11 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 24.41 ns | 37.42 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 19.96 ns | 36.60 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 10.70 ns | 10.84 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 15.27 ns | 15.92 ns |
+| `NormalSampler3D`, with a covariance | 15.73 ns | 16.52 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -686,6 +752,12 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | `NormalSampler2D<InverseCDF>` | – | 3.55 ns | 8.86 ns |
 | `NormalSampler2D<ConcentricModified>` | – | 4.02 ns | 7.53 ns |
 | `NormalSampler2D<ConcentricClassical>` | – | 3.21 ns | 8.46 ns |
+| `NormalSampler2D<InverseCDF>`, with a covariance | – | 4.10 ns | 10.13 ns |
+
+| Normal (Gaussian) 3D | `float` | `double` |
+|---|---:|---:|
+| `NormalSampler3D` | 6.00 ns | 15.13 ns |
+| `NormalSampler3D`, with a covariance | 6.04 ns | 15.11 ns |
 
 | Exponential | standard | accurate | reference |
 |---|---:|---:|---:|
@@ -723,6 +795,7 @@ Measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2
 | Generator alone, one pair | 1.96 ns |
 | `DiscSampler`: generator and rejection, no mapping | 4.75 ns |
 | `std::normal_distribution<float>`, two variates | 192.20 ns |
+| `std::normal_distribution<float>`, three variates | 288.20 ns |
 | `std::normal_distribution<float>`, one variate | 96.10 ns |
 | `std::exponential_distribution<float>`, one variate | 63.06 ns |
 | `std::lognormal_distribution<float>`, one variate | 80.96 ns |

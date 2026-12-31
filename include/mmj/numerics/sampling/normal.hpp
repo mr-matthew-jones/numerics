@@ -4,7 +4,7 @@
 /// @file
 /// @brief Normal variates from a source of random 32-bit values, with any mean and standard deviation.
 ///
-/// NormalSampler gives one variate at a time, and NormalSampler2D gives a 2D point, by a choice of methods. The formulas are in `mmj/numerics/transform/normal.hpp`
+/// NormalSampler gives one variate at a time, NormalSampler2D gives a 2D point, by a choice of methods, and NormalSampler3D gives a 3D point. The formulas are in `mmj/numerics/transform/normal.hpp`
 /// and `normal_polar_scale.hpp`. The polar methods work on a point of the unit disc, from `disc.hpp`, and this
 /// file handles that step.
 #pragma once
@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -43,6 +44,28 @@ namespace detail {
 MMJ_NUMERICS_HD inline float scale_and_shift(NormalParams params, float z) noexcept
 {
     return params.mean + params.stddev * z;
+}
+
+/// The square root, or 0 for a value that rounding made negative.
+template <class Real>
+MMJ_NUMERICS_HD inline Real root_or_zero(Real v) noexcept
+{
+    return v > 0 ? std::sqrt(v) : Real(0);
+}
+
+/// An element below the diagonal of a Cholesky factor, from what is left of the covariance after the earlier columns. The exact
+/// one is covariance / pivot. It is limited to ±spread, the square root of the variance left in its row, because rounding can
+/// make it larger when the pivot is near 0. It is 0 if the pivot is. That leaves no negative variance for the next pivot.
+///
+/// @param scale The product of the two standard deviations, which the error that is allowed is relative to. Rounding a singular matrix to
+///        `float`, by 2⁻²⁴, can change what is left for a later element by about the square root of that.
+template <class Real>
+MMJ_NUMERICS_HD inline Real below_pivot(Real covariance, Real pivot, Real spread, [[maybe_unused]] Real scale) noexcept
+{
+    const Real most = pivot * spread;
+    const Real element = !(pivot > 0) ? Real(0) : covariance >= most ? spread : covariance <= -most ? -spread : covariance / pivot;
+    assert(std::abs(covariance - pivot * element) <= Real(1e-3) * scale && "the covariance must be positive semidefinite");
+    return element;
 }
 
 /// Which form of transform::Normal::quantile() suits a loop over many inputs.
@@ -207,9 +230,9 @@ private:
     NormalParams params_;
 };
 
-/// @brief Two independent normal variates, which are a point of the 2D normal distribution.
+/// @brief Two normal variates, which are a point of the 2D normal distribution. Also the mean of one.
 ///
-/// With the default parameters, each variate has mean 0 and standard deviation σ = 1, so the radius √(x² + y²) is
+/// With the default parameters, the variates are independent, each with mean 0 and standard deviation σ = 1, so the radius √(x² + y²) is
 /// already in units of σ: a pair at radius 3 is 3σ from the mode. The probability of a radius above r is e^(−r²/2).
 /// So the 1σ circle, the unit circle of the output, holds 1 − e^(−1/2) ≈ 39% of the pairs. The familiar
 /// 68% is for one variate within ±1σ. This circle is not the unit disc that the input point comes from.
@@ -217,6 +240,31 @@ struct NormalVariates
 {
     float x; ///< The first variate.
     float y; ///< The second variate.
+};
+
+/// @brief The covariance matrix of a 2D normal distribution. It is symmetric, so only the upper triangle is stored, row by row.
+///
+/// The diagonal holds the variances, σ² of each coordinate, not the standard deviations. xy is the covariance, ρ σx σy for a
+/// correlation ρ between x and y. The defaults give the identity.
+struct Covariance2D
+{
+    float xx = 1.0f; ///< The variance of x.
+    float xy = 0.0f; ///< The covariance of x and y.
+    float yy = 1.0f; ///< The variance of y.
+};
+
+/// @brief A lower-triangular matrix L, stored row by row, that gives the covariance L·Lᵀ. The defaults give the identity.
+///
+/// This is the Cholesky factor of the covariance. Use it with NormalSampler2D if you have it already, or to stretch and shear the standard
+/// distribution directly. Any values are allowed.
+struct CholeskyFactor2D
+{
+    float xx = 1.0f; ///< Row 1.
+    float yx = 0.0f; ///< Row 2, column 1.
+    float yy = 1.0f; ///< Row 2, column 2.
+
+    /// @brief Whether all the elements are the same.
+    friend constexpr bool operator==(const CholeskyFactor2D&, const CholeskyFactor2D&) = default;
 };
 
 /// @brief How NormalSampler2D turns uniform samples into normal variates.
@@ -255,9 +303,11 @@ enum class NormalMethod
     ConcentricClassical,
 };
 
-/// @brief Normal variates from a source of random 32-bit values, as 2D points, by a choice of methods.
+/// @brief Normal variates from a source of random 32-bit values, as 2D points, by a choice of methods, with an optional covariance.
 ///
-/// Each result is a point of the 2D normal distribution: two independent variates, x and y. Every count is of points.
+/// Each result is a point of the 2D normal distribution. By default, x and y are independent and have the same standard deviation. With a
+/// covariance, they can have different spreads and depend on each other, as for anisotropic pixel filters and 2D splats.
+/// Every method can have one. Every count is of points.
 /// The polar methods make two variates at once from a point of the disc, so they are here. For one variate at a time, use
 /// NormalSampler, which wastes nothing.
 ///
@@ -275,13 +325,22 @@ enum class NormalMethod
 /// // Another method, and without double:
 /// NormalSampler2D<NormalMethod::PolarModified, float> polar{5.0f, 2.0f};
 /// NormalVariates p = polar(next);
+///
+/// NormalSampler2D<> around{{1.0f, 2.0f}, 0.5f};        // a mean for each coordinate, standard deviation 0.5
+/// NormalSampler2D<> splat{{1.0f, 2.0f}, Covariance2D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f}};
+/// NormalSampler2D<> same{splat.mean(), splat.cholesky_factor()}; // from the Cholesky factor, if you have it already
 /// ```
 ///
-/// **Parameters.** They work as in `std::normal_distribution<float>`, and default to mean 0 and standard deviation 1.
+/// **Parameters.** Without a covariance, they work as in `std::normal_distribution<float>`, and default to mean 0 and standard deviation 1.
 /// Each variate is mean + stddev · z, where z is the standard variate rounded to `float`. So the parameters cost one
 /// multiplication and one addition per variate, and with the defaults the result is z itself. The accuracy
 /// and the reach of the tail are stated for z. The multiplication and addition round again, relative to the
 /// larger of their two terms.
+///
+/// With a covariance, the point is mean + L·z, where z is the standard point and L the lower-triangular Cholesky factor of
+/// the covariance, L·Lᵀ. The constructor works out L once. Each point then costs three multiplications and three additions,
+/// instead of two of each. A sampler remembers whether it has a covariance, and a branch skips the matrix when it has
+/// none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
 ///
 /// Unlike the standard class, a sampler keeps nothing but its parameters between calls. So every member that draws is `const`,
 /// and one object can be shared between threads that have their own generators.
@@ -291,7 +350,7 @@ enum class NormalMethod
 ///         `float`, only integers and `float` are used.
 ///
 /// **Structured points.** Two calls of `next` are one input point, x and then y, and give one result. The structure
-/// is kept within each result. For more dimensions, use NormalSampler for each coordinate instead.
+/// is kept within each result. A covariance is applied afterwards, so y then depends on both. For 3D points, use NormalSampler3D, and for more dimensions, NormalSampler for each coordinate.
 template <NormalMethod Method = NormalMethod::InverseCDF, class Real = double>
     requires std::same_as<Real, double> || std::same_as<Real, float>
 class NormalSampler2D
@@ -303,36 +362,68 @@ public:
     /// @brief A sampler of the standard normal distribution, with mean 0 and standard deviation 1.
     constexpr NormalSampler2D() = default;
 
-    /// @brief A sampler with the given mean and standard deviation.
+    /// @brief A sampler with the given mean and standard deviation, the same for each coordinate.
     ///
-    /// @param mean The mean.
-    /// @param stddev The standard deviation.
+    /// @param mean The mean of each coordinate.
+    /// @param stddev The standard deviation of each coordinate.
     /// @pre stddev ≥ 0. Debug builds assert this.
     MMJ_NUMERICS_HD explicit constexpr NormalSampler2D(float mean, float stddev = 1.0f) noexcept
-        : NormalSampler2D(NormalParams{mean, stddev})
+        : NormalSampler2D(NormalVariates{mean, mean}, stddev)
     {
     }
 
-    /// @brief A sampler with the given parameters.
+    /// @brief A sampler with the given parameters, the same for each coordinate.
     ///
     /// @param params The mean and the standard deviation.
     /// @pre params.stddev ≥ 0. Debug builds assert this.
-    MMJ_NUMERICS_HD explicit constexpr NormalSampler2D(NormalParams params) noexcept : params_(params)
+    MMJ_NUMERICS_HD explicit constexpr NormalSampler2D(NormalParams params) noexcept : NormalSampler2D(params.mean, params.stddev) {}
+
+    /// @brief A sampler with a mean for each coordinate, and the same standard deviation for both.
+    ///
+    /// @param mean The mean.
+    /// @param stddev The standard deviation of each coordinate.
+    /// @pre stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD constexpr NormalSampler2D(NormalVariates mean, float stddev) noexcept
+        : mean_(mean), factor_{.xx = stddev, .yy = stddev}
     {
-        assert(params.stddev >= 0.0f);
+        assert(stddev >= 0.0f);
+    }
+
+    /// @brief A sampler with the given mean and covariance.
+    ///
+    /// This works out the Cholesky factor of the covariance, with square roots, so keep the sampler instead of making one for each point.
+    ///
+    /// @param mean The mean.
+    /// @param covariance The covariance.
+    /// @pre The covariance is positive semidefinite, allowing for rounding: xx ≥ 0, yy ≥ 0 and xy² ≤ xx · yy. Debug builds assert this.
+    ///
+    /// The covariance can be singular, with all the points on a line. If rounding makes the correlation slightly larger than
+    /// is possible, it is reduced to ±1. The variances of x and y are always kept.
+    MMJ_NUMERICS_HD NormalSampler2D(NormalVariates mean, Covariance2D covariance) noexcept
+        : NormalSampler2D(mean, factorise(covariance))
+    {
+    }
+
+    /// @brief A sampler with the given mean, and the covariance L·Lᵀ.
+    ///
+    /// @param mean The mean.
+    /// @param factor The lower-triangular matrix L.
+    MMJ_NUMERICS_HD constexpr NormalSampler2D(NormalVariates mean, CholeskyFactor2D factor) noexcept
+        : mean_(mean), factor_(factor), has_covariance_(true)
+    {
     }
 
     /// @brief The mean.
-    /// @return The mean, μ.
-    MMJ_NUMERICS_HD constexpr float mean() const noexcept { return params_.mean; }
+    /// @return The mean of each coordinate.
+    MMJ_NUMERICS_HD constexpr NormalVariates mean() const noexcept { return mean_; }
 
-    /// @brief The standard deviation.
-    /// @return The standard deviation, σ.
-    MMJ_NUMERICS_HD constexpr float stddev() const noexcept { return params_.stddev; }
+    /// @brief The lower-triangular matrix L that is applied to the standard point.
+    /// @return The Cholesky factor of the covariance. Without a covariance, it is the standard deviation times the identity.
+    MMJ_NUMERICS_HD constexpr CholeskyFactor2D cholesky_factor() const noexcept { return factor_; }
 
-    /// @brief Both parameters.
-    /// @return The mean and the standard deviation.
-    MMJ_NUMERICS_HD constexpr NormalParams params() const noexcept { return params_; }
+    /// @brief Whether the sampler was made with a covariance or its factor, so that it multiplies by the whole matrix.
+    /// @return False if it was made with a standard deviation, or by default.
+    MMJ_NUMERICS_HD constexpr bool has_covariance() const noexcept { return has_covariance_; }
 
     /// @brief The mapping step of the polar methods: scales a disc point to a pair of normal variates.
     ///
@@ -430,26 +521,34 @@ public:
         }
     }
 
-    /// @brief Draws one point, with each coordinate mean + stddev · z for each z of canonical(next).
+    /// @brief Draws one point, mean + L·z for the z of canonical(next).
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator, called as many times as canonical() calls it.
-    /// @return Two normal variates with this sampler's parameters, independent if the samples from `next` are.
+    /// @return A point with this sampler's parameters. Without a covariance, its variates are independent if the samples from `next` are.
     ///
     /// @warning For the `Polar` methods, `next` must give new values on each call, or this may never return.
     template <class Generator>
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD NormalVariates operator()(Generator&& next) const
     {
-        return apply(params_, canonical(next));
+        const NormalVariates z = canonical(next);
+        NormalVariates point;
+        if (has_covariance_)
+            apply_to<true>(point, z);
+        else
+            apply_to<false>(point, z);
+        return point;
     }
 
-    /// @brief Draws one point with other parameters, for this call only.
+    /// @brief Draws one point with another mean and standard deviation, the same for each coordinate, for this call only.
+    ///
+    /// For another covariance, make another sampler, so that the matrix is factored only once.
     ///
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
-    /// @param params The parameters to use in place of this sampler's own, which do not change.
-    /// @return Two normal variates with the parameters `params`.
+    /// @param params The parameters to use in place of this sampler's own, and of its covariance, which do not change.
+    /// @return Two normal variates with the parameters `params`, independent if the samples from `next` are.
     /// @pre params.stddev ≥ 0. Debug builds assert this.
     template <class Generator>
         requires RandomSource<Generator>
@@ -463,8 +562,7 @@ public:
     /// @tparam Size The number of points, at least 1. It must be given: `sample<3>(next)`.
     /// @tparam Generator As for DiscSampler::sample().
     /// @param next The generator.
-    /// @return `Size` points with this sampler's parameters, independent if the values from `next` are. They are the
-    ///         results of successive single draws, in that order.
+    /// @return `Size` points with this sampler's parameters. They are the results of successive single draws, in that order.
     ///
     /// @warning For the `Polar` methods, `next` must give new values on each call, or this may never return.
     template <std::size_t Size, class Generator>
@@ -508,7 +606,21 @@ public:
         requires RandomSource<Generator>
     void sample(std::span<NormalVariates> out, Generator&& next) const
     {
-        const NormalParams params = params_; // a copy, which writing to `out` cannot change
+        if (has_covariance_)
+            fill<true>(*this, out, next);
+        else
+            fill<false>(*this, out, next);
+    }
+
+private:
+    NormalVariates mean_{0.0f, 0.0f};
+    CholeskyFactor2D factor_{};   // the standard deviation times the identity, without a covariance
+    bool has_covariance_ = false; // whether to use more than one element of factor_
+
+    /// The batch, with or without a covariance. The sampler is a copy, which writing to `out` cannot change.
+    template <bool Covariance, class Generator>
+    static void fill(const NormalSampler2D self, std::span<NormalVariates> out, Generator& next)
+    {
         while (out.size() >= detail::min_block_size)
         {
             const std::size_t n = std::min(out.size(), detail::block_size);
@@ -521,39 +633,93 @@ public:
                     as[i] = detail::draw(next);
                     bs[i] = detail::draw(next);
                 }
-                map_pairs(params, as, bs, out.data(), n);
+                map_pairs<Covariance>(self, as, bs, out.data(), n);
             }
             else
             {
                 DiscSampler::Point points[detail::block_size];
                 kept = detail::draw_block<classical>(next, points, n);
-                for (std::size_t i = 0; i < kept; ++i)
-                    apply_to(out[i], params, map<transform::detail::vector_log>(points[i]));
+                map_points<Covariance>(self, points, out.data(), kept);
             }
             out = out.subspan(kept);
         }
+        // As for the concentric points in map_pairs().
+#if defined(__clang__) && defined(__x86_64__) && !defined(__AVX2__)
+#pragma clang loop vectorize(disable)
+#endif
         for (NormalVariates& n : out)
-            n = (*this)(next);
+            self.template apply_to<Covariance>(n, canonical(next));
     }
 
-private:
-    NormalParams params_;
-
-    /// The variates with the given parameters, from standard ones.
-    MMJ_NUMERICS_HD static NormalVariates apply(NormalParams params, NormalVariates z) noexcept
+    /// The point for the standard one z. Clang 18 vectorises the loops of the batch only if each field is written on its own.
+    template <bool Covariance>
+    MMJ_NUMERICS_HD void apply_to(NormalVariates& out, const NormalVariates& z) const noexcept
     {
-        return {detail::scale_and_shift(params, z.x), detail::scale_and_shift(params, z.y)};
+        if constexpr (Covariance)
+        {
+            out.x = mean_.x + factor_.xx * z.x;
+            out.y = mean_.y + factor_.yx * z.x + factor_.yy * z.y;
+        }
+        else
+        {
+            const float stddev = factor_.xx;
+            out.x = detail::scale_and_shift({mean_.x, stddev}, z.x);
+            out.y = detail::scale_and_shift({mean_.y, stddev}, z.y);
+        }
     }
 
-    /// The same, for the loops of the batch. Clang 18 vectorises them only if each field is written on its own.
-    static void apply_to(NormalVariates& out, NormalParams params, const NormalVariates& z) noexcept
+    /// The Cholesky factor of the covariance.
+    MMJ_NUMERICS_HD static CholeskyFactor2D factorise(Covariance2D c) noexcept
     {
-        out.x = detail::scale_and_shift(params, z.x);
-        out.y = detail::scale_and_shift(params, z.y);
+        assert(c.xx >= 0.0f && c.yy >= 0.0f);
+        using detail::below_pivot, detail::root_or_zero;
+        const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy));
+        const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
+        const Real yy = root_or_zero((sy - yx) * (sy + yx));
+        return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy)};
+    }
+
+    /// The mapping of a block of disc points.
+    template <bool Covariance>
+    static void map_points(const NormalSampler2D self, const DiscSampler::Point* points, NormalVariates* out, std::size_t n)
+    {
+        if constexpr (std::is_same_v<Real, float>)
+        {
+            for (std::size_t i = 0; i < n; ++i)
+                self.template apply_to<Covariance>(out[i], map<transform::detail::vector_log>(points[i]));
+        }
+        else
+        {
+            // In two loops. In one, the arithmetic in float can make Clang 18 take four values at a time, and then it calls the wrong vector
+            // logarithm: see transform::detail::fast_log_double.
+            NormalVariates zs[detail::block_size];
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                const NormalVariates z = map<transform::detail::vector_log>(points[i]);
+                zs[i].x = z.x;
+                zs[i].y = z.y;
+            }
+            for (std::size_t i = 0; i < n; ++i)
+                self.template apply_to<Covariance>(out[i], zs[i]);
+        }
+    }
+
+    /// Copies a point, for the loops of the batch. GCC 13 vectorises the concentric map here only if each field is written on its own.
+    /// Clang 18 vectorises both forms, but with AVX-512 the plain copy was about 10% faster.
+    static void store(DiscSampler::Point& out, const DiscSampler::Point& p) noexcept
+    {
+#ifdef __clang__
+        out = p;
+#else
+        out.x = p.x;
+        out.y = p.y;
+        out.r2 = p.r2;
+#endif
     }
 
     /// The methods that give a pair of variates for every point, for a block of them.
-    static void map_pairs(NormalParams params, const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
+    template <bool Covariance>
+    static void map_pairs(const NormalSampler2D self, const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
     {
         if constexpr (Method == NormalMethod::InverseCDF)
         {
@@ -566,7 +732,7 @@ private:
             for (std::size_t i = 0; i < n; ++i)
                 ys[i] = Normal::quantile<Real, branch_free>(bs[i]);
             for (std::size_t i = 0; i < n; ++i)
-                apply_to(out[i], params, {xs[i], ys[i]});
+                self.template apply_to<Covariance>(out[i], {xs[i], ys[i]});
         }
         else
         {
@@ -574,7 +740,7 @@ private:
             if constexpr (std::is_same_v<Real, float>)
             {
                 for (std::size_t i = 0; i < n; ++i)
-                    points[i] = DiscSampler::concentric<float>(as[i], bs[i]);
+                    store(points[i], DiscSampler::concentric<float>(as[i], bs[i]));
             }
             else
             {
@@ -583,10 +749,9 @@ private:
 #pragma clang loop vectorize(disable)
 #endif
                 for (std::size_t i = 0; i < n; ++i)
-                    points[i] = DiscSampler::concentric<double>(as[i], bs[i]);
+                    store(points[i], DiscSampler::concentric<double>(as[i], bs[i]));
             }
-            for (std::size_t i = 0; i < n; ++i)
-                apply_to(out[i], params, map<transform::detail::vector_log>(points[i]));
+            map_points<Covariance>(self, points, out, n);
         }
     }
 
@@ -620,6 +785,329 @@ private:
             k = transform::NormalPolarScaleModified::scale_from_complement(u_bar) * fixed31::scale;
         }
         return {static_cast<float>(static_cast<Real>(p.x) * k), static_cast<float>(static_cast<Real>(p.y) * k)};
+    }
+};
+
+/// @brief Three normal variates, which are a point of the 3D normal distribution. Also the mean of one.
+///
+/// With the default parameters, the variates are independent, each with mean 0 and standard deviation σ = 1, so the radius √(x² + y² + z²) is
+/// already in units of σ. The sphere of radius 1σ holds about 20% of the points, that of 2σ 74% and that of 3σ 97%. The familiar
+/// 68% is for one variate within ±1σ.
+struct NormalVariates3D
+{
+    float x; ///< The first variate.
+    float y; ///< The second variate.
+    float z; ///< The third variate.
+};
+
+/// @brief The covariance matrix of a 3D normal distribution. It is symmetric, so only the upper triangle is stored, row by row.
+///
+/// The diagonal holds the variances, σ² of each coordinate, not the standard deviations. The others are the covariances: xy is
+/// ρ σx σy, for a correlation ρ between x and y. The defaults give the identity.
+///
+/// @warning The order is xx, xy, xz, yy, yz, zz. CholeskyFactor3D has yy third instead, so do not copy the numbers of one into the other.
+struct Covariance3D
+{
+    float xx = 1.0f; ///< The variance of x.
+    float xy = 0.0f; ///< The covariance of x and y.
+    float xz = 0.0f; ///< The covariance of x and z.
+    float yy = 1.0f; ///< The variance of y.
+    float yz = 0.0f; ///< The covariance of y and z.
+    float zz = 1.0f; ///< The variance of z.
+};
+
+/// @brief A lower-triangular matrix L, stored row by row, that gives the covariance L·Lᵀ. The defaults give the identity.
+///
+/// This is the Cholesky factor of the covariance. Use it with NormalSampler3D if you have it already, or to stretch and shear the standard
+/// distribution directly. Any values are allowed.
+///
+/// @warning The order is xx, yx, yy, zx, zy, zz. Covariance3D has yy fourth instead, so do not copy the numbers of one into the other.
+struct CholeskyFactor3D
+{
+    float xx = 1.0f; ///< Row 1.
+    float yx = 0.0f; ///< Row 2, column 1.
+    float yy = 1.0f; ///< Row 2, column 2.
+    float zx = 0.0f; ///< Row 3, column 1.
+    float zy = 0.0f; ///< Row 3, column 2.
+    float zz = 1.0f; ///< Row 3, column 3.
+
+    /// @brief Whether all the elements are the same.
+    friend constexpr bool operator==(const CholeskyFactor3D&, const CholeskyFactor3D&) = default;
+};
+
+/// @brief Normal variates from a source of random 32-bit values, as 3D points, with an optional covariance.
+///
+/// Each result is a point of the 3D normal distribution. By default its coordinates are independent and have the same standard deviation, so
+/// its direction from the mean is uniform on the sphere. That suits the steps of a Brownian motion, thermal velocities and
+/// random offsets. With a covariance, the coordinates can have different spreads and depend on each other, as for anisotropic
+/// jitter, correlated noise and Gaussian splats. Every count is of points.
+///
+/// ```cpp
+/// std::mt19937 next;                                       // or any other RandomSource
+/// NormalSampler3D<> normal{5.0f, 2.0f};                    // mean 5, standard deviation 2, for each coordinate
+/// NormalVariates3D n = normal(next);                       // a point, n.x, n.y and n.z
+/// NormalVariates3D m = normal(next, {0.0f, 3.0f});         // other parameters, for this call only
+/// NormalVariates3D s = NormalSampler3D<>::canonical(next); // mean 0, standard deviation 1; no object needed
+/// auto [a, b, c]     = normal.sample<3>(next);             // three points, as a std::array<NormalVariates3D, 3>
+///
+/// std::vector<NormalVariates3D> many(1000);
+/// normal.sample(many, next);                               // 1000 points at once, which can be much faster
+///
+/// NormalSampler3D<> around{{1.0f, 2.0f, 3.0f}, 0.5f};      // a mean for each coordinate, standard deviation 0.5
+/// NormalSampler3D<> splat{{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f, .zz = 0.25f}};
+/// NormalSampler3D<> same{splat.mean(), splat.cholesky_factor()}; // from the Cholesky factor, if you have it already
+/// ```
+///
+/// Each coordinate starts from one value from `next`, by transform::Normal, and none is rejected. Without a covariance, the variates are those of
+/// three calls of NormalSampler, with the same accuracy. There is no choice of method, as in NormalSampler2D, because
+/// the polar methods make variates in pairs.
+///
+/// **Parameters.** Without a covariance, each variate is mean + stddev · v, where v is the standard variate rounded
+/// to `float`, as in NormalSampler. With one, the point is mean + L·v, where v is the standard point and L the lower-triangular
+/// Cholesky factor of the covariance, L·Lᵀ. The constructor works out L once. Each point then costs six
+/// multiplications and six additions, instead of three of each. A sampler remembers whether it has a covariance, and
+/// a branch skips the matrix when it has none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
+///
+/// A sampler keeps nothing but its parameters between calls. So every member that draws is `const`, and one object can be shared
+/// between threads that have their own generators.
+///
+/// **Structured points.** Three calls of `next` are one input point, x, y and then z, and give one result. Without a covariance, x depends only on the first
+/// value, y only on the second and z only on the third, so each keeps its own stratification. With one, y depends on the first two
+/// and z on all three.
+///
+/// @tparam Real The type of the arithmetic, `double` or `float`. The result is `float` either way. With
+///         `float`, only integers and `float` are used.
+template <class Real = double>
+    requires std::same_as<Real, double> || std::same_as<Real, float>
+class NormalSampler3D
+{
+public:
+    /// @brief A sampler of the standard normal distribution, with mean 0 and standard deviation 1.
+    constexpr NormalSampler3D() = default;
+
+    /// @brief A sampler with the given mean and standard deviation, the same for each coordinate.
+    ///
+    /// @param mean The mean of each coordinate.
+    /// @param stddev The standard deviation of each coordinate.
+    /// @pre stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD explicit constexpr NormalSampler3D(float mean, float stddev = 1.0f) noexcept
+        : NormalSampler3D(NormalVariates3D{mean, mean, mean}, stddev)
+    {
+    }
+
+    /// @brief A sampler with the given parameters, the same for each coordinate.
+    ///
+    /// @param params The mean and the standard deviation.
+    /// @pre params.stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD explicit constexpr NormalSampler3D(NormalParams params) noexcept : NormalSampler3D(params.mean, params.stddev) {}
+
+    /// @brief A sampler with a mean for each coordinate, and the same standard deviation for all.
+    ///
+    /// @param mean The mean.
+    /// @param stddev The standard deviation of each coordinate.
+    /// @pre stddev ≥ 0. Debug builds assert this.
+    MMJ_NUMERICS_HD constexpr NormalSampler3D(NormalVariates3D mean, float stddev) noexcept
+        : mean_(mean), factor_{.xx = stddev, .yy = stddev, .zz = stddev}
+    {
+        assert(stddev >= 0.0f);
+    }
+
+    /// @brief A sampler with the given mean and covariance.
+    ///
+    /// This works out the Cholesky factor of the covariance, with three square roots, so keep the sampler instead of making one for each point.
+    ///
+    /// @param mean The mean.
+    /// @param covariance The covariance.
+    /// @pre The covariance is positive semidefinite, allowing for rounding: no variance is negative, in any direction. Debug builds assert this.
+    ///
+    /// The covariance can be singular, with no spread in some direction, as for a flat splat. If rounding makes a correlation
+    /// slightly larger than is possible, it is reduced to the largest possible one. The variances of x, y and z are always kept. In a nearly
+    /// singular one, the correlation of y and z can change by up to about 0.0006, because `float` does not hold it more precisely.
+    MMJ_NUMERICS_HD NormalSampler3D(NormalVariates3D mean, Covariance3D covariance) noexcept
+        : NormalSampler3D(mean, factorise(covariance))
+    {
+    }
+
+    /// @brief A sampler with the given mean, and the covariance L·Lᵀ.
+    ///
+    /// @param mean The mean.
+    /// @param factor The lower-triangular matrix L.
+    MMJ_NUMERICS_HD constexpr NormalSampler3D(NormalVariates3D mean, CholeskyFactor3D factor) noexcept
+        : mean_(mean), factor_(factor), has_covariance_(true)
+    {
+    }
+
+    /// @brief The mean.
+    /// @return The mean of each coordinate.
+    MMJ_NUMERICS_HD constexpr NormalVariates3D mean() const noexcept { return mean_; }
+
+    /// @brief The lower-triangular matrix L that is applied to the standard point.
+    /// @return The Cholesky factor of the covariance. Without a covariance, it is the standard deviation times the identity.
+    MMJ_NUMERICS_HD constexpr CholeskyFactor3D cholesky_factor() const noexcept { return factor_; }
+
+    /// @brief Whether the sampler was made with a covariance or its factor, so that it multiplies by the whole matrix.
+    /// @return False if it was made with a standard deviation, or by default.
+    MMJ_NUMERICS_HD constexpr bool has_covariance() const noexcept { return has_covariance_; }
+
+    /// @brief Draws one point from the standard normal distribution, with mean 0 and standard deviation 1.
+    ///
+    /// It is static and needs no sampler object. Called on one, it still ignores the parameters. The canonical form is the
+    /// one that transform::Normal gives.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly three times.
+    /// @return Three standard normal variates, independent if the values from `next` are.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD static NormalVariates3D canonical(Generator&& next)
+    {
+        using transform::Normal;
+        const float x = Normal::quantile<Real>(detail::draw(next));
+        const float y = Normal::quantile<Real>(detail::draw(next));
+        const float z = Normal::quantile<Real>(detail::draw(next));
+        return {x, y, z};
+    }
+
+    /// @brief Draws one point, mean + L·v for the v of canonical(next).
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly three times.
+    /// @return A point with this sampler's parameters. Without a covariance, its variates are independent if the values from `next` are.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD NormalVariates3D operator()(Generator&& next) const
+    {
+        const NormalVariates3D v = canonical(next);
+        NormalVariates3D point;
+        if (has_covariance_)
+            apply_to<true>(point, v);
+        else
+            apply_to<false>(point, v);
+        return point;
+    }
+
+    /// @brief Draws one point with another mean and standard deviation, the same for each coordinate, for this call only.
+    ///
+    /// For another covariance, make another sampler, so that the matrix is factored only once.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly three times.
+    /// @param params The parameters to use in place of this sampler's own, and of its covariance, which do not change.
+    /// @return Three normal variates with the parameters `params`, independent if the values from `next` are.
+    /// @pre params.stddev ≥ 0. Debug builds assert this.
+    template <class Generator>
+        requires RandomSource<Generator>
+    MMJ_NUMERICS_HD NormalVariates3D operator()(Generator&& next, NormalParams params) const
+    {
+        return NormalSampler3D(params)(next);
+    }
+
+    /// @brief Draws `Size` points.
+    ///
+    /// @tparam Size The number of points, at least 1. It must be given: `sample<3>(next)`.
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param next The generator, called exactly 3 · `Size` times.
+    /// @return `Size` points with this sampler's parameters. They are the results of successive single draws, in that order.
+    template <std::size_t Size, class Generator>
+        requires (Size > 0) && RandomSource<Generator>
+    MMJ_NUMERICS_HD std::array<NormalVariates3D, Size> sample(Generator&& next) const
+    {
+        std::array<NormalVariates3D, Size> points;
+        for (std::size_t i = 0; i < Size; ++i)
+            points[i] = (*this)(next);
+        return points;
+    }
+
+    /// @brief Fills `out` with 3D points, in blocks that the compiler can vectorise.
+    ///
+    /// @tparam Generator As for DiscSampler::sample().
+    /// @param out Where to write the points. It can have any size, including 0.
+    /// @param next The generator, called three times for each point. Its state must not overlap `out`.
+    ///
+    /// This does the same as `for (auto& n : out) n = normal(next);` for a sampler `normal`, and gives the
+    /// same results, except with `-ffast-math`. Only then can the logarithm be vectorised, and the vector one can
+    /// differ in the last few bits. See NormalSampler2D for when the drawing is vectorised.
+    template <class Generator>
+        requires RandomSource<Generator>
+    void sample(std::span<NormalVariates3D> out, Generator&& next) const
+    {
+        if (has_covariance_)
+            fill<true>(*this, out, next);
+        else
+            fill<false>(*this, out, next);
+    }
+
+private:
+    NormalVariates3D mean_{0.0f, 0.0f, 0.0f};
+    CholeskyFactor3D factor_{};   // the standard deviation times the identity, without a covariance
+    bool has_covariance_ = false; // whether to use more than one element of factor_
+
+    /// The batch, with or without a covariance. The sampler is a copy, which writing to `out` cannot change.
+    template <bool Covariance, class Generator>
+    static void fill(const NormalSampler3D self, std::span<NormalVariates3D> out, Generator& next)
+    {
+        constexpr std::size_t block_size = detail::block_size;
+        while (!out.empty())
+        {
+            const std::size_t n = std::min(out.size(), block_size);
+            std::uint32_t as[block_size], bs[block_size], cs[block_size];
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                as[i] = detail::draw(next);
+                bs[i] = detail::draw(next);
+                cs[i] = detail::draw(next);
+            }
+            // One coordinate at a time, as in NormalSampler2D.
+            float xs[block_size], ys[block_size], zs[block_size];
+            quantiles(as, xs, n);
+            quantiles(bs, ys, n);
+            quantiles(cs, zs, n);
+            for (std::size_t i = 0; i < n; ++i)
+                self.template apply_to<Covariance>(out[i], {xs[i], ys[i], zs[i]});
+            out = out.subspan(n);
+        }
+    }
+
+    /// The point for the standard one v. Each field is written on its own, for the reason given at NormalSampler2D::apply_to().
+    template <bool Covariance>
+    MMJ_NUMERICS_HD void apply_to(NormalVariates3D& out, const NormalVariates3D& v) const noexcept
+    {
+        if constexpr (Covariance)
+        {
+            out.x = mean_.x + factor_.xx * v.x;
+            out.y = mean_.y + factor_.yx * v.x + factor_.yy * v.y;
+            out.z = mean_.z + factor_.zx * v.x + factor_.zy * v.y + factor_.zz * v.z;
+        }
+        else
+        {
+            const float stddev = factor_.xx;
+            out.x = detail::scale_and_shift({mean_.x, stddev}, v.x);
+            out.y = detail::scale_and_shift({mean_.y, stddev}, v.y);
+            out.z = detail::scale_and_shift({mean_.z, stddev}, v.z);
+        }
+    }
+
+    /// The Cholesky factor of the covariance.
+    MMJ_NUMERICS_HD static CholeskyFactor3D factorise(Covariance3D c) noexcept
+    {
+        assert(c.xx >= 0.0f && c.yy >= 0.0f && c.zz >= 0.0f);
+        using detail::below_pivot, detail::root_or_zero;
+        const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy)), sz = root_or_zero(Real(c.zz));
+        const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
+        const Real zx = below_pivot(Real(c.xz), sx, sz, sx * sz);
+        const Real yy = root_or_zero((sy - yx) * (sy + yx));
+        const Real z_left = root_or_zero((sz - zx) * (sz + zx));
+        const Real zy = below_pivot(Real(c.yz) - yx * zx, yy, z_left, sy * sz);
+        const Real zz = root_or_zero((z_left - zy) * (z_left + zy));
+        return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy),
+                static_cast<float>(zx), static_cast<float>(zy), static_cast<float>(zz)};
+    }
+
+    /// The standard variates for one coordinate of a block.
+    static void quantiles(const std::uint32_t* in, float* out, std::size_t n)
+    {
+        for (std::size_t i = 0; i < n; ++i)
+            out[i] = transform::Normal::quantile<Real, detail::branch_free<Real>>(in[i]);
     }
 };
 

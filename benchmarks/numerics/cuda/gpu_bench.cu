@@ -450,6 +450,8 @@ int main(int argc, char** argv)
     time_it<Sample<smp::LognormalSampler<double>>>("sampling.LognormalSampler.reference.sample");
     time_it<Sample<smp::NormalSampler<float>>>("sampling.NormalSampler.accurate.sample");
     time_it<Sample<smp::NormalSampler<double>>>("sampling.NormalSampler.reference.sample");
+    time_it<Sample<smp::NormalSampler3D<float>>>("sampling.NormalSampler3D.accurate.sample");
+    time_it<Sample<smp::NormalSampler3D<double>>>("sampling.NormalSampler3D.reference.sample");
     time_it<Sample<Weibull<float>>>("sampling.WeibullSampler.accurate.sample");
     time_it<Sample<Weibull<double>>>("sampling.WeibullSampler.reference.sample");
     normal_sampler<smp::NormalMethod::PolarClassical>("Classical");

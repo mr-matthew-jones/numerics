@@ -159,6 +159,15 @@ const std::map<std::string, Expected> expected = {
     {"Normal_params_y", {[](std::uint32_t x) { return Sampler<NormalMethod::InverseCDF, double>{100.0f, 2.0f}(Generator{x}).y; }, 2}},
     {"NormalSampler", {[](std::uint32_t x) { return NormalSampler<>::canonical(Generator{x}); }, 6}},
     {"NormalSampler_params", {[](std::uint32_t x) { return NormalSampler<>{100.0f, 2.0f}(Generator{x}); }, 2}},
+    {"NormalSampler3D_z", {[](std::uint32_t x) { return NormalSampler3D<>::canonical(Generator{x}).z; }, 6}},
+    {"NormalSampler3D_params_y", {[](std::uint32_t x) { return NormalSampler3D<>{100.0f, 2.0f}(Generator{x}).y; }, 2}},
+    // The means keep the results away from 0, where the terms cancel and an error of 1 ulp in one of them is many.
+    {"NormalSampler2D_covariance_y",
+     {[](std::uint32_t x) { return NormalSampler2D<>{{0.0f, 100.0f}, Covariance2D{4.0f, 2.0f, 10.0f}}(Generator{x}).y; }, 2}},
+    {"NormalSampler3D_covariance_z",
+     {[](std::uint32_t x) {
+          return NormalSampler3D<>{{0.0f, 0.0f, 200.0f}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}}(Generator{x}).z;
+      }, 3}},
     {"GumbelSampler", {[](std::uint32_t x) { return GumbelSampler{100.0f, 2.0f}(Generator{x}); }, 1}},
     {"GumbelSampler_params", {[](std::uint32_t x) { return GumbelSampler{100.0f, 2.0f}(Generator{x}); }, 1}},
     {"LognormalSampler", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 12}},

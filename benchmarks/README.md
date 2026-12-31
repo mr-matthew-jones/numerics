@@ -141,6 +141,9 @@ part of the library. Each version is timed in up to three ways, so that the part
   `ExponentialSampler` the `accurate` one.
 - `NormalSampler`, and the `InverseCDF` and `Concentric` methods of `NormalSampler2D`, reject nothing, and are timed only as `sample`
   and `batch`, in `float` (`accurate`) and `double` (`reference`).
+- `NormalSampler3D` is timed in the same way. So are samplers with a covariance: `NormalSampler3D.Covariance`, and
+  `NormalSampler2D.Covariance`, which uses `InverseCDF`. These three hide their parameters from the compiler, so the times include the branch
+  that skips the matrix when there is no covariance.
 - **`DiscSampler`** has no mapping, so its `sample` is the generator and the rejection, which every
   other sampler shares. **`generator`** is two calls of the generator, one point.
 
@@ -150,13 +153,13 @@ and `standard` is that of the class `Lognormal`.
 The same goes for `WeibullSampler`, whose `standard` is the power of `Exponential::standard`. It is timed with a shape of 1.5, and so is
 `std::weibull_distribution<float>`, because with a shape of 1 the power does nothing.
 
-The time is per point, direction, variate or pair of variates, on one thread, in batches of 1024 that
+The time is per point, direction or variate, on one thread, in batches of 1024 that
 stay in the L1 cache. The generator is SplitMix64, called once for each 32-bit value, and it runs live. Replaying a short array of
 stored values would let the branch predictor learn which candidates are rejected, and `sample` would
 look faster than it is. With AVX-512, Clang 18 computes the two values of a point with
 one vector multiplication, which is slow on this processor. That adds about 3 ns to each `sample` that rejects points, and comes from the
 generator, not the samplers. `std::normal_distribution<float>` takes its bits from the same generator and is
-timed for two variates, to match a pair, and as `single` for one, to match `NormalSampler`. `std::exponential_distribution<float>`,
+timed for two variates, to match a pair, as `triple` for three, to match `NormalSampler3D`, and as `single` for one, to match `NormalSampler`. `std::exponential_distribution<float>`,
 `std::lognormal_distribution<float>`, `std::weibull_distribution<float>` and `std::extreme_value_distribution<float>` are timed for one, too.
 
 With `-ffast-math`, GCC 13 does not vectorise the benchmark's loop of single `accurate` draws from `ExponentialSampler` on
@@ -166,8 +169,8 @@ a simple loop such as `for (float& v : out) v = exponential(next);` on plain x86
 The results page shows the largest error of each sampler below its time. For the normal
 pairs it calls the `accurate` and `reference` versions `float` and `double`, after the sampler's `Real`. The errors come from the
 test `sampling.platform_accuracy`. It compares every way of sampling timed here, `reference` included, with a separate calculation
-in `long double`, on 2²⁶ random points. For `InverseCDF`, `NormalSampler`, `LognormalSampler` and `GumbelSampler`, it compares with the `reference` of
-`Normal`, `Lognormal` or `Gumbel`.
+in `long double`, on 2²⁶ random points. For `InverseCDF`, `NormalSampler`, `NormalSampler3D`, `LognormalSampler` and `GumbelSampler`, it compares with the `reference` of
+`Normal`, `Lognormal` or `Gumbel`. The samplers with a covariance are timed but not in that test.
 
 ## Writing a benchmark
 
