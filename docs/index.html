@@ -848,49 +848,126 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
 <div class="by" data-for="gcc"><p class="brief"><strong>BRIEF:</strong> By default, <code>NormalSampler2D</code> is within 1 <a href="#method">ulp</a> on 2<sup>26</sup> random points. It is 15% to 50% faster than <code>std::normal_distribution&lt;float&gt;</code>, which has errors of up to 15.5 million ulp. The direction samplers are within 2 ulp and up to 60% slower than the textbook formulas, which have errors of up to 16.7 million ulp.</p></div><div class="by" data-for="clang"><p class="brief"><strong>BRIEF:</strong> By default, <code>NormalSampler2D</code> is within 1 <a href="#method">ulp</a> on 2<sup>26</sup> random points. It is 11.8 to 18.0 times as fast as <code>std::normal_distribution&lt;float&gt;</code> (<a href="#language-version">why it is so slow</a>), which has errors of up to 15.5 million ulp. The direction samplers are within 2 ulp and between 15% faster and 40% slower, depending on the instruction set, than the textbook formulas, which have errors of up to 16.7 million ulp.</p></div>
-<p>Efficient sampling of normal, lognormal, exponential, Weibull and Gumbel variates, and of points in the disc and on the sphere and hemisphere, from a
-random or quasi-random sequence.</p>
-<p>Each class takes 32-bit values from a random number generator, such as <code>std::mt19937</code>, and returns a finished sample. Most
-draw points, two values each, until one lands inside the unit disc, then map that point. The <code>InverseCDF</code> and <code>Concentric</code> methods of
-<code>NormalSampler2D</code> use every point, so they suit structured inputs best. Drawing a sample does both steps, and <code>transform(p)</code> only
-maps a point that you already have. <code>NormalSampler</code> needs no point: it makes one variate from each value, with the inverse CDF.
-<code>NormalSampler3D</code> does the same three times for a 3D point. One variate from each value also comes from <code>ExponentialSampler</code>, <code>LognormalSampler</code>, <code>WeibullSampler</code> and <code>GumbelSampler</code>. All of these also have <code>sample(out, next)</code>, which fills a whole array with the
-same results in blocks that the compiler can vectorise.</p>
-<p>The samplers of normal variates take a mean and a standard deviation, or in 2D and 3D a covariance, <code>ExponentialSampler</code> a rate, <code>LognormalSampler</code> the mean and the standard deviation of the logarithm, <code>WeibullSampler</code> a shape and a scale, and <code>GumbelSampler</code> a location and a scale, as the C++ standard
-distributions do. The times and errors here are for the standard distributions, except that the Weibull ones have a shape of 1.5, because a shape of 1 is the
-exponential distribution, and that some rows have a covariance.</p>
+<p>Each class takes 32-bit values from a random number generator, such as <code>std::mt19937</code>, or from a quasi-random sequence, and returns a
+finished sample.</p>
+<ul>
+<li><a href="#smp-exponential">Exponential</a></li>
+<li><a href="#smp-normal">Normal</a>: <a href="#smp-normal-1d">one variate</a>, <a href="#smp-normal-2d">2D points</a> and
+<a href="#smp-normal-3d">3D points</a></li>
+<li><a href="#smp-sphere">Sphere and hemisphere</a></li>
+<li><a href="#smp-other">Others</a>: <a href="#smp-gumbel">Gumbel</a>, <a href="#smp-lognormal">lognormal</a> and <a href="#smp-weibull">Weibull</a></li>
+</ul>
+<p>All but the directions on the sphere and hemisphere also have:</p>
+<ul>
+<li><strong>Parameters,</strong> which work as in the C++ standard distributions.</li>
+<li><strong>A batched form,</strong> <code>sample(out, next)</code>. It fills a whole array with the same results, in blocks that the compiler can vectorise.</li>
+</ul>
 <p>Guides: <a href="https://mr-matthew-jones.github.io/numerics/sampling.html">Sampling from a random number generator</a> and
 <a href="https://mr-matthew-jones.github.io/numerics/convergence.html">How fast normal sampling converges</a>, which compares the methods for normal variates.</p>
-<h2>Performance</h2>
 
 <div class="cpu">
-<p>Time per direction, variate, or 2D or 3D point, on one thread; lower is better. <strong>Single</strong> makes
-one call for each result, and <strong>batched</strong> one call for 1024 results. The directions do not have a batched form. In each row,
-<span class="good">green</span> is the fastest and <span class="bad">red</span> the slowest.</p>
+<p>The tables show the time per result on one thread, and below it the largest error. In each row, <span class="good">green</span> is the fastest and
+<span class="bad">red</span> the slowest. <strong>Single</strong> makes one call for each result, and <strong>batched</strong> one call for 1024. See
+<a href="#smp-reading">Reading the tables</a> for the columns.</p>
 <div class="ctl" id="smp-ctl"></div>
-<div id="smp-tables"></div>
+</div>
+
+<h2 id="smp-exponential">Exponential</h2>
+<dl class="def">
+<dt>Takes</dt><dd>One value for each variate.</dd>
+<dt>Parameters</dt><dd>The rate λ.</dd>
+<dt>Use it for</dt><dd>Free-flight distances and the times between random events.</dd>
+</dl>
+<div class="cpu" data-smp="Exponential"></div>
+
+<h2 id="smp-normal">Normal</h2>
+<h3 id="smp-normal-1d">One variate</h3>
+<dl class="def">
+<dt>Takes</dt><dd>One value for each variate, which goes through the inverse CDF.</dd>
+<dt>Parameters</dt><dd>The mean and the standard deviation.</dd>
+<dt>Use it for</dt><dd>Most code. Structured inputs, such as low-discrepancy sequences, keep their structure.</dd>
+</dl>
+<div class="cpu" data-smp="Normal (Gaussian)"></div>
+<h3 id="smp-normal-2d">2D points</h3>
+<dl class="def">
+<dt>Takes</dt><dd>Two values for each point with the <code>InverseCDF</code> and <code>Concentric</code> methods. The <code>Polar</code> methods draw pairs of
+values until one lands inside the unit disc, 1.27 pairs on average.</dd>
+<dt>Parameters</dt><dd>The mean, and a standard deviation, a covariance or a matrix.</dd>
+<dt>Use it for</dt><dd>Points with a choice of method. <code>InverseCDF</code>, the default, is the best one for structured inputs. The <code>Polar</code> methods
+suit independent random numbers.</dd>
+</dl>
+<div class="cpu" data-smp="Normal (Gaussian) 2D"></div>
+<h3 id="smp-normal-3d">3D points</h3>
+<dl class="def">
+<dt>Takes</dt><dd>Three values for each point, one for each coordinate, by the inverse CDF.</dd>
+<dt>Parameters</dt><dd>The mean, and a standard deviation, a covariance or a matrix.</dd>
+<dt>Use it for</dt><dd>Brownian motion, thermal velocities and Gaussian splats.</dd>
+</dl>
+<div class="cpu" data-smp="Normal (Gaussian) 3D"></div>
+
+<h2 id="smp-sphere">Sphere and hemisphere</h2>
+<dl class="def">
+<dt>Takes</dt><dd>Pairs of values until one lands inside the unit disc, 1.27 pairs on average. <code>transform(p)</code> maps a disc point that you already
+have, and <code>DiscSampler</code> makes one, with or without rejection.</dd>
+<dt>Parameters</dt><dd>None.</dd>
+<dt>Use it for</dt><dd>Unit vectors: uniform on the sphere or hemisphere, or cosine-weighted for diffuse reflection.</dd>
+</dl>
+<div class="cpu" data-smp="Sphere"></div>
+
+<h2 id="smp-other">Others</h2>
+<p>Each takes one value for each variate.</p>
+<h3 id="smp-gumbel">Gumbel</h3>
+<dl class="def">
+<dt>Parameters</dt><dd>The location and the scale.</dd>
+<dt>Use it for</dt><dd>The largest of many values, and picking among weighted choices.</dd>
+</dl>
+<div class="cpu" data-smp="Gumbel"></div>
+<h3 id="smp-lognormal">Lognormal</h3>
+<dl class="def">
+<dt>Parameters</dt><dd>The mean and the standard deviation of the logarithm.</dd>
+<dt>Use it for</dt><dd>Positive quantities that vary by a factor, such as particle sizes.</dd>
+</dl>
+<div class="cpu" data-smp="Lognormal"></div>
+<h3 id="smp-weibull">Weibull</h3>
+<dl class="def">
+<dt>Parameters</dt><dd>The shape and the scale.</dd>
+<dt>Use it for</dt><dd>Wind speeds and times to failure.</dd>
+</dl>
+<div class="cpu" data-smp="Weibull"></div>
+
+<div class="cpu">
+<h2 id="smp-reading">Reading the tables</h2>
+<h3>Columns</h3>
+<dl class="def">
+<dt>standard</dt><dd>The textbook formula in <code>float</code>.</dd>
+<dt>accurate</dt><dd>The library's sampler, where it has no choice of type.</dd>
+<dt>reference</dt><dd>The textbook formula in <code>double</code>, rounded once.</dd>
+<dt>float, double</dt><dd>The library's sampler with that type as <code>Real</code>, as in <code>NormalSampler&lt;float&gt;</code>. The default is
+<code>double</code>.</dd>
+<dt>language</dt><dd>The C++ standard distribution for <code>float</code>, such as <code>std::normal_distribution&lt;float&gt;</code>, with the same
+generator. It makes one value at a time, so it is called twice for a 2D point and three times for a 3D one, and has no batched form. C++ has no equivalent for
+directions, or for a covariance.</dd>
+</dl>
+<h3>Times</h3>
 <ul>
-<li><strong>standard</strong> is the textbook formula in <code>float</code>.</li>
-<li>For directions on the sphere and hemisphere, and exponential and Gumbel variates, <strong>accurate</strong> is the library's sampler, and <strong>reference</strong> is the textbook formula in
-<code>double</code>, rounded once.</li>
-<li>For normal variates and points, and lognormal and Weibull variates, <strong>float</strong> and <strong>double</strong> are the library's samplers,
-<code>NormalSampler&lt;Real&gt;</code>, <code>NormalSampler2D&lt;Method, Real&gt;</code>, <code>NormalSampler3D&lt;Real&gt;</code>, <code>LognormalSampler&lt;Real&gt;</code> and <code>WeibullSampler&lt;Real&gt;</code>, with that type as <code>Real</code>. The default is <code>double</code>.</li>
-<li><strong>With a covariance</strong>, the sampler multiplies each point by a triangular matrix. Without one, a branch skips that. The times of
-<code>NormalSampler3D</code> include the branch.</li>
-<li><strong>language</strong> is <code>std::normal_distribution&lt;float&gt;</code>, called with the same generator, and
-twice for a pair and three times for a 3D point, or <code>std::exponential_distribution&lt;float&gt;</code>,
-<code>std::lognormal_distribution&lt;float&gt;</code>, <code>std::weibull_distribution&lt;float&gt;</code> or
-<code>std::extreme_value_distribution&lt;float&gt;</code>. They make one value at a time, so they have no batched form. C++ has no equivalent for directions, or for a covariance.</li>
+<li>They include the generator, SplitMix64, and any points that are rejected.</li>
+<li>The times and errors are for the default parameters, except in the rows with a covariance and for the Weibull variates. Those have a shape of 1.5, because a shape of 1 is
+the exponential distribution.</li>
+<li><strong>With a covariance</strong>, the sampler multiplies each point by a triangular matrix. Without one, a branch skips that, and the times include the
+branch.</li>
 </ul>
-<p>Below each time is the largest error of any component of the result, over 2<sup>26</sup> random points. It is measured against
-a separate, more precise calculation in <code>long double</code> (for <code>InverseCDF</code>, <code>NormalSampler</code>, <code>NormalSampler3D</code>, <code>LognormalSampler</code> and <code>GumbelSampler</code>, the <code>reference</code> of the transform), so no column is 0 by definition. The rows with a covariance show no error,
-because the matrix can cancel two variates to a result near 0, where a small error is many ulp. A sampler takes 64 random
-bits, too many to try them all, so rarer points can have larger errors. The concentric methods store the disc point to 2<sup>−31</sup>, so
-a component very close to 0 has few correct digits, and that is the large error shown. It is the same for <code>float</code> and
-<code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</p>
+<h3>Errors</h3>
+<ul>
+<li>Each is the largest error of any component of the result, over 2<sup>26</sup> random points. There are too many possible inputs to try them all for the
+samplers that take more than one value, so rarer points can have larger errors.</li>
+<li>They are measured against a separate, more precise calculation in <code>long double</code> (for <code>InverseCDF</code>, <code>NormalSampler</code>, <code>NormalSampler3D</code>, <code>LognormalSampler</code> and <code>GumbelSampler</code>, the <code>reference</code> of the transform), so no column is 0 by definition.</li>
+<li><strong>The concentric methods</strong> store the disc point to 2<sup>−31</sup>, so a component very close to 0 has few correct digits. That is the
+large error shown. It is the same for <code>float</code> and <code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</li>
+<li><strong>The rows with a covariance</strong> show no error, because the matrix can cancel two variates to a result near 0, where a small error is
+many ulp.</li>
+</ul>
 <h3>For comparison</h3>
-<p>The time of a sample includes the generator, SplitMix64, and the candidates that are rejected: about 1.27 points are drawn for each
-result. <code>DiscSampler</code> has no mapping, so its time is the part that every sampler shares.</p>
+<p><code>DiscSampler</code> has no mapping, so its time is the part that the directions and the <code>Polar</code> methods share.</p>
 <div class="scroll"><table class="num" id="smp-context"><thead><tr><th>Function</th><th>Time</th></tr></thead><tbody></tbody></table></div>
 <div class="by" data-for="gcc"><p class="meta">Timings measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz.</p></div><div class="by" data-for="clang"><p class="meta">Timings measured 30 Dec 2026 with Clang 18.1 on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz.</p></div>
 </div>
@@ -1493,8 +1570,7 @@ const FIXED = [['Unit', '[0, 1) → [0, 1)'], ['Full', '[0, 1) → [−1, 1)'], 
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 // The name in the measurements, the class, and what else to say about it.
-const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
-  ['UniformSphereSampler', 'UniformSphereSampler'], ['NormalSampler', 'NormalSampler'],
+const SAMPLERS = [['ExponentialSampler', 'ExponentialSampler'], ['NormalSampler', 'NormalSampler'],
   ['NormalSampler2D.Classical', 'NormalSampler2D<PolarClassical>'],
   ['NormalSampler2D.Modified', 'NormalSampler2D<PolarModified>'],
   ['NormalSampler2D.InverseCDF', 'NormalSampler2D<InverseCDF>'],
@@ -1502,7 +1578,8 @@ const SAMPLERS = [['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['Unif
   ['NormalSampler2D.ConcentricClassical', 'NormalSampler2D<ConcentricClassical>'],
   ['NormalSampler2D.Covariance', 'NormalSampler2D<InverseCDF>', ', with a covariance'],
   ['NormalSampler3D', 'NormalSampler3D'], ['NormalSampler3D.Covariance', 'NormalSampler3D', ', with a covariance'],
-  ['ExponentialSampler', 'ExponentialSampler'], ['GumbelSampler', 'GumbelSampler'], ['LognormalSampler', 'LognormalSampler'],
+  ['CosineHemisphereSampler', 'CosineHemisphereSampler'], ['UniformHemisphereSampler', 'UniformHemisphereSampler'],
+  ['UniformSphereSampler', 'UniformSphereSampler'], ['GumbelSampler', 'GumbelSampler'], ['LognormalSampler', 'LognormalSampler'],
   ['WeibullSampler', 'WeibullSampler']];
 // The API reference: on the website, or beside this page when it ships as results.html.
 const API = location.pathname.endsWith('/results.html') ? '' : 'https://mr-matthew-jones.github.io/numerics/api/';
@@ -1511,11 +1588,11 @@ const samplerLink = (key, label) => el('a', {href: `${API}classmmj_1_1numerics_1
 // The columns of each table: the version's name in the measurements, and its heading. For the normal samplers, accurate and
 // reference are the library's sampler with Real = float and Real = double. Neither is what the errors are measured against.
 const SAMPLER_GROUPS = [
-  {first: 'Sphere', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
+  {first: 'Exponential', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
   {first: 'Normal (Gaussian)', has: (key) => key === 'NormalSampler', cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Normal (Gaussian) 2D', has: (key) => key.startsWith('NormalSampler2D'), cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Normal (Gaussian) 3D', has: (key) => key.startsWith('NormalSampler3D'), cols: [['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
-  {first: 'Exponential', has: (key) => key === 'ExponentialSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
+  {first: 'Sphere', has: (key) => key.endsWith('sphereSampler') || key === 'UniformSphereSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference']]},
   {first: 'Gumbel', has: (key) => key === 'GumbelSampler', cols: [['standard', 'standard'], ['accurate', 'accurate'], ['reference', 'reference'], ['language', 'language']]},
   {first: 'Lognormal', has: (key) => key === 'LognormalSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]},
   {first: 'Weibull', has: (key) => key === 'WeibullSampler', cols: [['standard', 'standard'], ['accurate', 'float'], ['reference', 'double'], ['language', 'language']]}];
@@ -1555,8 +1632,8 @@ function timeCell(t, a) {
   return [td, t];
 }
 
-// The tables of the samplers on platform p, without that of the directions for a batch, which they have no form for.
-const samplerTables = (step, p) => SAMPLER_GROUPS.filter(({first}) => !(step === 'batch' && first === 'Sphere')).map(({first, has, cols}) => {
+// The tables of the samplers on platform p, or only the one with the heading `only`. The directions have none for a batch, which they have no form for.
+const samplerTables = (step, p, only) => SAMPLER_GROUPS.filter(({first}) => (!only || first === only) && !(step === 'batch' && first === 'Sphere')).map(({first, has, cols}) => {
   const tb = el('tbody');
   for (const [key, label, note = ''] of SAMPLERS.filter(([key]) => has(key))) {
     const cells = cols.map(([v]) => timeCell(samplerTime(key, v, step, p), samplerAcc(key, v, step, p)));
@@ -1599,7 +1676,10 @@ function drawBuild() {
 }
 
 function drawSamplers(step) {
-  document.getElementById('smp-tables').replaceChildren(...samplerTables(step, 'x86_64'));
+  for (const root of document.querySelectorAll('[data-smp]')) {
+    const tables = samplerTables(step, 'x86_64', root.dataset.smp);
+    root.replaceChildren(...(tables.length ? tables : [el('p', {class: 'meta'}, 'These have no batched form.')]));
+  }
 }
 
 // ---- set up ----
