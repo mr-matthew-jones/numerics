@@ -21527,7 +21527,7 @@
   }
  },
  "platform_meta": {
-  "date": "30 Dec 2026",
+  "date": "31 Dec 2026",
   "compiler": "Clang 18.1",
   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
  },
@@ -22077,16 +22077,16 @@
    },
    "Gumbel.accurate": {
     "count": 4294967296,
-    "exact": 2693264895,
-    "unique": 155438718,
+    "exact": 2593128849,
+    "unique": 155423014,
     "infinity": 0,
     "nan": 0,
-    "entropy_bits": 26.167164867032206,
-    "quality": 81.77239020947565,
-    "exactness": 62.70745990332216,
+    "entropy_bits": 26.16602240211745,
+    "quality": 81.76882000661703,
+    "exactness": 60.37598589900881,
     "ulp": {
-     "mean": 0.38052693381905556,
-     "rms": 0.6290712402998407,
+     "mean": 0.4070579851977527,
+     "rms": 0.6547792506965056,
      "max": 3
     }
    },
@@ -22107,32 +22107,32 @@
    },
    "Lognormal.accurate": {
     "count": 4294967296,
-    "exact": 4265280577,
+    "exact": 4265280575,
     "unique": 83236298,
     "infinity": 0,
     "nan": 0,
     "entropy_bits": 25.544677913010837,
     "quality": 79.82711847815887,
-    "exactness": 99.30880221072584,
+    "exactness": 99.30880216415972,
     "ulp": {
-     "mean": 0.006911977659910917,
-     "rms": 0.0831383044084429,
+     "mean": 0.006911978125572205,
+     "rms": 0.08313830720896477,
      "max": 1
     }
    },
    "Lognormal.improved": {
     "count": 4294967296,
-    "exact": 2866159154,
-    "unique": 40556826,
+    "exact": 1725134946,
+    "unique": 40470521,
     "infinity": 0,
     "nan": 0,
-    "entropy_bits": 24.999673471149602,
-    "quality": 78.12397959734251,
-    "exactness": 66.73296806402504,
+    "entropy_bits": 24.993885401887578,
+    "quality": 78.10589188089868,
+    "exactness": 40.16642798669636,
     "ulp": {
-     "mean": 0.45951044210232794,
-     "rms": 0.9700627312113166,
-     "max": 22
+     "mean": 0.8310064191464335,
+     "rms": 1.2981357617606826,
+     "max": 30
     }
    },
    "Lognormal.standard": {
@@ -22981,16 +22981,16 @@
    },
    "Gumbel.accurate": {
     "count": 4294967296,
-    "exact": 2693264895,
-    "unique": 155438718,
+    "exact": 2593128849,
+    "unique": 155423014,
     "infinity": 0,
     "nan": 0,
-    "entropy_bits": 26.167164867032206,
-    "quality": 81.77239020947565,
-    "exactness": 62.70745990332216,
+    "entropy_bits": 26.16602240211745,
+    "quality": 81.76882000661703,
+    "exactness": 60.37598589900881,
     "ulp": {
-     "mean": 0.38052693381905556,
-     "rms": 0.6290712402998407,
+     "mean": 0.4070579851977527,
+     "rms": 0.6547792506965056,
      "max": 3
     }
    },
@@ -23011,32 +23011,32 @@
    },
    "Lognormal.accurate": {
     "count": 4294967296,
-    "exact": 4265280577,
+    "exact": 4265280575,
     "unique": 83236298,
     "infinity": 0,
     "nan": 0,
     "entropy_bits": 25.544677913010837,
     "quality": 79.82711847815887,
-    "exactness": 99.30880221072584,
+    "exactness": 99.30880216415972,
     "ulp": {
-     "mean": 0.006911977659910917,
-     "rms": 0.0831383044084429,
+     "mean": 0.006911978125572205,
+     "rms": 0.08313830720896477,
      "max": 1
     }
    },
    "Lognormal.improved": {
     "count": 4294967296,
-    "exact": 2866159154,
-    "unique": 40556826,
+    "exact": 1727114910,
+    "unique": 42540613,
     "infinity": 0,
     "nan": 0,
-    "entropy_bits": 24.999673471149602,
-    "quality": 78.12397959734251,
-    "exactness": 66.73296806402504,
+    "entropy_bits": 25.00510749292723,
+    "quality": 78.1409609153976,
+    "exactness": 40.21252761594951,
     "ulp": {
-     "mean": 0.45951044210232794,
-     "rms": 0.9700627312113166,
-     "max": 22
+     "mean": 0.8228680081665516,
+     "rms": 1.271138724722491,
+     "max": 30
     }
    },
    "Lognormal.standard": {
@@ -23930,17 +23930,17 @@
    },
    "Lognormal.improved": {
     "count": 4294967296,
-    "exact": 2764862842,
-    "unique": 39605424,
+    "exact": 1662952603,
+    "unique": 38581835,
     "infinity": 0,
     "nan": 0,
-    "entropy_bits": 24.954291593916317,
-    "quality": 77.9821612309885,
-    "exactness": 64.37447951175272,
+    "entropy_bits": 24.887956583662756,
+    "quality": 77.77486432394612,
+    "exactness": 38.71863249223679,
     "ulp": {
-     "mean": 0.5001442197244614,
-     "rms": 1.0280903370455936,
-     "max": 23
+     "mean": 0.8861245492007583,
+     "rms": 1.3840986088505725,
+     "max": 34
     }
    },
    "Lognormal.standard": {
@@ -24246,7 +24246,7 @@
   }
  },
  "sampler_meta": {
-  "date": "30 Dec 2026",
+  "date": "31 Dec 2026",
   "compiler": "Clang 18.1",
   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz"
  },
