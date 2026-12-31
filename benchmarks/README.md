@@ -59,7 +59,8 @@ build/bench/benchmarks/round_cast_bench --benchmark_filter='u64_to_f32\.small'
 
 | Benchmark | Target | Source | Measures |
 | --- | --- | --- | --- |
-| `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. Also `fixed_point_cast` next to `static_cast` times 2<sup>-N</sup>. |
+| `round_cast` | `mmj_numerics_round_cast_bench` | `numerics/round_cast_bench.cpp` | `round_down`, `round_up` and `round_truncate`, next to plain `static_cast` and to `fesetround` plus `static_cast`, for six integer-to-float pairings. `round_down_limited` next to `round_down`, on inputs below its limit. |
+| `fixed_point` | The same target | The same source | `fixed_point_cast` for every range and rounding direction, next to `static_cast` times 2<sup>-N</sup>. |
 | `distribution` | `mmj_numerics_transform_bench` | `numerics/transform_bench.cpp` | Each distribution's `standard`, `improved` and `accurate` functions next to its double-precision `reference`, and `std::exponential_distribution` next to `Exponential`, on one thread and on all threads. |
 | `transform_<platform>`, `sampler_<platform>` | `mmj_numerics_transform_bench_<platform>`, `mmj_numerics_sampler_bench_<platform>` | The same sources | The same functions on another platform: `x86_64_fast`, `avx2`, `avx2_fast`, `avx512` or `avx512_fast`, or on 64-bit Arm `arm64` or `arm64_fast`. With GCC or Clang. |
 | `sampler` | `mmj_numerics_sampler_bench` | `numerics/sampler_bench.cpp` | Each class in `mmj/numerics/sampling/`: the whole sample with a live generator, and the mapping alone, each in `standard`, `accurate` and `reference` versions. The matching distributions of the C++ standard library are the baselines. |
