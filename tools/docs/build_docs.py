@@ -190,6 +190,10 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 h1{overflow-wrap:anywhere;font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:.2em 0 .1em;font-family:var(--code);font-weight:600}
 h2{font-size:22px;margin:1.8em 0 .5em;padding-bottom:.25em;border-bottom:1px solid var(--line)}
 h3{font-size:17px;margin:1.4em 0 .4em}
+/* The samplers page has many short sections, so its headings stand out more, and the labels under them less. */
+#samplers h2{font-size:30px;line-height:1.2;font-weight:700;margin:2em 0 .5em;border-bottom:3px solid var(--ink)}
+#samplers h3{font-size:21px;margin:1.6em 0 .4em}
+#samplers dl.def dt{font-weight:400;color:var(--mute)}
 p,li{max-width:76ch}
 table{border-collapse:collapse;width:100%;margin:.6em 0 1em}
 th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
