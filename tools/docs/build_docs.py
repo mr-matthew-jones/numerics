@@ -737,8 +737,9 @@ const ROUND_PAIRS = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u6
 const LIMITED = [['down', 'Round down', true], ['limited', 'Limited', true],
   ['cast', 'Round nearest', false]];
 const LIMITED_PAIRS = ['u32b24_to_f32', 'u32b31_to_f32', 'u64b31_to_f32', 'u64b32_to_f32', 'u64b31_to_f64', 'u64b53_to_f64'];
-const FIXED = [['Unit', '[0, 1)'], ['Full', '[−1, 1)'], ['Half', '[−½, ½)'], ['Split', '[−½, ½)']].flatMap(([range, interval]) =>
-  [[null, `${range}, ${interval}`], ...['Down', 'Nearest', 'Truncate', 'Up'].map((d) => [`${range}.${d}`.toLowerCase(), d, true])]);
+const FIXED = [['Unit', '[0, 1) → [0, 1)'], ['Full', '[0, 1) → [−1, 1)'], ['Half', '[0, 1) → [−½, ½)'],
+  ['Split', '[0, ½) → [0, ½), [½, 1) → [−½, 0)']].flatMap(([range, mapping]) =>
+  [[null, `${range}: ${mapping}`], ...['Down', 'Nearest', 'Truncate', 'Up'].map((d) => [`${range}.${d}`.toLowerCase(), d, true])]);
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 // The name in the measurements, the class, and what else to say about it.
@@ -1432,7 +1433,8 @@ else runs in between. <code>round_cast</code> needs neither.</p></div>
 {by_compiler(results, lambda r: brief_fixed_point(r['metrics']))}
 <p><code>fixed_point_cast&lt;Float, FixedRange, RoundDirection&gt;(integer)</code> reads an unsigned integer as a fixed-point
 fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [−1, 1), <code>Half</code> to [−½, ½) by translation, and
-<code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval.</p>
+<code>Split</code> to [0, ½) | [−½, 0), which keeps full precision near both ends of the unit interval. The bar marks where
+<code>Split</code> cuts the input, at ½: [0, ½) maps to [0, ½), and [½, 1) to [−½, 0).</p>
 <p><code>RoundDirection</code> is <code>Down</code> by default. <code>Down</code> and <code>Truncate</code>, which rounds towards zero,
 never return the upper end of the range. <code>Nearest</code> and <code>Up</code> can: 1.0 for <code>Unit</code> and
 <code>Full</code>, and ½ for <code>Half</code> and <code>Split</code>.</p>

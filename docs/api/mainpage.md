@@ -10,7 +10,7 @@ lists the compilers and what is tested.
   rounding down, up, to nearest or towards zero, by working on the integer bits. It neither reads
   nor changes the floating-point environment, and it costs about the same as a `static_cast`.
 - **fixed_point_cast** (`mmj/numerics/conversion/fixed_point.hpp`): an unsigned fixed-point sample to
-  a float in [0, 1), [−1, 1) or [−½, ½), with one rounding, so the unit range never returns 1.0.
+  a float in [0, 1), [−1, 1), [−½, ½) or [0, ½) \| [−½, 0), with one rounding, so the unit range never returns 1.0.
 - **Transforms** (`mmj/numerics/transform/*.hpp`, namespace `mmj::numerics::transform`):
   one uniform sample to the value a sampler needs, such as cos θ for a cosine-weighted hemisphere
   or an exponential variate. Call `transform`, which forwards to the recommended version. Each class

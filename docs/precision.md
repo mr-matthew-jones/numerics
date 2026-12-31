@@ -122,7 +122,7 @@ cancels is exact:
 This technique is the easiest to follow, but no `accurate` version uses it any more.
 
 `fixed_point_cast<float, FixedRange::Split>` reads the 32-bit input as a signed value. That gives
-the split representation s in [−½, ½):
+the split representation s in [0, ½) \| [−½, 0), where the bar marks the cut at u = ½:
 
 - For u < ½, s = u, with full precision near 0.
 - For u ≥ ½, s = −ū. Its magnitude is the complement, computed exactly in integer arithmetic, with
