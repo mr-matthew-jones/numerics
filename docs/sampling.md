@@ -87,7 +87,7 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 | Sampler | Parameters | Defaults | Each variate is | Like |
 |---|---|---|---|---|
 | `NormalSampler` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
-| `NormalSampler2D`, `NormalSampler3D` | `mean()`, `factor()` | 0, the identity | mean + stddev · z, or mean + L · z [with a covariance](#with-a-covariance) | `std::normal_distribution<float>`, for each coordinate |
+| `NormalSampler2D`, `NormalSampler3D` | `mean()`, `cholesky_factor()` | 0, the identity | mean + stddev · z, or mean + L · z [with a covariance](#with-a-covariance) | `std::normal_distribution<float>`, for each coordinate |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 | `LognormalSampler` | `mean()`, `stddev()`, of the logarithm | 0, 1 | exp(mean + stddev · z), for the normal z | `std::lognormal_distribution<float>` |
 | `WeibullSampler` | `shape()`, `scale()` | 1, 1 | scale · z^(1/shape), for the exponential z, with 1/shape worked out once | `std::weibull_distribution<float>` |
@@ -200,7 +200,7 @@ NormalSampler2D<> filter{NormalVariates{0.0f, 0.0f}, Covariance2D{.xx = 4.0f, .x
 NormalSampler3D<> splat{NormalVariates3D{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f, .zz = 0.25f}};
 NormalVariates3D p = splat(next);
 
-NormalSampler3D<> same{splat.mean(), splat.factor()};  // from the Cholesky factor, if you have it already
+NormalSampler3D<> same{splat.mean(), splat.cholesky_factor()};  // from the Cholesky factor, if you have it already
 ```
 
 - **The matrix is symmetric,** so only its upper triangle is given. The diagonal holds variances, which are squares of standard deviations.

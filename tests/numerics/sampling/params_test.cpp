@@ -96,7 +96,7 @@ TYPED_TEST(NormalParameters, EveryWayOfDrawingAgrees)
         ASSERT_EQ(sized[0].y, v.y);
     }
     EXPECT_EQ(other.mean().x, -1.0f); // unchanged by the calls
-    EXPECT_EQ(other.factor().xx, 7.0f);
+    EXPECT_EQ(other.cholesky_factor().xx, 7.0f);
 }
 
 // With the defaults, the arithmetic leaves the standard variate exactly as it is.
@@ -143,15 +143,15 @@ TEST(Canonical, IgnoresTheParametersOfAnObject)
 TEST(NormalSampler2DParameters, GettersAndDefaults)
 {
     constexpr NormalSampler2D<> standard;
-    static_assert(standard.mean().x == 0.0f && standard.mean().y == 0.0f && standard.factor() == CholeskyFactor2D{} && !standard.has_covariance());
+    static_assert(standard.mean().x == 0.0f && standard.mean().y == 0.0f && standard.cholesky_factor() == CholeskyFactor2D{} && !standard.has_covariance());
     constexpr NormalSampler2D<> normal{5.0f, 2.0f};
-    static_assert(normal.mean().x == 5.0f && normal.mean().y == 5.0f && normal.factor() == CholeskyFactor2D{2.0f, 0.0f, 2.0f});
-    static_assert(NormalSampler2D<>{NormalParams{5.0f, 2.0f}}.factor() == normal.factor());
-    static_assert(NormalSampler2D<>{3.0f}.factor() == CholeskyFactor2D{});
+    static_assert(normal.mean().x == 5.0f && normal.mean().y == 5.0f && normal.cholesky_factor() == CholeskyFactor2D{2.0f, 0.0f, 2.0f});
+    static_assert(NormalSampler2D<>{NormalParams{5.0f, 2.0f}}.cholesky_factor() == normal.cholesky_factor());
+    static_assert(NormalSampler2D<>{3.0f}.cholesky_factor() == CholeskyFactor2D{});
     constexpr NormalSampler2D<> around{{1.0f, 2.0f}, 0.5f};
     static_assert(around.mean().x == 1.0f && around.mean().y == 2.0f && !around.has_covariance());
     constexpr NormalSampler2D<> sheared{{1.0f, 2.0f}, CholeskyFactor2D{1.0f, 2.0f, 3.0f}};
-    static_assert(sheared.has_covariance() && sheared.factor() == CholeskyFactor2D{1.0f, 2.0f, 3.0f});
+    static_assert(sheared.has_covariance() && sheared.cholesky_factor() == CholeskyFactor2D{1.0f, 2.0f, 3.0f});
     static_assert(!std::is_convertible_v<float, NormalSampler2D<>>);
 
     SplitMix sm{4};
@@ -296,7 +296,7 @@ TYPED_TEST(Normal3D, EveryWayOfDrawingAgrees)
         }
     EXPECT_EQ(a.state, b.state);
     EXPECT_EQ(other.mean().x, -1.0f); // unchanged by the calls
-    EXPECT_EQ(other.factor().xx, 7.0f);
+    EXPECT_EQ(other.cholesky_factor().xx, 7.0f);
 }
 
 // The first and last values give the ends of the range, which are finite.
@@ -347,18 +347,18 @@ TYPED_TEST(Normal3D, HasThe3DNormalDistribution)
 
 TEST(NormalSampler3D, GettersAndDefaults)
 {
-    static_assert(NormalSampler3D<>{}.mean().z == 0.0f && NormalSampler3D<>{}.factor() == CholeskyFactor3D{} && !NormalSampler3D<>{}.has_covariance());
+    static_assert(NormalSampler3D<>{}.mean().z == 0.0f && NormalSampler3D<>{}.cholesky_factor() == CholeskyFactor3D{} && !NormalSampler3D<>{}.has_covariance());
     static_assert(std::is_same_v<NormalSampler3D<>, NormalSampler3D<double>>);
     static_assert(sizeof(NormalVariates3D) == 3 * sizeof(float));
     constexpr NormalSampler3D<> normal{5.0f, 2.0f};
     static_assert(normal.mean().x == 5.0f && normal.mean().y == 5.0f && normal.mean().z == 5.0f);
-    static_assert(normal.factor() == CholeskyFactor3D{.xx = 2.0f, .yy = 2.0f, .zz = 2.0f});
-    static_assert(NormalSampler3D<>{NormalParams{5.0f, 2.0f}}.factor() == normal.factor());
-    static_assert(NormalSampler3D<>{3.0f}.factor() == CholeskyFactor3D{});
+    static_assert(normal.cholesky_factor() == CholeskyFactor3D{.xx = 2.0f, .yy = 2.0f, .zz = 2.0f});
+    static_assert(NormalSampler3D<>{NormalParams{5.0f, 2.0f}}.cholesky_factor() == normal.cholesky_factor());
+    static_assert(NormalSampler3D<>{3.0f}.cholesky_factor() == CholeskyFactor3D{});
     constexpr NormalSampler3D<> around{{1.0f, 2.0f, 3.0f}, 0.5f};
     static_assert(around.mean().x == 1.0f && around.mean().y == 2.0f && around.mean().z == 3.0f && !around.has_covariance());
     constexpr NormalSampler3D<> sheared{{1.0f, 2.0f, 3.0f}, CholeskyFactor3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f}};
-    static_assert(sheared.has_covariance() && sheared.factor() == CholeskyFactor3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f});
+    static_assert(sheared.has_covariance() && sheared.cholesky_factor() == CholeskyFactor3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f});
     static_assert(!std::is_convertible_v<float, NormalSampler3D<>>);
 
     SplitMix sm{28};
@@ -405,15 +405,15 @@ TYPED_TEST(Covariance, FactorsKnownMatrices)
     using Sampler2D = NormalSampler2D<NormalMethod::InverseCDF, TypeParam>;
     using Sampler3D = NormalSampler3D<TypeParam>;
     // Matrices whose factors are whole numbers.
-    EXPECT_EQ((Sampler2D{{}, Covariance2D{4.0f, 2.0f, 10.0f}}.factor()), (CholeskyFactor2D{2.0f, 1.0f, 3.0f}));
-    const CholeskyFactor3D l = Sampler3D{{}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}}.factor();
+    EXPECT_EQ((Sampler2D{{}, Covariance2D{4.0f, 2.0f, 10.0f}}.cholesky_factor()), (CholeskyFactor2D{2.0f, 1.0f, 3.0f}));
+    const CholeskyFactor3D l = Sampler3D{{}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}}.cholesky_factor();
     EXPECT_FLOAT_EQ(l.xx, 2.0f);
     EXPECT_FLOAT_EQ(l.yx, 1.0f);
     EXPECT_FLOAT_EQ(l.yy, 3.0f);
     EXPECT_FLOAT_EQ(l.zx, -3.0f);
     EXPECT_FLOAT_EQ(l.zy, 4.0f);
     EXPECT_FLOAT_EQ(l.zz, 5.0f);
-    EXPECT_EQ((Sampler3D{{}, Covariance3D{}}.factor()), CholeskyFactor3D{});
+    EXPECT_EQ((Sampler3D{{}, Covariance3D{}}.cholesky_factor()), CholeskyFactor3D{});
 }
 
 // Random matrices A·Aᵀ, of rank 3, 2 and 1 and with very different scales, each rounded to float.
@@ -433,9 +433,9 @@ TYPED_TEST(Covariance, FactorsRandomMatrices)
         const auto dot = [&](int j, int k) { return static_cast<float>(a[j][0] * a[k][0] + a[j][1] * a[k][1] + a[j][2] * a[k][2]); };
         const Covariance3D c{dot(0, 0), dot(0, 1), dot(0, 2), dot(1, 1), dot(1, 2), dot(2, 2)};
         // Rounding a singular matrix can make it impossible by about as much.
-        expect_factor(c, NormalSampler3D<TypeParam>{{}, c}.factor(), 2e-6);
+        expect_factor(c, NormalSampler3D<TypeParam>{{}, c}.cholesky_factor(), 2e-6);
         const Covariance2D c2{c.xx, c.xy, c.yy};
-        expect_factor(c2, NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, c2}.factor(), 2e-6);
+        expect_factor(c2, NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, c2}.cholesky_factor(), 2e-6);
         ASSERT_FALSE(this->HasFailure()) << i;
     }
 }
@@ -444,13 +444,13 @@ TYPED_TEST(Covariance, FactorsRandomMatrices)
 TYPED_TEST(Covariance, FactorsFlatMatrices)
 {
     using Sampler = NormalSampler3D<TypeParam>;
-    EXPECT_EQ((Sampler{{}, Covariance3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}.factor()), (CholeskyFactor3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}));
-    EXPECT_EQ((Sampler{{}, Covariance3D{0.0f, 0.0f, 0.0f, 4.0f, 0.0f, 9.0f}}.factor()), (CholeskyFactor3D{0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 3.0f}));
-    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 9.0f}}.factor()), (CholeskyFactor3D{2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f}));
-    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 0.0f, 0.0f, 9.0f, 0.0f, 0.0f}}.factor()), (CholeskyFactor3D{2.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}.cholesky_factor()), (CholeskyFactor3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{0.0f, 0.0f, 0.0f, 4.0f, 0.0f, 9.0f}}.cholesky_factor()), (CholeskyFactor3D{0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 3.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 9.0f}}.cholesky_factor()), (CholeskyFactor3D{2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 0.0f, 0.0f, 9.0f, 0.0f, 0.0f}}.cholesky_factor()), (CholeskyFactor3D{2.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f}));
     // Points on the line x = y = z, and on x = -y.
-    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 4.0f}}.factor()), (CholeskyFactor3D{2.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f}));
-    EXPECT_EQ((NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, Covariance2D{4.0f, -4.0f, 4.0f}}.factor()), (CholeskyFactor2D{2.0f, -2.0f, 0.0f}));
+    EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 4.0f}}.cholesky_factor()), (CholeskyFactor3D{2.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f}));
+    EXPECT_EQ((NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, Covariance2D{4.0f, -4.0f, 4.0f}}.cholesky_factor()), (CholeskyFactor2D{2.0f, -2.0f, 0.0f}));
 }
 
 // mean + L·v, for the standard point v of the same method.
@@ -458,7 +458,7 @@ TYPED_TEST(NormalParameters, CovarianceMultipliesTheStandardPoint)
 {
     using Sampler = typename TypeParam::Sampler;
     const Sampler normal{{5.0f, -3.0f}, Covariance2D{4.0f, -3.0f, 9.0f}};
-    const CholeskyFactor2D l = normal.factor();
+    const CholeskyFactor2D l = normal.cholesky_factor();
     ASSERT_TRUE(normal.has_covariance());
     SplitMix a{31}, b{31}, c{31}, d{31};
     const Sampler factored{normal.mean(), l};
@@ -483,7 +483,7 @@ TYPED_TEST(Normal3D, CovarianceMultipliesTheStandardPoint)
 {
     using Sampler = NormalSampler3D<TypeParam>;
     const Sampler normal{{5.0f, -3.0f, 1.0f}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}};
-    const CholeskyFactor3D l = normal.factor();
+    const CholeskyFactor3D l = normal.cholesky_factor();
     ASSERT_TRUE(normal.has_covariance());
     SplitMix a{32}, b{32}, c{32}, d{32};
     const Sampler factored{normal.mean(), l};

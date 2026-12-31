@@ -328,7 +328,7 @@ enum class NormalMethod
 ///
 /// NormalSampler2D<> around{{1.0f, 2.0f}, 0.5f};        // a mean for each coordinate, standard deviation 0.5
 /// NormalSampler2D<> splat{{1.0f, 2.0f}, Covariance2D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f}};
-/// NormalSampler2D<> same{splat.mean(), splat.factor()}; // from the Cholesky factor, if you have it already
+/// NormalSampler2D<> same{splat.mean(), splat.cholesky_factor()}; // from the Cholesky factor, if you have it already
 /// ```
 ///
 /// **Parameters.** Without a covariance, they work as in `std::normal_distribution<float>`, and default to mean 0 and standard deviation 1.
@@ -419,7 +419,7 @@ public:
 
     /// @brief The lower-triangular matrix L that is applied to the standard point.
     /// @return The Cholesky factor of the covariance. Without a covariance, it is the standard deviation times the identity.
-    MMJ_NUMERICS_HD constexpr CholeskyFactor2D factor() const noexcept { return factor_; }
+    MMJ_NUMERICS_HD constexpr CholeskyFactor2D cholesky_factor() const noexcept { return factor_; }
 
     /// @brief Whether the sampler was made with a covariance or its factor, so that it multiplies by the whole matrix.
     /// @return False if it was made with a standard deviation, or by default.
@@ -804,6 +804,8 @@ struct NormalVariates3D
 ///
 /// The diagonal holds the variances, σ² of each coordinate, not the standard deviations. The others are the covariances: xy is
 /// ρ σx σy, for a correlation ρ between x and y. The defaults give the identity.
+///
+/// @warning The order is xx, xy, xz, yy, yz, zz. CholeskyFactor3D has yy third instead, so do not copy the numbers of one into the other.
 struct Covariance3D
 {
     float xx = 1.0f; ///< The variance of x.
@@ -818,6 +820,8 @@ struct Covariance3D
 ///
 /// This is the Cholesky factor of the covariance. Use it with NormalSampler3D if you have it already, or to stretch and shear the standard
 /// distribution directly. Any values are allowed.
+///
+/// @warning The order is xx, yx, yy, zx, zy, zz. Covariance3D has yy fourth instead, so do not copy the numbers of one into the other.
 struct CholeskyFactor3D
 {
     float xx = 1.0f; ///< Row 1.
@@ -851,7 +855,7 @@ struct CholeskyFactor3D
 ///
 /// NormalSampler3D<> around{{1.0f, 2.0f, 3.0f}, 0.5f};      // a mean for each coordinate, standard deviation 0.5
 /// NormalSampler3D<> splat{{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f, .zz = 0.25f}};
-/// NormalSampler3D<> same{splat.mean(), splat.factor()};    // from the Cholesky factor, if you have it already
+/// NormalSampler3D<> same{splat.mean(), splat.cholesky_factor()}; // from the Cholesky factor, if you have it already
 /// ```
 ///
 /// Each coordinate starts from one value from `next`, by transform::Normal, and none is rejected. Without a covariance, the variates are those of
@@ -939,7 +943,7 @@ public:
 
     /// @brief The lower-triangular matrix L that is applied to the standard point.
     /// @return The Cholesky factor of the covariance. Without a covariance, it is the standard deviation times the identity.
-    MMJ_NUMERICS_HD constexpr CholeskyFactor3D factor() const noexcept { return factor_; }
+    MMJ_NUMERICS_HD constexpr CholeskyFactor3D cholesky_factor() const noexcept { return factor_; }
 
     /// @brief Whether the sampler was made with a covariance or its factor, so that it multiplies by the whole matrix.
     /// @return False if it was made with a standard deviation, or by default.
