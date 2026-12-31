@@ -204,8 +204,9 @@ float x = Lognormal::transform(bits);
 
 ## Normal distribution by the polar method
 
-The Marsaglia polar method takes a point p = (x, y) inside the unit disc and scales it to a
-pair of independent standard normal variates. No angle is needed. The squared radius
+The Marsaglia polar method draws a point p = (x, y) uniformly inside the unit disc, by rejection, and scales it to a
+pair of independent standard normal variates. The classes here do only the scaling, so the point can come from any
+uniform disc sampler. No angle is needed. The squared radius
 r² = x² + y² is uniform on [0, 1), so it serves as u. The kernel is the scale factor
 k = r′ / r, where r′ is the radius of the result, and the method returns (k x, k y):
 

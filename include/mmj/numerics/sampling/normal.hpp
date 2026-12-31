@@ -528,7 +528,7 @@ public:
     /// Accuracy is stated here for `Real = double`; `float` is described at the end.
     ///
     /// **Classical**, k = √(−2 ln u / u), from `transform::NormalPolarScaleClassical::scale(u)`.
-    /// This is Marsaglia's method as published. The 1/√u in k cancels the length of p, which leaves a
+    /// This is the radius scale factor of the Marsaglia polar method, as published. The 1/√u in k cancels the length of p, which leaves a
     /// radius of √(−2 ln u) in the direction of p.
     ///
     /// - The centre is excluded because ln 0 is infinite. The next point out, u = 2⁻⁶², has the

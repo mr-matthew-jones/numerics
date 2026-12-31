@@ -87,7 +87,7 @@ An `F` at the end of a class name means that its input is a `float`. Every class
 | `NormalF` | `normal.hpp` | `float` u | Φ⁻¹(u), for a u that is already a `float`. Prefer `Normal` if you have the random bits: they keep the tail precise |
 | `Gumbel` | `gumbel.hpp` | `uint32_t` | −ln(−ln u), a standard Gumbel variate |
 | `Lognormal` | `lognormal.hpp` | `uint32_t` | exp(Φ⁻¹(u)), a standard lognormal variate |
-| `NormalPolarScaleClassical` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln u / u), the polar-method scale factor that maps a point of the unit disc with squared radius u to a normal variate in the plane |
+| `NormalPolarScaleClassical` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln u / u), the radius scale factor of the Marsaglia polar method, which maps a point of the unit disc with squared radius u to a normal variate in the plane |
 | `NormalPolarScaleModified` | `normal_polar_scale.hpp` | `uint32_t` | √(−2 ln ū / u), the same with the opposite direction, so that the origin stays at the origin |
 
 ## Selecting a version by template argument
