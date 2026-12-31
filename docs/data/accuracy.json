@@ -21527,7 +21527,7 @@
   }
  },
  "platform_meta": {
-  "date": "30 Dec 2026",
+  "date": "31 Dec 2026",
   "compiler": "GCC 13.3",
   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
  },
@@ -22107,16 +22107,16 @@
    },
    "Lognormal.accurate": {
     "count": 4294967296,
-    "exact": 4265280577,
+    "exact": 4265280575,
     "unique": 83236298,
     "infinity": 0,
     "nan": 0,
     "entropy_bits": 25.544677913010837,
     "quality": 79.82711847815887,
-    "exactness": 99.30880221072584,
+    "exactness": 99.30880216415972,
     "ulp": {
-     "mean": 0.006911977659910917,
-     "rms": 0.0831383044084429,
+     "mean": 0.006911978125572205,
+     "rms": 0.08313830720896477,
      "max": 1
     }
    },
@@ -23885,16 +23885,16 @@
    },
    "Gumbel.accurate": {
     "count": 4294967296,
-    "exact": 2462864137,
-    "unique": 153779498,
+    "exact": 2562747201,
+    "unique": 153829417,
     "infinity": 0,
     "nan": 0,
-    "entropy_bits": 26.110243812409117,
-    "quality": 81.59451191377849,
-    "exactness": 57.343024224974215,
+    "entropy_bits": 26.112241444100427,
+    "quality": 81.60075451281384,
+    "exactness": 59.66860803309828,
     "ulp": {
-     "mean": 0.44644389557652175,
-     "rms": 0.6973099328837423,
+     "mean": 0.4195508386474103,
+     "rms": 0.6723370621402557,
      "max": 3
     }
    },
@@ -24246,7 +24246,7 @@
   }
  },
  "sampler_meta": {
-  "date": "30 Dec 2026",
+  "date": "31 Dec 2026",
   "compiler": "GCC 13.3",
   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz"
  },
