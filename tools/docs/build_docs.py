@@ -1581,7 +1581,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 <div class="crumb">Numerics &rsaquo; mmj::numerics::sampling</div>
 <h1>Samplers</h1>
 {by_compiler(results, brief_samplers)}
-<p>Each class takes 32-bit values from a random number generator, such as <code>std::mt19937</code>, or from a quasi-random sequence, and returns a
+<p>Each class draws 32-bit values from a random number generator, such as <code>std::mt19937</code>, or from a quasi-random sequence, and returns a
 finished sample.</p>
 <ul>
 <li><a href="#smp-exponential">Exponential</a></li>
@@ -1607,8 +1607,8 @@ finished sample.</p>
 
 <h2 id="smp-exponential">Exponential</h2>
 <dl class="def">
-<dt>Takes</dt><dd>One value for each variate.</dd>
 <dt>Parameters</dt><dd>The rate λ.</dd>
+<dt>Draws</dt><dd>One value for each variate.</dd>
 <dt>Use it for</dt><dd>Free-flight distances and the times between random events.</dd>
 </dl>
 <div class="cpu" data-smp="Exponential"></div>
@@ -1616,39 +1616,39 @@ finished sample.</p>
 <h2 id="smp-normal">Normal</h2>
 <h3 id="smp-normal-1d">One variate</h3>
 <dl class="def">
-<dt>Takes</dt><dd>One value for each variate, which goes through the inverse CDF.</dd>
 <dt>Parameters</dt><dd>The mean and the standard deviation.</dd>
+<dt>Draws</dt><dd>One value for each variate, which goes through the inverse CDF.</dd>
 <dt>Use it for</dt><dd>Most code. Structured inputs, such as low-discrepancy sequences, keep their structure.</dd>
 </dl>
 <div class="cpu" data-smp="Normal (Gaussian)"></div>
 <h3 id="smp-normal-2d">2D points</h3>
 <dl class="def">
-<dt>Takes</dt><dd>Two values for each point with the <code>InverseCDF</code> and <code>Concentric</code> methods. The <code>Polar</code> methods draw pairs of
-values until one lands inside the unit disc, 1.27 pairs on average.</dd>
 <dt>Parameters</dt><dd>The mean, and a standard deviation, a covariance or a matrix.</dd>
+<dt>Draws</dt><dd>Two values for each point with the <code>InverseCDF</code> and <code>Concentric</code> methods. The <code>Polar</code> methods need pairs of
+values until one lands inside the unit disc, 1.27 pairs on average.</dd>
 <dt>Use it for</dt><dd>Points with a choice of method. <code>InverseCDF</code>, the default, is the best one for structured inputs. The <code>Polar</code> methods
 suit independent random numbers.</dd>
 </dl>
 <div class="cpu" data-smp="Normal (Gaussian) 2D"></div>
 <h3 id="smp-normal-3d">3D points</h3>
 <dl class="def">
-<dt>Takes</dt><dd>Three values for each point, one for each coordinate, by the inverse CDF.</dd>
 <dt>Parameters</dt><dd>The mean, and a standard deviation, a covariance or a matrix.</dd>
+<dt>Draws</dt><dd>Three values for each point, one for each coordinate, by the inverse CDF.</dd>
 <dt>Use it for</dt><dd>Brownian motion, thermal velocities and Gaussian splats.</dd>
 </dl>
 <div class="cpu" data-smp="Normal (Gaussian) 3D"></div>
 
 <h2 id="smp-sphere">Sphere and hemisphere</h2>
 <dl class="def">
-<dt>Takes</dt><dd>Pairs of values until one lands inside the unit disc, 1.27 pairs on average. <code>transform(p)</code> maps a disc point that you already
-have, and <code>DiscSampler</code> makes one, with or without rejection.</dd>
 <dt>Parameters</dt><dd>None.</dd>
+<dt>Draws</dt><dd>Pairs of values until one lands inside the unit disc, 1.27 pairs on average. <code>transform(p)</code> maps a disc point that you already
+have, and <code>DiscSampler</code> makes one, with or without rejection.</dd>
 <dt>Use it for</dt><dd>Unit vectors: uniform on the sphere or hemisphere, or cosine-weighted for diffuse reflection.</dd>
 </dl>
 <div class="cpu" data-smp="Sphere"></div>
 
 <h2 id="smp-other">Others</h2>
-<p>Each takes one value for each variate.</p>
+<p>Each draws one value for each variate.</p>
 <h3 id="smp-gumbel">Gumbel</h3>
 <dl class="def">
 <dt>Parameters</dt><dd>The location and the scale.</dd>
@@ -1692,7 +1692,7 @@ branch.</li>
 <h3>Errors</h3>
 <ul>
 <li>Each is the largest error of any component of the result, over 2<sup>26</sup> random points. There are too many possible inputs to try them all for the
-samplers that take more than one value, so rarer points can have larger errors.</li>
+samplers that draw more than one value, so rarer points can have larger errors.</li>
 <li>They are measured against {SAMPLER_TRUTH}, so no column is 0 by definition.</li>
 <li><strong>The concentric methods</strong> store the disc point to 2<sup>−31</sup>, so a component very close to 0 has few correct digits. That is the
 large error shown. It is the same for <code>float</code> and <code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</li>
