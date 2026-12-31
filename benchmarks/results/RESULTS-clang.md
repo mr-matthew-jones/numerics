@@ -159,8 +159,8 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.45 ns | 0.45 ns | 0.41 ns | – | 0.78 ns |
 | `Exponential` | all | 1.24 ns | – | 1.74 ns | 4.48 ns | 33.66 ns |
-| `Gumbel` | all | 2.71 ns | – | 3.35 ns | – | 15.56 ns |
-| `Lognormal` | all | 8.40 ns | 8.41 ns | 11.73 ns | – | 13.41 ns |
+| `Gumbel` | all | 2.92 ns | – | 4.27 ns | – | 21.78 ns |
+| `Lognormal` | all | 8.60 ns | 6.22 ns | 11.85 ns | – | 13.79 ns |
 | `Normal` | all | 3.03 ns | 3.59 ns | 4.01 ns | – | 4.89 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.32 ns | – | 3.25 ns | – | 4.93 ns |
 | `NormalPolarScaleClassical` | all except zero | 2.22 ns | – | 2.25 ns | – | 35.41 ns |
@@ -193,8 +193,8 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.18 ns | 0.20 ns | 0.18 ns | – | 0.78 ns |
 | `Exponential` | all | 0.46 ns | – | 0.66 ns | 8.79 ns | 1.38 ns |
-| `Gumbel` | all | 1.04 ns | – | 3.11 ns | – | 19.97 ns |
-| `Lognormal` | all | 3.33 ns | 7.66 ns | 9.83 ns | – | 6.12 ns |
+| `Gumbel` | all | 1.18 ns | – | 2.04 ns | – | 20.68 ns |
+| `Lognormal` | all | 3.33 ns | 2.34 ns | 6.00 ns | – | 6.34 ns |
 | `Normal` | all | 2.31 ns | 2.78 ns | 2.80 ns | – | 4.07 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.71 ns | – | 2.61 ns | – | 7.34 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.30 ns | – | 0.85 ns | – | 1.80 ns |
@@ -227,8 +227,8 @@ Measured 30 Dec 2026 with Clang 18.1. Time per sample; – means the class has n
 |---|---|---:|---:|---:|---:|---:|
 | `CosineHemisphere` | all | 0.11 ns | 0.11 ns | 0.17 ns | – | 0.80 ns |
 | `Exponential` | all | 0.40 ns | – | 0.65 ns | 9.63 ns | 1.26 ns |
-| `Gumbel` | all | 0.96 ns | – | 3.01 ns | – | 18.40 ns |
-| `Lognormal` | all | 2.59 ns | 7.51 ns | 10.40 ns | – | 5.58 ns |
+| `Gumbel` | all | 0.93 ns | – | 2.04 ns | – | 19.26 ns |
+| `Lognormal` | all | 2.74 ns | 2.09 ns | 6.02 ns | – | 6.21 ns |
 | `Normal` | all | 1.88 ns | 2.78 ns | 2.90 ns | – | 6.01 ns |
 | `NormalF` | all, rounded to `float`, except 0 and 1 | 2.35 ns | – | 2.55 ns | – | 6.90 ns |
 | `NormalPolarScaleClassical` | all except zero | 1.35 ns | – | 0.85 ns | – | 1.76 ns |

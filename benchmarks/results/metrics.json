@@ -13,7 +13,7 @@
    "library": "GCC 13 library"
   },
   "transform_x86_64_fast": {
-   "date": "30 Dec 2026",
+   "date": "31 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
    "library": "GCC 13 library"
@@ -25,7 +25,7 @@
    "library": "GCC 13 library"
   },
   "transform_avx2_fast": {
-   "date": "30 Dec 2026",
+   "date": "31 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
    "library": "GCC 13 library"
@@ -37,7 +37,7 @@
    "library": "GCC 13 library"
   },
   "transform_avx512_fast": {
-   "date": "30 Dec 2026",
+   "date": "31 Dec 2026",
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor @ 2.10GHz",
    "library": "GCC 13 library"
@@ -3283,7 +3283,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.accurate.avx2_fast": {
-   "value": 11.96,
+   "value": 1.971,
    "unit": "ns"
   },
   "transform.Gumbel.accurate.avx512": {
@@ -3291,7 +3291,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.accurate.avx512_fast": {
-   "value": 18.9,
+   "value": 1.367,
    "unit": "ns"
   },
   "transform.Gumbel.accurate.large": {
@@ -3307,7 +3307,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.accurate.x86_64_fast": {
-   "value": 15.95,
+   "value": 3.981,
    "unit": "ns"
   },
   "transform.Gumbel.reference.avx2": {
@@ -3315,7 +3315,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.reference.avx2_fast": {
-   "value": 8.871,
+   "value": 10.23,
    "unit": "ns"
   },
   "transform.Gumbel.reference.avx512": {
@@ -3323,7 +3323,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.reference.avx512_fast": {
-   "value": 6.231,
+   "value": 6.153,
    "unit": "ns"
   },
   "transform.Gumbel.reference.large": {
@@ -3339,7 +3339,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.reference.x86_64_fast": {
-   "value": 22.18,
+   "value": 18.35,
    "unit": "ns"
   },
   "transform.Gumbel.standard.avx2": {
@@ -3347,7 +3347,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.standard.avx2_fast": {
-   "value": 0.9697,
+   "value": 1.014,
    "unit": "ns"
   },
   "transform.Gumbel.standard.avx512": {
@@ -3355,7 +3355,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.standard.avx512_fast": {
-   "value": 0.6564,
+   "value": 0.7072,
    "unit": "ns"
   },
   "transform.Gumbel.standard.large": {
@@ -3371,7 +3371,7 @@
    "unit": "ns"
   },
   "transform.Gumbel.standard.x86_64_fast": {
-   "value": 2.99,
+   "value": 2.498,
    "unit": "ns"
   },
   "transform.Lognormal.accurate.avx2": {
@@ -3379,7 +3379,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.accurate.avx2_fast": {
-   "value": 8.671,
+   "value": 5.074,
    "unit": "ns"
   },
   "transform.Lognormal.accurate.avx512": {
@@ -3387,7 +3387,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.accurate.avx512_fast": {
-   "value": 4.051,
+   "value": 3.883,
    "unit": "ns"
   },
   "transform.Lognormal.accurate.large": {
@@ -3403,7 +3403,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.accurate.x86_64_fast": {
-   "value": 13.35,
+   "value": 11.42,
    "unit": "ns"
   },
   "transform.Lognormal.improved.avx2": {
@@ -3411,7 +3411,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.improved.avx2_fast": {
-   "value": 2.119,
+   "value": 2.078,
    "unit": "ns"
   },
   "transform.Lognormal.improved.avx512": {
@@ -3419,7 +3419,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.improved.avx512_fast": {
-   "value": 1.7,
+   "value": 1.824,
    "unit": "ns"
   },
   "transform.Lognormal.improved.large": {
@@ -3435,7 +3435,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.improved.x86_64_fast": {
-   "value": 5.394,
+   "value": 5.286,
    "unit": "ns"
   },
   "transform.Lognormal.reference.avx2": {
@@ -3443,7 +3443,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.reference.avx2_fast": {
-   "value": 5.431,
+   "value": 5.962,
    "unit": "ns"
   },
   "transform.Lognormal.reference.avx512": {
@@ -3451,7 +3451,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.reference.avx512_fast": {
-   "value": 3.439,
+   "value": 3.988,
    "unit": "ns"
   },
   "transform.Lognormal.reference.large": {
@@ -3467,7 +3467,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.reference.x86_64_fast": {
-   "value": 15.77,
+   "value": 12.46,
    "unit": "ns"
   },
   "transform.Lognormal.standard.avx2": {
@@ -3475,7 +3475,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.standard.avx2_fast": {
-   "value": 3.006,
+   "value": 3.314,
    "unit": "ns"
   },
   "transform.Lognormal.standard.avx512": {
@@ -3483,7 +3483,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.standard.avx512_fast": {
-   "value": 2.195,
+   "value": 2.002,
    "unit": "ns"
   },
   "transform.Lognormal.standard.large": {
@@ -3499,7 +3499,7 @@
    "unit": "ns"
   },
   "transform.Lognormal.standard.x86_64_fast": {
-   "value": 7.468,
+   "value": 7.488,
    "unit": "ns"
   },
   "transform.Normal.accurate.avx2": {
