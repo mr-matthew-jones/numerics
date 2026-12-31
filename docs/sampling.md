@@ -14,7 +14,8 @@ parameters, only a static `sample(next)`.
 The same seven also have `sample<Size>(next)`, which returns a `std::array` of `Size` results, and `sample(out, next)`, which fills a span. A result
 of `NormalSampler2D` is a 2D point, one of `NormalSampler3D` a 3D point, and one of the others a `float`.
 
-Symbols such as u and ū are explained under [Terms](transforms.md#terms).
+Symbols such as u and ū are explained under [Terms](transforms.md#terms). The matrices that the 2D and 3D normal samplers take are explained in
+[Covariance and the related matrices](covariance.md).
 
 ## Contents
 
@@ -421,6 +422,6 @@ The exponential needs only one input, so it has no disc form.
 
 ---
 
-Previous: [The transforms one by one](transform-classes.md) · Next: [Accuracy](accuracy.md)
+Previous: [The transforms one by one](transform-classes.md) · Next: [Covariance and the related matrices](covariance.md)
 
 Copyright © 2025–2027 Matthew Jones

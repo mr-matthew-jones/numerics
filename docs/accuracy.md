@@ -152,6 +152,6 @@ formula as `Exponential::standard`, with u rounded to nearest instead of down. O
 
 ---
 
-Previous: [Sampling from a random number generator](sampling.md) · Next: [Prior art, and what is new here](prior-art.md)
+Previous: [Covariance and the related matrices](covariance.md) · Next: [Prior art, and what is new here](prior-art.md)
 
 Copyright © 2025–2027 Matthew Jones

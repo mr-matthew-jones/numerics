@@ -33,6 +33,7 @@ The details are on pages of their own:
 - [Keeping precision](precision.md): where the textbook formulas lose precision, and the five techniques that keep it.
 - [The transforms one by one](transform-classes.md): the hemispheres, sphere, exponential, Gumbel, normal and lognormal classes, with code and a comparison of the versions of each.
 - [Sampling from a random number generator](sampling.md): finished normal, exponential, lognormal, Weibull and Gumbel variates and directions.
+- [Covariance and the related matrices](covariance.md): which matrix to give the 2D and 3D normal samplers, and what each one means.
 - [Accuracy](accuracy.md): how it is measured, the results for every version and platform, and a comparison with the C++ standard library.
 - [Prior art, and what is new here](prior-art.md): how this relates to published work, and further reading.
 
