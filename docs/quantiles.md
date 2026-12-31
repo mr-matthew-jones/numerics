@@ -87,7 +87,7 @@ What each class returns is in the [Quick reference](transforms.md#quick-referenc
 | `Gumbel` | Forward | ≈ −3.13 | ≈ 22.87 | Keeps the order of the input, and finite at both ends |
 | `Lognormal` | Forward | ≈ 0.00177 | ≈ 566 | Keeps the order of the input, and finite and above 0 at both ends |
 | `NormalF` | Forward | – | – | Same function, for a `float` input. −∞ at u = 0 and +∞ at u = 1 |
-| `NormalPolarScaleClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | Marsaglia and Bray's original method |
+| `NormalPolarScaleClassical` | Reversed, Q(ū) / √u | ∞ | √2 · 2⁻¹⁶ | The original Marsaglia polar method |
 | `NormalPolarScaleModified` | Forward, Q(u) / √u | √2, the limit | ≈ 6.66 | Keeps the disc centre at the mode (see [the polar method](transform-classes.md#normal-distribution-by-the-polar-method)) |
 
 The x = 0 and x = 2³² − 1 columns are the measured `accurate` outputs. The `float` classes have no

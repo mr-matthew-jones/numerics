@@ -348,7 +348,7 @@ method without rejection.
 | Sampler | Header | Returns | Formula, with u = r² and ū = 1 − u | Uses |
 |---|---|---|---|---|
 | `NormalSampler2D`, the `Modified` methods | `normal.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln ū / u) | `NormalPolarScaleModified::scale_from_complement(ū)`, with ū formed exactly in integers |
-| `NormalSampler2D`, the `Classical` methods | `normal.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), Marsaglia and Bray (1964) | `NormalPolarScaleClassical::scale(u)`, the formula as published |
+| `NormalSampler2D`, the `Classical` methods | `normal.hpp` | `NormalVariates`, two standard normal variates | (x, y) · √(−2 ln u / u), the Marsaglia polar method (1964) | `NormalPolarScaleClassical::scale(u)`, the formula as published |
 | `CosineHemisphereSampler` | `sphere.hpp` | `UnitVector`, a cosine-weighted direction, z ≥ 0 | (x, y, √ū), Malley's method | The integer complement, as in `CosineHemisphere::accurate` |
 | `UniformHemisphereSampler` | `sphere.hpp` | `UnitVector`, a uniform direction, z > 0 | (x√(2 − u), y√(2 − u), ū) | Exact integers for 2 − u and ū |
 | `UniformSphereSampler` | `sphere.hpp` | `UnitVector`, a uniform direction on the sphere | (2x√ū, 2y√ū, 1 − 2u), Marsaglia (1972) | Exact integers for ū and 1 − 2u |

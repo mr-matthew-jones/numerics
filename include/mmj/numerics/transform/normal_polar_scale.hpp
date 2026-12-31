@@ -39,7 +39,7 @@
 
 namespace mmj::numerics::transform {
 
-/// @brief The Marsaglia–Bray polar method scale factor √(−2 ln u / u), where u = r².
+/// @brief The Marsaglia polar method scale factor √(−2 ln u / u), where u = r².
 ///
 /// A point p of the unit disc with squared radius u, times this factor, gives two independent
 /// standard normal variates. The caller supplies the disc point. The centre of the disc maps to

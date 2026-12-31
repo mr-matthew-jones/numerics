@@ -357,7 +357,7 @@ enum class NormalMethod
     /// See https://observablehq.com/@workspace-zero/marsaglia-modified.
     /// Uses `transform::NormalPolarScaleModified`.
     PolarModified,
-    /// The Marsaglia–Bray polar method with rejection. The rim of the disc maps to the mode, which destroys
+    /// The Marsaglia polar method with rejection. The rim of the disc maps to the mode, which destroys
     /// the spacing of structured points there. Uses `transform::NormalPolarScaleClassical`.
     PolarClassical,
     /// PolarModified with Shirley and Chiu's concentric map from the square to the disc, instead of
