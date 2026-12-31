@@ -357,7 +357,7 @@ enum class NormalMethod
     /// See https://observablehq.com/@workspace-zero/marsaglia-modified.
     /// Uses `transform::NormalPolarScaleModified`.
     PolarModified,
-    /// The Marsaglia–Bray polar method with rejection. The rim of the disc maps to the mode, which destroys
+    /// The Marsaglia polar method with rejection. The rim of the disc maps to the mode, which destroys
     /// the spacing of structured points there. Uses `transform::NormalPolarScaleClassical`.
     PolarClassical,
     /// PolarModified with Shirley and Chiu's concentric map from the square to the disc, instead of
@@ -405,8 +405,10 @@ enum class NormalMethod
 ///
 /// With a covariance, the point is mean + L·z, where z is the standard point and L the lower-triangular Cholesky factor of
 /// the covariance, L·Lᵀ. The constructor works out L once, from the covariance
-/// or from any matrix A that gives it as A·Aᵀ. Each point then costs three multiplications and three additions,
-/// instead of two of each. A sampler remembers whether it has a covariance, and a branch skips the matrix when it has
+/// or from any matrix A that gives it as A·Aᵀ. Each point then costs three multiplications and three additions.
+/// That is more than the two of each for a single standard deviation, but fewer than the four of each for applying A itself.
+///
+/// A sampler remembers whether it has a covariance, and a branch skips the matrix when it has
 /// none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
 ///
 /// Unlike the standard class, a sampler keeps nothing but its parameters between calls. So every member that draws is `const`,
@@ -464,8 +466,9 @@ public:
     /// @param covariance The covariance.
     /// @pre The covariance is positive semidefinite, allowing for rounding: xx ≥ 0, yy ≥ 0 and xy² ≤ xx · yy. Debug builds assert this.
     ///
-    /// The covariance can be singular, with all the points on a line. If rounding makes the correlation slightly larger than
-    /// is possible, it is reduced to ±1. The variances of x and y are always kept.
+    /// The covariance can be singular, with all the points on a line. Rounding its elements to `float` can then
+    /// put the correlation just outside ±1, at any scale: with variances of 1 and 0.01f, a covariance of 0.1f makes it about 1.00000003.
+    /// It is then reduced to ±1. The variances of x and y are always kept.
     MMJ_NUMERICS_HD NormalSampler2D(NormalVariates mean, Covariance2D covariance) noexcept
         : NormalSampler2D(mean, factorise(covariance))
     {
@@ -525,7 +528,7 @@ public:
     /// Accuracy is stated here for `Real = double`; `float` is described at the end.
     ///
     /// **Classical**, k = √(−2 ln u / u), from `transform::NormalPolarScaleClassical::scale(u)`.
-    /// This is Marsaglia's method as published. The 1/√u in k cancels the length of p, which leaves a
+    /// This is the radius scale factor of the Marsaglia polar method, as published. The 1/√u in k cancels the length of p, which leaves a
     /// radius of √(−2 ln u) in the direction of p.
     ///
     /// - The centre is excluded because ln 0 is infinite. The next point out, u = 2⁻⁶², has the
@@ -1000,7 +1003,10 @@ struct LinearTransform3D
 /// to `float`, as in NormalSampler. With one, the point is mean + L·v, where v is the standard point and L the lower-triangular
 /// Cholesky factor of the covariance, L·Lᵀ. The constructor works out L once, from the covariance
 /// or from any matrix A that gives it as A·Aᵀ. Each point then costs six
-/// multiplications and six additions, instead of three of each. A sampler remembers whether it has a covariance, and
+/// multiplications and six additions. That is more than the three of each for a single standard deviation, but fewer than the nine of
+/// each for applying A itself.
+///
+/// A sampler remembers whether it has a covariance, and
 /// a branch skips the matrix when it has none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
 ///
 /// A sampler keeps nothing but its parameters between calls. So every member that draws is `const`, and one object can be shared
@@ -1055,9 +1061,10 @@ public:
     /// @param covariance The covariance.
     /// @pre The covariance is positive semidefinite, allowing for rounding: no variance is negative, in any direction. Debug builds assert this.
     ///
-    /// The covariance can be singular, with no spread in some direction, as for a flat splat. If rounding makes a correlation
-    /// slightly larger than is possible, it is reduced to the largest possible one. The variances of x, y and z are always kept. In a nearly
-    /// singular one, the correlation of y and z can change by up to about 0.0006, because `float` does not hold it more precisely.
+    /// The covariance can be singular, with no spread in some direction, as for a flat splat. Rounding its elements to `float` can then
+    /// put a correlation just outside the possible range, at any scale. That range is -1 to 1 for x with y and for x with z. For y with z it can be
+    /// narrower, and depends on the other two. Such a correlation is moved to the nearest possible one. The variances of x, y and z are always kept. In a
+    /// nearly singular covariance, the correlation of y and z can change by up to about 0.0006, because `float` does not hold it more precisely.
     MMJ_NUMERICS_HD NormalSampler3D(NormalVariates3D mean, Covariance3D covariance) noexcept
         : NormalSampler3D(mean, factorise(covariance))
     {

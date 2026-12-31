@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Matthew Jones
 // transform/normal_polar_scale.hpp
 /// @file
-/// @brief Scale factors for the Marsaglia polar method, a building block of the normal distribution.
+/// @brief Radius scale factors for the Marsaglia polar method, a building block of the normal distribution.
 ///
 /// These classes are radius scaling functions: an operation applied to the radius of each point of the
 /// unit disc. They return the factor k(r²) that the point is multiplied by, which moves it from radius
@@ -39,7 +39,7 @@
 
 namespace mmj::numerics::transform {
 
-/// @brief The Marsaglia–Bray polar method scale factor √(−2 ln u / u), where u = r².
+/// @brief The radius scale factor of the Marsaglia polar method, √(−2 ln u / u), where u = r².
 ///
 /// A point p of the unit disc with squared radius u, times this factor, gives two independent
 /// standard normal variates. The caller supplies the disc point. The centre of the disc maps to
@@ -204,7 +204,7 @@ public:
     }
 };
 
-/// @brief A reversed polar method scale factor √(−2 ln ū / u), where u = r² and ū = 1 − u.
+/// @brief The radius scale factor of a modified polar method, √(−2 ln ū / u), where u = r² and ū = 1 − u.
 ///
 /// This is the classical factor with ū in place of u inside the logarithm. The divisor is still u,
 /// because it cancels the length of the disc point.

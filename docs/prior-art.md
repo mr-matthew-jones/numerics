@@ -15,7 +15,7 @@ Symbols such as u and ū are explained under [Terms](transforms.md#terms).
 
 ## The modified polar mapping
 
-The standard Marsaglia–Bray method is correct for independent random
+The standard Marsaglia polar method is correct for independent random
 samples, but its radial mapping can badly distort the local structure of low-discrepancy or blue-noise
 input. The modified method uses the complementary radial mapping, which preserves that structure much
 better around the origin, where the normal distribution is densest. It is `NormalPolarScaleModified` and
