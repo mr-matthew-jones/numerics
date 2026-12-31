@@ -63,7 +63,7 @@ public:
     ///
     /// Measured over all 2³² inputs, the error is at most 23 ulp, and 0.50 ulp on average. The largest are in the tails, where the
     /// error of z counts for most.
-    MMJ_NUMERICS_HD static float improved(std::uint32_t x) { return quantile<float>(x); }
+    MMJ_NUMERICS_HD static float improved(std::uint32_t x) { return quantile<float, detail::fast_log>(x); }
 
     /// @brief exp(Φ⁻¹(u)), by quantile() in `double`.
     ///
@@ -72,7 +72,7 @@ public:
     ///
     /// Measured over all 2³² inputs, it equals `reference` for 99.31% of them, and is never more than 1 ulp
     /// away. The recommended version.
-    MMJ_NUMERICS_HD static float accurate(std::uint32_t x) { return quantile<double>(x); }
+    MMJ_NUMERICS_HD static float accurate(std::uint32_t x) { return quantile<double, detail::fast_log_double>(x); }
 
     /// @brief The standard lognormal variate exp(Φ⁻¹(u)), by the recommended version. Call this one by default.
     ///

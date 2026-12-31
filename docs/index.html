@@ -413,7 +413,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 {
     const float u = fixed_point_cast&lt;float, FixedRange::Unit, RoundDirection::Nearest&gt;(x);
     return -std::log(-std::log(u));
-}</code></pre></div><div class="ex"><div class="lbl">Gumbel::accurate<button type="button" data-copy>Copy</button></div><pre><code>static float accurate(std::uint32_t x) { return quantile(x); }</code></pre></div><div class="ex"><div class="lbl">Gumbel::reference<button type="button" data-copy>Copy</button></div><pre><code>static float reference(std::uint32_t x)
+}</code></pre></div><div class="ex"><div class="lbl">Gumbel::accurate<button type="button" data-copy>Copy</button></div><pre><code>static float accurate(std::uint32_t x) { return quantile&lt;detail::fast_two_logs&gt;(x); }</code></pre></div><div class="ex"><div class="lbl">Gumbel::reference<button type="button" data-copy>Copy</button></div><pre><code>static float reference(std::uint32_t x)
 {
     if (x - lower_end &lt; upper_start - lower_end)
     {
@@ -455,7 +455,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 </div>
 </div>
 <h2>Source</h2>
-<div class="ex"><div class="lbl">Lognormal::standard<button type="button" data-copy>Copy</button></div><pre><code>static float standard(std::uint32_t x) { return std::exp(Normal::standard(x)); }</code></pre></div><div class="ex"><div class="lbl">Lognormal::improved<button type="button" data-copy>Copy</button></div><pre><code>static float improved(std::uint32_t x) { return quantile&lt;float&gt;(x); }</code></pre></div><div class="ex"><div class="lbl">Lognormal::accurate<button type="button" data-copy>Copy</button></div><pre><code>static float accurate(std::uint32_t x) { return quantile&lt;double&gt;(x); }</code></pre></div><div class="ex"><div class="lbl">Lognormal::reference<button type="button" data-copy>Copy</button></div><pre><code>static float reference(std::uint32_t x)
+<div class="ex"><div class="lbl">Lognormal::standard<button type="button" data-copy>Copy</button></div><pre><code>static float standard(std::uint32_t x) { return std::exp(Normal::standard(x)); }</code></pre></div><div class="ex"><div class="lbl">Lognormal::improved<button type="button" data-copy>Copy</button></div><pre><code>static float improved(std::uint32_t x) { return quantile&lt;float, detail::fast_log&gt;(x); }</code></pre></div><div class="ex"><div class="lbl">Lognormal::accurate<button type="button" data-copy>Copy</button></div><pre><code>static float accurate(std::uint32_t x) { return quantile&lt;double, detail::fast_log_double&gt;(x); }</code></pre></div><div class="ex"><div class="lbl">Lognormal::reference<button type="button" data-copy>Copy</button></div><pre><code>static float reference(std::uint32_t x)
 {
     return static_cast&lt;float&gt;(std::exp(Normal::wichura16(x)));
 }</code></pre></div>
