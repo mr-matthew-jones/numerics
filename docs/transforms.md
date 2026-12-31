@@ -51,7 +51,7 @@ concentrated.
 | **Bitwise complement, `~x`** | 2³² − 1 − x, which as fixed point is ū − 2⁻³², in [0, 1). See [technique 1](precision.md#1-take-the-complement-in-integer-arithmetic). |
 | **Forward and reversed** | The direction: a forward transform uses Q(u), a reversed one Q(ū). See [Forward and reversed quantiles](quantiles.md#forward-and-reversed-quantiles). |
 | **Endpoint convention** | Which end of the unit interval is included: [0, 1) or (0, 1]. See [Endpoint convention](quantiles.md#endpoint-convention). |
-| **Split representation, s** | `FixedRange::Split`: s = u below ½ and s = −ū from ½, in [−½, ½). See [technique 4](precision.md#4-the-split-representation-with-log1p). |
+| **Split representation, s** | `FixedRange::Split`: s = u below ½ and s = −ū from ½, in [0, ½) \| [−½, 0). See [technique 4](precision.md#4-the-split-representation-with-log1p). |
 
 In formulas ū and 1 − u are equal. In the description of a version's method, ū means the exact
 value and 1 − u means a subtraction in floating point, which rounds.
