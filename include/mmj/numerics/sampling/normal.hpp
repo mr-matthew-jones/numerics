@@ -466,8 +466,9 @@ public:
     /// @param covariance The covariance.
     /// @pre The covariance is positive semidefinite, allowing for rounding: xx ≥ 0, yy ≥ 0 and xy² ≤ xx · yy. Debug builds assert this.
     ///
-    /// The covariance can be singular, with all the points on a line. If rounding makes the correlation slightly larger than
-    /// is possible, it is reduced to ±1. The variances of x and y are always kept.
+    /// The covariance can be singular, with all the points on a line. Rounding its elements to `float` can then
+    /// put the correlation just outside ±1, at any scale: with variances of 1 and 0.01f, a covariance of 0.1f makes it about 1.00000003.
+    /// It is then reduced to ±1. The variances of x and y are always kept.
     MMJ_NUMERICS_HD NormalSampler2D(NormalVariates mean, Covariance2D covariance) noexcept
         : NormalSampler2D(mean, factorise(covariance))
     {
@@ -1060,9 +1061,10 @@ public:
     /// @param covariance The covariance.
     /// @pre The covariance is positive semidefinite, allowing for rounding: no variance is negative, in any direction. Debug builds assert this.
     ///
-    /// The covariance can be singular, with no spread in some direction, as for a flat splat. If rounding makes a correlation
-    /// slightly larger than is possible, it is reduced to the largest possible one. The variances of x, y and z are always kept. In a nearly
-    /// singular one, the correlation of y and z can change by up to about 0.0006, because `float` does not hold it more precisely.
+    /// The covariance can be singular, with no spread in some direction, as for a flat splat. Rounding its elements to `float` can then
+    /// put a correlation just outside the possible range, at any scale. That range is -1 to 1 for x with y and for x with z. For y with z it can be
+    /// narrower, and depends on the other two. Such a correlation is moved to the nearest possible one. The variances of x, y and z are always kept. In a
+    /// nearly singular covariance, the correlation of y and z can change by up to about 0.0006, because `float` does not hold it more precisely.
     MMJ_NUMERICS_HD NormalSampler3D(NormalVariates3D mean, Covariance3D covariance) noexcept
         : NormalSampler3D(mean, factorise(covariance))
     {
