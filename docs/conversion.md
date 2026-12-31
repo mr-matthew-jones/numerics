@@ -104,7 +104,7 @@ zero, where floats are finest. That is one way to
 [keep precision at both ends](precision.md#4-the-split-representation-with-log1p).
 
 The third template argument is the rounding direction. The default, `Down`, keeps the upper end of
-each range open. With `Nearest` or `Up`, the largest inputs can round to the upper end itself: 1.0
+each range open, and so does `Truncate`. With `Nearest` or `Up`, the largest inputs can round to the upper end itself: 1.0
 for `Unit` and `Full`, and 0.5 for `Half` and `Split`.
 
 ## Timings

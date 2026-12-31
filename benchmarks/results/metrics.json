@@ -77,71 +77,285 @@
    "compiler": "GCC 13.3",
    "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz",
    "library": "GCC 13 library"
+  },
+  "fixed_point": {
+   "date": "30 Dec 2026",
+   "compiler": "GCC 13.3",
+   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz",
+   "library": "GCC 13 library"
   }
  },
  "metrics": {
+  "fixed_point.full.down.u32_to_f32.large": {
+   "value": 0.2866,
+   "unit": "ns"
+  },
+  "fixed_point.full.down.u32_to_f32.small": {
+   "value": 0.1475,
+   "unit": "ns"
+  },
+  "fixed_point.full.down.u64_to_f64.large": {
+   "value": 1.785,
+   "unit": "ns"
+  },
+  "fixed_point.full.down.u64_to_f64.small": {
+   "value": 0.628,
+   "unit": "ns"
+  },
+  "fixed_point.full.nearest.u32_to_f32.large": {
+   "value": 0.28,
+   "unit": "ns"
+  },
+  "fixed_point.full.nearest.u32_to_f32.small": {
+   "value": 0.08255,
+   "unit": "ns"
+  },
+  "fixed_point.full.nearest.u64_to_f64.large": {
+   "value": 1.357,
+   "unit": "ns"
+  },
+  "fixed_point.full.nearest.u64_to_f64.small": {
+   "value": 0.3987,
+   "unit": "ns"
+  },
+  "fixed_point.full.truncate.u32_to_f32.large": {
+   "value": 4.046,
+   "unit": "ns"
+  },
+  "fixed_point.full.truncate.u32_to_f32.small": {
+   "value": 0.7011,
+   "unit": "ns"
+  },
+  "fixed_point.full.truncate.u64_to_f64.large": {
+   "value": 4.657,
+   "unit": "ns"
+  },
+  "fixed_point.full.truncate.u64_to_f64.small": {
+   "value": 0.7222,
+   "unit": "ns"
+  },
+  "fixed_point.full.up.u32_to_f32.large": {
+   "value": 4.414,
+   "unit": "ns"
+  },
+  "fixed_point.full.up.u32_to_f32.small": {
+   "value": 0.9761,
+   "unit": "ns"
+  },
+  "fixed_point.full.up.u64_to_f64.large": {
+   "value": 1.914,
+   "unit": "ns"
+  },
+  "fixed_point.full.up.u64_to_f64.small": {
+   "value": 0.7922,
+   "unit": "ns"
+  },
+  "fixed_point.half.down.u32_to_f32.large": {
+   "value": 0.4322,
+   "unit": "ns"
+  },
+  "fixed_point.half.down.u32_to_f32.small": {
+   "value": 0.1538,
+   "unit": "ns"
+  },
+  "fixed_point.half.down.u64_to_f64.large": {
+   "value": 1.872,
+   "unit": "ns"
+  },
+  "fixed_point.half.down.u64_to_f64.small": {
+   "value": 0.6371,
+   "unit": "ns"
+  },
+  "fixed_point.half.nearest.u32_to_f32.large": {
+   "value": 0.2822,
+   "unit": "ns"
+  },
+  "fixed_point.half.nearest.u32_to_f32.small": {
+   "value": 0.07897,
+   "unit": "ns"
+  },
+  "fixed_point.half.nearest.u64_to_f64.large": {
+   "value": 1.316,
+   "unit": "ns"
+  },
+  "fixed_point.half.nearest.u64_to_f64.small": {
+   "value": 0.3897,
+   "unit": "ns"
+  },
+  "fixed_point.half.truncate.u32_to_f32.large": {
+   "value": 4.054,
+   "unit": "ns"
+  },
+  "fixed_point.half.truncate.u32_to_f32.small": {
+   "value": 0.7021,
+   "unit": "ns"
+  },
+  "fixed_point.half.truncate.u64_to_f64.large": {
+   "value": 4.604,
+   "unit": "ns"
+  },
+  "fixed_point.half.truncate.u64_to_f64.small": {
+   "value": 0.8268,
+   "unit": "ns"
+  },
+  "fixed_point.half.up.u32_to_f32.large": {
+   "value": 4.166,
+   "unit": "ns"
+  },
+  "fixed_point.half.up.u32_to_f32.small": {
+   "value": 0.9454,
+   "unit": "ns"
+  },
+  "fixed_point.half.up.u64_to_f64.large": {
+   "value": 1.94,
+   "unit": "ns"
+  },
+  "fixed_point.half.up.u64_to_f64.small": {
+   "value": 0.7933,
+   "unit": "ns"
+  },
   "fixed_point.multiply.nearest.u32_to_f32.large": {
-   "value": 0.2793,
+   "value": 0.2827,
    "unit": "ns"
   },
   "fixed_point.multiply.nearest.u32_to_f32.small": {
-   "value": 0.1644,
-   "unit": "ns"
-  },
-  "fixed_point.multiply.nearest.u64_to_f64.large": {
-   "value": 3.983,
-   "unit": "ns"
-  },
-  "fixed_point.multiply.nearest.u64_to_f64.small": {
-   "value": 0.8637,
-   "unit": "ns"
-  },
-  "fixed_point.split.nearest.u32_to_f32.large": {
-   "value": 0.2789,
-   "unit": "ns"
-  },
-  "fixed_point.split.nearest.u32_to_f32.small": {
-   "value": 0.06902,
-   "unit": "ns"
-  },
-  "fixed_point.split.nearest.u64_to_f64.large": {
-   "value": 0.5611,
-   "unit": "ns"
-  },
-  "fixed_point.split.nearest.u64_to_f64.small": {
-   "value": 0.2792,
-   "unit": "ns"
-  },
-  "fixed_point.unit.down.u32_to_f32.large": {
-   "value": 0.2791,
-   "unit": "ns"
-  },
-  "fixed_point.unit.down.u32_to_f32.small": {
-   "value": 0.2116,
-   "unit": "ns"
-  },
-  "fixed_point.unit.down.u64_to_f64.large": {
-   "value": 4.306,
-   "unit": "ns"
-  },
-  "fixed_point.unit.down.u64_to_f64.small": {
-   "value": 0.828,
-   "unit": "ns"
-  },
-  "fixed_point.unit.nearest.u32_to_f32.large": {
-   "value": 0.2786,
-   "unit": "ns"
-  },
-  "fixed_point.unit.nearest.u32_to_f32.small": {
    "value": 0.1643,
    "unit": "ns"
   },
+  "fixed_point.multiply.nearest.u64_to_f64.large": {
+   "value": 4.091,
+   "unit": "ns"
+  },
+  "fixed_point.multiply.nearest.u64_to_f64.small": {
+   "value": 0.8164,
+   "unit": "ns"
+  },
+  "fixed_point.split.down.u32_to_f32.large": {
+   "value": 0.2952,
+   "unit": "ns"
+  },
+  "fixed_point.split.down.u32_to_f32.small": {
+   "value": 0.1369,
+   "unit": "ns"
+  },
+  "fixed_point.split.down.u64_to_f64.large": {
+   "value": 1.644,
+   "unit": "ns"
+  },
+  "fixed_point.split.down.u64_to_f64.small": {
+   "value": 0.597,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u32_to_f32.large": {
+   "value": 0.2859,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u32_to_f32.small": {
+   "value": 0.06499,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u64_to_f64.large": {
+   "value": 1.084,
+   "unit": "ns"
+  },
+  "fixed_point.split.nearest.u64_to_f64.small": {
+   "value": 0.3795,
+   "unit": "ns"
+  },
+  "fixed_point.split.truncate.u32_to_f32.large": {
+   "value": 3.976,
+   "unit": "ns"
+  },
+  "fixed_point.split.truncate.u32_to_f32.small": {
+   "value": 0.6871,
+   "unit": "ns"
+  },
+  "fixed_point.split.truncate.u64_to_f64.large": {
+   "value": 4.239,
+   "unit": "ns"
+  },
+  "fixed_point.split.truncate.u64_to_f64.small": {
+   "value": 0.6915,
+   "unit": "ns"
+  },
+  "fixed_point.split.up.u32_to_f32.large": {
+   "value": 4.231,
+   "unit": "ns"
+  },
+  "fixed_point.split.up.u32_to_f32.small": {
+   "value": 0.9842,
+   "unit": "ns"
+  },
+  "fixed_point.split.up.u64_to_f64.large": {
+   "value": 1.95,
+   "unit": "ns"
+  },
+  "fixed_point.split.up.u64_to_f64.small": {
+   "value": 0.7887,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u32_to_f32.large": {
+   "value": 0.2841,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u32_to_f32.small": {
+   "value": 0.2119,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u64_to_f64.large": {
+   "value": 4.348,
+   "unit": "ns"
+  },
+  "fixed_point.unit.down.u64_to_f64.small": {
+   "value": 0.6905,
+   "unit": "ns"
+  },
+  "fixed_point.unit.nearest.u32_to_f32.large": {
+   "value": 0.2945,
+   "unit": "ns"
+  },
+  "fixed_point.unit.nearest.u32_to_f32.small": {
+   "value": 0.1639,
+   "unit": "ns"
+  },
   "fixed_point.unit.nearest.u64_to_f64.large": {
-   "value": 3.93,
+   "value": 4.069,
    "unit": "ns"
   },
   "fixed_point.unit.nearest.u64_to_f64.small": {
-   "value": 0.8272,
+   "value": 0.866,
+   "unit": "ns"
+  },
+  "fixed_point.unit.truncate.u32_to_f32.large": {
+   "value": 0.2831,
+   "unit": "ns"
+  },
+  "fixed_point.unit.truncate.u32_to_f32.small": {
+   "value": 0.2119,
+   "unit": "ns"
+  },
+  "fixed_point.unit.truncate.u64_to_f64.large": {
+   "value": 4.549,
+   "unit": "ns"
+  },
+  "fixed_point.unit.truncate.u64_to_f64.small": {
+   "value": 0.8176,
+   "unit": "ns"
+  },
+  "fixed_point.unit.up.u32_to_f32.large": {
+   "value": 1.002,
+   "unit": "ns"
+  },
+  "fixed_point.unit.up.u32_to_f32.small": {
+   "value": 0.6595,
+   "unit": "ns"
+  },
+  "fixed_point.unit.up.u64_to_f64.large": {
+   "value": 5.091,
+   "unit": "ns"
+  },
+  "fixed_point.unit.up.u64_to_f64.small": {
+   "value": 0.9264,
    "unit": "ns"
   },
   "limited.cast.u32b24_to_f32.large": {
@@ -937,51 +1151,51 @@
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.batch.avx2": {
-   "value": 9.191,
+   "value": 9.107,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.batch.avx2_fast": {
-   "value": 4.311,
+   "value": 4.187,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.batch.avx512": {
-   "value": 11.81,
+   "value": 11.73,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.batch.avx512_fast": {
-   "value": 2.46,
+   "value": 2.434,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.batch.small": {
-   "value": 11.96,
+   "value": 11.55,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.batch.x86_64_fast": {
-   "value": 11.06,
+   "value": 9.998,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.sample.avx2": {
-   "value": 9.558,
+   "value": 9.436,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.sample.avx2_fast": {
-   "value": 29.47,
+   "value": 5.627,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.sample.avx512": {
-   "value": 9.614,
+   "value": 9.579,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.sample.avx512_fast": {
-   "value": 28.59,
+   "value": 2.917,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.sample.small": {
-   "value": 11.72,
+   "value": 11.58,
    "unit": "ns"
   },
   "sampling.GumbelSampler.accurate.sample.x86_64_fast": {
-   "value": 11.61,
+   "value": 11.58,
    "unit": "ns"
   },
   "sampling.GumbelSampler.reference.sample.avx2": {

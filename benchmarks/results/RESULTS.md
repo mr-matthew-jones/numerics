@@ -52,21 +52,51 @@ Inputs are uniformly random below the limit in each column.
 
 ## fixed_point_cast, small (4096 elements, in cache)
 
+Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz.
+
 | Variant | `u32 → f32` | `u64 → f64` |
 |---|---:|---:|
-| `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.16 ns | 0.86 ns |
-| `fixed_point_cast`, Unit, Down | 0.21 ns | 0.83 ns |
-| `fixed_point_cast`, Unit, Nearest | 0.16 ns | 0.83 ns |
-| `fixed_point_cast`, Split, Nearest | 0.07 ns | 0.28 ns |
+| `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.16 ns | 0.82 ns |
+| `fixed_point_cast`, Unit, Down | 0.21 ns | 0.69 ns |
+| `fixed_point_cast`, Unit, Nearest | 0.16 ns | 0.87 ns |
+| `fixed_point_cast`, Unit, Truncate | 0.21 ns | 0.82 ns |
+| `fixed_point_cast`, Unit, Up | 0.66 ns | 0.93 ns |
+| `fixed_point_cast`, Full, Down | 0.15 ns | 0.63 ns |
+| `fixed_point_cast`, Full, Nearest | 0.08 ns | 0.40 ns |
+| `fixed_point_cast`, Full, Truncate | 0.70 ns | 0.72 ns |
+| `fixed_point_cast`, Full, Up | 0.98 ns | 0.79 ns |
+| `fixed_point_cast`, Half, Down | 0.15 ns | 0.64 ns |
+| `fixed_point_cast`, Half, Nearest | 0.08 ns | 0.39 ns |
+| `fixed_point_cast`, Half, Truncate | 0.70 ns | 0.83 ns |
+| `fixed_point_cast`, Half, Up | 0.95 ns | 0.79 ns |
+| `fixed_point_cast`, Split, Down | 0.14 ns | 0.60 ns |
+| `fixed_point_cast`, Split, Nearest | 0.06 ns | 0.38 ns |
+| `fixed_point_cast`, Split, Truncate | 0.69 ns | 0.69 ns |
+| `fixed_point_cast`, Split, Up | 0.98 ns | 0.79 ns |
 
 ## fixed_point_cast, large (4M elements, from memory)
 
+Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz.
+
 | Variant | `u32 → f32` | `u64 → f64` |
 |---|---:|---:|
-| `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.28 ns | 3.98 ns |
-| `fixed_point_cast`, Unit, Down | 0.28 ns | 4.31 ns |
-| `fixed_point_cast`, Unit, Nearest | 0.28 ns | 3.93 ns |
-| `fixed_point_cast`, Split, Nearest | 0.28 ns | 0.56 ns |
+| `static_cast` × 2<sup>-N</sup> (can give 1.0) | 0.28 ns | 4.09 ns |
+| `fixed_point_cast`, Unit, Down | 0.28 ns | 4.35 ns |
+| `fixed_point_cast`, Unit, Nearest | 0.29 ns | 4.07 ns |
+| `fixed_point_cast`, Unit, Truncate | 0.28 ns | 4.55 ns |
+| `fixed_point_cast`, Unit, Up | 1.00 ns | 5.09 ns |
+| `fixed_point_cast`, Full, Down | 0.29 ns | 1.78 ns |
+| `fixed_point_cast`, Full, Nearest | 0.28 ns | 1.36 ns |
+| `fixed_point_cast`, Full, Truncate | 4.05 ns | 4.66 ns |
+| `fixed_point_cast`, Full, Up | 4.41 ns | 1.91 ns |
+| `fixed_point_cast`, Half, Down | 0.43 ns | 1.87 ns |
+| `fixed_point_cast`, Half, Nearest | 0.28 ns | 1.32 ns |
+| `fixed_point_cast`, Half, Truncate | 4.05 ns | 4.60 ns |
+| `fixed_point_cast`, Half, Up | 4.17 ns | 1.94 ns |
+| `fixed_point_cast`, Split, Down | 0.30 ns | 1.64 ns |
+| `fixed_point_cast`, Split, Nearest | 0.29 ns | 1.08 ns |
+| `fixed_point_cast`, Split, Truncate | 3.98 ns | 4.24 ns |
+| `fixed_point_cast`, Split, Up | 4.23 ns | 1.95 ns |
 
 ## Transforms
 
@@ -229,8 +259,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | 16.83 ns | 17.20 ns | 19.86 ns |
 | `NormalSampler2D<PolarModified>` | 17.68 ns | 16.79 ns | 20.65 ns |
 | `NormalSampler2D<InverseCDF>` | – | 18.44 ns | 22.51 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 26.16 ns | 40.88 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 26.41 ns | 40.10 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.99 ns | 40.53 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 26.34 ns | 40.29 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 21.13 ns | 24.81 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -244,7 +274,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 13.40 ns | 11.72 ns | 40.25 ns |
+| `GumbelSampler` | 13.40 ns | 11.58 ns | 40.25 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -265,8 +295,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | – | 15.99 ns | 16.67 ns |
 | `NormalSampler2D<PolarModified>` | – | 14.21 ns | 17.14 ns |
 | `NormalSampler2D<InverseCDF>` | – | 18.25 ns | 22.01 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 27.38 ns | 39.29 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 28.04 ns | 38.15 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 27.06 ns | 39.13 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 28.19 ns | 38.20 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 18.29 ns | 21.12 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -280,7 +310,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 11.96 ns | – |
+| `GumbelSampler` | – | 11.55 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -320,8 +350,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | 16.75 ns | 17.40 ns | 19.51 ns |
 | `NormalSampler2D<PolarModified>` | 17.29 ns | 16.18 ns | 20.13 ns |
 | `NormalSampler2D<InverseCDF>` | – | 23.57 ns | 18.34 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 25.71 ns | 38.83 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 25.56 ns | 39.04 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 25.65 ns | 38.86 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 25.50 ns | 39.47 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 23.86 ns | 23.16 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -335,7 +365,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 8.79 ns | 11.61 ns | 32.51 ns |
+| `GumbelSampler` | 8.79 ns | 11.58 ns | 32.51 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -356,8 +386,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | – | 14.28 ns | 16.85 ns |
 | `NormalSampler2D<PolarModified>` | – | 11.97 ns | 15.84 ns |
 | `NormalSampler2D<InverseCDF>` | – | 18.24 ns | 19.83 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 23.36 ns | 37.34 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 25.12 ns | 37.46 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 20.51 ns | 32.79 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 22.10 ns | 33.08 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 17.96 ns | 20.34 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -371,7 +401,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 11.06 ns | – |
+| `GumbelSampler` | – | 10.00 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -411,8 +441,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | 17.14 ns | 17.13 ns | 19.76 ns |
 | `NormalSampler2D<PolarModified>` | 17.52 ns | 16.64 ns | 20.37 ns |
 | `NormalSampler2D<InverseCDF>` | – | 12.64 ns | 14.92 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 26.22 ns | 40.60 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 26.99 ns | 40.03 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.27 ns | 40.29 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 26.84 ns | 39.92 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 14.13 ns | 16.21 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -426,7 +456,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 13.37 ns | 9.56 ns | 39.78 ns |
+| `GumbelSampler` | 13.37 ns | 9.44 ns | 39.78 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -447,8 +477,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | – | 14.59 ns | 18.28 ns |
 | `NormalSampler2D<PolarModified>` | – | 13.91 ns | 19.58 ns |
 | `NormalSampler2D<InverseCDF>` | – | 14.70 ns | 17.32 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 26.40 ns | 46.10 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 27.37 ns | 44.43 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.63 ns | 46.24 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 27.53 ns | 44.58 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 14.75 ns | 17.20 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -462,7 +492,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 9.19 ns | – |
+| `GumbelSampler` | – | 9.11 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -502,8 +532,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | 16.79 ns | 16.94 ns | 19.35 ns |
 | `NormalSampler2D<PolarModified>` | 17.23 ns | 15.81 ns | 20.20 ns |
 | `NormalSampler2D<InverseCDF>` | – | 9.38 ns | 12.38 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 25.97 ns | 39.30 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 26.23 ns | 39.26 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 25.87 ns | 38.72 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 25.87 ns | 39.64 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 9.80 ns | 15.21 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -517,7 +547,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 3.16 ns | 29.47 ns | 22.32 ns |
+| `GumbelSampler` | 3.16 ns | 5.63 ns | 22.32 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -538,8 +568,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | – | 10.42 ns | 13.37 ns |
 | `NormalSampler2D<PolarModified>` | – | 8.49 ns | 13.68 ns |
 | `NormalSampler2D<InverseCDF>` | – | 8.15 ns | 17.27 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 20.01 ns | 38.29 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 25.00 ns | 39.74 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 10.90 ns | 19.01 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 12.76 ns | 18.43 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 8.33 ns | 18.15 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -553,7 +583,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 4.31 ns | – |
+| `GumbelSampler` | – | 4.19 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -593,8 +623,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | 17.22 ns | 17.55 ns | 19.91 ns |
 | `NormalSampler2D<PolarModified>` | 17.55 ns | 16.63 ns | 20.42 ns |
 | `NormalSampler2D<InverseCDF>` | – | 12.54 ns | 14.92 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 26.19 ns | 40.09 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 26.66 ns | 40.04 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 26.18 ns | 40.33 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 26.71 ns | 39.94 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 13.76 ns | 16.00 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -608,7 +638,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 13.15 ns | 9.61 ns | 39.68 ns |
+| `GumbelSampler` | 13.15 ns | 9.58 ns | 39.68 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -629,8 +659,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | – | 17.83 ns | 19.86 ns |
 | `NormalSampler2D<PolarModified>` | – | 16.59 ns | 21.24 ns |
 | `NormalSampler2D<InverseCDF>` | – | 16.24 ns | 19.55 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 35.55 ns | 52.32 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 36.65 ns | 50.98 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 35.11 ns | 52.87 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 35.84 ns | 51.36 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 16.43 ns | 18.88 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -644,7 +674,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 11.81 ns | – |
+| `GumbelSampler` | – | 11.73 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -684,8 +714,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | 16.82 ns | 17.08 ns | 19.48 ns |
 | `NormalSampler2D<PolarModified>` | 17.47 ns | 15.95 ns | 20.40 ns |
 | `NormalSampler2D<InverseCDF>` | – | 5.63 ns | 11.58 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 5.32 ns | 10.22 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 5.53 ns | 9.95 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 5.24 ns | 10.28 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 5.51 ns | 9.64 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 5.84 ns | 12.03 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -699,7 +729,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | 1.82 ns | 28.59 ns | 18.37 ns |
+| `GumbelSampler` | 1.82 ns | 2.92 ns | 18.37 ns |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|
@@ -720,8 +750,8 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 | `NormalSampler2D<PolarClassical>` | – | 6.43 ns | 9.47 ns |
 | `NormalSampler2D<PolarModified>` | – | 6.16 ns | 9.33 ns |
 | `NormalSampler2D<InverseCDF>` | – | 4.84 ns | 12.11 ns |
-| `NormalSampler2D<ConcentricModified>` | – | 24.28 ns | 39.85 ns |
-| `NormalSampler2D<ConcentricClassical>` | – | 24.43 ns | 39.92 ns |
+| `NormalSampler2D<ConcentricModified>` | – | 6.67 ns | 12.30 ns |
+| `NormalSampler2D<ConcentricClassical>` | – | 6.85 ns | 12.11 ns |
 | `NormalSampler2D<InverseCDF>`, with a covariance | – | 4.95 ns | 12.30 ns |
 
 | Normal (Gaussian) 3D | `float` | `double` |
@@ -735,7 +765,7 @@ Measured 30 Dec 2026 with GCC 13.3 on 4 logical CPUs, Intel Xeon Processor @ 2.8
 
 | Gumbel | standard | accurate | reference |
 |---|---:|---:|---:|
-| `GumbelSampler` | – | 2.46 ns | – |
+| `GumbelSampler` | – | 2.43 ns | – |
 
 | Lognormal | standard | `float` | `double` |
 |---|---:|---:|---:|

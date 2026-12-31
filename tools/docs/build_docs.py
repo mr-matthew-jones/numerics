@@ -705,12 +705,19 @@ function drawEnds(cls) {
 }
 
 // ---- round_cast and fixed_point tables ----
+// A variant without a key is a heading. The rows below it are ranked separately.
 function drawCast(id, prefix, variants, pairs, size) {
   const t = document.getElementById(id);
   const tb = t.tBodies[0];
   tb.replaceChildren();
-  const cols = pairs.map(() => []);
+  const groups = [];
+  let cols;
   for (const [key, label, ranked] of variants) {
+    if (!cols || !key) groups.push(cols = pairs.map(() => []));
+    if (!key) {
+      tb.append(el('tr', {class: 'grp'}, el('td', {colspan: String(pairs.length + 1)}, label)));
+      continue;
+    }
     const tr = el('tr', {}, el('td', {html: label}));
     pairs.forEach((p, i) => {
       const v = metric(`${prefix}.${key}.${p}.${size}`);
@@ -720,7 +727,7 @@ function drawCast(id, prefix, variants, pairs, size) {
     });
     tb.append(tr);
   }
-  for (const c of cols) rank(c, true);
+  for (const c of groups.flat()) rank(c, true);
 }
 const ROUND = [['down', 'Round down', true], ['up', 'Round up', true],
   ['cast', 'Round nearest', true], ['truncate', 'Round towards zero (truncate)', true]];
@@ -730,9 +737,8 @@ const ROUND_PAIRS = ['u32_to_f32', 'i32_to_f32', 'u64_to_f32', 'i64_to_f32', 'u6
 const LIMITED = [['down', 'Round down', true], ['limited', 'Limited', true],
   ['cast', 'Round nearest', false]];
 const LIMITED_PAIRS = ['u32b24_to_f32', 'u32b31_to_f32', 'u64b31_to_f32', 'u64b32_to_f32', 'u64b31_to_f64', 'u64b53_to_f64'];
-const FIXED = [['multiply.nearest', '<code>static_cast</code> × 2<sup>−N</sup> (can give 1.0)', false],
-  ['unit.down', '<code>fixed_point_cast</code>, Unit, Down', true], ['unit.nearest', '<code>fixed_point_cast</code>, Unit, Nearest', true],
-  ['split.nearest', '<code>fixed_point_cast</code>, Split, Nearest', true]];
+const FIXED = [['Unit', '[0, 1)'], ['Full', '[−1, 1)'], ['Half', '[−½, ½)'], ['Split', '[−½, ½)']].flatMap(([range, interval]) =>
+  [[null, `${range}, ${interval}`], ...['Down', 'Nearest', 'Truncate', 'Up'].map((d) => [`${range}.${d}`.toLowerCase(), d, true])]);
 const FIXED_PAIRS = ['u32_to_f32', 'u64_to_f64'];
 
 // The name in the measurements, the class, and what else to say about it.
@@ -1265,11 +1271,11 @@ def brief_fixed_point(metrics):
         found = [times(metrics, f'fixed_point.{kind}.{p}', ['x86_64']) for p in ('u32_to_f32', 'u64_to_f64')]
         return sum(found, []) if all(found) else None
 
-    ours, multiply = time('unit.down'), time('multiply.nearest')
-    if not (ours and multiply):
+    down, nearest = time('unit.down'), time('unit.nearest')
+    if not (down and nearest):
         return ''
-    return brief(f'<code>fixed_point_cast</code> to [0, 1) never returns 1.0. It is {speed(ours, multiply, "the types")} the usual '
-                 '<code>static_cast</code> and multiply, which can.')
+    return brief(f'By default, <code>fixed_point_cast</code> rounds down to [0, 1), so it never returns 1.0. That is '
+                 f'{speed(down, nearest, "the types")} rounding to nearest, which can.')
 
 
 def build(gpu_results=()):
@@ -1426,15 +1432,18 @@ else runs in between. <code>round_cast</code> needs neither.</p></div>
 {by_compiler(results, lambda r: brief_fixed_point(r['metrics']))}
 <p><code>fixed_point_cast&lt;Float, FixedRange, RoundDirection&gt;(integer)</code> reads an unsigned integer as a fixed-point
 fraction. <code>FixedRange::Unit</code> maps to [0, 1), <code>Full</code> to [−1, 1), <code>Half</code> to [−½, ½) by translation, and
-<code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval. Multiplying by 2<sup>−N</sup>
-after a <code>static_cast</code> can round up to exactly 1.0; rounding down cannot.</p>
+<code>Split</code> to [−½, ½), which keeps full precision near both ends of the unit interval.</p>
+<p><code>RoundDirection</code> is <code>Down</code> by default. <code>Down</code> and <code>Truncate</code>, which rounds towards zero,
+never return the upper end of the range. <code>Nearest</code> and <code>Up</code> can: 1.0 for <code>Unit</code> and
+<code>Full</code>, and ½ for <code>Half</code> and <code>Split</code>.</p>
 <h2>Performance</h2>
 {on_gpu('<p>The conversions are not timed on a GPU. Choose another compiler at the top for their times on a CPU.</p>')}
 <div class="cpu">
-<p>Time per element; lower is better.</p>
+<p>Time per element; lower is better. <span class="good">Green</span> is the fastest and <span class="bad">red</span> the slowest
+of the four rounding directions for each range.</p>
 <div class="ctl" id="fp-ctl"></div>
-<div class="scroll"><table class="num" id="fp-table"><thead><tr><th>Variant</th><th><code>u32 → f32</code></th><th><code>u64 → f64</code></th></tr></thead><tbody></tbody></table></div>
-{by_compiler(results, lambda r: meta_line(r['meta'].get('round_cast'), 'timings'))}
+<div class="scroll"><table class="num" id="fp-table"><thead><tr><th>Rounding</th><th><code>u32 → f32</code></th><th><code>u64 → f64</code></th></tr></thead><tbody></tbody></table></div>
+{by_compiler(results, lambda r: meta_line(r['meta'].get('fixed_point'), 'timings'))}
 </div>
 </section>""")
 

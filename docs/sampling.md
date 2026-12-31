@@ -181,7 +181,7 @@ The [results page](index.html#samplers) has every build, with GCC and with Clang
 ```cpp
 NormalSampler3D<> normal{5.0f, 2.0f};                  // the same mean and standard deviation for each coordinate
 NormalVariates3D p = normal(next);                     // p.x, p.y, p.z
-NormalSampler3D<> around{NormalVariates3D{1.0f, 2.0f, 3.0f}, 0.5f};    // a mean for each
+NormalSampler3D<> around{NormalVariates3D{1.0f, 2.0f, 3.0f}, 0.5f}; // a mean for each
 
 std::vector<NormalVariates3D> many(1000);
 normal.sample(many, next);                             // 1000 points at once
@@ -196,8 +196,8 @@ of method, because the polar methods make variates in pairs.
 spreads and depend on each other, as for anisotropic pixel filters and jitter, correlated noise and Gaussian splats:
 
 ```cpp
-NormalSampler2D<> filter{{0.0f, 0.0f}, Covariance2D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f}};
-NormalSampler3D<> splat{{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f, .zz = 0.25f}};
+NormalSampler2D<> filter{NormalVariates{0.0f, 0.0f}, Covariance2D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f}};
+NormalSampler3D<> splat{NormalVariates3D{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f, .zz = 0.25f}};
 NormalVariates3D p = splat(next);
 
 NormalSampler3D<> same{splat.mean(), splat.factor()};  // from the Cholesky factor, if you have it already

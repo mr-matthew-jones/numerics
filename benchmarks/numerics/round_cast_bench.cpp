@@ -24,7 +24,8 @@
 //     limited            round_down_limited<to, bits>
 //   fixed_point.<range>.<rounding>.<from>_to_<to>.<size>
 //     multiply.nearest   static_cast then multiply by 2^-N (can round up to exactly 1.0)
-//     unit, split        fixed_point_cast with FixedRange::Unit or Split
+//     unit, full, half, split   fixed_point_cast with that FixedRange, each with the rounding
+//                        down, nearest, truncate and up
 //
 // Before it is timed, every variant other than cast is checked against round_cast's result for
 // the same inputs; a benchmark that disagrees reports an error instead of a time.
@@ -174,12 +175,6 @@ void register_fixed_point() {
     constexpr Float scale = detail::ScaleFixed<Float, Fixed>::Value;
 
     auto multiply = each<Float, Fixed>([](Fixed x) { return static_cast<Float>(x) * scale; });
-    auto unit_down = each<Float, Fixed>(
-        [](Fixed x) { return fixed_point_cast<Float, FixedRange::Unit, RoundDirection::Down>(x); });
-    auto unit_nearest = each<Float, Fixed>(
-        [](Fixed x) { return fixed_point_cast<Float, FixedRange::Unit, RoundDirection::Nearest>(x); });
-    auto split_nearest = each<Float, Fixed>(
-        [](Fixed x) { return fixed_point_cast<Float, FixedRange::Split, RoundDirection::Nearest>(x); });
 
     for (std::size_t n : {small_n, large_n}) {
         const std::string tail = "." + pair + "." + size_name(n);
@@ -189,9 +184,21 @@ void register_fixed_point() {
             });
         };
         add("multiply.nearest", multiply);
-        add("unit.down", unit_down);
-        add("unit.nearest", unit_nearest);
-        add("split.nearest", split_nearest);
+        auto add_range = [&]<FixedRange Range>(const std::string& range) {
+            auto add_rounding = [&]<RoundDirection Rounding>(const std::string& rounding) {
+                add(range + "." + rounding, each<Float, Fixed>([](Fixed x) {
+                    return fixed_point_cast<Float, Range, Rounding>(x);
+                }));
+            };
+            add_rounding.template operator()<RoundDirection::Down>("down");
+            add_rounding.template operator()<RoundDirection::Nearest>("nearest");
+            add_rounding.template operator()<RoundDirection::Truncate>("truncate");
+            add_rounding.template operator()<RoundDirection::Up>("up");
+        };
+        add_range.template operator()<FixedRange::Unit>("unit");
+        add_range.template operator()<FixedRange::Full>("full");
+        add_range.template operator()<FixedRange::Half>("half");
+        add_range.template operator()<FixedRange::Split>("split");
     }
 }
 
