@@ -29,13 +29,16 @@ ellipse or ellipsoid. This page explains the matrices that describe the result, 
 |---|---|---|
 | Spread, squared | Variance σ² | Covariance Σ |
 | Spread | Standard deviation σ | L, or any A with A · Aᵀ = Σ |
-| A sample, from the standard variate or point z | mean + σ · z | mean + L · z, or mean + A · z |
+| A sample, from the standard variate or point z | mean + σ · z | mean + L · z |
 
-Σ has squared units, so it cannot be applied to a point. The sampler factors it into L once, in its constructor, and
-applies L to each point.
+Σ has squared units, so it cannot be applied to a point. The sampler works out L from Σ once, in its constructor, and
+applies L to each point. It does the same with a general A, and `cholesky_factor()` returns L.
 
 A covariance has many square roots, and L is the triangular one. If Q is a rotation or a reflection, A · Q has the same covariance as
 A, because the standard distribution is round. So A and L give the same distribution, but not the same points from the same random numbers.
+
+**The sampler always uses L, even when you give it A.** The points have the distribution of mean + A · z, but a given z does not land where A
+would send it. If that matters, as when each input dimension should follow one column of A, draw z with `canonical(next)` and apply A yourself.
 
 ## An example
 
@@ -82,7 +85,7 @@ const auto a = LinearTransform3D::from_columns({s0 * r0.x, s0 * r0.y, s0 * r0.z}
 NormalSampler3D<> splat{mean, a};
 ```
 
-This needs no factorisation. The covariance R · S² · Rᵀ gives the same distribution.
+The covariance R · S² · Rᵀ gives the same distribution. A is simpler to build, and loses less precision, because nothing is squared.
 
 ## Easy mistakes
 
