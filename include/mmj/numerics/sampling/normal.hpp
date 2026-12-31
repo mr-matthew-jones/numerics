@@ -704,6 +704,19 @@ private:
         }
     }
 
+    /// Copies a point, for the loops of the batch. GCC 13 vectorises the concentric map here only if each field is written on its own.
+    /// Clang 18 vectorises both forms, but with AVX-512 the plain copy was about 10% faster.
+    static void store(DiscSampler::Point& out, const DiscSampler::Point& p) noexcept
+    {
+#ifdef __clang__
+        out = p;
+#else
+        out.x = p.x;
+        out.y = p.y;
+        out.r2 = p.r2;
+#endif
+    }
+
     /// The methods that give a pair of variates for every point, for a block of them.
     template <bool Covariance>
     static void map_pairs(const NormalSampler2D self, const std::uint32_t* as, const std::uint32_t* bs, NormalVariates* out, std::size_t n)
@@ -727,7 +740,7 @@ private:
             if constexpr (std::is_same_v<Real, float>)
             {
                 for (std::size_t i = 0; i < n; ++i)
-                    points[i] = DiscSampler::concentric<float>(as[i], bs[i]);
+                    store(points[i], DiscSampler::concentric<float>(as[i], bs[i]));
             }
             else
             {
@@ -736,7 +749,7 @@ private:
 #pragma clang loop vectorize(disable)
 #endif
                 for (std::size_t i = 0; i < n; ++i)
-                    points[i] = DiscSampler::concentric<double>(as[i], bs[i]);
+                    store(points[i], DiscSampler::concentric<double>(as[i], bs[i]));
             }
             map_points<Covariance>(self, points, out, n);
         }

@@ -24246,7 +24246,7 @@
   }
  },
  "sampler_meta": {
-  "date": "30 Dec 2026",
+  "date": "31 Dec 2026",
   "compiler": "GCC 13.3",
   "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz"
  },
@@ -25231,7 +25231,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.939003,
+     "mean": 0.987143,
      "max": 527535
     }
    },
@@ -25267,7 +25267,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.897186,
+     "mean": 0.945864,
      "max": 677051
     }
    },
@@ -26621,7 +26621,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.871735,
+     "mean": 0.933741,
      "max": 527535
     }
    },
@@ -26657,7 +26657,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.86654,
+     "mean": 0.933272,
      "max": 677051
     }
    },
@@ -28011,7 +28011,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.944776,
+     "mean": 0.998121,
      "max": 527535
     }
    },
@@ -28047,7 +28047,7 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.902987,
+     "mean": 0.955749,
      "max": 677051
     }
    },

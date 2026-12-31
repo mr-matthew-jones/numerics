@@ -181,7 +181,7 @@ The [results page](index.html#samplers) has every build, with GCC and with Clang
 ```cpp
 NormalSampler3D<> normal{5.0f, 2.0f};                  // the same mean and standard deviation for each coordinate
 NormalVariates3D p = normal(next);                     // p.x, p.y, p.z
-NormalSampler3D<> around{{1.0f, 2.0f, 3.0f}, 0.5f};    // a mean for each
+NormalSampler3D<> around{NormalVariates3D{1.0f, 2.0f, 3.0f}, 0.5f};    // a mean for each
 
 std::vector<NormalVariates3D> many(1000);
 normal.sample(many, next);                             // 1000 points at once
