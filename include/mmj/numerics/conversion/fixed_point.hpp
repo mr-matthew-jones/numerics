@@ -25,7 +25,10 @@ namespace mmj::numerics {
 //   FixedRange::Unit  : [0, 1)        f' = f
 //   FixedRange::Full  : [-1, 1)       f' = 2f - 1            (linear stretch)
 //   FixedRange::Half  : [-0.5, 0.5)   f' = f - 0.5            (translate)
-//   FixedRange::Split : [-0.5, 0.5)   f' = f < 0.5 ? f : f-1  (branch cut / wrap)
+//   FixedRange::Split : [0, 0.5) | [-0.5, 0)   f' = f < 0.5 ? f : f-1  (branch cut / wrap)
+//
+// The bar marks the cut at f = 0.5. The pieces are in the order of f: [0, 0.5) maps to
+// [0, 0.5), and [0.5, 1) to [-0.5, 0).
 //
 // Down, Nearest, Up select the rounding mode used
 // when the source integer is converted to the float mantissa.
@@ -56,7 +59,7 @@ namespace mmj::numerics {
 //     the original [0, 1) domain: points that are close together remain close
 //     together after the mapping.
 //
-//   Split - [-0.5, 0.5)
+//   Split - [0, 0.5) | [-0.5, 0)
 //     A phase-wrapped representation that splits the original [0, 1) domain at 0.5
 //     and maps the two halves to opposite sides of zero:
 //
@@ -111,7 +114,7 @@ namespace mmj::numerics {
 //    lo      hi     lo     mid      hi  lo     mid      hi
 //
 //
-//                                                SPLIT: [0,1) -> [-0.5,0.5), wraps
+//                                                SPLIT: [0,0.5) | [-0.5,0), wraps
 //
 //                                                       0         .5   .5         1
 //                                                       ├──────────┤   ├──────────┤
@@ -132,8 +135,8 @@ enum class FixedRange
     Full,
     /// [−½, ½), f′ = f − ½. A translation: neighbouring inputs stay neighbours.
     Half,
-    /// [−½, ½), f′ = f for f < ½ and f − 1 otherwise. Most precise near both ends of the input,
-    /// which meet at 0; the midpoint becomes a branch cut.
+    /// [0, ½) → [0, ½), f′ = f, and [½, 1) → [−½, 0), f′ = f − 1. Most precise near both ends of the
+    /// input, which meet at 0; the midpoint becomes a branch cut. Written [0, ½) | [−½, 0) for short.
     Split,
 };
 
@@ -182,7 +185,7 @@ static constexpr Float Value =
 ///
 /// @code
 /// float u = fixed_point_cast<float>(x);                        // [0, 1), never 1.0
-/// float s = fixed_point_cast<float, FixedRange::Split>(x);    // [-0.5, 0.5)
+/// float s = fixed_point_cast<float, FixedRange::Split>(x);    // [0, 0.5) | [-0.5, 0)
 /// @endcode
 template<typename Float, FixedRange Range = FixedRange::Unit, RoundDirection Rounding = RoundDirection::Down, typename Input>
 MMJ_NUMERICS_HD Float fixed_point_cast(Input value)
@@ -222,7 +225,7 @@ MMJ_NUMERICS_HD Float fixed_point_cast(Input value)
     }
     else // Range == FixedRange::Split
     {
-        // f' = f < 0.5 ? f : f - 1,  f' in [-0.5, 0.5). Branch-cut / wrap,
+        // f' = f < 0.5 ? f : f - 1,  f' in [0, 0.5) | [-0.5, 0). Branch-cut / wrap,
         // implemented via bit-reinterpret to signed so the split happens
         // exactly at the integer midpoint with no float compare/subtract:
         //   [0, 2^31)    -> [0, 2^31)      (unchanged, positive)

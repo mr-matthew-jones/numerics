@@ -88,7 +88,7 @@ using namespace mmj::numerics;
 std::uint32_t bits = 0xffff'ffffu;
 
 float u = fixed_point_cast<float>(bits);                       // [0, 1): rounds down, so never 1.0f
-float s = fixed_point_cast<float, FixedRange::Split>(bits);    // [-0.5, 0.5)
+float s = fixed_point_cast<float, FixedRange::Split>(bits);    // [0, 0.5) | [-0.5, 0)
 ```
 
 | `FixedRange` | Result | Mapping | Most precise near |
@@ -96,10 +96,11 @@ float s = fixed_point_cast<float, FixedRange::Split>(bits);    // [-0.5, 0.5)
 | `Unit` (default) | [0, 1) | f | f = 0 |
 | `Full` | [−1, 1) | 2f − 1 | f = ½ |
 | `Half` | [−½, ½) | f − ½ | f = ½ |
-| `Split` | [−½, ½) | f below ½, and f − 1 from ½ | both ends, f = 0 and f = 1 |
+| `Split` | [0, ½) \| [−½, 0) | f below ½, and f − 1 from ½ | both ends, f = 0 and f = 1 |
 
 Any shift is done in integer arithmetic, so the only rounding is the one conversion to float.
-`Split` cuts the interval at its midpoint, so that both ends of the original interval sit next to
+`Split` maps [0, ½) → [0, ½) and [½, 1) → [−½, 0). In the table, the bar marks that cut, with the
+pieces in the order of f. The cut is at the midpoint, so that both ends of the original interval sit next to
 zero, where floats are finest. That is one way to
 [keep precision at both ends](precision.md#4-the-split-representation-with-log1p).
 
