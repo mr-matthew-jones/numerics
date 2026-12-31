@@ -1229,27 +1229,39 @@ def brief_normal_pair(r):
             f'{fmt_ulp(max(row["ulp"]["max"] for row in language))} ulp')
 
 
+# The library's version of each sampler, by default, and what C++ has in its place: its name for the times and for the errors.
+DEFAULT_SAMPLERS = {
+    'ExponentialSampler.accurate': ('std_exponential_distribution.single',) * 2,
+    'NormalSampler.reference': ('std_normal_distribution.single', 'std_normal_distribution.sample'),
+    'NormalSampler2D.InverseCDF.reference': ('std_normal_distribution.sample',) * 2,
+    'NormalSampler3D.reference': ('std_normal_distribution.triple', 'std_normal_distribution.sample'),
+    'CosineHemisphereSampler.accurate': None,
+    'UniformHemisphereSampler.accurate': None,
+    'UniformSphereSampler.accurate': None,
+    'GumbelSampler.accurate': ('std_extreme_value_distribution.single',) * 2,
+    'LognormalSampler.reference': ('std_lognormal_distribution.single',) * 2,
+    'WeibullSampler.reference': ('std_weibull_distribution.single',) * 2,
+}
+
+
 def brief_samplers(r):
-    metrics, samplers = r['metrics'], r['samplers']
+    """All the samplers together, against those of C++."""
+    def errors(names):
+        rows = [r['samplers'].get(b, {}).get(name) for name in names for b in BUILDS]
+        return [row['ulp']['max'] for row in rows] if all(rows) else None
 
-    def largest(keys):
-        rows = [samplers.get(b, {}).get(f'{k}.sample') for k in keys for b in BUILDS]
-        return max(row['ulp']['max'] for row in rows) if all(rows) else None
-
-    def time(version):
-        found = [times(metrics, f'sampling.{k}.{version}.sample', BUILDS) for k in directions]
+    def time(names):
+        found = [times(r['metrics'], f'sampling.{name}', BUILDS) for name in names]
         return sum(found, []) if all(found) else None
 
-    directions = ['CosineHemisphereSampler', 'UniformHemisphereSampler', 'UniformSphereSampler']
-    pair = brief_normal_pair(r)
-    normal = largest(['NormalSampler2D.InverseCDF.reference'])
-    ours, textbook = (largest([f'{k}.{v}' for k in directions]) for v in ('accurate', 'standard'))
-    t, std = time('accurate'), time('standard')
-    if None in (normal, ours, textbook, t, std) or not pair:
+    pairs = {name: language for name, language in DEFAULT_SAMPLERS.items() if language}
+    ours, language = errors(f'{name}.sample' for name in DEFAULT_SAMPLERS), errors(error for _, error in pairs.values())
+    t, std = time(f'{name}.sample' for name in pairs), time(name for name, _ in pairs.values())
+    if None in (ours, language, t, std):
         return ''
-    return brief(f'By default, <code>NormalSampler2D</code> is within {normal} {ULP} on 2<sup>26</sup> random points. '
-                 f'It is {pair}. The direction samplers are within {ours} ulp and {speed(t, std)} the textbook '
-                 f'formulas, which have errors of up to {fmt_ulp(textbook)} ulp.')
+    return brief(f'By default, every sampler is within {max(ours)} {ULP} on 2<sup>26</sup> random points. The C++ standard distributions '
+                 f'have largest errors of {fmt_ulp(min(language))} to {fmt_ulp(max(language))} ulp. Where C++ has an equivalent, the library\'s sampler is '
+                 f'{speed(t, std, "the sampler and the instruction set")} the C++ one{why_slow(t, std)}.')
 
 
 def brief_round_cast(metrics):
