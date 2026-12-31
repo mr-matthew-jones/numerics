@@ -152,6 +152,7 @@ TEST(NormalSampler2DParameters, GettersAndDefaults)
     static_assert(around.mean().x == 1.0f && around.mean().y == 2.0f && !around.has_covariance());
     constexpr NormalSampler2D<> sheared{{1.0f, 2.0f}, CholeskyFactor2D{1.0f, 2.0f, 3.0f}};
     static_assert(sheared.has_covariance() && sheared.cholesky_factor() == CholeskyFactor2D{1.0f, 2.0f, 3.0f});
+    static_assert(LinearTransform2D::from_columns({1.0f, 3.0f}, {2.0f, 4.0f}) == LinearTransform2D{1.0f, 2.0f, 3.0f, 4.0f});
     static_assert(!std::is_convertible_v<float, NormalSampler2D<>>);
 
     SplitMix sm{4};
@@ -359,6 +360,8 @@ TEST(NormalSampler3D, GettersAndDefaults)
     static_assert(around.mean().x == 1.0f && around.mean().y == 2.0f && around.mean().z == 3.0f && !around.has_covariance());
     constexpr NormalSampler3D<> sheared{{1.0f, 2.0f, 3.0f}, CholeskyFactor3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f}};
     static_assert(sheared.has_covariance() && sheared.cholesky_factor() == CholeskyFactor3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f});
+    static_assert(LinearTransform3D::from_columns({1.0f, 4.0f, 7.0f}, {2.0f, 5.0f, 8.0f}, {3.0f, 6.0f, 9.0f}) ==
+                  LinearTransform3D{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f});
     static_assert(!std::is_convertible_v<float, NormalSampler3D<>>);
 
     SplitMix sm{28};
@@ -451,6 +454,96 @@ TYPED_TEST(Covariance, FactorsFlatMatrices)
     // Points on the line x = y = z, and on x = -y.
     EXPECT_EQ((Sampler{{}, Covariance3D{4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 4.0f}}.cholesky_factor()), (CholeskyFactor3D{2.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f}));
     EXPECT_EQ((NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, Covariance2D{4.0f, -4.0f, 4.0f}}.cholesky_factor()), (CholeskyFactor2D{2.0f, -2.0f, 0.0f}));
+}
+
+TYPED_TEST(Covariance, ReducesKnownTransforms)
+{
+    using Sampler2D = NormalSampler2D<NormalMethod::InverseCDF, TypeParam>;
+    using Sampler3D = NormalSampler3D<TypeParam>;
+    EXPECT_EQ((Sampler2D{{}, LinearTransform2D{}}.cholesky_factor()), CholeskyFactor2D{});
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{}}.cholesky_factor()), CholeskyFactor3D{});
+    EXPECT_TRUE((Sampler3D{{}, LinearTransform3D{}}.has_covariance()));
+    // One that is triangular already does not change.
+    EXPECT_EQ((Sampler2D{{}, LinearTransform2D{2.0f, 0.0f, 1.0f, 3.0f}}.cholesky_factor()), (CholeskyFactor2D{2.0f, 1.0f, 3.0f}));
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{2.0f, 0.0f, 0.0f, 1.0f, 3.0f, 0.0f, -3.0f, 4.0f, 5.0f}}.cholesky_factor()),
+              (CholeskyFactor3D{2.0f, 1.0f, 3.0f, -3.0f, 4.0f, 5.0f}));
+    // Swapping or reflecting the standard axes does not change the distribution.
+    EXPECT_EQ((Sampler2D{{}, LinearTransform2D{0.0f, -2.0f, 3.0f, 1.0f}}.cholesky_factor()), (CholeskyFactor2D{2.0f, -1.0f, 3.0f}));
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{0.0f, 0.0f, 2.0f, 0.0f, 3.0f, 1.0f, -5.0f, 4.0f, -3.0f}}.cholesky_factor()),
+              (CholeskyFactor3D{2.0f, 1.0f, 3.0f, -3.0f, 4.0f, 5.0f}));
+    // Singular ones, with a zero row in each position, and all the points on a line. Nothing may be infinite, NaN or invented.
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}.cholesky_factor()),
+              (CholeskyFactor3D{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}));
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 3.0f, 0.0f, 0.0f}}.cholesky_factor()),
+              (CholeskyFactor3D{0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 3.0f}));
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f}}.cholesky_factor()),
+              (CholeskyFactor3D{2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f}));
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{0.0f, 2.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 2.0f, 0.0f}}.cholesky_factor()),
+              (CholeskyFactor3D{2.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f}));
+    EXPECT_EQ((Sampler2D{{}, LinearTransform2D{0.0f, 0.0f, 0.0f, -2.0f}}.cholesky_factor()), (CholeskyFactor2D{0.0f, 0.0f, 2.0f}));
+    // The squares of these are out of the range of float.
+    EXPECT_EQ((Sampler3D{{}, LinearTransform3D{.xx = 0x1p100f, .yy = 0x1p-100f, .zz = -0x1p-120f}}.cholesky_factor()),
+              (CholeskyFactor3D{.xx = 0x1p100f, .yy = 0x1p-100f, .zz = 0x1p-120f}));
+}
+
+// L·Lᵀ = A·Aᵀ, for random matrices of rank 3, 2 and 1, some of them nearly singular, with rows of very different sizes.
+TYPED_TEST(Covariance, ReducesRandomTransforms)
+{
+    SplitMix next{40};
+    for (int i = 0; i < 30'000; ++i)
+    {
+        const int rank = 1 + i % 3;
+        double basis[3][3], a[3][3]{};
+        for (auto& row : basis)
+            for (double& v : row)
+                v = NormalSampler<>::canonical(next);
+        for (int row = 0; row < 3; ++row)
+        {
+            const double scale = std::exp2(double(next() % 41) - 20.0);
+            for (int k = 0; k < 3; ++k)
+            {
+                const double weight = NormalSampler<>::canonical(next) * (k < rank ? 1.0 : i % 2 ? 1e-5 : 0.0);
+                for (int column = 0; column < 3; ++column)
+                    a[row][column] += scale * weight * basis[k][column];
+            }
+            for (double& v : a[row])
+                v = float(v);
+        }
+        const auto f = [&](int j, int k) { return static_cast<float>(a[j][k]); };
+        const auto exact = [&](int j, int k, int columns) {
+            double sum = 0;
+            for (int c = 0; c < columns; ++c)
+                sum += a[j][c] * a[k][c];
+            return sum;
+        };
+        // Relative to the standard deviations. Every element is as precise as float allows, even for singular matrices.
+        const auto check = [](double got, double want, double sj, double sk) { EXPECT_NEAR(got, want, 1e-6 * sj * sk); };
+
+        const CholeskyFactor3D l = NormalSampler3D<TypeParam>{{}, LinearTransform3D{f(0, 0), f(0, 1), f(0, 2), f(1, 0), f(1, 1), f(1, 2), f(2, 0), f(2, 1), f(2, 2)}}.cholesky_factor();
+        const double m[3][3] = {{l.xx, 0, 0}, {l.yx, l.yy, 0}, {l.zx, l.zy, l.zz}};
+        const CholeskyFactor2D l2 = NormalSampler2D<NormalMethod::InverseCDF, TypeParam>{{}, LinearTransform2D{f(0, 0), f(0, 1), f(1, 0), f(1, 1)}}.cholesky_factor();
+        const double m2[2][2] = {{l2.xx, 0}, {l2.yx, l2.yy}};
+        for (int j = 0; j < 3; ++j)
+        {
+            EXPECT_GE(m[j][j], 0.0);
+            for (int k = 0; k <= j; ++k)
+            {
+                check(m[j][0] * m[k][0] + m[j][1] * m[k][1] + m[j][2] * m[k][2], exact(j, k, 3), std::sqrt(exact(j, j, 3)), std::sqrt(exact(k, k, 3)));
+                if (j < 2)
+                    check(m2[j][0] * m2[k][0] + m2[j][1] * m2[k][1], exact(j, k, 2), std::sqrt(exact(j, j, 2)), std::sqrt(exact(k, k, 2)));
+            }
+        }
+        ASSERT_FALSE(this->HasFailure()) << i;
+    }
+}
+
+// A thin splat, turned so that it is not along the axes. Its thickness, 1/10000 of its width, is lost in a covariance in float, but not here.
+TYPED_TEST(Covariance, KeepsAThinSplat)
+{
+    const double c = 0.6, s = 0.8, thin = 1e-4;
+    const NormalSampler2D<NormalMethod::InverseCDF, TypeParam> splat{{}, LinearTransform2D::from_columns({float(c), float(s)}, {float(-s * thin), float(c * thin)})};
+    const CholeskyFactor2D l = splat.cholesky_factor();
+    EXPECT_NEAR(double(l.xx) * l.yy, thin, 2e-3 * thin); // the determinant, the product of the two scales
 }
 
 // mean + L·v, for the standard point v of the same method.

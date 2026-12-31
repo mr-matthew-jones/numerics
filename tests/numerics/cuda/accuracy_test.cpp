@@ -168,6 +168,12 @@ const std::map<std::string, Expected> expected = {
      {[](std::uint32_t x) {
           return NormalSampler3D<>{{0.0f, 0.0f, 200.0f}, Covariance3D{4.0f, 2.0f, -6.0f, 10.0f, 9.0f, 50.0f}}(Generator{x}).z;
       }, 3}},
+    {"NormalSampler2D_matrix_y",
+     {[](std::uint32_t x) { return NormalSampler2D<>{{0.0f, 100.0f}, LinearTransform2D{1.5f, -2.0f, 3.0f, 0.5f}}(Generator{x}).y; }, 2}},
+    {"NormalSampler3D_matrix_z",
+     {[](std::uint32_t x) {
+          return NormalSampler3D<>{{0.0f, 0.0f, 100.0f}, LinearTransform3D{1.5f, -2.0f, 0.25f, 3.0f, 0.5f, -1.0f, -0.75f, 1.25f, 2.0f}}(Generator{x}).z;
+      }, 3}},
     {"GumbelSampler", {[](std::uint32_t x) { return GumbelSampler{100.0f, 2.0f}(Generator{x}); }, 1}},
     {"GumbelSampler_params", {[](std::uint32_t x) { return GumbelSampler{100.0f, 2.0f}(Generator{x}); }, 1}},
     {"LognormalSampler", {[](std::uint32_t x) { return LognormalSampler<>{-1.0f, 0.5f}(Generator{x}); }, 12}},
