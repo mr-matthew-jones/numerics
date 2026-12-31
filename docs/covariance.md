@@ -104,7 +104,8 @@ The covariance R · S² · Rᵀ gives the same distribution. A is simpler to bui
 - **`LinearTransform` is stored by rows,** and `from_columns` takes columns. Mixing them up gives Aᵀ, which has a different covariance in general.
 - **An element of a covariance or a Cholesky factor that you leave out is that of the identity:** 1 on the diagonal and 0 elsewhere.
 
-[Sampling](sampling.md#with-a-covariance) has the cost, singular matrices and structured points.
+The sampling guide has the cost, singular matrices and structured points, [with a covariance](sampling.md#with-a-covariance) and
+[from any matrix](sampling.md#from-any-matrix).
 
 ---
 
