@@ -87,7 +87,7 @@ float s = ExponentialSampler::canonical(next);        // rate 1
 | Sampler | Parameters | Defaults | Each variate is | Like |
 |---|---|---|---|---|
 | `NormalSampler` | `mean()`, `stddev()` | 0, 1 | mean + stddev · z | `std::normal_distribution<float>` |
-| `NormalSampler2D`, `NormalSampler3D` | `mean()`, `cholesky_factor()` | 0, the identity | mean + stddev · z, or mean + L · z [with a covariance](#with-a-covariance) | `std::normal_distribution<float>`, for each coordinate |
+| `NormalSampler2D`, `NormalSampler3D` | `mean()`, `cholesky_factor()` | 0, the identity | mean + stddev · z, or mean + L · z [with a covariance](#with-a-covariance) or [any matrix](#from-any-matrix) | `std::normal_distribution<float>`, for each coordinate |
 | `ExponentialSampler` | `lambda()` | 1 | z · (1/λ), with 1/λ worked out once | `std::exponential_distribution<float>` |
 | `LognormalSampler` | `mean()`, `stddev()`, of the logarithm | 0, 1 | exp(mean + stddev · z), for the normal z | `std::lognormal_distribution<float>` |
 | `WeibullSampler` | `shape()`, `scale()` | 1, 1 | scale · z^(1/shape), for the exponential z, with 1/shape worked out once | `std::weibull_distribution<float>` |
@@ -210,6 +210,29 @@ NormalSampler3D<> same{splat.mean(), splat.cholesky_factor()};  // from the Chol
 - **Without a covariance,** a branch skips the matrix. It always goes the same way for one sampler, so it costs little.
 - **A singular covariance works,** such as that of a flat splat. One that is impossible, such as a correlation above 1, fails an assertion in debug builds.
 - **With structured points,** y depends on the first two numbers and z on all three.
+
+### From any matrix
+
+If you have a matrix A that carries the standard distribution to the one you want, pass that instead of a covariance. A Gaussian splat with a rotation and a scale
+for each of its axes is an example. The columns of A are where the standard axes go:
+
+```cpp
+// r0, r1 and r2 are the columns of the rotation, and s holds the scales.
+const auto scaled = [](NormalVariates3D v, float k) { return NormalVariates3D{k * v.x, k * v.y, k * v.z}; };
+NormalSampler3D<> splat{centre, LinearTransform3D::from_columns(scaled(r0, s.x), scaled(r1, s.y), scaled(r2, s.z))};
+NormalVariates3D p = splat(next);
+
+NormalSampler2D<> filter{NormalVariates{0.0f, 0.0f}, LinearTransform2D{.xx = 2.0f, .xy = -0.5f, .yx = 1.0f, .yy = 1.0f}};  // or row by row
+```
+
+- **The distribution is that of mean + A · z,** with the covariance A · Aᵀ, **but the points are not.** The constructor works out the lower-triangular L with
+  L · Lᵀ = A · Aᵀ, and each point is mean + L · z, as with a covariance. So sampling costs the same, and `cholesky_factor()` returns L.
+- **With independent random numbers,** that makes no difference. With structured points, the numbers from `next` do not follow the columns of A. If you need
+  that, draw from `canonical(next)` and apply A yourself.
+- **Any finite values are allowed.** The columns can have any lengths and need not be perpendicular. The matrix can reflect, and a singular one puts the points on a
+  plane or a line.
+- **It is more precise than passing the covariance,** because it never squares A. That matters for thin splats: in `float`, a covariance loses a thickness
+  below about 1/4000 of the width.
 
 ## Exponential variates
 

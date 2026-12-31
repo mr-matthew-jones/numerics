@@ -68,6 +68,40 @@ MMJ_NUMERICS_HD inline Real below_pivot(Real covariance, Real pivot, Real spread
     return element;
 }
 
+/// A row of a matrix, for working out its triangular form.
+template <class Real>
+struct Row
+{
+    Real x, y, z;
+};
+
+template <class Real>
+MMJ_NUMERICS_HD inline Real dot(Row<Real> a, Row<Real> b) noexcept
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+/// a − k·b.
+template <class Real>
+MMJ_NUMERICS_HD inline Row<Real> subtract(Row<Real> a, Real k, Row<Real> b) noexcept
+{
+    return {a.x - k * b.x, a.y - k * b.y, a.z - k * b.z};
+}
+
+/// Scales a row to length 1, and returns the length it had. A row of zeros stays as it is. Dividing by the largest element first keeps the squares in range.
+template <class Real>
+MMJ_NUMERICS_HD inline Real normalise(Row<Real>& r) noexcept
+{
+    const Real ax = std::abs(r.x), ay = std::abs(r.y), az = std::abs(r.z);
+    const Real xy = ax > ay ? ax : ay, largest = xy > az ? xy : az;
+    if (!(largest > 0))
+        return 0;
+    r = {r.x / largest, r.y / largest, r.z / largest};
+    const Real length = std::sqrt(dot(r, r));
+    r = {r.x / length, r.y / length, r.z / length};
+    return largest * length;
+}
+
 /// Which form of transform::Normal::quantile() suits a loop over many inputs.
 template <class Real>
 inline constexpr bool branch_free = std::is_same_v<Real, float> ? transform::detail::fast_log : transform::detail::fast_log_double;
@@ -267,6 +301,37 @@ struct CholeskyFactor2D
     friend constexpr bool operator==(const CholeskyFactor2D&, const CholeskyFactor2D&) = default;
 };
 
+/// @brief Any 2×2 matrix A, stored row by row, that carries the standard normal distribution to the one wanted. The defaults give the identity.
+///
+/// It is an active transform: it moves the points, and the axes stay as they are. The moved points have the covariance A·Aᵀ. The columns are where the
+/// standard axes go, so (1, 0) moves to (xx, yx): see from_columns().
+///
+/// Any finite values are allowed. The columns can have any lengths and need not be perpendicular. The matrix can be singular, which puts all the points on a
+/// line, and it can reflect.
+///
+/// @note NormalSampler2D gives the same distribution, but not the same points. It uses the triangular matrix L with L·Lᵀ = A·Aᵀ, so a standard point
+///       goes to a different place than A would send it.
+struct LinearTransform2D
+{
+    float xx = 1.0f; ///< Row 1, column 1.
+    float xy = 0.0f; ///< Row 1, column 2.
+    float yx = 0.0f; ///< Row 2, column 1.
+    float yy = 1.0f; ///< Row 2, column 2.
+
+    /// @brief The matrix with the given columns.
+    ///
+    /// @param x_axis Where the matrix moves (1, 0).
+    /// @param y_axis Where it moves (0, 1).
+    /// @return The matrix.
+    MMJ_NUMERICS_HD static constexpr LinearTransform2D from_columns(NormalVariates x_axis, NormalVariates y_axis) noexcept
+    {
+        return {x_axis.x, y_axis.x, x_axis.y, y_axis.y};
+    }
+
+    /// @brief Whether all the elements are the same.
+    friend constexpr bool operator==(const LinearTransform2D&, const LinearTransform2D&) = default;
+};
+
 /// @brief How NormalSampler2D turns uniform samples into normal variates.
 ///
 /// Every method gives the same distribution, takes the same generator and returns the same type, so
@@ -328,6 +393,7 @@ enum class NormalMethod
 ///
 /// NormalSampler2D<> around{{1.0f, 2.0f}, 0.5f};        // a mean for each coordinate, standard deviation 0.5
 /// NormalSampler2D<> splat{{1.0f, 2.0f}, Covariance2D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f}};
+/// NormalSampler2D<> moved{{1.0f, 2.0f}, LinearTransform2D::from_columns({2.0f, 1.0f}, {-0.5f, 1.0f})}; // the distribution that any matrix gives
 /// NormalSampler2D<> same{splat.mean(), splat.cholesky_factor()}; // from the Cholesky factor, if you have it already
 /// ```
 ///
@@ -338,7 +404,8 @@ enum class NormalMethod
 /// larger of their two terms.
 ///
 /// With a covariance, the point is mean + L·z, where z is the standard point and L the lower-triangular Cholesky factor of
-/// the covariance, L·Lᵀ. The constructor works out L once. Each point then costs three multiplications and three additions,
+/// the covariance, L·Lᵀ. The constructor works out L once, from the covariance
+/// or from any matrix A that gives it as A·Aᵀ. Each point then costs three multiplications and three additions,
 /// instead of two of each. A sampler remembers whether it has a covariance, and a branch skips the matrix when it has
 /// none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
 ///
@@ -413,6 +480,21 @@ public:
     {
     }
 
+    /// @brief A sampler with the distribution of mean + A·z, for any matrix A and the standard point z. The covariance is A·Aᵀ.
+    ///
+    /// This works out the lower-triangular matrix L with L·Lᵀ = A·Aᵀ, so keep the sampler instead of making one for each point. It works on the rows
+    /// of A, without squaring it, so it is more precise than passing the covariance.
+    ///
+    /// @param mean The mean.
+    /// @param transform The matrix A. Any finite values are allowed.
+    ///
+    /// The distribution is that of A, but the points are mean + L·z, not mean + A·z. With independent random numbers there is no difference. With
+    /// structured points, the coordinates of the input do not follow the columns of A.
+    MMJ_NUMERICS_HD NormalSampler2D(NormalVariates mean, LinearTransform2D transform) noexcept
+        : NormalSampler2D(mean, triangular(transform))
+    {
+    }
+
     /// @brief The mean.
     /// @return The mean of each coordinate.
     MMJ_NUMERICS_HD constexpr NormalVariates mean() const noexcept { return mean_; }
@@ -421,7 +503,7 @@ public:
     /// @return The Cholesky factor of the covariance. Without a covariance, it is the standard deviation times the identity.
     MMJ_NUMERICS_HD constexpr CholeskyFactor2D cholesky_factor() const noexcept { return factor_; }
 
-    /// @brief Whether the sampler was made with a covariance or its factor, so that it multiplies by the whole matrix.
+    /// @brief Whether the sampler was made with a covariance, its factor or another matrix, so that it multiplies by the whole matrix.
     /// @return False if it was made with a standard deviation, or by default.
     MMJ_NUMERICS_HD constexpr bool has_covariance() const noexcept { return has_covariance_; }
 
@@ -679,6 +761,17 @@ private:
         return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy)};
     }
 
+    /// The lower-triangular matrix L with L·Lᵀ = A·Aᵀ. See NormalSampler3D::triangular().
+    MMJ_NUMERICS_HD static CholeskyFactor2D triangular(LinearTransform2D a) noexcept
+    {
+        detail::Row<Real> x{a.xx, a.xy, 0}, y{a.yx, a.yy, 0};
+        const Real xx = detail::normalise(x);
+        const Real yx = detail::dot(y, x);
+        y = detail::subtract(y, yx, x);
+        const Real yy = detail::normalise(y);
+        return {static_cast<float>(xx), static_cast<float>(yx), static_cast<float>(yy)};
+    }
+
     /// The mapping of a block of disc points.
     template <bool Covariance>
     static void map_points(const NormalSampler2D self, const DiscSampler::Point* points, NormalVariates* out, std::size_t n)
@@ -835,6 +928,45 @@ struct CholeskyFactor3D
     friend constexpr bool operator==(const CholeskyFactor3D&, const CholeskyFactor3D&) = default;
 };
 
+/// @brief Any 3×3 matrix A, stored row by row, that carries the standard normal distribution to the one wanted. The defaults give the identity.
+///
+/// It is an active transform: it moves the points, and the axes stay as they are. The moved points have the covariance A·Aᵀ. The columns are where the
+/// standard axes go, so (1, 0, 0) moves to (xx, yx, zx): see from_columns().
+///
+/// Any finite values are allowed. The columns can have any lengths and need not be perpendicular. The matrix can be singular, which puts all the points on a
+/// plane or a line, and it can reflect.
+///
+/// @note NormalSampler3D gives the same distribution, but not the same points. It uses the triangular matrix L with L·Lᵀ = A·Aᵀ, so a standard point
+///       goes to a different place than A would send it.
+struct LinearTransform3D
+{
+    float xx = 1.0f; ///< Row 1, column 1.
+    float xy = 0.0f; ///< Row 1, column 2.
+    float xz = 0.0f; ///< Row 1, column 3.
+    float yx = 0.0f; ///< Row 2, column 1.
+    float yy = 1.0f; ///< Row 2, column 2.
+    float yz = 0.0f; ///< Row 2, column 3.
+    float zx = 0.0f; ///< Row 3, column 1.
+    float zy = 0.0f; ///< Row 3, column 2.
+    float zz = 1.0f; ///< Row 3, column 3.
+
+    /// @brief The matrix with the given columns.
+    ///
+    /// For a splat with a rotation and a scale for each of its axes, these are the columns of the rotation, each multiplied by its scale.
+    ///
+    /// @param x_axis Where the matrix moves (1, 0, 0).
+    /// @param y_axis Where it moves (0, 1, 0).
+    /// @param z_axis Where it moves (0, 0, 1).
+    /// @return The matrix.
+    MMJ_NUMERICS_HD static constexpr LinearTransform3D from_columns(NormalVariates3D x_axis, NormalVariates3D y_axis, NormalVariates3D z_axis) noexcept
+    {
+        return {x_axis.x, y_axis.x, z_axis.x, x_axis.y, y_axis.y, z_axis.y, x_axis.z, y_axis.z, z_axis.z};
+    }
+
+    /// @brief Whether all the elements are the same.
+    friend constexpr bool operator==(const LinearTransform3D&, const LinearTransform3D&) = default;
+};
+
 /// @brief Normal variates from a source of random 32-bit values, as 3D points, with an optional covariance.
 ///
 /// Each result is a point of the 3D normal distribution. By default its coordinates are independent and have the same standard deviation, so
@@ -855,6 +987,8 @@ struct CholeskyFactor3D
 ///
 /// NormalSampler3D<> around{{1.0f, 2.0f, 3.0f}, 0.5f};      // a mean for each coordinate, standard deviation 0.5
 /// NormalSampler3D<> splat{{1.0f, 2.0f, 3.0f}, Covariance3D{.xx = 4.0f, .xy = 1.0f, .yy = 2.0f, .zz = 0.25f}};
+/// NormalSampler3D<> moved{{1.0f, 2.0f, 3.0f},              // the distribution that any matrix gives
+///                         LinearTransform3D::from_columns({2.0f, 1.0f, 0.0f}, {-0.5f, 1.0f, 0.0f}, {0.0f, 0.0f, 0.1f})};
 /// NormalSampler3D<> same{splat.mean(), splat.cholesky_factor()}; // from the Cholesky factor, if you have it already
 /// ```
 ///
@@ -864,7 +998,8 @@ struct CholeskyFactor3D
 ///
 /// **Parameters.** Without a covariance, each variate is mean + stddev · v, where v is the standard variate rounded
 /// to `float`, as in NormalSampler. With one, the point is mean + L·v, where v is the standard point and L the lower-triangular
-/// Cholesky factor of the covariance, L·Lᵀ. The constructor works out L once. Each point then costs six
+/// Cholesky factor of the covariance, L·Lᵀ. The constructor works out L once, from the covariance
+/// or from any matrix A that gives it as A·Aᵀ. Each point then costs six
 /// multiplications and six additions, instead of three of each. A sampler remembers whether it has a covariance, and
 /// a branch skips the matrix when it has none. The branch goes the same way every time, so it is predicted, and the batch form takes it only once.
 ///
@@ -937,6 +1072,21 @@ public:
     {
     }
 
+    /// @brief A sampler with the distribution of mean + A·z, for any matrix A and the standard point z. The covariance is A·Aᵀ.
+    ///
+    /// This works out the lower-triangular matrix L with L·Lᵀ = A·Aᵀ, so keep the sampler instead of making one for each point. It works on the rows
+    /// of A, without squaring it, so it is more precise than passing the covariance.
+    ///
+    /// @param mean The mean.
+    /// @param transform The matrix A. Any finite values are allowed.
+    ///
+    /// The distribution is that of A, but the points are mean + L·z, not mean + A·z. With independent random numbers there is no difference. With
+    /// structured points, the coordinates of the input do not follow the columns of A.
+    MMJ_NUMERICS_HD NormalSampler3D(NormalVariates3D mean, LinearTransform3D transform) noexcept
+        : NormalSampler3D(mean, triangular(transform))
+    {
+    }
+
     /// @brief The mean.
     /// @return The mean of each coordinate.
     MMJ_NUMERICS_HD constexpr NormalVariates3D mean() const noexcept { return mean_; }
@@ -945,7 +1095,7 @@ public:
     /// @return The Cholesky factor of the covariance. Without a covariance, it is the standard deviation times the identity.
     MMJ_NUMERICS_HD constexpr CholeskyFactor3D cholesky_factor() const noexcept { return factor_; }
 
-    /// @brief Whether the sampler was made with a covariance or its factor, so that it multiplies by the whole matrix.
+    /// @brief Whether the sampler was made with a covariance, its factor or another matrix, so that it multiplies by the whole matrix.
     /// @return False if it was made with a standard deviation, or by default.
     MMJ_NUMERICS_HD constexpr bool has_covariance() const noexcept { return has_covariance_; }
 
@@ -1100,6 +1250,28 @@ private:
         const Real zy = below_pivot(Real(c.yz) - yx * zx, yy, z_left, sy * sz);
         const Real zz = root_or_zero((z_left - zy) * (z_left + zy));
         return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy),
+                static_cast<float>(zx), static_cast<float>(zy), static_cast<float>(zz)};
+    }
+
+    /// The lower-triangular matrix L with L·Lᵀ = A·Aᵀ, by the Gram–Schmidt process on the rows of A. Turning all the rows together does not change A·Aᵀ, so
+    /// L holds the same rows, measured along new perpendicular axes: the first along row x, the second along what is left of row y.
+    ///
+    /// If almost nothing is left of a row, rounding decides the direction of its axis. L·Lᵀ is still right then, because the element of that row
+    /// along that axis is as small.
+    MMJ_NUMERICS_HD static CholeskyFactor3D triangular(LinearTransform3D a) noexcept
+    {
+        using detail::dot, detail::normalise, detail::subtract;
+        detail::Row<Real> x{a.xx, a.xy, a.xz}, y{a.yx, a.yy, a.yz}, z{a.zx, a.zy, a.zz};
+        const Real xx = normalise(x);
+        const Real yx = dot(y, x);
+        y = subtract(y, yx, x);
+        const Real yy = normalise(y);
+        const Real zx = dot(z, x);
+        z = subtract(z, zx, x);
+        const Real zy = dot(z, y);
+        z = subtract(z, zy, y);
+        const Real zz = normalise(z);
+        return {static_cast<float>(xx), static_cast<float>(yx), static_cast<float>(yy),
                 static_cast<float>(zx), static_cast<float>(zy), static_cast<float>(zz)};
     }
 
