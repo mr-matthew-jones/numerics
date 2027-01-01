@@ -35,6 +35,7 @@
 #
 # Test labels:
 #   unit       fast tests of the public API, edge cases and exact rounding (seconds)
+#   example    the programs in examples/, which pass when they exit with 0 (seconds)
 #   accuracy   exhaustive sweeps of all 2^32 inputs for each transform, reporting ulp error
 #              and checking stated limits (minutes; run in Release only)
 cmake_minimum_required(VERSION 3.21)
@@ -195,7 +196,26 @@ function(mmj_numerics_gtest name)
     set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES ${props})
 endfunction()
 
+# mmj_numerics_example(<name> <source>)
+#   A plain program: one CTest test, <name>, that passes when it exits with 0. The target is mmj_numerics_<name>.
+function(mmj_numerics_example name source)
+    set(target mmj_numerics_${name})
+    add_executable(${target} ${source})
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME ${name})
+    target_link_libraries(${target} PRIVATE mmj::numerics)
+    target_compile_options(${target} PRIVATE ${MMJ_WARNINGS})
+    if(MMJ_SAN_FLAGS)
+        target_compile_options(${target} PRIVATE ${MMJ_SAN_FLAGS})
+        if(NOT MSVC)
+            target_link_options(${target} PRIVATE ${MMJ_SAN_FLAGS})
+        endif()
+    endif()
+    add_test(NAME ${name} COMMAND ${target})
+    set_tests_properties(${name} PROPERTIES LABELS example)
+endfunction()
+
 set(TS ${CMAKE_CURRENT_SOURCE_DIR}/tests/numerics)
+set(EX ${CMAKE_CURRENT_SOURCE_DIR}/examples)
 
 # Fast tests: the public API, edge cases, and exact agreement with the reference rounding.
 mmj_numerics_gtest(round_cast.round_cast_test SOURCES ${TS}/conversion/round_cast_test.cpp LABELS unit)
@@ -206,6 +226,13 @@ mmj_numerics_gtest(transform.std_exponential_test SOURCES ${TS}/transform/std_ex
 mmj_numerics_gtest(sampling.normal_test SOURCES ${TS}/sampling/normal_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.params_test SOURCES ${TS}/sampling/params_test.cpp LABELS unit)
 mmj_numerics_gtest(sampling.sphere_test SOURCES ${TS}/sampling/sphere_test.cpp LABELS unit)
+
+# Examples: short ones for each part of the API (ex_*), and tutorials that check their own answers.
+foreach(e ex_normal ex_points ex_variates ex_directions ex_sources
+          pi cloud sky_light next_word option_price wind_power splat)
+    mmj_numerics_example(sampling.${e} ${EX}/sampling/${e}.cpp)
+endforeach()
+mmj_numerics_example(transform.ex_transform ${EX}/transform/ex_transform.cpp)
 
 # Every header compiles alone, so they can be included in any order. Each has a source file of its own, which includes it twice.
 file(GLOB_RECURSE headers CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/include

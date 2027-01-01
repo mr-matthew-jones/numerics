@@ -28,6 +28,7 @@ Symbols such as u and ū are explained under [Terms](transforms.md#terms). The m
 - [Gumbel variates](#gumbel-variates)
 - [The unit disc](#the-unit-disc)
 - [Example](#example)
+- [Tutorials](#tutorials)
 - [Precision of the disc methods](#precision-of-the-disc-methods)
 
 ## Random sources
@@ -397,6 +398,22 @@ void fill(const auto& sampler, auto& next, auto& out) { for (auto& v : out) v = 
 fill(NormalSampler<>{5.0f, 2.0f}, next, normals);
 fill(ExponentialSampler{0.5f}, next, distances);
 ```
+
+## Tutorials
+
+Complete programs, each about a page long, that solve a well-known problem and check their own answer:
+
+| Tutorial | Samplers | What it shows |
+|---|---|---|
+| [Pi by throwing darts](https://github.com/mr-matthew-jones/numerics/blob/main/examples/sampling/pi.cpp) | `DiscSampler` | counts how many random points it takes to hit the disc; the error shrinks with the square root of the count |
+| [Light through a cloud](https://github.com/mr-matthew-jones/numerics/blob/main/examples/sampling/cloud.cpp) | `CosineHemisphereSampler`, `ExponentialSampler`, `UniformSphereSampler` | follows photons as they enter, fly and scatter |
+| [Sky light](https://github.com/mr-matthew-jones/numerics/blob/main/examples/sampling/sky_light.cpp) | `UniformHemisphereSampler`, `CosineHemisphereSampler` | how much of the sky a balloon hides, and why importance sampling needs fewer samples |
+| [The next word](https://github.com/mr-matthew-jones/numerics/blob/main/examples/sampling/next_word.cpp) | `GumbelSampler` | a weighted random choice, as in a language model, by the Gumbel-max trick |
+| [The price of an option](https://github.com/mr-matthew-jones/numerics/blob/main/examples/sampling/option_price.cpp) | `LognormalSampler` | stratified random numbers give an error over a hundred times smaller |
+| [Wind power](https://github.com/mr-matthew-jones/numerics/blob/main/examples/sampling/wind_power.cpp) | `WeibullSampler` | the mean power of the wind is far more than the power at its mean speed |
+| [Points from a Gaussian splat](https://github.com/mr-matthew-jones/numerics/blob/main/examples/sampling/splat.cpp) | `NormalSampler3D` | a stretched and rotated 3D normal distribution, from the matrix of its axes |
+
+The `ex_*.cpp` files in the [same folder](https://github.com/mr-matthew-jones/numerics/tree/main/examples/sampling) are shorter, and show how to call each sampler.
 
 ## Precision of the disc methods
 
