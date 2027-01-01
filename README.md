@@ -81,6 +81,23 @@ auto  d = sampling::CosineHemisphereSampler::sample(rng);     // unit vector d.x
 | `mmj/numerics/transform/` | One uniform sample to one value: cosine and uniform hemisphere, uniform sphere, exponential, Gumbel, lognormal, and normal by the inverse CDF and the polar method. | [Transforms](docs/transforms.md) |
 | `mmj/numerics/sampling/` | Normal variates with any mean and standard deviation, by a choice of methods, and as 2D and 3D points with an optional covariance or matrix, exponential variates with any rate, lognormal, Weibull and Gumbel variates, and directions on the hemisphere and sphere, from any source of random 32-bit values. | [Sampling from a random number generator](docs/sampling.md), [How fast normal sampling converges](docs/convergence.md) |
 
+## Tutorials
+
+Short, complete programs that solve a well-known problem with one or more of the samplers, each about a page long and
+commented as a walkthrough. Each checks its own answer, so they also run as tests.
+
+| Tutorial | Samplers | What it shows |
+|---|---|---|
+| [Pi by throwing darts](examples/sampling/pi.cpp) | `DiscSampler` | counts how many random points it takes to hit the disc; the error shrinks with the square root of the count |
+| [Light through a cloud](examples/sampling/cloud.cpp) | `CosineHemisphereSampler`, `ExponentialSampler`, `UniformSphereSampler` | follows photons as they enter, fly and scatter |
+| [Sky light](examples/sampling/sky_light.cpp) | `UniformHemisphereSampler`, `CosineHemisphereSampler` | how much of the sky a balloon hides, and why importance sampling needs fewer samples |
+| [The next word](examples/sampling/next_word.cpp) | `GumbelSampler` | a weighted random choice, as in a language model, by the Gumbel-max trick |
+| [The price of an option](examples/sampling/option_price.cpp) | `LognormalSampler` | stratified random numbers give an error over a hundred times smaller |
+| [Wind power](examples/sampling/wind_power.cpp) | `WeibullSampler` | the mean power of the wind is far more than the power at its mean speed |
+| [Points from a Gaussian splat](examples/sampling/splat.cpp) | `NormalSampler3D` | a stretched and rotated 3D normal distribution, from the matrix of its axes |
+
+The `ex_*.cpp` files in [examples](examples) are shorter, and show how to call each part of the API.
+
 ## Building and testing
 
 The library is header-only. To use it from CMake, add this repository and link `mmj::numerics`.
@@ -94,7 +111,7 @@ ctest --preset accuracy    # after the release build: exhaustive sweeps, several
 ```
 
 The tests use GoogleTest, which CMake downloads at configure time. Unit tests (label `unit`) take
-under a second. The accuracy sweeps (label `accuracy`) try every 32-bit input for each
+under a second. The examples (label `example`) run as tests too, and pass when they exit with 0. The accuracy sweeps (label `accuracy`) try every 32-bit input for each
 transform, so they run in Release builds only.
 
 ## CUDA
