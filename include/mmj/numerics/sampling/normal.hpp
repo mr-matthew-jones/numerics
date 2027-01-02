@@ -20,9 +20,12 @@
 #include <type_traits>
 
 #include "../detail/host_device.hpp"
+#include "../detail/math.hpp"
 #include "../transform/detail/conversion.hpp"
 #include "../transform/normal.hpp"
 #include "../transform/normal_polar_scale.hpp"
+#include "detail/draw_block.hpp"
+#include "detail/normal.hpp"
 #include "disc.hpp"
 #include "random_source.hpp"
 
@@ -37,76 +40,6 @@ struct NormalParams
     /// @brief Whether both parameters are the same.
     friend constexpr bool operator==(const NormalParams&, const NormalParams&) = default;
 };
-
-namespace detail {
-
-/// The variate with the given parameters, from the standard one.
-MMJ_NUMERICS_HD inline float scale_and_shift(NormalParams params, float z) noexcept
-{
-    return params.mean + params.stddev * z;
-}
-
-/// The square root, or 0 for a value that rounding made negative.
-template <class Real>
-MMJ_NUMERICS_HD inline Real root_or_zero(Real v) noexcept
-{
-    return v > 0 ? std::sqrt(v) : Real(0);
-}
-
-/// An element below the diagonal of a Cholesky factor, from what is left of the covariance after the earlier columns. The exact
-/// one is covariance / pivot. It is limited to ±spread, the square root of the variance left in its row, because rounding can
-/// make it larger when the pivot is near 0. It is 0 if the pivot is. That leaves no negative variance for the next pivot.
-///
-/// @param scale The product of the two standard deviations, which the error that is allowed is relative to. Rounding a singular matrix to
-///        `float`, by 2⁻²⁴, can change what is left for a later element by about the square root of that.
-template <class Real>
-MMJ_NUMERICS_HD inline Real below_pivot(Real covariance, Real pivot, Real spread, [[maybe_unused]] Real scale) noexcept
-{
-    const Real most = pivot * spread;
-    const Real element = !(pivot > 0) ? Real(0) : covariance >= most ? spread : covariance <= -most ? -spread : covariance / pivot;
-    assert(std::abs(covariance - pivot * element) <= Real(1e-3) * scale && "the covariance must be positive semidefinite");
-    return element;
-}
-
-/// A row of a matrix, for working out its triangular form.
-template <class Real>
-struct Row
-{
-    Real x, y, z;
-};
-
-template <class Real>
-MMJ_NUMERICS_HD inline Real dot(Row<Real> a, Row<Real> b) noexcept
-{
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-/// a − k·b.
-template <class Real>
-MMJ_NUMERICS_HD inline Row<Real> subtract(Row<Real> a, Real k, Row<Real> b) noexcept
-{
-    return {a.x - k * b.x, a.y - k * b.y, a.z - k * b.z};
-}
-
-/// Scales a row to length 1, and returns the length it had. A row of zeros stays as it is. Dividing by the largest element first keeps the squares in range.
-template <class Real>
-MMJ_NUMERICS_HD inline Real normalise(Row<Real>& r) noexcept
-{
-    const Real ax = std::abs(r.x), ay = std::abs(r.y), az = std::abs(r.z);
-    const Real xy = ax > ay ? ax : ay, largest = xy > az ? xy : az;
-    if (!(largest > 0))
-        return 0;
-    r = {r.x / largest, r.y / largest, r.z / largest};
-    const Real length = std::sqrt(dot(r, r));
-    r = {r.x / length, r.y / length, r.z / length};
-    return largest * length;
-}
-
-/// Which form of transform::Normal::quantile() suits a loop over many inputs.
-template <class Real>
-inline constexpr bool branch_free = std::is_same_v<Real, float> ? transform::detail::fast_log : transform::detail::fast_log_double;
-
-} // namespace detail
 
 /// @brief Normal variates from a source of random 32-bit values, one for each value.
 ///
@@ -199,7 +132,7 @@ public:
         requires RandomSource<Generator>
     MMJ_NUMERICS_HD float operator()(Generator&& next) const
     {
-        return detail::scale_and_shift(params_, canonical(next));
+        return detail::scale_and_shift(params_.mean, params_.stddev, canonical(next));
     }
 
     /// @brief Draws a variate with other parameters, for this call only.
@@ -255,7 +188,7 @@ public:
             for (std::size_t i = 0; i < n; ++i)
                 xs[i] = detail::draw(next);
             for (std::size_t i = 0; i < n; ++i)
-                out[i] = detail::scale_and_shift(params, transform::Normal::quantile<Real, detail::branch_free<Real>>(xs[i]));
+                out[i] = detail::scale_and_shift(params.mean, params.stddev, transform::Normal::quantile<Real, detail::branch_free<Real>>(xs[i]));
             out = out.subspan(n);
         }
     }
@@ -748,8 +681,8 @@ private:
         else
         {
             const float stddev = factor_.xx;
-            out.x = detail::scale_and_shift({mean_.x, stddev}, z.x);
-            out.y = detail::scale_and_shift({mean_.y, stddev}, z.y);
+            out.x = detail::scale_and_shift(mean_.x, stddev, z.x);
+            out.y = detail::scale_and_shift(mean_.y, stddev, z.y);
         }
     }
 
@@ -757,10 +690,10 @@ private:
     MMJ_NUMERICS_HD static CholeskyFactor2D factorise(Covariance2D c) noexcept
     {
         assert(c.xx >= 0.0f && c.yy >= 0.0f);
-        using detail::below_pivot, detail::root_or_zero;
-        const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy));
+        using detail::below_pivot, numerics::detail::sqrt_safe;
+        const Real sx = sqrt_safe(Real(c.xx)), sy = sqrt_safe(Real(c.yy));
         const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
-        const Real yy = root_or_zero((sy - yx) * (sy + yx));
+        const Real yy = sqrt_safe((sy - yx) * (sy + yx));
         return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy)};
     }
 
@@ -1238,9 +1171,9 @@ private:
         else
         {
             const float stddev = factor_.xx;
-            out.x = detail::scale_and_shift({mean_.x, stddev}, v.x);
-            out.y = detail::scale_and_shift({mean_.y, stddev}, v.y);
-            out.z = detail::scale_and_shift({mean_.z, stddev}, v.z);
+            out.x = detail::scale_and_shift(mean_.x, stddev, v.x);
+            out.y = detail::scale_and_shift(mean_.y, stddev, v.y);
+            out.z = detail::scale_and_shift(mean_.z, stddev, v.z);
         }
     }
 
@@ -1248,14 +1181,14 @@ private:
     MMJ_NUMERICS_HD static CholeskyFactor3D factorise(Covariance3D c) noexcept
     {
         assert(c.xx >= 0.0f && c.yy >= 0.0f && c.zz >= 0.0f);
-        using detail::below_pivot, detail::root_or_zero;
-        const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy)), sz = root_or_zero(Real(c.zz));
+        using detail::below_pivot, numerics::detail::sqrt_safe;
+        const Real sx = sqrt_safe(Real(c.xx)), sy = sqrt_safe(Real(c.yy)), sz = sqrt_safe(Real(c.zz));
         const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
         const Real zx = below_pivot(Real(c.xz), sx, sz, sx * sz);
-        const Real yy = root_or_zero((sy - yx) * (sy + yx));
-        const Real z_left = root_or_zero((sz - zx) * (sz + zx));
+        const Real yy = sqrt_safe((sy - yx) * (sy + yx));
+        const Real z_left = sqrt_safe((sz - zx) * (sz + zx));
         const Real zy = below_pivot(Real(c.yz) - yx * zx, yy, z_left, sy * sz);
-        const Real zz = root_or_zero((z_left - zy) * (z_left + zy));
+        const Real zz = sqrt_safe((z_left - zy) * (z_left + zy));
         return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy),
                 static_cast<float>(zx), static_cast<float>(zy), static_cast<float>(zz)};
     }

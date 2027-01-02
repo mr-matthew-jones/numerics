@@ -6,15 +6,11 @@
 #pragma once
 
 #include "../detail/host_device.hpp"
+#include "../detail/math.hpp"
 #include "../conversion/round_cast.hpp"
 #include "../conversion/fixed_point.hpp"
 
 namespace mmj::numerics::transform {
-
-namespace detail {
-MMJ_NUMERICS_HD inline float sqr(float x) { return x * x; }
-MMJ_NUMERICS_HD inline double sqr(double x) { return x * x; }
-} // namespace detail
 
 /// @brief The distance from the axis, sin θ = √(1 − z²), for a uniform point on the sphere with z = 1 − 2u.
 ///
@@ -39,7 +35,7 @@ public:
     {
         auto u = fixed_point_cast<float>(x);
         auto cos = 1.0f - 2.0f * u;
-        auto sin = std::sqrt(1.0f - detail::sqr(cos));
+        auto sin = std::sqrt(1.0f - numerics::detail::sqr(cos));
         return sin;
     }
 
@@ -95,7 +91,7 @@ public:
     {
         auto u = fixed_point_cast<double>(x);
         auto cos = 1.0 - 2.0 * u;
-        auto sin = std::sqrt(1.0 - detail::sqr(cos));
+        auto sin = std::sqrt(1.0 - numerics::detail::sqr(cos));
         return static_cast<float>(sin);
     }
 };

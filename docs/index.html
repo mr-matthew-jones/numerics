@@ -823,7 +823,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 {
     auto u = fixed_point_cast&lt;float&gt;(x);
     auto cos = 1.0f - 2.0f * u;
-    auto sin = std::sqrt(1.0f - detail::sqr(cos));
+    auto sin = std::sqrt(1.0f - numerics::detail::sqr(cos));
     return sin;
 }</code></pre></div><div class="ex"><div class="lbl">UniformSphere::improved<button type="button" data-copy>Copy</button></div><pre><code>static float improved(uint32_t x)
 {
@@ -843,7 +843,7 @@ are possible. Hover a cell or a point for the exact share and the maximum error.
 {
     auto u = fixed_point_cast&lt;double&gt;(x);
     auto cos = 1.0 - 2.0 * u;
-    auto sin = std::sqrt(1.0 - detail::sqr(cos));
+    auto sin = std::sqrt(1.0 - numerics::detail::sqr(cos));
     return static_cast&lt;float&gt;(sin);
 }</code></pre></div>
 </section>
