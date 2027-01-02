@@ -497,11 +497,11 @@ TEST(DiscConcentricSample, CentreIsNeverReturned)
 {
     // So the classical mapping always has a finite result, also from a generator that repeats itself.
     Repeat centre{0x8000'0000u, 0x7fff'ffffu};
-    const NormalVariates c = NormalSampler2D<NormalMethod::ConcentricClassical>::canonical(centre);
+    const DiscSampler::Point p = DiscSampler::sample<DiscMethod::Concentric>(centre);
+    EXPECT_EQ(p.r2, 1u);
+    const NormalVariates c = NormalSampler2D<NormalMethod::ConcentricClassical>::transform(p);
     EXPECT_FLOAT_EQ(c.x, float(std::sqrt(-2.0 * std::log(0x1p-62))));
     EXPECT_EQ(c.y, 0.0f);
-    const NormalVariates m = NormalSampler2D<NormalMethod::ConcentricModified, float>::canonical(centre);
-    EXPECT_FLOAT_EQ(m.x, float(0x1p-31 * std::sqrt(2.0)));
 }
 
 template <class Real>
@@ -513,6 +513,66 @@ TEST(NormalSampler2DConcentric, LargestRadius)
     const float expected = float(std::sqrt(-2.0 * std::log(0x1p-31))); // about 6.56
     EXPECT_FLOAT_EQ((ConcentricNormal<double>::canonical(edge).x), expected);
     EXPECT_FLOAT_EQ((ConcentricNormal<float>::canonical(edge).x), expected);
+}
+
+// The normal variates of a pair of samples, from the definition. Exact enough next to the axes, the centre and the rim.
+template <bool Classical>
+NormalVariates concentric_normal_reference(std::uint32_t a, std::uint32_t b)
+{
+    const double x = (double(a) - 0x1p31 + 0.5) * 0x1p-31, y = (double(b) - 0x1p31 + 0.5) * 0x1p-31;
+    const bool wide = std::abs(x) >= std::abs(y);
+    const double p = wide ? x : y, q = wide ? y : x;
+    const double angle = std::numbers::pi / 4 * (q / p);
+    const double radius = Classical ? std::sqrt(-4 * std::log(std::abs(p))) : std::sqrt(-2 * std::log1p(-p * p));
+    const float along = float(std::copysign(radius, p) * std::cos(angle)), across = float(std::copysign(radius, p) * std::sin(angle));
+    return wide ? NormalVariates{along, across} : NormalVariates{across, along};
+}
+
+template <NormalMethod Method, class Real>
+void check_concentric_normal()
+{
+    constexpr bool classical = Method == NormalMethod::ConcentricClassical;
+    constexpr float relative = (std::is_same_v<Real, float> ? 8 : 2) * 0x1p-23f;
+    const auto check = [&](std::uint32_t a, std::uint32_t b) {
+        Repeat gen{a, b};
+        const NormalVariates n = NormalSampler2D<Method, Real>::canonical(gen), expected = concentric_normal_reference<classical>(a, b);
+        ASSERT_NEAR(n.x, expected.x, std::abs(expected.x) * relative) << a << ", " << b;
+        ASSERT_NEAR(n.y, expected.y, std::abs(expected.y) * relative) << a << ", " << b;
+    };
+    const std::uint32_t edges[] = {0u, 1u, 127u, 0x4000'0000u, 0x7fff'ff00u, 0x7fff'fffeu, 0x7fff'ffffu, 0x8000'0000u,
+                                   0x8000'0001u, 0x8000'00ffu, 0xc000'0000u, 0xffff'ff00u, 0xffff'fffeu, 0xffff'ffffu};
+    for (const std::uint32_t a : edges)
+        for (const std::uint32_t b : edges)
+            ASSERT_NO_FATAL_FAILURE(check(a, b));
+    SplitMix sm{11};
+    for (int i = 0; i < 500'000; ++i) // each coordinate squeezed towards 0 by a factor of its own
+    {
+        const std::uint32_t a = sm(), b = sm(), shifts = sm();
+        const auto near = [](std::uint32_t v, std::uint32_t shift) { return std::uint32_t(std::int32_t(v) >> shift) ^ 0x8000'0000u; };
+        ASSERT_NO_FATAL_FAILURE(check(near(a, shifts % 32), near(b, (shifts >> 8) % 32)));
+    }
+}
+
+// Every variate has a small relative error, however close to an axis, the centre or the rim the point is.
+TEST(NormalSampler2DConcentric, RelativeErrorIsSmallEverywhere)
+{
+    check_concentric_normal<NormalMethod::ConcentricModified, double>();
+    check_concentric_normal<NormalMethod::ConcentricModified, float>();
+    check_concentric_normal<NormalMethod::ConcentricClassical, double>();
+    check_concentric_normal<NormalMethod::ConcentricClassical, float>();
+}
+
+TEST(NormalSampler2DConcentric, LargestClassicalRadius)
+{
+    // The point next to the centre, at a radius of 2⁻³², is in the corner of its square ring.
+    Repeat centre{0x8000'0000u, 0x8000'0000u};
+    const float expected = float(std::sqrt(-2.0 * std::log(0x1p-64)) * std::sqrt(0.5)); // about 9.42 / √2
+    const NormalVariates d = NormalSampler2D<NormalMethod::ConcentricClassical>::canonical(centre);
+    EXPECT_FLOAT_EQ(d.x, expected);
+    EXPECT_FLOAT_EQ(d.y, expected);
+    const NormalVariates f = NormalSampler2D<NormalMethod::ConcentricClassical, float>::canonical(centre);
+    EXPECT_FLOAT_EQ(f.x, expected);
+    EXPECT_FLOAT_EQ(f.y, expected);
 }
 
 TEST(NormalSampler2DConcentric, SizedDrawsOnePointPerResult)

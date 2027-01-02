@@ -1712,8 +1712,6 @@ branch.</li>
 <li>Each is the largest error of any component of the result, over 2<sup>26</sup> random points. There are too many possible inputs to try them all for the
 samplers that draw more than one value, so rarer points can have larger errors.</li>
 <li>They are measured against {SAMPLER_TRUTH}, so no column is 0 by definition.</li>
-<li><strong>The concentric methods</strong> store the disc point to 2<sup>−31</sup>, so a component very close to 0 has few correct digits. That is the
-large error shown. It is the same for <code>float</code> and <code>double</code>, because both start from that stored point. Their mean error is below 1 ulp.</li>
 <li><strong>The rows with a covariance</strong> show no error, because the matrix can cancel two variates to a result near 0, where a small error is
 many ulp.</li>
 </ul>

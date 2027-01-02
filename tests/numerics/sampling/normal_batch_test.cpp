@@ -79,12 +79,7 @@ void check_batch(Generator generator)
     using Sampler = NormalSampler2D<Mapping, Real>;
     // Against the exact value, single samples are within 4 ulp and batches with -ffast-math were within 8.
     constexpr std::int64_t tolerance = exact ? 0 : 12;
-    // The concentric map rounds each coordinate to a multiple of 2⁻³¹, after a sine or cosine that can differ. In
-    // float the coordinate itself has only 24 bits.
-    constexpr bool concentric = Mapping == NormalMethod::ConcentricModified || Mapping == NormalMethod::ConcentricClassical;
-    const auto close = [](float a, float b) {
-        return ulps(a, b) <= tolerance || (!exact && concentric && std::abs(a - b) <= 4e-6f * (std::abs(b) + 1e-2f));
-    };
+    const auto close = [](float a, float b) { return ulps(a, b) <= tolerance; };
     constexpr NormalVariates untouched{123.0f, 456.0f};
 
     std::vector<std::size_t> sizes;

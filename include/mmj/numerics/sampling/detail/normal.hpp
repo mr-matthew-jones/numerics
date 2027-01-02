@@ -2,15 +2,18 @@
 // Copyright (c) 2026 Matthew Jones
 // sampling/detail/normal.hpp
 /// @file
-/// @brief Helpers of the normal samplers: scaling a variate, and the triangular form of a matrix.
+/// @brief Helpers of the normal samplers: scaling a variate, the triangular form of a matrix, and the scale of a concentric point.
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <type_traits>
 
 #include "../../detail/host_device.hpp"
 #include "../../transform/detail/conversion.hpp"
+#include "../../transform/normal_polar_scale.hpp"
+#include "disc.hpp"
 
 namespace mmj::numerics::sampling::detail {
 
@@ -79,5 +82,27 @@ MMJ_NUMERICS_HD inline Real normalise(Row<Real>& r) noexcept
 /// Which form of transform::Normal::quantile() suits a loop over many inputs.
 template <class Real>
 inline constexpr bool branch_free = std::is_same_v<Real, float> ? transform::detail::fast_log : transform::detail::fast_log_double;
+
+/// What the x and y of a ConcentricPoint are multiplied by to give normal variates, by the classical or the modified mapping.
+///
+/// - **Classical**, for a point with `Unit`: √(−2 ln r²) = √(−4 ln r), the radius of the result. The textbook form divides by the
+///   length of the point, which is 1 here.
+/// - **Modified**, for one without: transform::NormalPolarScaleModified, from 1 − r² = (1 − r)(1 + r).
+///
+/// @param r, r_bar The radius and 1 − r, each rounded from the exact value.
+template <class Real, bool Classical>
+MMJ_NUMERICS_HD inline Real concentric_scale([[maybe_unused]] Real r, Real r_bar) noexcept
+{
+    if constexpr (!Classical)
+        return transform::NormalPolarScaleModified::scale_from_complement(r_bar * (Real(2) - r_bar)) * static_cast<Real>(fixed31::scale);
+    else if constexpr (std::is_same_v<Real, float>)
+    {
+        // The correction for the rounding of r, as in transform::NormalPolarScaleClassical::scale().
+        const float t = std::min(r, 1.0f - 0x1p-24f); // r, kept below 1
+        return std::sqrt(-4.0f * (std::log(t) * (r_bar / (1.0f - t))));
+    }
+    else
+        return std::sqrt(-4.0 * std::log(r)); // r is exact
+}
 
 } // namespace mmj::numerics::sampling::detail
