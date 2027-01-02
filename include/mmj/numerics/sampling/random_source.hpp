@@ -6,31 +6,10 @@
 #pragma once
 
 #include <concepts>
-#include <cstdint>
-#include <type_traits>
 
-#include "../detail/host_device.hpp"
+#include "detail/random_source.hpp"
 
 namespace mmj::numerics::sampling {
-
-namespace detail {
-
-/// Whether each call of a `Generator` gives at least 32 uniform random bits, as far as its type tells.
-template <class Generator>
-consteval bool gives_32_bits()
-{
-    using G = std::remove_cvref_t<Generator>;
-    using Result = std::remove_cvref_t<std::invoke_result_t<Generator&>>;
-    if constexpr (!std::unsigned_integral<Result> || sizeof(Result) < sizeof(std::uint32_t))
-        return false;
-    else if constexpr (requires { G::min(); G::max(); })
-        // The low 32 bits are uniform if the range starts at 0 and its size is a multiple of 2³².
-        return G::min() == 0 && static_cast<std::uint32_t>(G::max()) == 0xffff'ffffu;
-    else
-        return true;
-}
-
-} // namespace detail
 
 /// @brief A source of uniform random 32-bit values, one for each call with no arguments.
 ///
@@ -59,16 +38,5 @@ consteval bool gives_32_bits()
 /// low-discrepancy or blue-noise sequence, return the two coordinates of a point one after the other.
 template <class Generator>
 concept RandomSource = std::invocable<Generator&> && detail::gives_32_bits<Generator>();
-
-namespace detail {
-
-/// The next 32 random bits.
-template <class Generator>
-MMJ_NUMERICS_HD inline std::uint32_t draw(Generator& next)
-{
-    return static_cast<std::uint32_t>(next());
-}
-
-} // namespace detail
 
 } // namespace mmj::numerics::sampling

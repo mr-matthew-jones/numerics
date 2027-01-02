@@ -19,6 +19,7 @@
 #include <cstdint>
 
 #include "../detail/host_device.hpp"
+#include "detail/disc.hpp"
 #include "disc.hpp"
 #include "random_source.hpp"
 
