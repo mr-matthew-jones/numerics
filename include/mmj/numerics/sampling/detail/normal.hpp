@@ -23,13 +23,6 @@ MMJ_NUMERICS_HD inline float scale_and_shift(float mean, float stddev, float z) 
     return mean + stddev * z;
 }
 
-/// The square root, or 0 for a value that rounding made negative.
-template <class Real>
-MMJ_NUMERICS_HD inline Real root_or_zero(Real v) noexcept
-{
-    return v > 0 ? std::sqrt(v) : Real(0);
-}
-
 /// An element below the diagonal of a Cholesky factor, from what is left of the covariance after the earlier columns. The exact
 /// one is covariance / pivot. It is limited to ±spread, the square root of the variance left in its row, because rounding can
 /// make it larger when the pivot is near 0. It is 0 if the pivot is. That leaves no negative variance for the next pivot.

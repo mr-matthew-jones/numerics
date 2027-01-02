@@ -20,6 +20,7 @@
 #include <type_traits>
 
 #include "../detail/host_device.hpp"
+#include "../detail/math.hpp"
 #include "../transform/detail/conversion.hpp"
 #include "../transform/normal.hpp"
 #include "../transform/normal_polar_scale.hpp"
@@ -699,7 +700,7 @@ private:
     MMJ_NUMERICS_HD static CholeskyFactor2D factorise(Covariance2D c) noexcept
     {
         assert(c.xx >= 0.0f && c.yy >= 0.0f);
-        using detail::below_pivot, detail::root_or_zero;
+        using detail::below_pivot, numerics::detail::root_or_zero;
         const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy));
         const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
         const Real yy = root_or_zero((sy - yx) * (sy + yx));
@@ -1188,7 +1189,7 @@ private:
     MMJ_NUMERICS_HD static CholeskyFactor3D factorise(Covariance3D c) noexcept
     {
         assert(c.xx >= 0.0f && c.yy >= 0.0f && c.zz >= 0.0f);
-        using detail::below_pivot, detail::root_or_zero;
+        using detail::below_pivot, numerics::detail::root_or_zero;
         const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy)), sz = root_or_zero(Real(c.zz));
         const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
         const Real zx = below_pivot(Real(c.xz), sx, sz, sx * sz);

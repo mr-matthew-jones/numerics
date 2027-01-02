@@ -14,7 +14,6 @@
 #include <type_traits>
 
 #include "../detail/host_device.hpp"
-#include "detail/accuracy.hpp"
 
 namespace mmj::numerics::transform {
 
@@ -59,6 +58,19 @@ concept HasAccuracy = (A == Accuracy::Standard && requires { &D::standard; }) ||
                       (A == Accuracy::Improved && requires { &D::improved; }) ||
                       (A == Accuracy::Accurate && requires { &D::accurate; }) ||
                       (A == Accuracy::Reference && requires { &D::reference; });
+
+namespace detail {
+
+template <class F>
+struct InputOf;
+
+template <class T>
+struct InputOf<float (*)(T)>
+{
+    using type = T;
+};
+
+} // namespace detail
 
 /// @brief The input type of the transform class `D`: `uint32_t`, or `float` for the `*F` classes.
 ///
