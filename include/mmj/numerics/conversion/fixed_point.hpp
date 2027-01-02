@@ -8,7 +8,6 @@
 #include <cstdint>
 #include <type_traits>
 #include "../detail/host_device.hpp"
-#include "detail/fixed_point.hpp"
 #include "round_cast.hpp"
 
 namespace mmj::numerics {
@@ -140,6 +139,30 @@ enum class FixedRange
     /// input, which meet at 0; the midpoint becomes a branch cut. Written [0, ½) | [−½, 0) for short.
     Split,
 };
+
+namespace detail {
+
+template <typename Float, typename UnsignedInteger>
+constexpr Float inverse_power_of_two()
+{
+    Float result = Float(1);
+
+    for (int i = 0; i < detail::digits<UnsignedInteger>; ++i)
+        result *= Float(0.5);
+
+    return result;
+}
+
+template<typename Float, typename UnsignedInteger>
+struct ScaleFixed
+{
+static constexpr Float Value =
+    inverse_power_of_two<Float, UnsignedInteger>();
+
+    // static constexpr Float Value = Float(std::exp2(-detail::digits<UnsignedInteger>));
+};
+
+} // namespace detail
 
 // ============================================================================
 // fixed_point_cast implementation, specialized per range
