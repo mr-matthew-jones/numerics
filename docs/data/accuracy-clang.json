@@ -24246,9 +24246,9 @@
   }
  },
  "sampler_meta": {
-  "date": "31 Dec 2026",
+  "date": "2 Jan 2027",
   "compiler": "Clang 18.1",
-  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.80GHz"
+  "machine": "4 logical CPUs, Intel Xeon Processor @ 2.30GHz"
  },
  "samplers": {
   "avx2": {
@@ -24536,8 +24536,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.697742,
-     "max": 527535
+     "mean": 0.547411,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.accurate.sample": {
@@ -24545,8 +24545,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.697742,
-     "max": 527535
+     "mean": 0.547411,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.batch": {
@@ -24554,8 +24554,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.sample": {
@@ -24563,8 +24563,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.batch": {
@@ -24572,8 +24572,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656682,
-     "max": 677051
+     "mean": 0.604569,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.sample": {
@@ -24581,8 +24581,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656682,
-     "max": 677051
+     "mean": 0.604569,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.reference.batch": {
@@ -24590,8 +24590,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.ConcentricModified.reference.sample": {
@@ -24599,8 +24599,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.InverseCDF.accurate.batch": {
@@ -25231,8 +25231,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.885555,
-     "max": 527535
+     "mean": 0.837068,
+     "max": 8
     }
    },
    "NormalSampler2D.ConcentricClassical.accurate.sample": {
@@ -25240,8 +25240,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.703974,
-     "max": 527535
+     "mean": 0.552479,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.batch": {
@@ -25249,8 +25249,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.sample": {
@@ -25258,8 +25258,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.batch": {
@@ -25267,8 +25267,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.895027,
-     "max": 677051
+     "mean": 0.840752,
+     "max": 8
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.sample": {
@@ -25276,8 +25276,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656714,
-     "max": 677051
+     "mean": 0.604543,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.reference.batch": {
@@ -25285,8 +25285,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.ConcentricModified.reference.sample": {
@@ -25294,8 +25294,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.InverseCDF.accurate.batch": {
@@ -25926,8 +25926,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.697742,
-     "max": 527535
+     "mean": 0.547411,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.accurate.sample": {
@@ -25935,8 +25935,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.697742,
-     "max": 527535
+     "mean": 0.547411,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.batch": {
@@ -25944,8 +25944,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.sample": {
@@ -25953,8 +25953,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.batch": {
@@ -25962,8 +25962,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656682,
-     "max": 677051
+     "mean": 0.604569,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.sample": {
@@ -25971,8 +25971,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656682,
-     "max": 677051
+     "mean": 0.604569,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.reference.batch": {
@@ -25980,8 +25980,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.ConcentricModified.reference.sample": {
@@ -25989,8 +25989,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.InverseCDF.accurate.batch": {
@@ -26621,8 +26621,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.885555,
-     "max": 527535
+     "mean": 0.837068,
+     "max": 8
     }
    },
    "NormalSampler2D.ConcentricClassical.accurate.sample": {
@@ -26630,8 +26630,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.703974,
-     "max": 527535
+     "mean": 0.552479,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.batch": {
@@ -26639,8 +26639,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.sample": {
@@ -26648,8 +26648,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.batch": {
@@ -26657,8 +26657,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.895027,
-     "max": 677051
+     "mean": 0.840752,
+     "max": 8
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.sample": {
@@ -26666,8 +26666,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656714,
-     "max": 677051
+     "mean": 0.604543,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.reference.batch": {
@@ -26675,8 +26675,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.ConcentricModified.reference.sample": {
@@ -26684,8 +26684,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.InverseCDF.accurate.batch": {
@@ -27316,8 +27316,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.697742,
-     "max": 527535
+     "mean": 0.547411,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.accurate.sample": {
@@ -27325,8 +27325,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.697742,
-     "max": 527535
+     "mean": 0.547411,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.batch": {
@@ -27334,8 +27334,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.sample": {
@@ -27343,8 +27343,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.batch": {
@@ -27352,8 +27352,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656682,
-     "max": 677051
+     "mean": 0.604569,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.sample": {
@@ -27361,8 +27361,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.656682,
-     "max": 677051
+     "mean": 0.604569,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.reference.batch": {
@@ -27370,8 +27370,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.ConcentricModified.reference.sample": {
@@ -27379,8 +27379,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.InverseCDF.accurate.batch": {
@@ -28011,8 +28011,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.928144,
-     "max": 527535
+     "mean": 0.87508,
+     "max": 8
     }
    },
    "NormalSampler2D.ConcentricClassical.accurate.sample": {
@@ -28020,8 +28020,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.711421,
-     "max": 527535
+     "mean": 0.5536,
+     "max": 5
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.batch": {
@@ -28029,8 +28029,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricClassical.reference.sample": {
@@ -28038,8 +28038,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0830848,
-     "max": 527535
+     "mean": 0,
+     "max": 0
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.batch": {
@@ -28047,8 +28047,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.931316,
-     "max": 677051
+     "mean": 0.877265,
+     "max": 9
     }
    },
    "NormalSampler2D.ConcentricModified.accurate.sample": {
@@ -28056,8 +28056,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.657754,
-     "max": 677051
+     "mean": 0.605702,
+     "max": 6
     }
    },
    "NormalSampler2D.ConcentricModified.reference.batch": {
@@ -28065,8 +28065,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.ConcentricModified.reference.sample": {
@@ -28074,8 +28074,8 @@
     "infinity": 0,
     "nan": 0,
     "ulp": {
-     "mean": 0.0842482,
-     "max": 677051
+     "mean": 7.45058e-09,
+     "max": 1
     }
    },
    "NormalSampler2D.InverseCDF.accurate.batch": {

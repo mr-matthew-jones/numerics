@@ -270,7 +270,7 @@ TEST(PlatformAccuracy, Samplers)
                     jobs[j].platform.c_str(), jobs[j].kernel->name, s.sum_ulp / double(s.count - s.infinity - s.nan),
                     s.max_ulp, s.infinity, s.nan);
         // The library's own samplers: accurate and reference. The bounds leave room for other compilers and maths
-        // libraries. A concentric point is stored to 2^-31, so a component near 0 can be many ulp off, and only its mean is checked.
+        // libraries.
         const bool fast = jobs[j].platform.ends_with("_fast"), reference = name.find(".reference.") != name.npos;
         if (reference || name.find(".accurate.") != name.npos)
         {
@@ -279,10 +279,7 @@ TEST(PlatformAccuracy, Samplers)
             const bool magnified = name.starts_with("Lognormal");
             // The Weibull variate starts from an exponential one in float, whatever its own type.
             const bool rounded_twice = fast && name.starts_with("Weibull");
-            if (name.find("Concentric") == name.npos)
-                EXPECT_LE(s.max_ulp, reference && !rounded_twice ? 2 : magnified ? 30 : fast ? 12 : 7) << jobs[j].platform << ' ' << name;
-            else
-                EXPECT_LE(s.sum_ulp / double(s.count), 1.5) << jobs[j].platform << ' ' << name;
+            EXPECT_LE(s.max_ulp, reference && !rounded_twice ? 2 : magnified ? 30 : fast ? 12 : 7) << jobs[j].platform << ' ' << name;
         }
         write_json(jobs[j].platform, *jobs[j].kernel, s);
     }

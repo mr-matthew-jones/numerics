@@ -18,6 +18,7 @@
 #include <type_traits>
 
 #include "../detail/host_device.hpp"
+#include "detail/concentric.hpp"
 #include "detail/disc.hpp"
 #include "random_source.hpp"
 
@@ -112,6 +113,8 @@ public:
     /// - **r2** is formed in integers: p² rounded down to a multiple of 2⁻⁶². So 1 − r² is accurate
     ///   near the rim, where the modified normal mapping needs it.
     /// - **x and y** are within about 2⁻³¹ in `double`. In `float` they have a relative error of a few ulp too.
+    ///   So a coordinate very close to 0 has few correct digits. The `Concentric` methods of NormalSampler2D do not
+    ///   start from this point. They keep the coordinates in floating point, and have no such error.
     /// - **The centre** is replaced by the point next to it, (2⁻³¹, 0), because the classical normal mapping
     ///   sends the centre to infinity. This affects only the 4 innermost of the 2⁶⁴ inputs.
     ///
@@ -124,24 +127,14 @@ public:
         requires std::same_as<Real, double> || std::same_as<Real, float>
     MMJ_NUMERICS_HD static Point concentric(std::uint32_t a, std::uint32_t b) noexcept
     {
-        // The coordinates are (s + ½) · 2⁻³¹ and (t + ½) · 2⁻³¹.
-        const auto s = static_cast<std::int32_t>(a ^ 0x8000'0000u);
-        const auto t = static_cast<std::int32_t>(b ^ 0x8000'0000u);
-        // |s + ½| = m + ½, with m = s for s ≥ 0 and −s − 1 below.
-        const bool wide = (s < 0 ? ~s : s) >= (t < 0 ? ~t : t);
-        const std::int32_t p = wide ? s : t, q = wide ? t : s;
-        const auto m = static_cast<std::uint64_t>(p < 0 ? ~p : p);
+        const detail::ConcentricPolar<Real> c = detail::concentric_polar<Real>(a, b);
+        const auto m = static_cast<std::uint64_t>(c.m);
         const std::uint64_t r2 = m * m + m; // ⌊(m + ½)²⌋, below 2⁶²
-
-        constexpr auto half = static_cast<Real>(0.5);
-        constexpr auto quarter_pi = static_cast<Real>(0.785398163397448309616);
-        const Real r = static_cast<Real>(p) + half;
-        const Real phi = quarter_pi * ((static_cast<Real>(q) + half) / r);
-        const std::int32_t along = to_coordinate(r * std::cos(phi)), across = to_coordinate(r * std::sin(phi));
+        const std::int32_t along = to_coordinate(c.r * std::cos(c.phi)), across = to_coordinate(c.r * std::sin(c.phi));
         // The four innermost inputs all have m = 0, and get the point next to the centre. There is no branch,
         // so that a loop can be vectorised.
         const bool inner = m == 0;
-        return {inner ? 1 : wide ? along : across, inner ? 0 : wide ? across : along, inner ? 1 : r2};
+        return {inner ? 1 : c.wide ? along : across, inner ? 0 : c.wide ? across : along, inner ? 1 : r2};
     }
 
     /// @brief A point of the disc from the values that `next` returns, by the chosen method.

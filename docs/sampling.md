@@ -143,7 +143,7 @@ type, so changing it is a one-word change:
 | `PolarModified` | Independent random numbers, or a longer tail | 1.27 on average | 9.15σ, the radius |
 | `PolarClassical` | The same: the textbook polar method | 1.27 on average | 9.27σ, the radius |
 | `ConcentricModified` | Structured points, when you want them to pass through the disc | 1 | 6.56σ, the radius |
-| `ConcentricClassical` | Comparison with `ConcentricModified` | 1 | 9.27σ, the radius |
+| `ConcentricClassical` | Comparison with `ConcentricModified` | 1 | 9.42σ, the radius |
 
 - **With independent random numbers,** the quality is the same, so choose by speed.
 - **With structured points,** `InverseCDF` has the least error on average, and the `Polar` methods lose much of the benefit.
@@ -168,11 +168,11 @@ Drawing and mapping one pair of variates in `float`, with SplitMix64 as the gene
 
 | `NormalMethod` | One at a time | Batch | Batch, AVX2 and `-ffast-math` | Batch, AVX-512 and `-ffast-math` |
 |---|---:|---:|---:|---:|
-| `InverseCDF` | 10.4 ns | 9.7 ns | 4.3 ns | 2.7 ns |
+| `InverseCDF` | 10.3 ns | 9.8 ns | 4.1 ns | 2.7 ns |
 | `PolarModified` | 10.1 ns | 7.7 ns | 4.8 ns | 3.1 ns |
-| `PolarClassical` | 10.4 ns | 8.0 ns | 5.3 ns | 3.2 ns |
-| `ConcentricModified` | 17.6 ns | 16.4 ns | 6.4 ns | 3.4 ns |
-| `ConcentricClassical` | 18.0 ns | 16.9 ns | 6.7 ns | 3.6 ns |
+| `PolarClassical` | 10.5 ns | 8.0 ns | 5.3 ns | 3.2 ns |
+| `ConcentricModified` | 14.2 ns | 12.6 ns | 3.4 ns | 2.1 ns |
+| `ConcentricClassical` | 14.7 ns | 12.8 ns | 3.4 ns | 2.1 ns |
 
 The [results page](index.html#samplers) has every build, with GCC and with Clang.
 
@@ -336,7 +336,9 @@ it. `disc.hpp` provides `DiscSampler`, with two ways to get there from two rando
   x² + y² < 1. The test is an exact 64-bit integer compare, and a point is accepted with
   probability π/4, so 1.27 points are drawn on average.
 - **Concentric:** `DiscSampler::sample<DiscMethod::Concentric>(next)` uses Shirley and Chiu's concentric map, which
-  squeezes the whole square into the disc, so none is rejected.
+  squeezes the whole square into the disc, so none is rejected. Its x and y are rounded to multiples of 2⁻³¹, so one very close
+  to 0 has few correct digits. The `Concentric` methods of `NormalSampler2D` use the same map, but keep x and y in
+  floating point, so they don't have that error.
 
 The result is a `DiscSampler::Point`, which holds x, y and r² = x² + y² exactly in integers. `transform(p)` of each sampler
 maps a point that you already have. For `NormalSampler2D` it always gives standard variates. No angle is needed, so it evaluates no sine or cosine.
