@@ -12,7 +12,7 @@ samples, and after a given time.
   `NormalMethod::InverseCDF`. On signals that favour no method it has the least error on average for the same time.
 - **Independent random numbers:** every method has the same error, so use the fastest one for your machine.
   Drawn one at a time with a fast generator, that is `NormalMethod::PolarModified` or `PolarClassical`. In
-  batches with `-ffast-math` and at least AVX2, it is the inverse CDF.
+  batches with `-ffast-math` and at least AVX2, it is `NormalMethod::ConcentricModified`.
 - **If you want the disc**, for example to share points with a direction sampler: use
   `NormalMethod::ConcentricModified` with structured points. Avoid the `Polar` methods there, because rejection
   loses much of the benefit of the structure.
@@ -24,12 +24,12 @@ the nine signals that favour no method, with OpenQMC's Sobol sequence. The third
 
 | Method | Less error, 1,024 pairs | Less error, 20 µs | Time per pair, Sobol | Time per pair, fast random generator |
 |---|---:|---:|---:|---:|
-| Inverse CDF | 16.7× | 11.6× | 40 ns | 20 ns |
-| Concentric, modified | 14.6× | 8.8× | 45 ns | 22 ns |
-| Concentric, classical | 8.1× | 5.2× | 47 ns | 22 ns |
-| Rejection, modified | 3.7× | 3.1× | 38 ns | 14 ns |
-| Rejection, classical | 4.8× | 3.9× | 39 ns | 14 ns |
-| Box–Muller | 16.4× | 11.3× | 40 ns | 20 ns |
+| Inverse CDF | 16.7× | 14.0× | 27 ns | 11 ns |
+| Concentric, modified | 14.6× | 10.5× | 32 ns | 15 ns |
+| Concentric, classical | 8.1× | 5.9× | 33 ns | 15 ns |
+| Rejection, modified | 3.7× | 3.4× | 27 ns | 10 ns |
+| Rejection, classical | 4.8× | 4.2× | 28 ns | 11 ns |
+| Box–Muller | 16.4× | 12.8× | 29 ns | 16 ns |
 
 <!-- end -->
 
@@ -242,7 +242,7 @@ python3 tools/convergence/run_convergence.py --sequences Lattice    # one, keepi
 
 <!-- generated: machine -->
 
-Measured on 28 Dec 2026 with Clang 18.1, on 4 logical CPUs, Intel Xeon Processor @ 2.10GHz.
+Measured on 2 Jan 2027 with Clang 18.1, on 4 logical CPUs, Intel Xeon Processor @ 2.30GHz.
 
 <!-- end -->
 

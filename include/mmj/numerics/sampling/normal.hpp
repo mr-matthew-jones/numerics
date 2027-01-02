@@ -762,7 +762,11 @@ private:
         }
         else
         {
-            Real xs[detail::block_size], ys[detail::block_size], rs[detail::block_size], r_bars[detail::block_size], ks[detail::block_size];
+            Real xs[detail::block_size];
+            Real ys[detail::block_size];
+            Real rs[detail::block_size];
+            Real r_bars[detail::block_size];
+            Real ks[detail::block_size];
             const auto draw_point = [&](std::size_t i) {
                 const detail::ConcentricPoint<Real> p = detail::concentric_point<Real, classical>(as[i], bs[i]);
                 xs[i] = p.x;
