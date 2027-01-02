@@ -690,10 +690,10 @@ private:
     MMJ_NUMERICS_HD static CholeskyFactor2D factorise(Covariance2D c) noexcept
     {
         assert(c.xx >= 0.0f && c.yy >= 0.0f);
-        using detail::below_pivot, numerics::detail::root_or_zero;
-        const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy));
+        using detail::below_pivot, numerics::detail::sqrt_safe;
+        const Real sx = sqrt_safe(Real(c.xx)), sy = sqrt_safe(Real(c.yy));
         const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
-        const Real yy = root_or_zero((sy - yx) * (sy + yx));
+        const Real yy = sqrt_safe((sy - yx) * (sy + yx));
         return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy)};
     }
 
@@ -1181,14 +1181,14 @@ private:
     MMJ_NUMERICS_HD static CholeskyFactor3D factorise(Covariance3D c) noexcept
     {
         assert(c.xx >= 0.0f && c.yy >= 0.0f && c.zz >= 0.0f);
-        using detail::below_pivot, numerics::detail::root_or_zero;
-        const Real sx = root_or_zero(Real(c.xx)), sy = root_or_zero(Real(c.yy)), sz = root_or_zero(Real(c.zz));
+        using detail::below_pivot, numerics::detail::sqrt_safe;
+        const Real sx = sqrt_safe(Real(c.xx)), sy = sqrt_safe(Real(c.yy)), sz = sqrt_safe(Real(c.zz));
         const Real yx = below_pivot(Real(c.xy), sx, sy, sx * sy);
         const Real zx = below_pivot(Real(c.xz), sx, sz, sx * sz);
-        const Real yy = root_or_zero((sy - yx) * (sy + yx));
-        const Real z_left = root_or_zero((sz - zx) * (sz + zx));
+        const Real yy = sqrt_safe((sy - yx) * (sy + yx));
+        const Real z_left = sqrt_safe((sz - zx) * (sz + zx));
         const Real zy = below_pivot(Real(c.yz) - yx * zx, yy, z_left, sy * sz);
-        const Real zz = root_or_zero((z_left - zy) * (z_left + zy));
+        const Real zz = sqrt_safe((z_left - zy) * (z_left + zy));
         return {static_cast<float>(sx), static_cast<float>(yx), static_cast<float>(yy),
                 static_cast<float>(zx), static_cast<float>(zy), static_cast<float>(zz)};
     }

@@ -23,7 +23,7 @@ MMJ_NUMERICS_HD constexpr T sqr(T x) noexcept
 
 /// The square root, or 0 for a value that rounding made negative.
 template <class Real>
-MMJ_NUMERICS_HD inline Real root_or_zero(Real v) noexcept
+MMJ_NUMERICS_HD inline Real sqrt_safe(Real v) noexcept
 {
     return v > 0 ? std::sqrt(v) : Real(0);
 }
